@@ -1288,7 +1288,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				}
 				catch (Exception ex)
 				{
-					Store.LogError("IslandWindow.OpenFocusPanel: " + ex);
+					Store.LogError("IslandWindow.OpenFocusPanel", ex);
 				}
 				if (focusPanel != null)
 				{
@@ -1349,7 +1349,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.ToggleFocus: " + ex);
+			Store.LogError("IslandWindow.ToggleFocus", ex);
 		}
 		UpdateFocusTile();
 	}
@@ -1370,7 +1370,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.StopFocus: " + ex);
+			Store.LogError("IslandWindow.StopFocus", ex);
 		}
 		UpdateFocusTile();
 	}
@@ -1411,7 +1411,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 					// 1s tick 高频路径：只记首次 + 计数，防写盘风暴
 					if (focusSaveFailures++ == 0)
 					{
-						Store.LogError("IslandWindow.FocusTick: " + ex);
+						Store.LogError("IslandWindow.FocusTick", ex);
 					}
 					if (focusSaveFailures > 100000)
 					{
@@ -1723,7 +1723,7 @@ default: // 0 霓虹辉光：强调色纵向渐变（由深到浅）+ 强辉�?
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.StartEqualizer: " + ex);
+			Store.LogError("IslandWindow.StartEqualizer", ex);
 		}
 	}
 
@@ -1739,7 +1739,7 @@ default: // 0 霓虹辉光：强调色纵向渐变（由深到浅）+ 强辉�?
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.StopEqualizer: " + ex);
+			Store.LogError("IslandWindow.StopEqualizer", ex);
 		}
 	}
 
@@ -2039,7 +2039,7 @@ private void UpdateSpectrumPath(double[] levels)
 			}
 			catch (Exception ex)
 			{
-				Store.LogError("IslandWindow.SourceSwitch: " + ex);
+				Store.LogError("IslandWindow.SourceSwitch", ex);
 			}
 		};
 		side.Children.Add(sourceSwitchBtn);
@@ -2853,7 +2853,7 @@ private Style BuildProgressSliderStyle()
 				}
 				catch (Exception ex)
 				{
-					Store.LogError("IslandWindow.RefreshHomePage.WifiBt: " + ex);
+					Store.LogError("IslandWindow.RefreshHomePage.WifiBt", ex);
 				}
 			});
 			// 通知预览（最多 3 条）
@@ -2909,7 +2909,7 @@ private Style BuildProgressSliderStyle()
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.RefreshHomePage: " + ex);
+			Store.LogError("IslandWindow.RefreshHomePage", ex);
 		}
 	}
 	// —— 展开态聚合首页（完）——
@@ -3295,7 +3295,7 @@ private Style BuildProgressSliderStyle()
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.ExportCurrentNote: " + ex);
+			Store.LogError("IslandWindow.ExportCurrentNote", ex);
 			if (editStatus != null)
 			{
 				editStatus.Text = "导出失败：" + ex.Message;
@@ -3549,7 +3549,7 @@ private Style BuildProgressSliderStyle()
 			}
 			catch (Exception ex)
 			{
-				Store.LogError("IslandWindow.BuildControlPage.Lock: " + ex);
+				Store.LogError("IslandWindow.BuildControlPage.Lock", ex);
 			}
 		});
 		Border settingsTile = SmallTile("设置", b => new TextBlock { Text = "⚙", FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out pst3, out pnm3, (object s, MouseButtonEventArgs e) =>
@@ -3561,7 +3561,7 @@ private Style BuildProgressSliderStyle()
 			}
 			catch (Exception ex)
 			{
-				Store.LogError("IslandWindow.BuildControlPage.Settings: " + ex);
+				Store.LogError("IslandWindow.BuildControlPage.Settings", ex);
 			}
 		});
 		Grid.SetColumn(powerTile, 0);
@@ -4413,7 +4413,7 @@ private string lastFgProc;
 				// 2s tick 高频路径：只记首次 + 计数，防写盘风暴
 				if (fgCleanupFailures++ == 0)
 				{
-					Store.LogError("IslandWindow.CheckForegroundCleanup.ProcessName: " + ex);
+					Store.LogError("IslandWindow.CheckForegroundCleanup.ProcessName", ex);
 				}
 				if (fgCleanupFailures > 100000)
 				{
@@ -4470,7 +4470,7 @@ private string lastFgProc;
 			// 2s tick 高频路径：只记首次 + 计数，防写盘风暴
 			if (fgCleanupFailures++ == 0)
 			{
-				Store.LogError("IslandWindow.CheckForegroundCleanup: " + ex);
+				Store.LogError("IslandWindow.CheckForegroundCleanup", ex);
 			}
 			if (fgCleanupFailures > 100000)
 			{
@@ -4568,7 +4568,7 @@ private string lastFgProc;
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.SetNoActivate: " + ex);
+			Store.LogError("IslandWindow.SetNoActivate", ex);
 		}
 	}
 
@@ -4844,7 +4844,7 @@ foreach (Border b in tabBar.Children.OfType<Border>())
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.LoadMusicFavs: " + ex);
+			Store.LogError("IslandWindow.LoadMusicFavs", ex);
 		}
 	}
 
@@ -5715,7 +5715,7 @@ card.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.LoadClipPins: " + ex);
+			Store.LogError("IslandWindow.LoadClipPins", ex);
 		}
 	}
 
@@ -5748,7 +5748,7 @@ card.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.SaveClipPins: " + ex);
+			Store.LogError("IslandWindow.SaveClipPins", ex);
 		}
 	}
 
@@ -6891,7 +6891,7 @@ if (!Root.Children.OfType<Border>().Any((Border b) => b.Tag as string == "backdr
 					}
 					catch (Exception ex)
 					{
-						Store.LogError("IslandWindow.PrepareStartup.BackdropRetry: " + ex);
+						Store.LogError("IslandWindow.PrepareStartup.BackdropRetry", ex);
 					}
 				};
 				backdropRetryTimer.Start();
@@ -6969,7 +6969,7 @@ private bool CaptureExpandedBackdrop(Rect wa, double top)
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.CaptureExpandedBackdrop: " + ex);
+			Store.LogError("IslandWindow.CaptureExpandedBackdrop", ex);
 			return false;
 		}
 	}
@@ -7266,7 +7266,7 @@ if ((game || !O.ShowOnFullscreen) && mode != Mode.Hidden && (game || mode != Mod
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.ApplyTopmost: " + ex);
+			Store.LogError("IslandWindow.ApplyTopmost", ex);
 		}
 		if (Topmost != on || actual != on)
 		{
@@ -7903,7 +7903,7 @@ public void RefreshWeather()
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("IslandWindow.DisposeBridge: " + ex);
+			Store.LogError("IslandWindow.DisposeBridge", ex);
 		}
 		bridge = null;
 	}

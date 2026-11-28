@@ -90,6 +90,20 @@ public static class Store
 		}
 	}
 
+	// 带异常对象的重载：位置上下文 + ex.ToString() 全量写 error.log。
+	// 两参形式是空 catch 补日志的统一入口（如 Store.LogError("IslandWindow.ApplyLayout", ex)）。
+	public static void LogError(string message, Exception ex)
+	{
+		try
+		{
+			Directory.CreateDirectory(Folder);
+			File.AppendAllText(Path.Combine(Folder, "error.log"), DateTime.Now.ToString("s") + " [" + Assembly.GetExecutingAssembly().GetName().Version?.ToString() + "] " + message + "：" + ex?.ToString() + Environment.NewLine);
+		}
+		catch
+		{
+		}
+	}
+
 	private static byte[] Encode<T>(T value)
 	{
 		using MemoryStream memoryStream = new MemoryStream();

@@ -1070,7 +1070,7 @@ public class Controller
 					}
 					catch (Exception ex)
 					{
-						Store.LogError("Controller.Launch.WaitWindow: " + ex);
+						Store.LogError("Controller.Launch.WaitWindow", ex);
 					}
 				});
 			}
@@ -1102,7 +1102,7 @@ public class Controller
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("Controller.AskRemoveEntry: " + ex);
+			Store.LogError("Controller.AskRemoveEntry", ex);
 		}
 	}
 
@@ -1587,7 +1587,7 @@ public class Controller
 			}
 			catch (Exception ex)
 			{
-				Store.LogError("Controller.Shortcuts.GetFiles: " + ex);
+				Store.LogError("Controller.Shortcuts.GetFiles", ex);
 				continue;
 			}
 			string[] array = files;
@@ -1618,7 +1618,7 @@ public class Controller
 				}
 				catch (Exception ex)
 				{
-					Store.LogError("Controller.Shortcuts.GetAttributes: " + ex);
+					Store.LogError("Controller.Shortcuts.GetAttributes", ex);
 				}
 			}
 		}
@@ -1763,7 +1763,7 @@ public class Controller
 						}
 						catch (Exception ex)
 						{
-							Store.LogError("Controller.SyncDesktop.Enumerate: " + ex);
+							Store.LogError("Controller.SyncDesktop.Enumerate", ex);
 						}
 					}
 				}
@@ -3830,7 +3830,7 @@ public class Controller
 					}
 					catch (Exception ex3)
 					{
-						Store.LogError("Controller.Settings.ReadStartupState: " + ex3);
+						Store.LogError("Controller.Settings.ReadStartupState", ex3);
 						startupCheck.IsChecked = false;
 					}
 					startupSync = false;
@@ -4173,7 +4173,7 @@ public class Controller
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("Controller.Quit.CloseControlCenter: " + ex);
+			Store.LogError("Controller.Quit.CloseControlCenter", ex);
 		}
 		try
 		{
@@ -4901,7 +4901,7 @@ public class Controller
 			}
 			catch (Exception ex)
 			{
-				Store.LogError("Controller.MigrateRemovalIdentities.Enrich: " + ex);
+				Store.LogError("Controller.MigrateRemovalIdentities.Enrich", ex);
 			}
 		}
 		foreach (string path in Prefs.Removed.ToList())
@@ -4920,7 +4920,7 @@ public class Controller
 			}
 			catch (Exception ex)
 			{
-				Store.LogError("Controller.MigrateRemovalIdentities.Read: " + ex);
+				Store.LogError("Controller.MigrateRemovalIdentities.Read", ex);
 			}
 		}
 		RemovalRules.ReconcileActive(Prefs);
@@ -5555,7 +5555,7 @@ public class Controller
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("Controller.CreatorImage: " + ex);
+			Store.LogError("Controller.CreatorImage", ex);
 			return null;
 		}
 	}
@@ -6073,7 +6073,7 @@ public class Controller
 			}
 			catch (Exception ex)
 			{
-				Store.LogError("Controller.LaunchWorkspace.Start: " + ex);
+				Store.LogError("Controller.LaunchWorkspace.Start", ex);
 				failures.Add(Path.GetFileName(path));
 			}
 			await Task.Delay(150);
@@ -6128,7 +6128,7 @@ public class Controller
 					}
 					catch (Exception ex)
 					{
-						Store.LogError("Controller.ManageSchemes.Reload: " + ex);
+						Store.LogError("Controller.ManageSchemes.Reload", ex);
 					}
 				}
 				list.ItemsSource = null;

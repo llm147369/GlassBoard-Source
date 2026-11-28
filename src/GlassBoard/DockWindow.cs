@@ -2261,7 +2261,7 @@ public class DockWindow : GlassWindow
 			}
 			catch (Exception ex)
 			{
-				Store.LogError("DockWindow.SystemGlyph: " + ex);
+				Store.LogError("DockWindow.SystemGlyph", ex);
 			}
 		}
 		if (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.TryGetValue(kind, out string replaced) && SystemIconActions.IsValid(replaced))
@@ -3234,7 +3234,7 @@ public class DockWindow : GlassWindow
 			}
 			catch (Exception ex)
 			{
-				Store.LogError("DockWindow.OpenTask.Start: " + ex);
+				Store.LogError("DockWindow.OpenTask.Start", ex);
 			}
 			ShowTaskHint("正在启动 " + group.Name);
 			return;
@@ -3695,7 +3695,7 @@ public class DockWindow : GlassWindow
 				}
 				catch (Exception ex)
 				{
-					Store.LogError("DockWindow.IconLoad: " + ex);
+					Store.LogError("DockWindow.IconLoad", ex);
 				}
 			}));
 			row.MouseEnter += (object ss, System.Windows.Input.MouseEventArgs ee) =>
@@ -4603,7 +4603,7 @@ public class DockWindow : GlassWindow
 			}
 			catch (Exception ex)
 			{
-				Store.LogError("DockWindow.SetupPreviewThumbs.Host: " + ex);
+				Store.LogError("DockWindow.SetupPreviewThumbs.Host", ex);
 			}
 			if (previewWin != null)
 			{
@@ -4735,7 +4735,7 @@ public class DockWindow : GlassWindow
 					}
 					catch (Exception ex)
 					{
-						Store.LogError("DockWindow.CloseEntryPreview.DwmUnregister: " + ex);
+						Store.LogError("DockWindow.CloseEntryPreview.DwmUnregister", ex);
 					}
 				});
 			}
@@ -4751,7 +4751,7 @@ public class DockWindow : GlassWindow
 				}
 				catch (Exception ex)
 				{
-					Store.LogError("DockWindow.CloseEntryPreview.HostDispose: " + ex);
+					Store.LogError("DockWindow.CloseEntryPreview.HostDispose", ex);
 				}
 			}
 			if (previewWin != null)
@@ -4762,7 +4762,7 @@ public class DockWindow : GlassWindow
 				}
 				catch (Exception ex)
 				{
-					Store.LogError("DockWindow.CloseEntryPreview.Close: " + ex);
+					Store.LogError("DockWindow.CloseEntryPreview.Close", ex);
 				}
 				previewWin = null;
 				previewRows = null;
@@ -5206,7 +5206,7 @@ public class DockWindow : GlassWindow
 		}
 		catch (Exception ex)
 		{
-			Store.LogError("DockWindow.CaptureThumb: " + ex);
+			Store.LogError("DockWindow.CaptureThumb", ex);
 			return null;
 		}
 	}
@@ -5341,7 +5341,7 @@ public class DockWindow : GlassWindow
 					}
 					catch (Exception ex)
 					{
-						Store.LogError("DockWindow.ClosePreview.DwmUnregister: " + ex);
+						Store.LogError("DockWindow.ClosePreview.DwmUnregister", ex);
 					}
 				});
 			}
