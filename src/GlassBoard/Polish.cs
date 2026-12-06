@@ -18,7 +18,14 @@ public static class Polish
 
 	private static readonly Dictionary<bool, Dictionary<object, Style>> themes = new Dictionary<bool, Dictionary<object, Style>>();
 
-	private static readonly FontFamily uiFont = new FontFamily("Segoe UI, Microsoft YaHei UI");
+	private static readonly FontFamily uiFont = new FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI");
+
+	// 全局界面字体：系统装有苹方（PingFang SC）时优先真苹方；否则用内置 MiSans（随包嵌入，视觉最接近苹方）。
+	// 字体按需加载字形：常驻内存增量数 MB 级，启动无感；包体积 +7.9MB（单字重）。
+	public static void ApplyFont(Window w)
+	{
+		w.FontFamily = uiFont;
+	}
 
 	public static int AccentIndex = 0;
 

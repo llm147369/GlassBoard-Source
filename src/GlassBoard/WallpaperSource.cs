@@ -467,6 +467,46 @@ internal static class WallpaperSource
 		}
 	}
 
+	// 桌面壁纸就绪探测（开机自启用）：IDesktopWallpaper 可用且当前壁纸文件可读。
+	// 开机早期 explorer 尚未写入壁纸注册表项时文件直读失败——退避重试直到就绪。
+	// 就绪时清空文件缓存：壁纸可能已切换成新文件，避免旧缓存串图。
+	public static bool ProbeReady()
+	{
+		try
+		{
+			IDesktopWallpaper dw = EnsureDesktop();
+			if (dw == null)
+			{
+				return false;
+			}
+			uint count = dw.GetMonitorDevicePathCount();
+			if (count == 0)
+			{
+				return false;
+			}
+			dw.GetMonitorDevicePathAt(0u, out string id);
+			if (string.IsNullOrEmpty(id))
+			{
+				return false;
+			}
+			dw.GetWallpaper(id, out string path);
+			if (string.IsNullOrEmpty(path) || !File.Exists(path))
+			{
+				return false;
+			}
+			wallpaperUnavailable = false;
+			lock (imageCache)
+			{
+				imageCache.Clear();
+			}
+			return true;
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
 	// 显示器矩形兜底：shell 正常返回物理像素（与虚拟屏幕一致）；异常环境（个别 shell/DPI 组合
 	// 返回逻辑像素）时按系统 DPI 归一，保证与 GetWindowRect 的物理坐标在同一坐标系。
 	private static List<MonitorInfo> FitMonitors(List<MonitorInfo> raw, Native.RECT vm)

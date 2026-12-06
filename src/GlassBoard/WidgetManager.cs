@@ -15,6 +15,8 @@ public sealed class WidgetManager : IDisposable
 
 	public readonly NotesRepository Notes = new NotesRepository();
 
+	public readonly TodoRepository Todos = new TodoRepository();
+
 	public readonly WeatherEngine Weather;
 
 	public MusicEngine Music;
@@ -243,9 +245,14 @@ public sealed class WidgetManager : IDisposable
 				value.HideWithConsent();
 			}
 		}
-		if (visible && Music != null)
+		if (visible)
 		{
-			Music.Wake();
+			// 组件（律动等）显示后把 Dock 提到 Z 序最顶：Dock 拖动/悬浮时绝不落在组件下方。
+			C.Dock.RaiseAboveWidgets();
+			if (Music != null)
+			{
+				Music.Wake();
+			}
 		}
 	}
 
@@ -254,6 +261,19 @@ public sealed class WidgetManager : IDisposable
 		recreate = true;
 		failedPanels.Clear();
 		Sync();
+	}
+
+	// Dock 要求组件沉到自己正下方（只对律动生效：律动永远贴桌面最底层）。
+	internal void SinkWidgetsBelow(IntPtr dockHwnd)
+	{
+		foreach (WidgetWindow value in windows.Values)
+		{
+			if (value.PanelId != WidgetRules.VisualizerPanelId)
+			{
+				continue;
+			}
+			value.SinkBelow(dockHwnd);
+		}
 	}
 
 	public void Sync()
@@ -323,6 +343,7 @@ public sealed class WidgetManager : IDisposable
 			// 新实例：让灵动岛重新绑定，保证音乐页/收起条继续工作
 			C.ReattachMusic();
 		}
+		HashSet<int> freshPanels = new HashSet<int>();
 		foreach (KeyValuePair<int, List<string>> item in dictionary)
 		{
 			if (!windows.TryGetValue(item.Key, out var value3))
@@ -333,6 +354,7 @@ public sealed class WidgetManager : IDisposable
 				}
 				value3 = new WidgetWindow(this, item.Key);
 				windows.Add(item.Key, value3);
+				freshPanels.Add(item.Key);
 			}
 			try
 			{
@@ -344,6 +366,8 @@ public sealed class WidgetManager : IDisposable
 				else if (!value3.IsVisible)
 				{
 					value3.Show();
+					// 首次显示沉到普通窗口层底部：开启组件不盖用户应用窗口。
+					value3.SinkToBottom();
 				}
 				failedPanels.Remove(item.Key);
 				Store.Trace("WIDGET SHOW panel=" + item.Key + " kinds=" + string.Join(",", item.Value) + " visible=" + value3.IsVisible + " loaded=" + value3.IsLoaded + " rect=" + value3.Left + "," + value3.Top + "," + value3.Width + "," + value3.Height);
@@ -376,6 +400,72 @@ public sealed class WidgetManager : IDisposable
 		}
 		Weather.Update();
 		Battery.SetEnabled(o.Battery);
+		ResolvePanelOverlaps(freshPanels);
+	}
+
+	// 分离/整合或历史位置残留时，多个面板窗口可能互相重叠，两层毛玻璃背景叠在一起。
+	// 只允许"本次 Sync 新建"的面板让路：用户摆好的旧面板是固定障碍物，永不被动——
+	// 否则开启新组件会把旧组件的位置挤走并落盘（用户反馈"影响另一个组件位置"）。
+	// 按面板序检查普通面板（0-3）两两重叠；律动（面板 4）锚点定位不参与。
+	private void ResolvePanelOverlaps(HashSet<int> freshPanels)
+	{
+		try
+		{
+			Rect area = SystemParameters.WorkArea;
+			List<WidgetWindow> placed = new List<WidgetWindow>();
+			foreach (int key in windows.Keys.Where((int k) => k >= 0 && k <= 3).OrderBy((int k) => k))
+			{
+				if (!windows.TryGetValue(key, out WidgetWindow w) || !w.IsVisible)
+				{
+					continue;
+				}
+				Rect r = new Rect(w.Left, w.Top, w.Width, w.Height);
+				bool moved = false;
+				if (freshPanels != null && freshPanels.Contains(key))
+				{
+					int guard = 0;
+					while (guard++ < 8)
+					{
+						if (!placed.Any((WidgetWindow p) => !(r.Right <= p.Left + 1.0 || p.Left + p.Width <= r.Left + 1.0 || r.Bottom <= p.Top + 1.0 || p.Top + p.Height <= r.Top + 1.0)))
+						{
+							break;
+						}
+						WidgetWindow hit = placed.First((WidgetWindow p) => !(r.Right <= p.Left + 1.0 || p.Left + p.Width <= r.Left + 1.0 || r.Bottom <= p.Top + 1.0 || p.Top + p.Height <= r.Top + 1.0));
+						double nx = r.Left;
+						double ny = hit.Top + hit.Height + 16.0;
+						if (ny + r.Height > area.Bottom - 8.0)
+						{
+							nx = hit.Left + hit.Width + 16.0;
+							ny = area.Top + 16.0;
+						}
+						r = new Rect(nx, ny, r.Width, r.Height);
+						moved = true;
+					}
+				}
+				if (moved)
+				{
+					if (r.Right > area.Right - 8.0)
+					{
+						r.X = Math.Max(area.Left + 8.0, area.Right - 8.0 - r.Width);
+					}
+					if (r.Bottom > area.Bottom - 8.0)
+					{
+						r.Y = Math.Max(area.Top + 8.0, area.Bottom - 8.0 - r.Height);
+					}
+					w.Relocate(r.Left, r.Top);
+					WidgetPanelPosition pos = C.Prefs.Widgets.Position(key);
+					pos.Left = r.Left;
+					pos.Top = r.Top;
+					C.Save();
+					Store.Trace("WIDGET overlap fixed panel=" + key + " -> " + r.Left + "," + r.Top);
+				}
+				placed.Add(w);
+			}
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
 	}
 
 	private void TryStop(WidgetWindow w)
@@ -468,6 +558,7 @@ public sealed class WidgetManager : IDisposable
 		try
 		{
 			Notes.Dispose();
+			Todos.Dispose();
 		}
 		finally
 		{

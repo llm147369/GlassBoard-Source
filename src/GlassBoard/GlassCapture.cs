@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Threading;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -144,7 +145,7 @@ internal static class GlassCapture
 	// 目标矩形必须完全落在该 WorkerW 内，否则跳过：多显示器下壁纸层可能只覆盖
 	// 主屏，按虚拟屏打印会被拉伸、裁切错位，把别的屏幕内容当壁纸裁进来。
 	// LiveBlur 降本：同一个 tick 波内（约 160ms）多个玻璃窗口共享同一张整层快照，
-	// 只做一次 PrintWindow，其余窗口 1:1 裁切。PrintWindow 输出归缓存持有，
+	// 整层快照每 tick 只抓一次（视频壁纸走 WebView2 预览帧、其余窗口 PrintWindow 走独立 STA 线程），其余窗口 1:1 裁切。抓取输出归缓存持有，
 	// 缓存替换与裁切都在锁内串行，杜绝跨线程共享 GDI+ 对象的并发读写。
 	private static readonly object snapshotLock = new object();
 
@@ -157,6 +158,10 @@ internal static class GlassCapture
 	private static long snapshotTick;
 
 	private const long SNAPSHOT_TTL = 160L;
+
+	// PrintWindow 熔断：某次打印超时（WM_PRINT 卡死）后 30 秒内不再尝试，
+	// 防止 UI 线程被连环卡住。
+	private static long printBlockUntil;
 
 	private static Bitmap CaptureRegion(IntPtr hwnd, Native.RECT rect)
 	{
@@ -180,6 +185,22 @@ internal static class GlassCapture
 		{
 			return null;
 		}
+		// 自建视频壁纸窗口：优先用 WebView2 合成器预览帧（CapturePreviewAsync 后台
+		// 循环维护的缓存）1:1 裁切。PrintWindow 对 Chromium 窗口走 WM_PRINT 同步
+		// 软渲染，会把 UI 线程卡住数秒（开关壁纸时最明显）。
+		Bitmap preview = VideoWallpaper.PreviewFrame(hwnd);
+		if (preview != null)
+		{
+			lock (snapshotLock)
+			{
+				snapshotFull?.Dispose();
+				snapshotFull = preview;
+				snapshotHwnd = hwnd;
+				snapshotWinRect = wr;
+				snapshotTick = Environment.TickCount;
+				return CropFromSnapshot(wr, rect);
+			}
+		}
 		lock (snapshotLock)
 		{
 			long age = Environment.TickCount - snapshotTick;
@@ -188,17 +209,9 @@ internal static class GlassCapture
 				return CropFromSnapshot(wr, rect);
 			}
 		}
-		Bitmap full = new Bitmap(ww, wh, PixelFormat.Format24bppRgb);
-		bool ok;
-		using (Graphics g = Graphics.FromImage(full))
+		Bitmap full = PrintWindowOnSta(hwnd, ww, wh);
+		if (full == null)
 		{
-			IntPtr hdc = g.GetHdc();
-			ok = PrintWindow(hwnd, hdc, PW_RENDERFULLCONTENT);
-			g.ReleaseHdc(hdc);
-		}
-		if (!ok)
-		{
-			full.Dispose();
 			return null;
 		}
 		lock (snapshotLock)
@@ -224,6 +237,67 @@ internal static class GlassCapture
 		}
 		return crop;
 	}
+
+	// PrintWindow 独立 STA 线程 + 800ms 超时 + 30s 熔断：第三方壁纸窗口
+	//（Wallpaper Engine / Lively / 元气 / 火萤等）的 WM_PRINT 可能做同步软渲染，
+	// UI 线程直调会卡死数秒到十几秒。超时后线程无法安全中止（原地放生为后台
+	// 线程等它自己返回），熔断 30 秒内不再尝试。GDI+ 位图无线程亲和性，
+	// 跨线程交回 UI 使用安全。
+	private static Bitmap PrintWindowOnSta(IntPtr hwnd, int ww, int wh)
+	{
+		if (Environment.TickCount < printBlockUntil)
+		{
+			return null;
+		}
+		Bitmap result = null;
+		using (ManualResetEventSlim done = new ManualResetEventSlim(false))
+		{
+			Thread t = new Thread(new ThreadStart(delegate
+			{
+				try
+				{
+					using (Bitmap full = new Bitmap(ww, wh, PixelFormat.Format24bppRgb))
+					{
+						using (Graphics g = Graphics.FromImage(full))
+						{
+							IntPtr hdc = g.GetHdc();
+							bool ok = PrintWindow(hwnd, hdc, PW_RENDERFULLCONTENT);
+							g.ReleaseHdc(hdc);
+							if (ok)
+							{
+								result = new Bitmap(full);
+							}
+						}
+					}
+				}
+				catch
+				{
+				}
+				finally
+				{
+					try
+					{
+						done.Set();
+					}
+					catch
+					{
+					}
+				}
+			}))
+			{
+				IsBackground = true
+			};
+			t.SetApartmentState(ApartmentState.STA);
+			t.Start();
+			if (!done.Wait(800))
+			{
+				printBlockUntil = Environment.TickCount + 30000;
+				return null;
+			}
+		}
+		return result;
+	}
+
 
 	// 均匀采样判定近黑帧（与 GlassWindow.IsBlackFrame 同参数：阈值 4、8×8 网格）
 	private static bool IsBlank(Bitmap bitmap)

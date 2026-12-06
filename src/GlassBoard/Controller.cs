@@ -428,21 +428,47 @@ public class Controller
 		{
 			Store.Log(ex);
 		}
+		try
+		{
+			// 壁纸就绪检测 + 系统壁纸变更监听（开机自启增强）：开机早期壁纸注册表项
+			// 未就绪时退避重试，就绪后重烘全部玻璃窗口；换系统壁纸自动跟随。
+			DesktopReady.Start(this);
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
 		if (Program.StartupMode)
 		{
 			// 开机自启：非关键服务（更新检查/通知监听/组件/灵动岛/桌面同步/图标预热）
-			// 缓冲 2 秒再启动。开机登录风暴里 CPU/磁盘都在争抢，把这些后段初始化
-			// 让出首帧窗口，Dock 出现和悬停交互的体感差距非常明显。
-			DispatcherTimer bootBuffer = new DispatcherTimer
+			// 延后到 Dispatcher 空闲时执行——首帧渲染完成后立刻开始（多数机器 1-2 秒内），
+			// 比固定 2 秒盲等更贴合开机登录风暴；极端机器兜底 10 秒强制启动。
+			bool bootDone = false;
+			DispatcherTimer bootFallback = new DispatcherTimer
 			{
-				Interval = TimeSpan.FromSeconds(2.0)
+				Interval = TimeSpan.FromSeconds(10.0)
 			};
-			bootBuffer.Tick += delegate
+			bootFallback.Tick += delegate
 			{
-				bootBuffer.Stop();
+				bootFallback.Stop();
+				if (bootDone)
+				{
+					return;
+				}
+				bootDone = true;
 				CompleteDeferredServices();
 			};
-			bootBuffer.Start();
+			bootFallback.Start();
+			Dock.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(delegate
+			{
+				if (bootDone)
+				{
+					return;
+				}
+				bootDone = true;
+				bootFallback.Stop();
+				CompleteDeferredServices();
+			}));
 			return;
 		}
 		CompleteDeferredServices();
@@ -771,6 +797,20 @@ public class Controller
 		Board.SyncGroups();
 		Board.Render();
 		RefreshWidgets();
+	}
+
+	// Dock 要求桌面组件（律动等）沉到自己正下方：组件按 after=Dock 插到普通层，
+	// Dock 自身保持非置顶，既不盖普通应用窗口，又永远叠在组件之上。
+	public void SinkWidgetsBelow(IntPtr dockHwnd)
+	{
+		try
+		{
+			widgets?.SinkWidgetsBelow(dockHwnd);
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
 	}
 
 	public void Toggle(bool force = false)
@@ -2297,6 +2337,7 @@ public class Controller
 				Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(28, 30, 38)),
 				Foreground = System.Windows.Media.Brushes.White
 			};
+			Polish.ApplyFont(w);
 			settingsWindow = w;
 			w.Closed += (object s, EventArgs e) =>
 			{

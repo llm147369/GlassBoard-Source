@@ -1221,6 +1221,11 @@ public class DockWindow : GlassWindow
 		{
 			EnsureZoomFrame();
 		}
+		// 重建/重排后 Dock 始终叠在桌面组件（律动等）之上。
+		if (IsVisible)
+		{
+			RaiseAboveWidgets();
+		}
 	}
 
 	// 设置页实时预览（透明度/模糊/材质/圆角滑块）走这里：只更新玻璃层与表面属性，
@@ -1935,7 +1940,7 @@ public class DockWindow : GlassWindow
 			element = new TextBlock
 			{
 				Text = (text ?? "□"),
-				FontFamily = new System.Windows.Media.FontFamily("Segoe UI, Microsoft YaHei UI"),
+				FontFamily = new System.Windows.Media.FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI"),
 				FontSize = Math.Round(iconSize * 0.72),
 				Width = iconSize,
 				Height = iconSize,
@@ -2001,7 +2006,7 @@ public class DockWindow : GlassWindow
 			dockLabel = new TextBlock
 			{
 				Text = labelText,
-				FontFamily = new System.Windows.Media.FontFamily("Segoe UI, Microsoft YaHei UI"),
+				FontFamily = new System.Windows.Media.FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI"),
 				FontSize = 12.0,
 				Foreground = new System.Windows.Media.SolidColorBrush(IconPacks.AccentColor(C.Prefs.Dock.Accent)),
 				TextAlignment = TextAlignment.Center,
@@ -2763,11 +2768,30 @@ public class DockWindow : GlassWindow
 		};
 	}
 
+	// Dock 保持非置顶（不盖普通应用窗口），改为把律动等桌面组件沉到 Dock 正下方：
+	// 组件按 after=Dock 插入普通层，Dock 永远叠在组件之上，普通窗口激活时又都在组件之上。
+	public void RaiseAboveWidgets()
+	{
+		try
+		{
+			IntPtr dockHwnd = new WindowInteropHelper(this).Handle;
+			if (dockHwnd != IntPtr.Zero)
+			{
+				C.SinkWidgetsBelow(dockHwnd);
+			}
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
+	}
+
 	private void BeginDockMove()
 	{
 		if (!C.Prefs.Placement.DockLocked)
 		{
 			StopDockLayoutMotion();
+			RaiseAboveWidgets();
 			dragging = true;
 			double top = Top;
 			revealSerial++;

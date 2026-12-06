@@ -191,6 +191,8 @@ public class GlassWindow : Window
 		WindowStyle = WindowStyle.None;
 		AllowsTransparency = true;
 		Closing += (object s, CancelEventArgs e) => { windowClosing = true; };
+		// 全局界面字体（苹方优先 → 内置 MiSans → 雅黑兜底）
+		Polish.ApplyFont(this);
 		// 透明窗口下 WPF 禁用 ClearType（退化灰度抗锯齿）：全窗口切到 Display 像素对齐
 		// 文本模式 + 布局整数舍入，小字号文字不发虚、无像素锯齿感。
 		TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
@@ -754,6 +756,12 @@ public class GlassWindow : Window
 		backdropRefreshTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(1, delayMs));
 		backdropRefreshTimer.Stop();
 		backdropRefreshTimer.Start();
+	}
+
+	// 系统壁纸变更/桌面就绪后的重烘入口（DesktopReady 调用）：沿用窗口当前主题。
+	internal void RefreshBackdropFromSystem()
+	{
+		ScheduleBackdropRefresh(LightTheme, 240);
 	}
 
 	// 可见状态下只尝试干净壁纸源。动态壁纸或 API 不可用时保留旧底图，绝不移窗或截取屏幕。

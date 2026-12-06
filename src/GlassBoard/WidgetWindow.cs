@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
@@ -101,6 +102,19 @@ public sealed class WidgetWindow : GlassWindow
 	private TextBox noteBody;
 
 	private NoteItem currentNote;
+
+	// 待办区（todo 入口在 Header 右上角“+”；默认收起，展开后显示输入行+今日/历史列表）
+	private StackPanel todoZone;
+
+	private TextBox todoInput;
+
+	private StackPanel todoTodayList;
+
+	private StackPanel todoHistoryList;
+
+	private bool todoOpen;
+
+	private bool refreshingTodos;
 
 	private TextBlock posterDay;
 
@@ -751,6 +765,8 @@ public sealed class WidgetWindow : GlassWindow
 			M.C.Save();
 			Backdrop(LightTheme);
 			ApplyWidgetGlass();
+			// 拖动结束后把 Dock 提回组件之上（律动/时钟等绝不盖住 Dock）。
+			M.C.Dock.RaiseAboveWidgets();
 		};
 		resizeGrip = new Thumb
 		{
@@ -842,7 +858,39 @@ public sealed class WidgetWindow : GlassWindow
 
 	private void ApplyTopmost()
 	{
-		Topmost = desktopRaised || M.C.Prefs.Widgets.Topmost;
+		if (PanelId == WidgetRules.VisualizerPanelId)
+		{
+			// 律动永远贴桌面最底层：只有桌面保护（Win+D 显示桌面）时置顶，
+			// 其余时间普通层沉在 Dock 之下，“组件置顶”设置对律动不生效。
+			Topmost = desktopRaised;
+		}
+		else
+		{
+			Topmost = desktopRaised || M.C.Prefs.Widgets.Topmost;
+		}
+	}
+
+	// 律动 Z 序沉到 Dock 正下方：非置顶 + SetWindowPos after=Dock（NOSIZE|NOMOVE|NOACTIVATE）。
+	// Dock 保持非置顶，普通应用窗口激活时盖律动、Dock 又叠在律动之上。
+	internal void SinkBelow(IntPtr dockHwnd)
+	{
+		try
+		{
+			if (dockHwnd == IntPtr.Zero)
+			{
+				return;
+			}
+			Topmost = desktopRaised;
+			IntPtr hwnd = new WindowInteropHelper(this).Handle;
+			if (hwnd != IntPtr.Zero)
+			{
+				Native.SetWindowPos(hwnd, dockHwnd, 0, 0, 0, 0, 0x0013u);
+			}
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
 	}
 
 	// 组件背景不掺强调色（强调色只用于标题文字等前景元素）
@@ -895,20 +943,71 @@ public sealed class WidgetWindow : GlassWindow
 			num = vx;
 			num2 = vy;
 		}
-		else if (PanelId == 0)
+		else
 		{
-			num = num ?? M.C.Prefs.Placement.WidgetLeft;
-			num2 = num2 ?? M.C.Prefs.Placement.WidgetTop;
+			if (PanelId == 0)
+			{
+				num = num ?? M.C.Prefs.Placement.WidgetLeft;
+				num2 = num2 ?? M.C.Prefs.Placement.WidgetTop;
+			}
+			// 首次定位立即落盘：默认公式依赖窗口宽高，内容变化会让位置来回漂移
+			// （用户反馈"组件每次出现位置都不一样"的根因）。落盘后位置只随
+			// 用户拖动或重叠错位变化，永远稳定。
+			if (num == null || num2 == null)
+			{
+				num = num ?? (rect.Right - Width - 18.0 - (double)(PanelId % 2) * (Width - 8.0));
+				num2 = num2 ?? (rect.Top + 18.0 + (double)(PanelId / 2 * 245));
+				widgetPanelPosition.Left = num;
+				widgetPanelPosition.Top = num2;
+				M.C.Save();
+			}
 		}
 		Left = FeatureRules.Position(num ?? (rect.Right - Width - 18.0 - (double)(PanelId % 2) * (Width - 8.0)), rect.Left, rect.Width, Width);
 		Top = FeatureRules.Position(num2 ?? (rect.Top + 18.0 + (double)(PanelId / 2 * 245)), rect.Top, rect.Height, Height);
 		Backdrop(LightTheme);
 		ApplyWidgetGlass();
+		Store.Trace("WIDGET GLASS panel=" + PanelId + " bare=" + BareShell + " glass=" + GlassPercent + " styles=" + string.Join(",", Kinds.Select((string k) => k + ":" + StyleFor(k).Frameless)));
 		RootWidgetMenu();
 		Tick();
 		UpdateMusic();
 		UpdateWeather();
 		UpdateBattery();
+	}
+
+	// 重叠错位专用：直接落位并刷新玻璃（不重建内容、不动配置里的 Position，由调用方落盘）。
+	internal void Relocate(double left, double top)
+	{
+		Left = left;
+		Top = top;
+		Backdrop(LightTheme);
+		ApplyWidgetGlass();
+	}
+
+	// 组件首次显示后沉到普通窗口层底部：开启组件时不盖住用户的应用窗口。
+	// 点击组件仍可正常激活交互；Win+D 显示桌面时由 DesktopCoverGuard 临时置顶。
+	// 律动除外：它的 Z 序由 SinkBelow(Dock) 链管理。
+	internal void SinkToBottom()
+	{
+		if (PanelId == WidgetRules.VisualizerPanelId)
+		{
+			return;
+		}
+		try
+		{
+			if (Topmost)
+			{
+				return;
+			}
+			IntPtr hwnd = new WindowInteropHelper(this).Handle;
+			if (hwnd != IntPtr.Zero)
+			{
+				Native.SetWindowPos(hwnd, new IntPtr(1), 0, 0, 0, 0, 0x0013u);
+			}
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
 	}
 
 	// 律动组件锚点定位：算出应处的 Left/Top（锚点边固定，尺寸变化时锚点边不动）。
@@ -971,7 +1070,18 @@ public sealed class WidgetWindow : GlassWindow
 			Rect rect = DesktopWindowPolicy.WorkArea(this);
 			double num = Math.Max(100.0, Width - 28.0);
 			stack.Width = 390.0;
-			stack.Measure(new Size(422.0, double.PositiveInfinity));
+			// LayoutTransform 会等比放大 Measure 出的 DesiredSize：先摘掉再测量，
+			// 否则上一次的缩放比例反哺本次高度计算，形成 227↔277 高度极限环。
+			System.Windows.Media.Transform savedLayoutTransform = stack.LayoutTransform;
+			stack.LayoutTransform = null;
+			try
+			{
+				stack.Measure(new Size(422.0, double.PositiveInfinity));
+			}
+			finally
+			{
+				stack.LayoutTransform = savedLayoutTransform;
+			}
 			double num2 = Math.Ceiling(stack.DesiredSize.Height);
 			minimumWidgetHeight = WidgetSizing.MinimumHeight(num2, rect.Height - 30.0);
 			double num3 = num2 * (num / 422.0) + 28.0;
@@ -1016,7 +1126,18 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
-		stack.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+		// 用自然尺寸（摘掉 LayoutTransform）算目标比例：带变换测量会让比例
+		// 依赖上一次的缩放值，与 FitContent 互喂形成极限环。
+		System.Windows.Media.Transform savedLayoutTransform = stack.LayoutTransform;
+		stack.LayoutTransform = null;
+		try
+		{
+			stack.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+		}
+		finally
+		{
+			stack.LayoutTransform = savedLayoutTransform;
+		}
 		double sw = stack.DesiredSize.Width;
 		double sh = stack.DesiredSize.Height;
 		if (sw <= 0.0 || sh <= 0.0)
@@ -1102,6 +1223,12 @@ public sealed class WidgetWindow : GlassWindow
 			notePicker = null;
 			noteTitle = (noteBody = null);
 			currentNote = null;
+			todoZone = null;
+			todoInput = null;
+			todoTodayList = null;
+			todoHistoryList = null;
+			todoOpen = false;
+			refreshingTodos = false;
 			if (PanelId == WidgetRules.VisualizerPanelId)
 			{
 				BuildVisualizerPanel();
@@ -1533,6 +1660,18 @@ public sealed class WidgetWindow : GlassWindow
 			}
 		};
 		grid.Children.Add(textBlock);
+		if (kind == "notes")
+		{
+			// 待办入口：右上角加号（独立于右上角控件组，HideControls 时依然可见）。
+			Button todoPlus = Glyph("plus", () =>
+			{
+				ToggleTodos();
+			}, 26.0);
+			todoPlus.ToolTip = "待办事项";
+			todoPlus.HorizontalAlignment = HorizontalAlignment.Right;
+			todoPlus.Margin = new Thickness(0.0, 0.0, ControlsHidden ? 0.0 : 54.0, 0.0);
+			grid.Children.Add(todoPlus);
+		}
 		StackPanel stackPanel = new StackPanel
 		{
 			Tag = "widgetControls",
@@ -2825,7 +2964,168 @@ public sealed class WidgetWindow : GlassWindow
 			Margin = new Thickness(0.0, 8.0, 0.0, 0.0)
 		};
 		parent.Children.Add(noteStatus);
+		// ── 待办区（默认收起，点 Header 右上角“+”展开）──
+		todoZone = new StackPanel
+		{
+			Margin = new Thickness(0.0, 12.0, 0.0, 0.0),
+			Visibility = Visibility.Collapsed
+		};
+		Grid todoRow = new Grid();
+		todoRow.ColumnDefinitions.Add(new ColumnDefinition
+		{
+			Width = new GridLength(1.0, GridUnitType.Star)
+		});
+		todoRow.ColumnDefinitions.Add(new ColumnDefinition
+		{
+			Width = GridLength.Auto
+		});
+		todoInput = new TextBox
+		{
+			FontSize = 13.0,
+			MinHeight = 36.0,
+			Padding = new Thickness(10.0, 6.0, 10.0, 6.0),
+			VerticalContentAlignment = VerticalAlignment.Center,
+			ToolTip = "输入待办，回车添加"
+		};
+		Grid.SetColumn(todoInput, 0);
+		todoRow.Children.Add(todoInput);
+		todoInput.KeyDown += (object s, KeyEventArgs e) =>
+		{
+			if (e.Key == Key.Enter)
+			{
+				AddTodo();
+			}
+		};
+		Button todoOk = Small("添加", () =>
+		{
+			AddTodo();
+		}, 51.0);
+		Grid.SetColumn(todoOk, 1);
+		todoRow.Children.Add(todoOk);
+		todoZone.Children.Add(todoRow);
+		TextBlock todayHeader = new TextBlock
+		{
+			Text = "今日待办",
+			Foreground = MutedBrush,
+			FontSize = 10.0,
+			FontWeight = FontWeights.SemiBold,
+			Margin = new Thickness(0.0, 10.0, 0.0, 2.0)
+		};
+		todoZone.Children.Add(todayHeader);
+		todoTodayList = new StackPanel();
+		todoZone.Children.Add(todoTodayList);
+		Grid historyHeader = new Grid
+		{
+			Margin = new Thickness(0.0, 12.0, 0.0, 2.0)
+		};
+		TextBlock historyTitle = new TextBlock
+		{
+			Text = "历史待办",
+			Foreground = MutedBrush,
+			FontSize = 10.0,
+			FontWeight = FontWeights.SemiBold,
+			VerticalAlignment = VerticalAlignment.Center
+		};
+		historyHeader.Children.Add(historyTitle);
+		Button todoClear = Small("清空", () =>
+		{
+			if (MessageBox.Show(this, "清空全部历史待办？", "GlassBoard-Source", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+			{
+				M.Todos.ClearHistory();
+				UpdateTodos();
+				FitContent();
+			}
+		}, 51.0);
+		todoClear.HorizontalAlignment = HorizontalAlignment.Right;
+		historyHeader.Children.Add(todoClear);
+		todoZone.Children.Add(historyHeader);
+		todoHistoryList = new StackPanel();
+		todoZone.Children.Add(todoHistoryList);
+		parent.Children.Add(todoZone);
 		ReloadNotes();
+	}
+
+	private void ToggleTodos()
+	{
+		if (todoZone == null)
+		{
+			return;
+		}
+		todoOpen = !todoOpen;
+		todoZone.Visibility = (todoOpen ? Visibility.Visible : Visibility.Collapsed);
+		if (todoOpen)
+		{
+			UpdateTodos();
+			todoInput.Focus();
+		}
+		FitContent();
+	}
+
+	private void AddTodo()
+	{
+		string text = (todoInput?.Text ?? "").Trim();
+		if (text.Length == 0)
+		{
+			todoInput?.Focus();
+			return;
+		}
+		if (text.Length > 200)
+		{
+			text = text.Substring(0, 200);
+		}
+		M.Todos.Add(text);
+		todoInput.Text = "";
+		UpdateTodos();
+		FitContent();
+	}
+
+	private void UpdateTodos()
+	{
+		if (todoTodayList == null || todoHistoryList == null)
+		{
+			return;
+		}
+		refreshingTodos = true;
+		try
+		{
+			todoTodayList.Children.Clear();
+			todoHistoryList.Children.Clear();
+			foreach (TodoItem item in M.Todos.Today())
+			{
+				todoTodayList.Children.Add(TodoRow(item));
+			}
+			foreach (TodoItem item in M.Todos.History())
+			{
+				todoHistoryList.Children.Add(TodoRow(item));
+			}
+		}
+		finally
+		{
+			refreshingTodos = false;
+		}
+	}
+
+	private FrameworkElement TodoRow(TodoItem item)
+	{
+		CheckBox check = new CheckBox
+		{
+			Content = item.Text,
+			IsChecked = (item.Done > 0),
+			Margin = new Thickness(0.0, 2.0, 0.0, 2.0),
+			FontSize = 13.0
+		};
+		check.Click += (object s, RoutedEventArgs e) =>
+		{
+			if (refreshingTodos || check.IsChecked == null)
+			{
+				return;
+			}
+			bool done = (check.IsChecked == true);
+			M.Todos.SetDone(item.Id, done);
+			UpdateTodos();
+			FitContent();
+		};
+		return check;
 	}
 
 	private void NoteEdited()

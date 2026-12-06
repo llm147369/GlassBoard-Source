@@ -6362,6 +6362,9 @@ private void SyncExpandedSize()
 			double contentW = Math.Max(1.0, w - 28.0);
 			double contentH = Math.Max(1.0, h - (SnapTop() ? 14.0 : 28.0));
 			PinContent(expandedRoot, contentW, contentH);
+		// Mid-flight reversal guard: a running collapse may have left scale/opacity on the
+		// expanded root - strip it before pinning, or the panel stays frozen half-shrunk.
+		ClearPinnedVisuals(expandedRoot);
 			// 入场（从胶囊展开）与页面内高度调节分开处理：
 			// 入场=内容保持原始大小，只做 淡入+轻微下滑，绝不缩放（缩放观感差）；
 			// 页面切换/列表变化=只钉住内容，窗口矩形平滑伸缩，底部自然显隐。
@@ -6498,6 +6501,25 @@ double fromW = ActualWidth;
 		double fromH = ActualHeight;
 		double fromL = Left;
 		bool firstShow = double.IsNaN(fromW) || fromW <= 0 || double.IsNaN(fromL);
+		// Mid-flight reversal: if the previous transition (expand/collapse scale) is still
+		// running, read the current visual scale and continue from it instead of jumping
+		// back to 1.0 ("reverse mid-animation must not jump").
+		double fromScale = 1.0;
+		if (!firstShow)
+		{
+			if (Root.RenderTransform is ScaleTransform rst && rst.ScaleX > 0.05 && rst.ScaleX < 1.0001)
+			{
+				fromScale = rst.ScaleX;
+			}
+			else if (expandedRoot.RenderTransform is ScaleTransform est && est.ScaleX > 0.05 && est.ScaleX < 1.0001)
+			{
+				fromScale = est.ScaleX;
+			}
+			else if (collapsedRoot.RenderTransform is ScaleTransform cst && cst.ScaleX > 0.05 && cst.ScaleX < 1.0001)
+			{
+				fromScale = cst.ScaleX;
+			}
+		}
 
 // 位置单独变化（设置里拖“顶部间距�?换显示器）：窗口矩形直接落位�?
 
@@ -6539,6 +6561,8 @@ BeginAnimation(WidthProperty, null);
 			oldSt.BeginAnimation(ScaleTransform.ScaleYProperty, null);
 		}
 		Root.RenderTransform = null;
+		ClearPinnedVisuals(expandedRoot);
+		ClearPinnedVisuals(collapsedRoot);
 		if (!double.IsNaN(fromW) && fromW > 0)
 		{
 			Width = fromW;
@@ -6589,55 +6613,46 @@ Width = width;
 
 // 展开→从统一比例放大到位；收起→从统一比例压缩回来；首显→�?70% 放大入场�?
 
-double fx = (fromW > 0.0 && width > 0.0) ? Math.Max(0.35, Math.Min(1.6, fromW / width)) : 0.7;
+		double fx = (fromW > 0.0 && width > 0.0) ? Math.Max(0.35, Math.Min(1.6, fromW / width)) : 0.7;
 		double fy = (fromH > 0.0 && height > 0.0) ? Math.Max(0.35, Math.Min(1.6, fromH / height)) : 0.7;
 		bool growing = width > fromW + 0.5 || height > fromH + 0.5;
 		bool shrinking = (fromW > width + 0.5 || fromH > height + 0.5) && !firstShow;
-		double s = 0.7;
-		if (growing)
-		{
-			s = Math.Max(0.5, Math.Min(1.0, Math.Min(fx, fy)));
-		}
-		else if (shrinking)
-		{
-			s = Math.Min(1.18, Math.Max(1.0, Math.Max(fx, fy)));
-		}
-		else
-		{
-			s = Math.Max(0.92, Math.Min(1.08, (fx + fy) / 2.0));
-		}
-		fx = s;
-		fy = s;
+		// One duration formula + one easing curve for BOTH directions (symmetric expand/collapse).
+		// Expand: scale from compressed to 1.0; collapse: scale from 1.0 down to the collapsed
+		// ratio. BackEase overshoot is allowed on RenderTransform only - window-rect properties
+		// (Left below) always use the non-overshooting CubicEase.
+		double expandScale = growing
+			? Math.Max(0.5, Math.Min(1.0, Math.Min(fx, fy)))
+			: (shrinking ? 1.0 : Math.Max(0.92, Math.Min(1.08, (fx + fy) / 2.0)));
+		double shrinkScale = shrinking
+			? Math.Max(0.35, Math.Min(1.0, Math.Min(width / fromW, height / fromH)))
+			: 1.0;
+		double startScale = (fromScale > 0.05 && fromScale < 1.0001) ? fromScale : expandScale;
 		EasingFunctionBase ease = O.SpringMotion
 			? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 }
 			: (EasingFunctionBase)new CubicEase { EasingMode = EasingMode.EaseOut };
-// DropShadowEffect 每帧都要把子树光栅化进中间缓冲再模糊，是 WPF 动画卡顿�?
-
-// 经典来源：过渡期间摘除阴影，结束再装回（IslandChrome.Shadow 复原）�?
-
-Surface.Effect = null;
-// 收起/退场走窗口矩形逐帧收缩：缩放路径会把内容放大到窗口边界之外�?
-
-// 两侧被窗口边缘平直裁掉（“动画两边被裁剪”）。此时内容已切换为轻量收起条�?
-
-// 逐帧重排成本可忽略；SizeChanged→RefreshClip 每帧同步圆角裁切，不溢出不闪边�?
-
-if (shrinking)
+		EasingFunctionBase rectEase = new CubicEase { EasingMode = EasingMode.EaseOut };
+		// DropShadowEffect rasterizes the subtree into an intermediate buffer every frame - the
+		// classic WPF animation jank source: remove it for the transition, restore on completion.
+		Surface.Effect = null;
+		if (shrinking)
 		{
-			Width = fromW;
-			Height = fromH;
-			Left = fromL;
-			Top = top;
-			// 收缩时钉住“当前可见的内容根”：从展开态收起就钉住展开面板（当前分页），
-			// 内容保持原始大小、水平居中：窗口向上收缩，底部像幕布一样逐帧收拢。
-			// 无缩放、无单侧裁剪（内容中心始终跟随窗口中心）。
+			// COLLAPSE - fully symmetric with expand: the window rect lands on the target in one
+			// step (the Width/Height/Left jump above), so there is no per-frame WM_SIZE, no
+			// re-layout and no per-frame RefreshClip via SizeChanged. The visual shrink is pure
+			// compositing: the pinned content root scales 1.0 -> collapsed ratio on its own
+			// RenderTransform, and the Left centering rides the SAME animation (same duration +
+			// easing), replacing the old trailing 150ms correction.
 			FrameworkElement pinned = null;
 			if (expandedRoot.Visibility == Visibility.Visible)
 			{
 				pinned = expandedRoot;
 				double contentW = Math.Max(1.0, fromW - 28.0);
 				double contentH = Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0));
-				PinContent(pinned, contentW, contentH);
+				if (double.IsNaN(pinned.Width) || pinned.Width <= 0.0)
+				{
+					PinContent(pinned, contentW, contentH);
+				}
 				pinned.HorizontalAlignment = HorizontalAlignment.Center;
 				pinned.CacheMode = new BitmapCache(1.0);
 				pinned.Opacity = 1.0;
@@ -6646,7 +6661,12 @@ if (shrinking)
 			else if (collapsedRoot.Visibility == Visibility.Visible)
 			{
 				pinned = collapsedRoot;
-				PinContent(pinned, Math.Max(1.0, width - 28.0), Math.Max(1.0, height - (SnapTop() ? 14.0 : 28.0)));
+				if (double.IsNaN(pinned.Width) || pinned.Width <= 0.0)
+				{
+					PinContent(pinned, Math.Max(1.0, fromW - 28.0), Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0)));
+				}
+				pinned.HorizontalAlignment = HorizontalAlignment.Center;
+				pinned.CacheMode = new BitmapCache(1.0);
 			}
 			animTargetW = width;
 			animTargetH = height;
@@ -6655,99 +6675,69 @@ if (shrinking)
 			sizeAnimating = true;
 			transitionToken++;
 			int tokShrink = transitionToken;
+			// Continue from the current visual scale when reversing an expand mid-flight.
+			double sFrom = (fromScale > 0.05 && fromScale < 1.0001) ? Math.Max(0.35, Math.Min(1.0, fromScale)) : 1.0;
+			ScaleTransform pst = new ScaleTransform(sFrom, sFrom);
+			if (pinned != null)
+			{
+				pinned.RenderTransformOrigin = new Point(0.5, 0.0);
+				pinned.RenderTransform = pst;
+			}
 			EventHandler done2 = (object s2, EventArgs e2) =>
 			{
-				// 无条件清理视觉层（透明度/位图缓存）——即使本动画已被更新的动画替换
+				// Unconditional visual-layer cleanup even when this animation was replaced by a
+				// newer transition (the token check below only gates state changes).
 				if (pinned != null)
 				{
-					pinned.BeginAnimation(OpacityProperty, null);
-					pinned.Opacity = 1.0;
-					pinned.RenderTransform = null;
-					pinned.RenderTransformOrigin = new Point(0.5, 0.5);
-					pinned.CacheMode = null;
+					ClearPinnedVisuals(pinned);
 				}
 				if (tokShrink != transitionToken)
 				{
 					return;
 				}
-				BeginAnimation(WidthProperty, null);
-				BeginAnimation(HeightProperty, null);
 				BeginAnimation(LeftProperty, null);
-				Width = width;
-				Height = height;
+				Left = left;
 				sizeAnimating = false;
 				animTargetW = animTargetH = animTargetL = double.NaN;
 				Surface.Effect = IslandChrome.Shadow(O);
 				RefreshClip();
-				// 先切换内容（隐藏展开面板、显示收起条），再恢复钉住布局：标题等
-				// 展开内容若先 Unpin 再隐藏，会在收窄的窗口里跳一下再消失（抖动）。
+				// Switch content first (hide expanded panel, show collapsed bar), then unpin:
+				// unpinning before hiding makes the expanded content jump inside the narrow
+				// window for one frame.
 				onDone?.Invoke();
 				if (pinned != null)
 				{
 					UnpinContent(pinned);
 				}
-				// 收缩期间锚定左缘不动；这里用 150ms 小动画顺滑校正到居中位，
-				// 避免整条“瞬移”到中间产生的跳变感。
-				DoubleAnimation aL2 = new DoubleAnimation(fromL, left, TimeSpan.FromMilliseconds(150))
+				// Collapsed-width adaptation was skipped during the animation - re-run once
+				// after landing so bell/focus-chip width changes are not left stale.
+				if (mode == Mode.Collapsed)
 				{
-					From = fromL,
-					EasingFunction = new QuadraticEase()
-				};
-				aL2.Completed += (object s3, EventArgs e3) =>
-				{
-					BeginAnimation(LeftProperty, null);
-					Left = left;
-					// 收起态宽度自适应：动画期间被跳过的适配在落位后补一次，
-					// 通知铃铛/专注芯片显隐变化后宽度不再停留在旧值。
-					if (mode == Mode.Collapsed)
-					{
-						AdaptiveCollapsedWidth();
-					}
-				};
-				BeginAnimation(LeftProperty, aL2);
+					AdaptiveCollapsedWidth();
+				}
 			};
-			// 窗口矩形动画（Width/Height）统一用无 overshoot 的 CubicEase：
-			// BackEase 回弹在分层窗口的 WM_SIZE 回写路径会算出无效动画值导致崩溃。
-			if (double.IsNaN(fromH) || double.IsInfinity(fromH) || double.IsNaN(fromW) || double.IsInfinity(fromW))
+			DoubleAnimation aSc = new DoubleAnimation(sFrom, shrinkScale, TimeSpan.FromMilliseconds(duration))
 			{
-				// 当前尺寸无效（窗口从未布局）：不做动画，直接落位
-				BeginAnimation(WidthProperty, null);
-				BeginAnimation(HeightProperty, null);
-				Width = width;
-				Height = height;
-				sizeAnimating = false;
-				animTargetW = animTargetH = animTargetL = double.NaN;
-				RefreshClip();
-				onDone?.Invoke();
-				return;
-			}
-			EasingFunctionBase rectEase = new CubicEase { EasingMode = EasingMode.EaseOut };
-			// 收缩卡顿优化：高度主动画（幕布收拢）+ 宽度 150ms 快速收窄。
-			// 分层窗口每帧 Width/Height 双属性动画要各触发一次 WM_SIZE 整窗合成，
-			// 双路并行 = 每帧两遍，帧率减半；宽度先到位后只剩单路高度动画，恢复满帧。
-			double shrinkDur = Math.Max(240.0, Math.Min(400.0, 340.0 / O.ExpandSpeed));
-			DoubleAnimation aH = new DoubleAnimation(fromH, height, TimeSpan.FromMilliseconds(shrinkDur))
+				From = sFrom,
+				EasingFunction = ease
+			};
+			aSc.Completed += done2;
+			pst.BeginAnimation(ScaleTransform.ScaleXProperty, aSc);
+			pst.BeginAnimation(ScaleTransform.ScaleYProperty, aSc);
+			// Left centering merges into the main transition: same duration, same easing family
+			// (non-overshooting), one pass - the old separate 150ms correction is gone.
+			DoubleAnimation aL = new DoubleAnimation(fromL, left, TimeSpan.FromMilliseconds(duration))
 			{
-				From = fromH,
+				From = fromL,
 				EasingFunction = rectEase
 			};
-			DoubleAnimation aW = new DoubleAnimation(fromW, width, TimeSpan.FromMilliseconds(150.0))
-			{
-				From = fromW,
-				EasingFunction = rectEase
-			};
-			aH.Completed += done2;
-			// 收缩动画锚定左缘不动（Left 保持展开时的位置）：窗口原地变窄，避免
-			// “先向右平移再收缩”的观感；结束后 done2 用 150ms 小动画校正到居中位。
-			// 内容已钉住居中，左右像幕布一样随窗口收拢。
-			BeginAnimation(HeightProperty, aH);
-			BeginAnimation(WidthProperty, aW);
+			BeginAnimation(LeftProperty, aL);
 			RefreshClip();
 			return;
 		}
-// 基值为 1.0：动画无论自然结束还是被清除，都收敛到正确终态，不会回跳�?
-
-ScaleTransform st = new ScaleTransform(1.0, 1.0, width / 2.0, 0.0);
+		// Base value 1.0: whether the animation ends naturally or is cleared, it converges to
+		// the correct final state without snapping back.
+		ScaleTransform st = new ScaleTransform(startScale, startScale, width / 2.0, 0.0);
 		Root.RenderTransform = st;
 		transitionToken++;
 		int tok = transitionToken;
@@ -6767,14 +6757,14 @@ ScaleTransform st = new ScaleTransform(1.0, 1.0, width / 2.0, 0.0);
 			Surface.Effect = IslandChrome.Shadow(O);
 			RefreshClip();
 		};
-		DoubleAnimation aSX = new DoubleAnimation(fx, 1.0, TimeSpan.FromMilliseconds(duration))
+		DoubleAnimation aSX = new DoubleAnimation(startScale, 1.0, TimeSpan.FromMilliseconds(duration))
 		{
-			From = fx,
+			From = startScale,
 			EasingFunction = ease
 		};
-		DoubleAnimation aSY = new DoubleAnimation(fy, 1.0, TimeSpan.FromMilliseconds(duration))
+		DoubleAnimation aSY = new DoubleAnimation(startScale, 1.0, TimeSpan.FromMilliseconds(duration))
 		{
-			From = fy,
+			From = startScale,
 			EasingFunction = ease
 		};
 		aSX.Completed += done;
@@ -7143,6 +7133,27 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 		el.VerticalAlignment = VerticalAlignment.Stretch;
 	}
 
+
+	// The collapse transition mounts ScaleTransform/opacity/bitmap-cache on the pinned content
+	// root. Any new transition strips these first so a mid-flight reversal never leaves a stale
+	// scale (content frozen half-shrunk) or stale cache/clip behind.
+	private void ClearPinnedVisuals(FrameworkElement el)
+	{
+		if (el == null)
+		{
+			return;
+		}
+		el.BeginAnimation(OpacityProperty, null);
+		el.Opacity = 1.0;
+		if (el.RenderTransform is ScaleTransform pst)
+		{
+			pst.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+			pst.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+		}
+		el.RenderTransform = null;
+		el.RenderTransformOrigin = new Point(0.5, 0.5);
+		el.CacheMode = null;
+	}
 	private void RefreshClip()
 	{
 		try

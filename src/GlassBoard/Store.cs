@@ -117,7 +117,15 @@ public static class Store
 		{
 			throw new InvalidDataException("配置文件过大");
 		}
-		using MemoryStream stream = new MemoryStream(bytes, writable: false);
+		// UTF-8 BOM 容错：记事本/部分脚本保存的 json 带 EF BB BF 前缀，
+		// DataContractJsonSerializer 直接读会报"遇到意外字符'ï'"并触发整份配置回退。
+		// 剥掉 BOM 再反序列化，保证任何编辑器产出的配置文件都能正常加载。
+		int offset = 0;
+		if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+		{
+			offset = 3;
+		}
+		using MemoryStream stream = new MemoryStream(bytes, offset, bytes.Length - offset, writable: false);
 		Preferences preferences = (Preferences)new DataContractJsonSerializer(typeof(Preferences)).ReadObject((Stream)stream);
 		if (preferences == null || preferences.Apps == null)
 		{
