@@ -58,8 +58,8 @@ public sealed class WidgetWindow : GlassWindow
 	private string signature = "";
 
 	private StackPanel stack;
-	private bool dragCandidate;
-	private Point dragCandidatePoint;
+	private bool dragMoved;
+	private bool capturedForDrag;
 
 	private ScrollViewer viewport;
 
@@ -227,49 +227,76 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
-		// 手动拖（不依赖 DragMove 模态）：MouseDown 记起点 → MouseMove 实时走管线 → MouseUp 落位保存。
-		// 三条路径（裸拖 / grip / 标题拖）共用同一套 Root 级事件，拖动过程中实时不重叠。
+		// 裸拖（不依赖 DragMove 模态）：MouseDown 零延迟进拖动态（只记起点，不 Handled、不捕获，
+		// 点击语义原样保留）→ MouseMove 先校验左键、再 1:1 跟随（热路径只算位置）→
+		// MouseUp 真拖过才做一次 SolvePlacement 落位 + 落盘。
 		Root.PreviewMouseMove += (object a, MouseEventArgs e) =>
 		{
-			// 点击/拖动分离：移动超过 5 DIP 才把候选转正为拖动并捕获。
-			if (!dragActive && dragCandidate && !M.C.Prefs.Widgets.Locked)
+			// 悬浮跟走防护第一道：左键没按住立刻清拖动态（拖出窗口外松手会漏接 MouseUp）。
+			if (Mouse.LeftButton != MouseButtonState.Pressed)
 			{
-				Point now = Mouse.GetPosition(null);
-				if (Math.Abs(now.X - dragCandidatePoint.X) > 5.0 || Math.Abs(now.Y - dragCandidatePoint.Y) > 5.0)
-				{
-					dragCandidate = false;
-					BeginManualDrag();
-				}
+				dragActive = false;
+				return;
 			}
 			if (!dragActive)
 			{
 				return;
 			}
 			Point current = Mouse.GetPosition(null);
-			double l = dragStartLeft + (current.X - dragStartPoint.X);
-			double t = dragStartTop + (current.Y - dragStartPoint.Y);
+			double dx = current.X - dragStartPoint.X;
+			double dy = current.Y - dragStartPoint.Y;
+			if (!dragMoved)
+			{
+				// 还没产生位移：不算拖动（此时松手 = 普通点击，原样放行给原元素）。
+				if (Math.Abs(dx) < 1.0 && Math.Abs(dy) < 1.0)
+				{
+					return;
+				}
+				dragMoved = true;
+				if (!capturedForDrag)
+				{
+					capturedForDrag = true;
+					try
+					{
+						Root.CaptureMouse();
+					}
+					catch
+					{
+					}
+				}
+			}
 			// 拖动过程纯跟随：只做工作区钳制；吸附与冲突解算全部留到 MouseUp 落位时一次执行。
 			Rect wa = DesktopWindowPolicy.WorkArea(this);
-			l = FeatureRules.Position(l, wa.Left, wa.Width, Width);
-			t = FeatureRules.Position(t, wa.Top, wa.Height, Height);
+			double l = FeatureRules.Position(dragStartLeft + dx, wa.Left, wa.Width, Width);
+			double t = FeatureRules.Position(dragStartTop + dy, wa.Top, wa.Height, Height);
 			Left = l;
 			Top = t;
+		};
+		Root.LostMouseCapture += (object a, MouseEventArgs e) =>
+		{
+			// 悬浮跟走防护第二道：捕获被夺/窗口失焦时清拖动态。
+			dragActive = false;
 		};
 		Root.PreviewMouseLeftButtonUp += (object a, MouseButtonEventArgs e) =>
 		{
 			if (!dragActive)
 			{
-				// 未达拖动阈值：普通点击，原样放行给原元素（日历格子、‹ › 箭头）。
-				dragCandidate = false;
 				return;
 			}
 			dragActive = false;
+			bool moved = dragMoved;
+			dragMoved = false;
 			try
 			{
 				Root.ReleaseMouseCapture();
 			}
 			catch
 			{
+			}
+			if (!moved)
+			{
+				// 没拖过 = 普通点击：什么都不做，点击自然到达原元素（日历切月/选日期靠这个保持可靠）。
+				return;
 			}
 			double l = Left;
 			double t = Top;
@@ -306,18 +333,24 @@ public sealed class WidgetWindow : GlassWindow
 				}
 				if (dependencyObject == Root)
 				{
-					// 只记录候选起点：不 Handled、不捕获，移动超阈值才转正为拖动；未超阈值松手 = 普通点击。
-					dragCandidate = true;
-					dragCandidatePoint = Mouse.GetPosition(null);
+					// 零延迟进入拖动态：只记起点，不 Handled、不捕获（点击要原样留给原元素）。
+					dragActive = true;
+					dragMoved = false;
+					capturedForDrag = false;
+					dragStartLeft = Left;
+					dragStartTop = Top;
+					dragStartPoint = Mouse.GetPosition(null);
 				}
 			}
 		};
 	}
 
-	// 手动拖入口：记录起点并捕获鼠标（裸拖、标题拖共用）。
+	// 手动拖入口：记录起点并捕获鼠标（标题拖共用）。
 	private void BeginManualDrag()
 	{
 		dragActive = true;
+		dragMoved = false;
+		capturedForDrag = true;
 		dragStartLeft = Left;
 		dragStartTop = Top;
 		dragStartPoint = Mouse.GetPosition(null);
