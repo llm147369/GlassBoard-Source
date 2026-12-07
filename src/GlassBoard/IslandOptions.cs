@@ -77,6 +77,10 @@ public sealed class IslandOptions
 		MotionStyle = -1;
 		ShelfEnabled = true;
 		ShelfPaths = new List<string>();
+		ShowCalendarPage = true;
+		ShowCalendarChip = true;
+		ShowMonitorPage = true;
+		ShowMonitorChip = false;
 		NotifyArrivalStyle = 0;
 		EyesEnabled = true;
 		HudEnabled = true;
@@ -364,6 +368,24 @@ public sealed class IslandOptions
 	[DataMember]
 	public List<string> ShelfPaths = new List<string>();
 
+	// —— 灵动岛升级：日历页 ——
+	// 展开页「日历」（月视图 + 日程列表，WinRT AppointmentManager 只读）
+	[DataMember]
+	public bool ShowCalendarPage = true;
+
+	// 收起态日历芯片：显示今天的下一个日程（“15:00 产品评审 · 40分钟后”）
+	[DataMember]
+	public bool ShowCalendarChip = true;
+
+	// —— 灵动岛升级：系统监控页 ——
+	// 展开页「监控」（CPU/内存/网络/GPU 四行指标）
+	[DataMember]
+	public bool ShowMonitorPage = true;
+
+	// 收起态监控芯片：CPU% + 内存%（默认关）
+	[DataMember]
+	public bool ShowMonitorChip = false;
+
 	// 通知到达动画：0=铃铛摇+数字徽标 1=仅徽标 2=无
 	[DataMember]
 	public int NotifyArrivalStyle = 0;
@@ -507,6 +529,10 @@ public sealed class IslandOptions
 			MotionStyle = MotionStyle,
 			ShelfEnabled = ShelfEnabled,
 			ShelfPaths = (ShelfPaths ?? new List<string>()).Where((string p) => p != null).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+			ShowCalendarPage = ShowCalendarPage,
+			ShowCalendarChip = ShowCalendarChip,
+			ShowMonitorPage = ShowMonitorPage,
+			ShowMonitorChip = ShowMonitorChip,
 			NotifyArrivalStyle = NotifyArrivalStyle,
 			EyesEnabled = EyesEnabled,
 			HudEnabled = HudEnabled,

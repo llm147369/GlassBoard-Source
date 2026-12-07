@@ -27,6 +27,12 @@ public class WidgetOptions
 	public bool Battery;
 
 	[DataMember]
+	public bool Calendar;
+
+	[DataMember]
+	public bool Monitor;
+
+	[DataMember]
 	public int ClockPanel;
 
 	[DataMember]
@@ -97,6 +103,14 @@ public class WidgetOptions
 	[DataMember]
 	public List<WidgetPanelPosition> Panels = new List<WidgetPanelPosition>();
 
+	// 全分离改造：每个组件 kind 一个独立窗口的自身位置/尺寸/透明度。
+	// KindLayoutMigrated=false 表示旧档（面板制）待迁移；迁移完成后置 true 并落盘。
+	[DataMember]
+	public List<WidgetKindPosition> KindPositions = new List<WidgetKindPosition>();
+
+	[DataMember]
+	public bool KindLayoutMigrated;
+
 	[DataMember]
 	public List<ClockAlarm> Alarms = new List<ClockAlarm>();
 
@@ -141,6 +155,8 @@ public class WidgetOptions
 		VisualizerAnchor = 3;
 		VisualizerOffsetX = 0.0;
 		VisualizerOffsetY = 0.0;
+		Calendar = true;
+		Monitor = false;
 	}
 
 	public void Normalize()
@@ -187,6 +203,14 @@ public class WidgetOptions
 		{
 			panel.Normalize();
 		}
+		KindPositions = (from p in KindPositions ?? new List<WidgetKindPosition>()
+			where p != null && WidgetRules.Kinds.Contains(p.Kind)
+			group p by p.Kind into g
+			select g.First()).ToList();
+		foreach (WidgetKindPosition pos in KindPositions)
+		{
+			pos.Normalize();
+		}
 	}
 
 	private static int Panel(int value)
@@ -204,6 +228,9 @@ public class WidgetOptions
 		widgetOptions.Panels = (from p in Panels ?? new List<WidgetPanelPosition>()
 			where p != null
 			select p.Copy()).ToList();
+		widgetOptions.KindPositions = (from p in KindPositions ?? new List<WidgetKindPosition>()
+			where p != null
+			select p.Copy()).ToList();
 		return widgetOptions;
 	}
 
@@ -219,6 +246,21 @@ public class WidgetOptions
 			Panels.Add(widgetPanelPosition);
 		}
 		return widgetPanelPosition;
+	}
+
+	// 全分离后的 per-kind 位置（惰性创建，调用方拿到即落盘）。
+	public WidgetKindPosition KindPos(string kind)
+	{
+		WidgetKindPosition pos = KindPositions.FirstOrDefault((WidgetKindPosition x) => x.Kind == kind);
+		if (pos == null)
+		{
+			pos = new WidgetKindPosition
+			{
+				Kind = kind
+			};
+			KindPositions.Add(pos);
+		}
+		return pos;
 	}
 
 	public void Separate()

@@ -49,3 +49,54 @@ public class WidgetPanelPosition
 		return (WidgetPanelPosition)MemberwiseClone();
 	}
 }
+
+// 全分离改造后的 per-kind 组件位置：每个组件种类一个独立窗口、独立位置/尺寸/透明度。
+// 结构与 WidgetPanelPosition 同模式（旧面板位置类保留仅用于序列化兼容与首跑迁移）。
+[DataContract]
+public class WidgetKindPosition
+{
+	[DataMember(EmitDefaultValue = false)]
+	public bool? HideControls;
+
+	[DataMember]
+	public string Kind = "";
+
+	[DataMember]
+	public double? Left;
+
+	[DataMember]
+	public double? Top;
+
+	[DataMember]
+	public double? Width;
+
+	[DataMember]
+	public double? Height;
+
+	[DataMember]
+	public double? OpacityPercent;
+
+	public void Normalize()
+	{
+		Kind = (Kind ?? "").Trim();
+		Width = WidgetSizing.Dimension(Width, 240.0, 1600.0);
+		Height = WidgetSizing.Dimension(Height, 140.0, 1600.0);
+		if (OpacityPercent.HasValue)
+		{
+			OpacityPercent = LayoutRules.Clamp(OpacityPercent.Value, 0.0, 100.0, 72.0);
+		}
+		if (Left.HasValue && (double.IsNaN(Left.Value) || double.IsInfinity(Left.Value)))
+		{
+			Left = null;
+		}
+		if (Top.HasValue && (double.IsNaN(Top.Value) || double.IsInfinity(Top.Value)))
+		{
+			Top = null;
+		}
+	}
+
+	public WidgetKindPosition Copy()
+	{
+		return (WidgetKindPosition)MemberwiseClone();
+	}
+}

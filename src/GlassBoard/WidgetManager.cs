@@ -23,7 +23,7 @@ public sealed class WidgetManager : IDisposable
 
 	public readonly DeviceBattery Battery;
 
-	private readonly WidgetRegistry<WidgetWindow> windows = new WidgetRegistry<WidgetWindow>();
+	private readonly Dictionary<string, WidgetWindow> windows = new Dictionary<string, WidgetWindow>();
 
 	// Send 优先级：Background 队列里堆积的刷新任务（运行扫描/音乐轮询等）会把它拖后
 	// 2-3 秒，时钟秒数就“隔两三秒跳一下”。Send 优先级 tick 插队到渲染/输入之前，
@@ -48,15 +48,15 @@ public sealed class WidgetManager : IDisposable
 
 	public string LastError = "";
 
-	// 面板打开失败冷却：同一面板 60s 内不反复重试（防止 error.log/弹窗风暴），
+	// 组件打开失败冷却：同一 kind 60s 内不反复重试（防止 error.log/弹窗风暴），
 	// 用户点"重新打开组件"（Reopen）时清空强制重试。
-	private readonly Dictionary<int, DateTime> failedPanels = new Dictionary<int, DateTime>();
+	private readonly Dictionary<string, DateTime> failedKinds = new Dictionary<string, DateTime>();
 
 	private readonly List<Window> reminderWindows = new List<Window>();
 
 	internal List<WidgetWindow> SnapshotWindows => windows.Values.ToList();
 
-	public bool MusicVisible => windows.Values.Any((WidgetWindow w) => w.IsVisible && w.Kinds.Contains("music"));
+	public bool MusicVisible => windows.Values.Any((WidgetWindow w) => w.IsVisible && w.Kind == "music");
 
 	public WidgetManager(Controller c)
 	{
@@ -209,7 +209,7 @@ public sealed class WidgetManager : IDisposable
 	{
 		foreach (WidgetWindow value in windows.Values.ToList())
 		{
-			if (value.PanelId == WidgetRules.VisualizerPanelId)
+			if (value.Kind == "visualizer")
 			{
 				value.UpdateVisualizerStyle();
 			}
@@ -221,7 +221,7 @@ public sealed class WidgetManager : IDisposable
 	{
 		foreach (WidgetWindow value in windows.Values.ToList())
 		{
-			if (value.PanelId == WidgetRules.VisualizerPanelId)
+			if (value.Kind == "visualizer")
 			{
 				value.RepositionVisualizer();
 			}
@@ -259,7 +259,7 @@ public sealed class WidgetManager : IDisposable
 	public void Reopen()
 	{
 		recreate = true;
-		failedPanels.Clear();
+		failedKinds.Clear();
 		Sync();
 	}
 
@@ -268,7 +268,7 @@ public sealed class WidgetManager : IDisposable
 	{
 		foreach (WidgetWindow value in windows.Values)
 		{
-			if (value.PanelId != WidgetRules.VisualizerPanelId)
+			if (value.Kind != "visualizer")
 			{
 				continue;
 			}
@@ -307,17 +307,18 @@ public sealed class WidgetManager : IDisposable
 	{
 		WidgetOptions o = C.Prefs.Widgets;
 		o.Normalize();
-		Dictionary<int, List<string>> dictionary = WidgetRules.Layout(o);
+		MigrateKindLayout(o);
+		List<string> enabled = WidgetRules.Kinds.Where((string k) => WidgetRules.Enabled(o, k)).ToList();
 		LastError = "";
-		Store.Trace("WIDGET SYNC enabled=" + string.Join(",", WidgetRules.Kinds.Where((string k) => WidgetRules.Enabled(o, k))) + " panels=" + dictionary.Count);
+		Store.Trace("WIDGET SYNC enabled=" + string.Join(",", enabled) + " windows=" + windows.Count);
 		Notes.Flush();
 		bool flag = recreate;
 		recreate = false;
-		foreach (int key in windows.Keys)
+		foreach (string key in windows.Keys.ToList())
 		{
-			if (windows.TryGetValue(key, out var value) && (flag || value.IsStopped || !dictionary.TryGetValue(key, out var value2) || !value.Kinds.SequenceEqual(value2)))
+			if (windows.TryGetValue(key, out var value) && (flag || value.IsStopped || !enabled.Contains(key)))
 			{
-				windows.Remove(key, value);
+				windows.Remove(key);
 				TryStop(value);
 			}
 		}
@@ -343,22 +344,22 @@ public sealed class WidgetManager : IDisposable
 			// 新实例：让灵动岛重新绑定，保证音乐页/收起条继续工作
 			C.ReattachMusic();
 		}
-		HashSet<int> freshPanels = new HashSet<int>();
-		foreach (KeyValuePair<int, List<string>> item in dictionary)
+		HashSet<string> freshKinds = new HashSet<string>();
+		foreach (string kind in enabled)
 		{
-			if (!windows.TryGetValue(item.Key, out var value3))
+			if (!windows.TryGetValue(kind, out var value3))
 			{
-				if (failedPanels.TryGetValue(item.Key, out DateTime coolUntil) && DateTime.UtcNow < coolUntil)
+				if (failedKinds.TryGetValue(kind, out DateTime coolUntil) && DateTime.UtcNow < coolUntil)
 				{
 					continue;
 				}
-				value3 = new WidgetWindow(this, item.Key);
-				windows.Add(item.Key, value3);
-				freshPanels.Add(item.Key);
+				value3 = new WidgetWindow(this, kind);
+				windows.Add(kind, value3);
+				freshKinds.Add(kind);
 			}
 			try
 			{
-				value3.UpdateOptions(item.Value);
+				value3.UpdateOptions(kind);
 				if (C.GlassSuppressed)
 				{
 					value3.HideWithConsent();
@@ -369,22 +370,22 @@ public sealed class WidgetManager : IDisposable
 					// 首次显示沉到普通窗口层底部：开启组件不盖用户应用窗口。
 					value3.SinkToBottom();
 				}
-				failedPanels.Remove(item.Key);
-				Store.Trace("WIDGET SHOW panel=" + item.Key + " kinds=" + string.Join(",", item.Value) + " visible=" + value3.IsVisible + " loaded=" + value3.IsLoaded + " rect=" + value3.Left + "," + value3.Top + "," + value3.Width + "," + value3.Height);
+				failedKinds.Remove(kind);
+				Store.Trace("WIDGET SHOW kind=" + kind + " visible=" + value3.IsVisible + " loaded=" + value3.IsLoaded + " rect=" + value3.Left + "," + value3.Top + "," + value3.Width + "," + value3.Height);
 			}
 			catch (Exception ex2)
 			{
-				windows.Remove(item.Key, value3);
+				windows.Remove(kind);
 				TryStop(value3);
 				Store.Log(ex2);
-				Store.Trace("WIDGET FAILED panel=" + item.Key + " error=" + ex2);
-				failedPanels[item.Key] = DateTime.UtcNow.AddSeconds(60.0);
+				Store.Trace("WIDGET FAILED kind=" + kind + " error=" + ex2);
+				failedKinds[kind] = DateTime.UtcNow.AddSeconds(60.0);
 				string firstFrame = (ex2.StackTrace ?? "").Split('\n').FirstOrDefault((string l) => l.Trim().StartsWith("在 GlassBoard") || l.Trim().StartsWith("at GlassBoard")) ?? "";
 				firstFrame = firstFrame.Trim();
-				LastError = "面板 " + (char)(65 + item.Key) + " 打开失败：" + ex2.GetType().Name + "：" + ex2.Message + (string.IsNullOrEmpty(firstFrame) ? "" : (" @" + firstFrame));
+				LastError = "组件 " + WidgetRules.Names[Array.IndexOf(WidgetRules.Kinds, kind)] + " 打开失败：" + ex2.GetType().Name + "：" + ex2.Message + (string.IsNullOrEmpty(firstFrame) ? "" : (" @" + firstFrame));
 			}
 		}
-		timer.Interval = TimeSpan.FromSeconds((dictionary.Count != 0 || o.Clock || !o.Alarms.All((ClockAlarm a) => !a.Enabled) || o.TimerDueUtc.HasValue) ? 1 : 30);
+		timer.Interval = TimeSpan.FromSeconds((enabled.Count != 0 || o.Clock || !o.Alarms.All((ClockAlarm a) => !a.Enabled) || o.TimerDueUtc.HasValue) ? 1 : 30);
 		if (Music != null)
 		{
 			try
@@ -400,66 +401,103 @@ public sealed class WidgetManager : IDisposable
 		}
 		Weather.Update();
 		Battery.SetEnabled(o.Battery);
-		ResolvePanelOverlaps(freshPanels);
+		ResolveKindOverlaps(freshKinds);
 	}
 
-	// 分离/整合或历史位置残留时，多个面板窗口可能互相重叠，两层毛玻璃背景叠在一起。
-	// 只允许"本次 Sync 新建"的面板让路：用户摆好的旧面板是固定障碍物，永不被动——
-	// 否则开启新组件会把旧组件的位置挤走并落盘（用户反馈"影响另一个组件位置"）。
-	// 按面板序检查普通面板（0-3）两两重叠；律动（面板 4）锚点定位不参与。
-	private void ResolvePanelOverlaps(HashSet<int> freshPanels)
+	// 面板制 → 全分离的一次性迁移：每个已启用 kind 的初始位置 = 原面板位置 + 级联偏移（+28px/窗，
+	// 按 Kinds 数组序号），并做工作区钳制，保证不重叠、不出屏；Width/Height/OpacityPercent/
+	// HideControls 从原面板平摊。律动保持锚点定位（Left/Top 仅记录，窗口仍按锚点+偏移摆放）。
+	// 完成即 KindLayoutMigrated=true 并落盘——此后 *Panel 字段与 Panels 不再被任何逻辑读取。
+	private void MigrateKindLayout(WidgetOptions o)
+	{
+		if (o.KindLayoutMigrated)
+		{
+			return;
+		}
+		try
+		{
+			Rect area = SystemParameters.WorkArea;
+			int seq = 0;
+			foreach (string kind in WidgetRules.Kinds)
+			{
+				if (!WidgetRules.Enabled(o, kind))
+				{
+					continue;
+				}
+				int oldPanel = kind switch
+				{
+					"music" => o.MusicPanel, 
+					"weather" => o.WeatherPanel, 
+					"clock" => o.ClockPanel, 
+					"battery" => o.BatteryPanel, 
+					"visualizer" => 4, 
+					_ => o.NotesPanel, 
+				};
+				WidgetPanelPosition legacy = o.Position(oldPanel);
+				WidgetKindPosition pos = o.KindPos(kind);
+				pos.Width = legacy.Width;
+				pos.Height = legacy.Height;
+				pos.OpacityPercent = legacy.OpacityPercent;
+				pos.HideControls = legacy.HideControls;
+				double w = pos.Width ?? 420.0;
+				double h = pos.Height ?? 240.0;
+				double x = legacy.Left ?? (area.Right - w - 18.0 - (double)(oldPanel % 2) * (w - 8.0));
+				double y = legacy.Top ?? (area.Top + 18.0 + (double)(oldPanel / 2 * 245));
+				x += (double)(seq * 28);
+				y += (double)(seq * 28);
+				x = FeatureRules.Position(x, area.Left, area.Width, w);
+				y = FeatureRules.Position(y, area.Top, area.Height, h);
+				pos.Left = x;
+				pos.Top = y;
+				seq++;
+			}
+			o.KindLayoutMigrated = true;
+			C.Save();
+			Store.Trace("WIDGET MIGRATE kind layout: " + string.Join(",", o.KindPositions.Select((WidgetKindPosition p) => p.Kind + "=" + p.Left + "," + p.Top)));
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
+	}
+
+	// 本次 Sync 新建的窗口若与其他窗口完全重叠，向右下按 28px 错开（最多 12 步）。
+	// 只允许"本次新建"的窗口让路：用户摆好的旧窗口是固定障碍物，永不被动。
+	private void ResolveKindOverlaps(HashSet<string> freshKinds)
 	{
 		try
 		{
 			Rect area = SystemParameters.WorkArea;
-			List<WidgetWindow> placed = new List<WidgetWindow>();
-			foreach (int key in windows.Keys.Where((int k) => k >= 0 && k <= 3).OrderBy((int k) => k))
+			foreach (string kind in WidgetRules.Kinds)
 			{
-				if (!windows.TryGetValue(key, out WidgetWindow w) || !w.IsVisible)
+				if (!freshKinds.Contains(kind) || !windows.TryGetValue(kind, out WidgetWindow w) || !w.IsVisible)
 				{
 					continue;
 				}
 				Rect r = new Rect(w.Left, w.Top, w.Width, w.Height);
 				bool moved = false;
-				if (freshPanels != null && freshPanels.Contains(key))
+				int guard = 0;
+				while (guard++ < 12)
 				{
-					int guard = 0;
-					while (guard++ < 8)
+					WidgetWindow hit = windows.Values.FirstOrDefault((WidgetWindow p) => p != w && p.IsVisible && !(r.Right <= p.Left + 1.0 || p.Left + p.Width <= r.Left + 1.0 || r.Bottom <= p.Top + 1.0 || p.Top + p.Height <= r.Top + 1.0));
+					if (hit == null)
 					{
-						if (!placed.Any((WidgetWindow p) => !(r.Right <= p.Left + 1.0 || p.Left + p.Width <= r.Left + 1.0 || r.Bottom <= p.Top + 1.0 || p.Top + p.Height <= r.Top + 1.0)))
-						{
-							break;
-						}
-						WidgetWindow hit = placed.First((WidgetWindow p) => !(r.Right <= p.Left + 1.0 || p.Left + p.Width <= r.Left + 1.0 || r.Bottom <= p.Top + 1.0 || p.Top + p.Height <= r.Top + 1.0));
-						double nx = r.Left;
-						double ny = hit.Top + hit.Height + 16.0;
-						if (ny + r.Height > area.Bottom - 8.0)
-						{
-							nx = hit.Left + hit.Width + 16.0;
-							ny = area.Top + 16.0;
-						}
-						r = new Rect(nx, ny, r.Width, r.Height);
-						moved = true;
+						break;
 					}
+					r = new Rect(r.Left + 28.0, r.Top + 28.0, r.Width, r.Height);
+					moved = true;
 				}
 				if (moved)
 				{
-					if (r.Right > area.Right - 8.0)
-					{
-						r.X = Math.Max(area.Left + 8.0, area.Right - 8.0 - r.Width);
-					}
-					if (r.Bottom > area.Bottom - 8.0)
-					{
-						r.Y = Math.Max(area.Top + 8.0, area.Bottom - 8.0 - r.Height);
-					}
+					r.X = Math.Max(area.Left + 8.0, Math.Min(r.X, area.Right - 8.0 - r.Width));
+					r.Y = Math.Max(area.Top + 8.0, Math.Min(r.Y, area.Bottom - 8.0 - r.Height));
 					w.Relocate(r.Left, r.Top);
-					WidgetPanelPosition pos = C.Prefs.Widgets.Position(key);
+					WidgetKindPosition pos = C.Prefs.Widgets.KindPos(kind);
 					pos.Left = r.Left;
 					pos.Top = r.Top;
 					C.Save();
-					Store.Trace("WIDGET overlap fixed panel=" + key + " -> " + r.Left + "," + r.Top);
+					Store.Trace("WIDGET overlap fixed kind=" + kind + " -> " + r.Left + "," + r.Top);
 				}
-				placed.Add(w);
 			}
 		}
 		catch (Exception ex)
@@ -510,14 +548,6 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
-	public void Assign(string kind, int panel)
-	{
-		Notes.Flush();
-		WidgetRules.Assign(C.Prefs.Widgets, kind, panel);
-		C.Save();
-		Sync();
-	}
-
 	public void Enable(string kind, bool value)
 	{
 		WidgetRules.Enable(C.Prefs.Widgets, kind, value);
@@ -529,16 +559,15 @@ public sealed class WidgetManager : IDisposable
 
 	public void Closed(WidgetWindow window, bool disable)
 	{
-		if (!windows.Remove(window.PanelId, window) || !(!closed & disable))
+		WidgetWindow existing;
+		if (!windows.TryGetValue(window.Kind, out existing) || existing != window || !(!closed & disable))
 		{
 			return;
 		}
-		foreach (string kind in window.Kinds)
-		{
-			WidgetRules.Enable(C.Prefs.Widgets, kind, value: false);
-		}
+		windows.Remove(window.Kind);
+		WidgetRules.Enable(C.Prefs.Widgets, window.Kind, value: false);
 		C.Save();
-		Store.Trace("WIDGET CLOSED panel=" + window.PanelId);
+		Store.Trace("WIDGET CLOSED kind=" + window.Kind);
 		QueueSync();
 	}
 
@@ -552,7 +581,7 @@ public sealed class WidgetManager : IDisposable
 		}
 		foreach (WidgetWindow value in windows.Values)
 		{
-			windows.Remove(value.PanelId, value);
+			windows.Remove(value.Kind);
 			TryStop(value);
 		}
 		try

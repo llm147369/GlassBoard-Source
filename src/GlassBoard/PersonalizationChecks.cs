@@ -33,7 +33,7 @@ public static class PersonalizationChecks
 				throw new Exception("Dock 内容变动后中心偏移");
 			}
 			widgetManager = new WidgetManager(controller);
-			widgetWindow = new WidgetWindow(widgetManager, 0);
+			widgetWindow = new WidgetWindow(widgetManager, "clock");
 			widgetWindow.CheckAppearance();
 		}
 		finally

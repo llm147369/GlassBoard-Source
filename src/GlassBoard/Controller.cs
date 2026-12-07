@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -3556,40 +3556,10 @@ public class Controller
 			{
 				CustomizeWidgets(null, w);
 			}));
-			Dictionary<string, System.Windows.Controls.ComboBox> routes = new Dictionary<string, System.Windows.Controls.ComboBox>();
 			Dictionary<string, ToggleButton> widgetChecks = new Dictionary<string, ToggleButton>();
-			bool routeSync = false;
-			Action syncRoutes = () =>
-			{
-				routeSync = true;
-				foreach (KeyValuePair<string, System.Windows.Controls.ComboBox> item in routes)
-				{
-					item.Value.SelectedIndex = WidgetRules.Panel(Prefs.Widgets, item.Key);
-				}
-				routeSync = false;
-			};
-			WrapPanel wrapPanel3 = new WrapPanel
-			{
-				Margin = new Thickness(0.0, 6.0, 0.0, 14.0)
-			};
-			stackPanel5.Children.Add(wrapPanel3);
-			wrapPanel3.Children.Add(FeatureUi.Button("全部融合", () =>
-			{
-				Prefs.Widgets.Fuse();
-				syncRoutes();
-				RefreshWidgets();
-				Save();
-			}));
-			wrapPanel3.Children.Add(FeatureUi.Button("全部分离", () =>
-			{
-				Prefs.Widgets.Separate();
-				syncRoutes();
-				RefreshWidgets();
-				Save();
-			}));
 			stackPanel5.Children.Add(new TextBlock
 			{
-				Text = "组件选择同一个面板会融合，选择不同面板会分离。也可点击组件右上角 ••• 调整。",
+				Text = "组件已全部独立：每个组件一个窗口，开关即显隐，位置拖动或边缘吸附即可整理。",
 				TextWrapping = TextWrapping.Wrap,
 				Foreground = System.Windows.Media.Brushes.LightGray,
 				Margin = new Thickness(0.0, 0.0, 0.0, 12.0)
@@ -3603,11 +3573,6 @@ public class Controller
 				{
 					Margin = new Thickness(0.0, 4.0, 0.0, 9.0)
 				};
-				grid3.ColumnDefinitions.Add(new ColumnDefinition());
-				grid3.ColumnDefinitions.Add(new ColumnDefinition
-				{
-					Width = new GridLength(132.0)
-				});
 				StackPanel stackPanel9 = new StackPanel
 				{
 					Orientation = System.Windows.Controls.Orientation.Horizontal,
@@ -3630,24 +3595,6 @@ public class Controller
 				{
 					bool value3 = enable.IsChecked == true;
 					SetWidgetEnabled(kind, value3);
-				};
-				System.Windows.Controls.ComboBox route = new System.Windows.Controls.ComboBox
-				{
-					ItemsSource = new string[4] { "面板 A", "面板 B", "面板 C", "面板 D" },
-					SelectedIndex = WidgetRules.Panel(Prefs.Widgets, kind),
-					Height = 34.0
-				};
-				Grid.SetColumn(route, 1);
-				grid3.Children.Add(route);
-				routes[kind] = route;
-				route.SelectionChanged += (object s, SelectionChangedEventArgs e) =>
-				{
-					if (!routeSync && route.SelectedIndex >= 0)
-					{
-						WidgetRules.Assign(Prefs.Widgets, kind, route.SelectedIndex);
-						RefreshWidgets();
-						Save();
-					}
 				};
 				stackPanel5.Children.Add(grid3);
 				if (kind == "battery")
@@ -3708,21 +3655,13 @@ public class Controller
 			stateTimer.Tick += (object s, EventArgs e) =>
 			{
 				componentStatus.Text = (string.IsNullOrEmpty(WidgetStatus) ? "组件开关会自动保存，可随时关闭或重新开启。" : WidgetStatus);
-				routeSync = true;
-				try
+				foreach (KeyValuePair<string, ToggleButton> item2 in widgetChecks)
 				{
-					foreach (KeyValuePair<string, ToggleButton> item2 in widgetChecks)
+					bool flag2 = WidgetRules.Enabled(Prefs.Widgets, item2.Key);
+					if (item2.Value.IsChecked != flag2)
 					{
-						bool flag2 = WidgetRules.Enabled(Prefs.Widgets, item2.Key);
-						if (item2.Value.IsChecked != flag2)
-						{
-							item2.Value.IsChecked = flag2;
-						}
+						item2.Value.IsChecked = flag2;
 					}
-				}
-				finally
-				{
-					routeSync = false;
 				}
 			};
 			stackPanel5.Children.Add(FeatureUi.Button("开启全部组件", () =>
@@ -3774,9 +3713,9 @@ public class Controller
 			func3(stackPanel5, "隐藏小组件右上角关闭和更多按钮", Prefs.Widgets.HideControls, (bool hideControls) =>
 			{
 				Prefs.Widgets.HideControls = hideControls;
-				foreach (WidgetPanelPosition panel in Prefs.Widgets.Panels)
+				foreach (WidgetKindPosition pos in Prefs.Widgets.KindPositions)
 				{
-					panel.HideControls = null;
+					pos.HideControls = null;
 				}
 				RefreshWidgets();
 				Save();
@@ -3791,9 +3730,9 @@ public class Controller
 					return;
 				}
 				Prefs.Widgets.OpacityPercent = pct;
-				foreach (WidgetPanelPosition panel2 in Prefs.Widgets.Panels)
+				foreach (WidgetKindPosition pos2 in Prefs.Widgets.KindPositions)
 				{
-					panel2.OpacityPercent = null;
+					pos2.OpacityPercent = null;
 				}
 				RefreshWidgets();
 				Save();
@@ -3813,6 +3752,7 @@ public class Controller
 			stackPanel5.Children.Add(FeatureUi.Button("重置全部组件位置", () =>
 			{
 				Prefs.Widgets.Panels.Clear();
+				Prefs.Widgets.KindPositions.Clear();
 				Prefs.Placement.WidgetLeft = (Prefs.Placement.WidgetTop = null);
 				RefreshWidgets();
 				Save();
@@ -4574,8 +4514,8 @@ public class Controller
 					oySlider.KeyUp += (object a, System.Windows.Input.KeyEventArgs e) => oyCommit();
 					editor.Children.Add(oySlider);
 				// viz size sliders: component size = panel size (same as other widgets' width slider)
-				double defW = Prefs.Widgets.Position(WidgetRules.Panel(Prefs.Widgets, k)).Width ?? 450.0;
-				double defH = Prefs.Widgets.Position(WidgetRules.Panel(Prefs.Widgets, k)).Height ?? 190.0;
+				double defW = Prefs.Widgets.KindPos(k).Width ?? 450.0;
+				double defH = Prefs.Widgets.KindPos(k).Height ?? 190.0;
 				TextBlock wTitle = new TextBlock
 				{
 					Text = "\u7ec4\u4ef6\u5bbd\u5ea6 \u00b7 " + Math.Round(defW),
@@ -4595,7 +4535,7 @@ public class Controller
 				};
 				Action wCommit = () =>
 				{
-					Prefs.Widgets.Position(WidgetRules.Panel(Prefs.Widgets, k)).Width = (int)Math.Round(wSlider.Value);
+					Prefs.Widgets.KindPos(k).Width = (int)Math.Round(wSlider.Value);
 					apply();
 				};
 				wSlider.PreviewMouseLeftButtonUp += (object o2, MouseButtonEventArgs e2) => wCommit();
@@ -4620,7 +4560,7 @@ public class Controller
 				};
 				Action hCommit = () =>
 				{
-					Prefs.Widgets.Position(WidgetRules.Panel(Prefs.Widgets, k)).Height = (int)Math.Round(hSlider.Value);
+					Prefs.Widgets.KindPos(k).Height = (int)Math.Round(hSlider.Value);
 					apply();
 				};
 				hSlider.PreviewMouseLeftButtonUp += (object o2, MouseButtonEventArgs e2) => hCommit();
@@ -4742,9 +4682,9 @@ public class Controller
 					s.Frameless = v;
 				});
 				label("无框时可拖动文字区域移动组件；音乐按钮、备忘录输入正常使用。右键可重新进入 DIY，锁定后可从总设置解锁。");
-				action3("所在面板宽度", 240.0, 1000.0, Prefs.Widgets.Position(WidgetRules.Panel(Prefs.Widgets, k)).Width ?? 450.0, (double v) =>
+				action3("所在面板宽度", 240.0, 1000.0, Prefs.Widgets.KindPos(k).Width ?? 450.0, (double v) =>
 				{
-					Prefs.Widgets.Position(WidgetRules.Panel(Prefs.Widgets, k)).Width = v;
+					Prefs.Widgets.KindPos(k).Width = v;
 				});
 				if (k == "clock")
 				{
