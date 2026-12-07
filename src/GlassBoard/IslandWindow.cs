@@ -7949,8 +7949,16 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 			bool surfaceDead = mode == Mode.Collapsed && pwOpaque == 0;
 			if (surfaceDead)
 			{
-				Store.Trace("ISLAND 3L postcheck SURFACE vacant pwOpaque=0 self=0x" + hwnd.ToString("X") + " -> rebuild");
-				// 底层重建：RootVisual 摘挂强制断连 + 窗口尺寸微动，强制 HwndTarget 重建 DWM 重定向表面。
+				Store.Trace("ISLAND 3L postcheck SURFACE vacant pwOpaque=0 winOp=" + Opacity.ToString("F3") + " self=0x" + hwnd.ToString("X") + " -> rebuild");
+				// 先修最可能的根因：Window.Opacity 被动画摘除残留 0（firstShow 淡入被中途摘掉，
+				// WPF 会回到基值 0）。摘动画 + 回 1，整窗 alpha 即刻恢复。
+				BeginAnimation(OpacityProperty, null);
+				Opacity = 1.0;
+				Surface.BeginAnimation(OpacityProperty, null);
+				Surface.Opacity = 1.0;
+				collapsedRoot.BeginAnimation(OpacityProperty, null);
+				collapsedRoot.Opacity = 1.0;
+				// 再底层重建：RootVisual 摘挂强制断连 + 窗口尺寸微动，强制 HwndTarget 重建 DWM 重定向表面。
 				HwndSource src = (HwndSource)PresentationSource.FromVisual(this);
 				if (src != null)
 				{
