@@ -7997,6 +7997,7 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 				Store.Trace("ISLAND 3L postcheck SURFACE recheck pwOpaque=" + pwOpaque);
 			}
 			Store.Trace("ISLAND 3L postcheck wpfVis=" + wpfVis + "/" + wpfVisState + " winVis=" + winVis + " cloaked=" + cloaked
+				+ " winOp=" + Opacity.ToString("F3") + " surfOp=" + Surface.Opacity.ToString("F3") + " collOp=" + collapsedRoot.Opacity.ToString("F3")
 				+ " rect=" + rect.Left + "," + rect.Top + "," + (rect.Right - rect.Left) + "x" + (rect.Bottom - rect.Top)
 				+ " prev=" + prevInfo + " topmostBit=" + topmostBit + " topmostProp=" + Topmost + " healed=" + needHeal
 				+ " clip=" + clipInfo + " px=" + pixelInfo + " pwOpaque=" + pwOpaque);
