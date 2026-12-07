@@ -71,7 +71,14 @@ public sealed class IslandOptions
 		ShowBatteryChip = true;
 		ChargeAnim = true;
 		SuggestionEnabled = true;
-		SpringMotion = true;
+		SpringMotion = false;
+		// MotionStyle 出厂值用 -1 哨兵：Normalize 里据此区分“旧配置（无此字段）”与“用户显式选择”。
+		// 旧配置按 SpringMotion 迁移（true→弹跳档），新用户落在平滑档。
+		MotionStyle = -1;
+		ShelfEnabled = true;
+		ShelfPaths = new List<string>();
+		CoverAura = true;
+		PrivacyDots = true;
 		NotifyArrivalStyle = 0;
 		EyesEnabled = true;
 		HudEnabled = true;
@@ -342,9 +349,32 @@ public sealed class IslandOptions
 	public bool SuggestionEnabled = true;
 
 	// —— 灵动岛升级：动效 ——
-	// 展开/收起弹簧 overshoot 弹性曲线
+	// 展开/收起弹簧 overshoot 弹性曲线（旧字段：仅用于 MotionStyle 缺失时的迁移，不再写入设置页）
 	[DataMember]
 	public bool SpringMotion = true;
+
+	// 动画风格三档：0 平滑（CubicEase 默认时长）/ 1 弹跳（BackEase 小幅回弹）/ 2 利落（CubicEase ×0.7 时长）
+	[DataMember]
+	public int MotionStyle = 0;
+
+	// —— 灵动岛升级：文件暂存架 ——
+	// 开：收起/展开/Toast 形态均可拖入文件；首页显示暂存架区域；收起态显示数量芯片
+	[DataMember]
+	public bool ShelfEnabled = true;
+
+	// 暂存架路径引用（绝不复制文件本体；启动时过滤已不存在的路径）
+	[DataMember]
+	public List<string> ShelfPaths = new List<string>();
+
+	// —— 灵动岛升级：封面取色光晕 ——
+	// 开：按封面主色在收起态/首页岛面渲染低透明辉光，切歌 600ms 平滑过渡
+	[DataMember]
+	public bool CoverAura = true;
+
+	// —— 灵动岛升级：隐私圆点 ——
+	// 开：麦克风占用橙点、摄像头占用绿点（注册表 ConsentStore 轮询，挂 2s 低频轮询）
+	[DataMember]
+	public bool PrivacyDots = true;
 
 	// 通知到达动画：0=铃铛摇+数字徽标 1=仅徽标 2=无
 	[DataMember]
@@ -486,6 +516,11 @@ public sealed class IslandOptions
 			ChargeAnim = ChargeAnim,
 			SuggestionEnabled = SuggestionEnabled,
 			SpringMotion = SpringMotion,
+			MotionStyle = MotionStyle,
+			ShelfEnabled = ShelfEnabled,
+			ShelfPaths = (ShelfPaths ?? new List<string>()).Where((string p) => p != null).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+			CoverAura = CoverAura,
+			PrivacyDots = PrivacyDots,
 			NotifyArrivalStyle = NotifyArrivalStyle,
 			EyesEnabled = EyesEnabled,
 			HudEnabled = HudEnabled,
@@ -687,6 +722,20 @@ public sealed class IslandOptions
 		else
 		{
 			MutedApps = MutedApps.Where((string a) => a != null).Select((string a) => a.ToLowerInvariant()).Distinct().ToList();
+		}
+		// 动画风格迁移：-1 哨兵 = 旧配置没有 MotionStyle 字段 → 按旧 SpringMotion 映射；
+		// 用户显式保存过 0..2 则直接采用。之后一律以 MotionStyle 为准。
+		if (MotionStyle < 0 || MotionStyle > 2)
+		{
+			MotionStyle = SpringMotion ? 1 : 0;
+		}
+		if (ShelfPaths == null)
+		{
+			ShelfPaths = new List<string>();
+		}
+		else
+		{
+			ShelfPaths = ShelfPaths.Where((string p) => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase).Take(12).ToList();
 		}
 	}
 

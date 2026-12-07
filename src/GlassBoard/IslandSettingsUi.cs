@@ -168,6 +168,9 @@ public static class IslandSettingsUi
 			combo(contentPanel, "跳动条样式", new string[] { "霓虹辉光", "彩虹", "极光描边（峰值帽）", "玻璃弹簧", "频谱曲线" }, Math.Max(0, Math.Min(4, d.EqualizerStyle)), delegate (int v) { d.EqualizerStyle = v; Apply(); });
 			combo(contentPanel, "标题与歌词对齐", new[] { "居中", "靠左" }, d.MusicAlignCenter ? 0 : 1, delegate (int v) { d.MusicAlignCenter = v == 0; Apply(); });
 			slider(contentPanel, "低电量提醒阈值", 10, 50, d.LowBatteryThreshold, 1, "%", delegate (double v) { d.LowBatteryThreshold = (int)Math.Round(v); Apply(); });
+			check(contentPanel, "文件暂存架（把文件拖到岛上暂存，上限 12 个）", d.ShelfEnabled, delegate (bool v) { d.ShelfEnabled = v; Apply(); });
+			check(contentPanel, "封面取色光晕（切歌时岛面泛主色微光）", d.CoverAura, delegate (bool v) { d.CoverAura = v; Apply(); });
+			check(contentPanel, "麦克风 / 摄像头占用圆点（橙=麦克风，绿=摄像头）", d.PrivacyDots, delegate (bool v) { d.PrivacyDots = v; Apply(); });
 			p.Children.Add(content);
 
 			// —— ⑤ 事件与动效 ——
@@ -175,7 +178,7 @@ public static class IslandSettingsUi
 			StackPanel motionPanel = (StackPanel)motion.Child;
 			check(motionPanel, "展开动画", d.AnimationEnabled, delegate (bool v) { d.AnimationEnabled = v; Apply(); });
 			slider(motionPanel, "动画速度", 0.5, 3, d.ExpandSpeed, 0.1, "×", delegate (double v) { d.ExpandSpeed = v; Apply(); });
-			check(motionPanel, "弹簧动效（展开/收起带回弹）", d.SpringMotion, delegate (bool v) { d.SpringMotion = v; Apply(); });
+			combo(motionPanel, "动画风格", new[] { "平滑（默认）", "弹跳（小幅回弹）", "利落（更快）" }, Math.Max(0, Math.Min(2, d.MotionStyle)), delegate (int v) { d.MotionStyle = v; Apply(); });
 			check(motionPanel, "岛眼睛（收起态显示一双跟随鼠标的眼睛）", d.EyesEnabled, delegate (bool v) { d.EyesEnabled = v; Apply(); });
 			combo(motionPanel, "通知到达动画", new[] { "铃铛摇动 + 数字徽标", "仅数字徽标", "不显示" }, d.NotifyArrivalStyle, delegate (int v) { d.NotifyArrivalStyle = v; Apply(); });
 			slider(motionPanel, "事件卡停留时间", 2, 15, d.NotifyDurationSec, 1, "秒", delegate (double v) { d.NotifyDurationSec = v; Apply(); });

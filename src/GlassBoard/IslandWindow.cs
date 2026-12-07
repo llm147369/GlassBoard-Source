@@ -182,6 +182,27 @@ private Grid expandedRoot;
 	private TextBlock noteViewTitle, noteViewBody;
 	private TextBlock noteViewStatus;
 	private int subBack = 3;
+
+	// —— 文件暂存架 ——
+	private Border shelfCard;
+	private StackPanel shelfStack;
+	private Border shelfChipShell;
+	private TextBlock shelfChipText;
+	private bool shelfDragActive;
+
+	// —— 封面取色光晕 ——
+	private Border auraLayer;
+	private SolidColorBrush auraBrush;
+	private Color auraColorCurrent;
+	private Color auraColorTarget;
+	private int auraToken;
+	private bool auraAnimating;
+	private static readonly Dictionary<string, Color> AuraCache = new Dictionary<string, Color>(StringComparer.Ordinal);
+
+	// —— 麦克风/摄像头隐私圆点 ——
+	private Grid privacyDotsHost;
+	private Ellipse privacyMicDot, privacyCamDot;
+	private bool privacyMicOn, privacyCamOn;
 	private Slider volumeSlider, brightnessSlider;
 	private TextBlock volumeValue, brightnessValue;
 	private Border volumeIconHost, brightnessIconHost, outputIconHost;
@@ -251,12 +272,37 @@ toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 			CheckForegroundCleanup();
 		};
 		// 音量 HUD 轮询：系统音量变化（键盘媒体键/其他软件）→ 弹出 HUD（2s 一次，开销可忽略）
+		// 隐私圆点复用同一低频轮询（不新开定时器）
 		hudPollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-		hudPollTimer.Tick += (object s, EventArgs e) => HudPollVolume();
+		hudPollTimer.Tick += (object s, EventArgs e) =>
+		{
+			HudPollVolume();
+			PrivacyPoll();
+		};
 		hudPollTimer.Start();
 		BuildUi();
 		SourceInitialized += OnSourceInitialized;
 		SizeChanged += (object s, SizeChangedEventArgs e) => RefreshClip();
+		// 文件暂存架拖放：窗口级接收，收起/展开/Toast 三种形态均可拖入
+		AllowDrop = true;
+		DragOver += OnShelfDragOver;
+		DragLeave += OnShelfDragLeave;
+		Drop += OnShelfDrop;
+		// 启动时清理暂存架：已不存在的文件自动消失（不落盘，下次启动自然不再显示）
+		if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
+		{
+			O.ShelfPaths.RemoveAll(delegate (string p)
+			{
+				try
+				{
+					return !System.IO.File.Exists(p);
+				}
+				catch
+				{
+					return true;
+				}
+			});
+		}
 // 音频采集回调：真实节奏驱动跳动条（构造期订阅，Closed 里退订）�?
 
 IslandAudio.AudioLevels += OnAudioLevels;
@@ -503,6 +549,20 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		hudBar.Child = hudRow;
 		ContentGrid.Children.Add(hudBar);
 
+		// 封面光晕层：叠在玻璃面(Surface)之上、全部内容之下，只做氛围不改布局；
+		// 拖入暂存架时临时复用为橙色描边反馈。命中测试关闭，绝不挡点击。
+		auraBrush = new SolidColorBrush(Color.FromArgb(0, 120, 160, 255));
+		auraLayer = new Border
+		{
+			BorderBrush = auraBrush,
+			BorderThickness = new Thickness(1.5),
+			IsHitTestVisible = false,
+			Visibility = Visibility.Collapsed,
+			Margin = new Thickness(1)
+		};
+		int ccIdx = Root.Children.IndexOf(ContentGrid);
+		Root.Children.Insert(ccIdx, auraLayer);
+
 		ContentGrid.Children.Add(collapsedRoot);
 		ContentGrid.Children.Add(toastCard);
 		ContentGrid.Children.Add(expandedRoot);
@@ -585,6 +645,15 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				// 时钟/电量芯片会占 200px+，384px 宽下中部被压到 ~40px，
 				// 歌词与曲名被 CharacterEllipsis 裁成两三个字（观感=歌词没显示）。
 				// 时钟/电量在非播放收起态与展开首页照常显示。
+				// 暂存架芯片与隐私圆点固定槽位小（约 26-40px），播放态也保留。
+				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
+				{
+					rightChips.Children.Add(ShelfChip(0));
+				}
+				if (O.PrivacyDots)
+				{
+					rightChips.Children.Add(PrivacyDotsChip());
+				}
 			}
 			if (rightChips.Children.Count > 0)
 			{
@@ -633,6 +702,14 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				if (O.ShowBatteryChip)
 				{
 					AddChipTo(right, ref first, CollapsedBatteryChip(iconSize, gap, muted));
+				}
+				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
+				{
+					AddChipTo(right, ref first, ShelfChip(gap));
+				}
+				if (O.PrivacyDots)
+				{
+					AddChipTo(right, ref first, PrivacyDotsChip());
 				}
 				AddChipTo(right, ref first, BellChip(iconSize, gap));
 				DockPanel.SetDock(right, Dock.Right);
@@ -1170,7 +1247,697 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		}
 	}
 
-	// —— 番茄钟 ——
+		// —— 文件暂存架 ——
+	// 窗口级拖放：收起/展开/Toast 三形态均可拖入；只存路径引用，绝不复制文件本体。
+	private void OnShelfDragOver(object sender, DragEventArgs e)
+	{
+		try
+		{
+			if (!O.ShelfEnabled || !e.Data.GetDataPresent(DataFormats.FileDrop))
+			{
+				e.Effects = DragDropEffects.None;
+				e.Handled = true;
+				return;
+			}
+			e.Effects = DragDropEffects.Copy;
+			e.Handled = true;
+			if (!shelfDragActive)
+			{
+				shelfDragActive = true;
+				SetShelfDragGlow(true);
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	private void OnShelfDragLeave(object sender, DragEventArgs e)
+	{
+		SetShelfDragGlow(false);
+	}
+
+	// 拖入反馈：岛面描边临时橙色高亮；离开/放下后还原为光晕色（或隐藏）
+	private void SetShelfDragGlow(bool on)
+	{
+		if (auraLayer == null)
+		{
+			shelfDragActive = false;
+			return;
+		}
+		if (on)
+		{
+			auraLayer.BorderBrush = new SolidColorBrush(Color.FromArgb(200, 255, 165, 60));
+			auraLayer.BorderThickness = new Thickness(2.5);
+			auraLayer.Visibility = Visibility.Visible;
+		}
+		else
+		{
+			shelfDragActive = false;
+			auraLayer.BorderBrush = auraBrush;
+			auraLayer.BorderThickness = new Thickness(1.5);
+			UpdateAuraVisibility();
+		}
+	}
+
+	private void OnShelfDrop(object sender, DragEventArgs e)
+	{
+		try
+		{
+			shelfDragActive = false;
+			SetShelfDragGlow(false);
+			if (!O.ShelfEnabled || !e.Data.GetDataPresent(DataFormats.FileDrop))
+			{
+				return;
+			}
+			string[] paths = e.Data.GetData(DataFormats.FileDrop) as string[];
+			if (paths != null && paths.Length > 0)
+			{
+				AddShelfPaths(paths);
+			}
+			e.Handled = true;
+		}
+		catch
+		{
+		}
+	}
+
+	private void AddShelfPaths(IEnumerable<string> paths)
+	{
+		if (!O.ShelfEnabled || paths == null)
+		{
+			return;
+		}
+		bool changed = false;
+		foreach (string raw in paths)
+		{
+			if (string.IsNullOrWhiteSpace(raw))
+			{
+				continue;
+			}
+			string full;
+			try
+			{
+				full = System.IO.Path.GetFullPath(raw);
+			}
+			catch
+			{
+				continue;
+			}
+			if (!System.IO.File.Exists(full))
+			{
+				continue;
+			}
+			bool dup = false;
+			foreach (string p in O.ShelfPaths)
+			{
+				if (string.Equals(p, full, StringComparison.OrdinalIgnoreCase))
+				{
+					dup = true;
+					break;
+				}
+			}
+			if (dup)
+			{
+				continue;
+			}
+			if (O.ShelfPaths.Count >= 12)
+			{
+				ShowToast("暂存架", "暂存架已满", "先移除一些文件再继续添加。", null);
+				return;
+			}
+			O.ShelfPaths.Add(full);
+			changed = true;
+		}
+		if (changed)
+		{
+			C.Save();
+			RebuildShelfUi();
+		}
+	}
+
+	private void RebuildShelfUi()
+	{
+		if (shelfCard != null)
+		{
+			shelfCard.Visibility = (O.ShelfEnabled && O.ShelfPaths.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
+			if (shelfStack != null)
+			{
+				shelfStack.Children.Clear();
+				foreach (string path in O.ShelfPaths)
+				{
+					FrameworkElement item = ShelfItem(path);
+					if (item != null)
+					{
+						shelfStack.Children.Add(item);
+					}
+				}
+			}
+		}
+		if (shelfChipText != null)
+		{
+			shelfChipText.Text = "📎 " + O.ShelfPaths.Count;
+		}
+		if (shelfChipShell != null)
+		{
+			shelfChipShell.Visibility = (O.ShelfEnabled && O.ShelfPaths.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
+		}
+		if (mode == Mode.Expanded && currentPage == -1)
+		{
+			SyncExpandedSize();
+		}
+		AdaptiveCollapsedWidth();
+	}
+
+	// 展开首页的暂存架区域：标题 + 文件条目横排；无文件时整卡隐藏
+	private Border BuildShelfCard()
+	{
+		Border card = new Border
+		{
+			CornerRadius = new CornerRadius(14),
+			Background = CardBrush(),
+			Padding = new Thickness(12, 8, 12, 8),
+			Margin = new Thickness(0, 0, 0, 10)
+		};
+		StackPanel sp = new StackPanel();
+		sp.Children.Add(new TextBlock { Text = "暂存架", FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = TextBrush, Margin = new Thickness(0, 0, 0, 6) });
+		shelfStack = new StackPanel { Orientation = Orientation.Horizontal };
+		sp.Children.Add(shelfStack);
+		card.Child = sp;
+		shelfCard = card;
+		return card;
+	}
+
+	// 收起态数量芯片：有文件才显示（无文件不占位，AddChipTo 由 Visibility 控制）
+	private FrameworkElement ShelfChip(double gap)
+	{
+		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
+		shelfChipShell = shell;
+		shelfChipText = new TextBlock { Text = "📎 " + O.ShelfPaths.Count, FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+		shell.Child = shelfChipText;
+		shell.Visibility = (O.ShelfEnabled && O.ShelfPaths.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
+		return shell;
+	}
+
+	private FrameworkElement ShelfItem(string path)
+	{
+		try
+		{
+			ImageSource icon = Native.IconCached(path);
+			string name = System.IO.Path.GetFileName(path);
+			Border item = new Border
+			{
+				CornerRadius = new CornerRadius(8),
+				Background = ChipBrush(),
+				Padding = new Thickness(7, 4, 7, 4),
+				Margin = new Thickness(2),
+				Cursor = Cursors.Hand,
+				ToolTip = path
+			};
+			StackPanel row = new StackPanel { Orientation = Orientation.Horizontal };
+			if (icon != null)
+			{
+				row.Children.Add(new Image { Source = icon, Width = 18, Height = 18, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center });
+			}
+			else
+			{
+				row.Children.Add(new TextBlock { Text = "📄", FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
+			}
+			row.Children.Add(new TextBlock { Text = name, FontSize = 11, Foreground = TextBrush, MaxWidth = 110, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+			item.Child = row;
+			bool down = false;
+			Point downPos = default(Point);
+			item.MouseLeftButtonDown += (object o, MouseButtonEventArgs e) =>
+			{
+				if (e.ClickCount >= 2)
+				{
+					down = false;
+					OpenShelfPath(path);
+					e.Handled = true;
+					return;
+				}
+				down = true;
+				downPos = e.GetPosition(null);
+			};
+			item.MouseMove += (object o, MouseEventArgs e) =>
+			{
+				if (!down)
+				{
+					return;
+				}
+				if (e.LeftButton != MouseButtonState.Pressed)
+				{
+					down = false;
+					return;
+				}
+				Point cur = e.GetPosition(null);
+				if (Math.Abs(cur.X - downPos.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(cur.Y - downPos.Y) < SystemParameters.MinimumVerticalDragDistance)
+				{
+					return;
+				}
+				down = false;
+				DragDrop.DoDragDrop(item, new DataObject(DataFormats.FileDrop, new[] { path }), DragDropEffects.Copy);
+				// 默认保留在架上；按住 Ctrl 拖出则移除
+				if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+				{
+					RemoveShelfPath(path);
+				}
+			};
+			ContextMenu menu = new ContextMenu();
+			MenuItem miOpen = new MenuItem { Header = "打开" };
+			miOpen.Click += delegate { OpenShelfPath(path); };
+			MenuItem miLocate = new MenuItem { Header = "在资源管理器中定位" };
+			miLocate.Click += delegate
+			{
+				try
+				{
+					Process.Start("explorer.exe", "/select,\"" + path + "\"");
+				}
+				catch
+				{
+				}
+			};
+			MenuItem miRm = new MenuItem { Header = "从架上移除" };
+			miRm.Click += delegate { RemoveShelfPath(path); };
+			MenuItem miClear = new MenuItem { Header = "清空暂存架" };
+			miClear.Click += delegate { ClearShelf(); };
+			menu.Items.Add(miOpen);
+			menu.Items.Add(miLocate);
+			menu.Items.Add(new Separator());
+			menu.Items.Add(miRm);
+			menu.Items.Add(miClear);
+			item.ContextMenu = menu;
+			return item;
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
+	private void OpenShelfPath(string path)
+	{
+		try
+		{
+			Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+		}
+		catch
+		{
+		}
+	}
+
+	private void RemoveShelfPath(string path)
+	{
+		O.ShelfPaths.RemoveAll((string p) => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+		C.Save();
+		RebuildShelfUi();
+	}
+
+	private void ClearShelf()
+	{
+		if (O.ShelfPaths.Count == 0)
+		{
+			return;
+		}
+		O.ShelfPaths.Clear();
+		C.Save();
+		RebuildShelfUi();
+	}
+
+	// —— 封面取色光晕 ——
+	// 后台提取主色（16×16 平均 + HSV 钳制），按曲名+歌手缓存；切歌 600ms 平滑过渡。
+	private void UpdateAuraForTrack()
+	{
+		try
+		{
+			if (!O.CoverAura || M == null)
+			{
+				return;
+			}
+			string key = (M.Title ?? "") + "|" + (M.Artist ?? "");
+			Color cached;
+			lock (AuraCache)
+			{
+				if (AuraCache.TryGetValue(key, out cached))
+				{
+					AnimateAuraColor(cached);
+					return;
+				}
+			}
+			ImageSource art = M.Artwork;
+			System.Windows.Media.Imaging.BitmapSource bs = art as System.Windows.Media.Imaging.BitmapSource;
+			if (bs == null)
+			{
+				AnimateAuraColor(IconPacks.AccentColor(O.Accent));
+				return;
+			}
+			try
+			{
+				if (!bs.IsFrozen)
+				{
+					bs.Freeze();
+				}
+			}
+			catch
+			{
+			}
+			int token = ++auraToken;
+			Task.Run(delegate
+			{
+				try
+				{
+					Color c = AuraColorFrom(bs);
+					if (c.A == 0)
+					{
+						c = IconPacks.AccentColor(O.Accent);
+					}
+					lock (AuraCache)
+					{
+						if (AuraCache.Count > 64)
+						{
+							AuraCache.Clear();
+						}
+						AuraCache[key] = c;
+					}
+					Dispatcher.BeginInvoke(new Action(delegate
+					{
+						if (token != auraToken || _isClosed)
+						{
+							return;
+						}
+						AnimateAuraColor(c);
+					}));
+				}
+				catch
+				{
+				}
+			});
+		}
+		catch
+		{
+		}
+	}
+
+	private static Color AuraColorFrom(System.Windows.Media.Imaging.BitmapSource art)
+	{
+		try
+		{
+			const int tw = 16;
+			const int th = 16;
+			System.Windows.Media.Imaging.BitmapSource small = art;
+			if (art.PixelWidth > tw || art.PixelHeight > th)
+			{
+				small = new System.Windows.Media.Imaging.TransformedBitmap(art, new ScaleTransform(tw / (double)art.PixelWidth, th / (double)art.PixelHeight));
+			}
+			System.Windows.Media.Imaging.FormatConvertedBitmap conv = new System.Windows.Media.Imaging.FormatConvertedBitmap(small, PixelFormats.Bgra32, null, 0);
+			conv.Freeze();
+			int pw = conv.PixelWidth;
+			int ph = conv.PixelHeight;
+			byte[] px = new byte[pw * ph * 4];
+			conv.CopyPixels(px, pw * 4, 0);
+			long r = 0, g = 0, b = 0;
+			int n = pw * ph;
+			for (int i = 0; i < n; i++)
+			{
+				b += px[i * 4];
+				g += px[i * 4 + 1];
+				r += px[i * 4 + 2];
+			}
+			double R = r / (double)n / 255.0;
+			double G = g / (double)n / 255.0;
+			double B = b / (double)n / 255.0;
+			// HSV 钳制：饱和度 0.25..0.75、明度 0.45..0.80——避开纯黑/纯白与荧光色
+			double mx = Math.Max(R, Math.Max(G, B));
+			double mn = Math.Min(R, Math.Min(G, B));
+			double v = Math.Max(0.45, Math.Min(0.80, mx));
+			double s = mx < 1e-6 ? 0.0 : (mx - mn) / mx;
+			s = Math.Max(0.25, Math.Min(0.75, s));
+			double h;
+			if (mx - mn < 1e-6)
+			{
+				h = 0.0;
+			}
+			else if (mx == R)
+			{
+				h = 60.0 * ((G - B) / (mx - mn) % 6.0);
+			}
+			else if (mx == G)
+			{
+				h = 60.0 * ((B - R) / (mx - mn) + 2.0);
+			}
+			else
+			{
+				h = 60.0 * ((R - G) / (mx - mn) + 4.0);
+			}
+			if (h < 0.0)
+			{
+				h += 360.0;
+			}
+			double cc = v * s;
+			double x = cc * (1.0 - Math.Abs((h / 60.0) % 2.0 - 1.0));
+			double m2 = v - cc;
+			double r2, g2, b2;
+			if (h < 60.0) { r2 = cc; g2 = x; b2 = 0.0; }
+			else if (h < 120.0) { r2 = x; g2 = cc; b2 = 0.0; }
+			else if (h < 180.0) { r2 = 0.0; g2 = cc; b2 = x; }
+			else if (h < 240.0) { r2 = 0.0; g2 = x; b2 = cc; }
+			else if (h < 300.0) { r2 = x; g2 = 0.0; b2 = cc; }
+			else { r2 = cc; g2 = 0.0; b2 = x; }
+			return Color.FromRgb((byte)Math.Round((r2 + m2) * 255.0), (byte)Math.Round((g2 + m2) * 255.0), (byte)Math.Round((b2 + m2) * 255.0));
+		}
+		catch
+		{
+			return Color.FromArgb(0, 0, 0, 0);
+		}
+	}
+
+	// 主色 → 低透明辉光色（深浅色外观自适应：浅色下透明度更低）
+	private void AnimateAuraColor(Color baseColor)
+	{
+		byte alpha = (byte)(textLight ? 70 : 115);
+		AnimateAura(Color.FromArgb(alpha, baseColor.R, baseColor.G, baseColor.B));
+	}
+
+	private void AnimateAura(Color target)
+	{
+		if (_isClosed || auraBrush == null)
+		{
+			return;
+		}
+		auraColorTarget = target;
+		// 全局动画关闭（或岛动画关闭）→ 直接跳色
+		if (!O.AnimationEnabled || !C.Prefs.Dock.MotionEnabled)
+		{
+			auraColorCurrent = target;
+			auraBrush.BeginAnimation(SolidColorBrush.ColorProperty, null);
+			auraBrush.Color = target;
+			return;
+		}
+		if (auraAnimating)
+		{
+			return; // 进行中的动画完成时接力到最新目标
+		}
+		auraAnimating = true;
+		Color to = auraColorTarget;
+		ColorAnimation ca = new ColorAnimation
+		{
+			From = auraColorCurrent,
+			To = to,
+			Duration = TimeSpan.FromMilliseconds(600),
+			EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+		};
+		ca.Completed += delegate
+		{
+			auraColorCurrent = to;
+			auraAnimating = false;
+			if (auraColorCurrent != auraColorTarget)
+			{
+				AnimateAura(auraColorTarget);
+			}
+		};
+		auraBrush.BeginAnimation(SolidColorBrush.ColorProperty, ca);
+	}
+
+	private void RefreshAuraAlpha()
+	{
+		// 明暗外观切换：按新 textLight 重算辉光透明度（颜色本体不变）
+		if (auraColorTarget.A == 0 && auraColorCurrent.A == 0)
+		{
+			return;
+		}
+		Color baseC = Color.FromRgb(auraColorTarget.R, auraColorTarget.G, auraColorTarget.B);
+		AnimateAuraColor(baseC);
+	}
+
+	private void UpdateAuraVisibility()
+	{
+		if (auraLayer == null)
+		{
+			return;
+		}
+		if (shelfDragActive)
+		{
+			auraLayer.Visibility = Visibility.Visible;
+			return;
+		}
+		bool show = O.CoverAura && (mode == Mode.Collapsed || (mode == Mode.Expanded && currentPage == -1));
+		auraLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+	}
+
+	// —— 麦克风/摄像头隐私圆点 ——
+	// 挂现有 2s 低频轮询；注册表 ConsentStore 的 LastUsedTimeStop==0 表示正在使用。
+	private void PrivacyPoll()
+	{
+		if (!O.PrivacyDots)
+		{
+			return;
+		}
+		Task.Run(delegate
+		{
+			bool mic = PrivacyBusy("microphone");
+			bool cam = PrivacyBusy("webcam");
+			Dispatcher.BeginInvoke(new Action(delegate
+			{
+				if (_isClosed)
+				{
+					return;
+				}
+				SetPrivacyState(mic, cam);
+			}));
+		});
+	}
+
+	private static bool PrivacyBusy(string kind)
+	{
+		try
+		{
+			using (Microsoft.Win32.RegistryKey root = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\" + kind))
+			{
+				if (root == null)
+				{
+					return false;
+				}
+				foreach (string app in root.GetSubKeyNames())
+				{
+					using (Microsoft.Win32.RegistryKey sub = root.OpenSubKey(app))
+					{
+						if (sub != null && PrivacyStopZero(sub))
+						{
+							return true;
+						}
+					}
+					using (Microsoft.Win32.RegistryKey np = root.OpenSubKey(app + @"\NonPackaged"))
+					{
+						if (np == null)
+						{
+							continue;
+						}
+						foreach (string pkg in np.GetSubKeyNames())
+						{
+							using (Microsoft.Win32.RegistryKey sub2 = np.OpenSubKey(pkg))
+							{
+								if (sub2 != null && PrivacyStopZero(sub2))
+								{
+									return true;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		catch
+		{
+			// 读注册表失败静默跳过本轮
+		}
+		return false;
+	}
+
+	private static bool PrivacyStopZero(Microsoft.Win32.RegistryKey key)
+	{
+		try
+		{
+			object v = key.GetValue("LastUsedTimeStop");
+			if (v == null)
+			{
+				return false;
+			}
+			long stop = v is long l ? l : (v is int i ? i : (v is uint u ? (long)u : -1L));
+			return stop == 0L;
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	private void SetPrivacyState(bool mic, bool cam)
+	{
+		if (mic == privacyMicOn && cam == privacyCamOn)
+		{
+			return;
+		}
+		privacyMicOn = mic;
+		privacyCamOn = cam;
+		bool animate = O.AnimationEnabled && C.Prefs.Dock.MotionEnabled;
+		if (privacyMicDot != null)
+		{
+			privacyMicDot.BeginAnimation(OpacityProperty, null);
+			if (animate)
+			{
+				privacyMicDot.BeginAnimation(OpacityProperty, new DoubleAnimation(mic ? 1.0 : 0.0, TimeSpan.FromMilliseconds(200)));
+			}
+			else
+			{
+				privacyMicDot.Opacity = mic ? 1.0 : 0.0;
+			}
+		}
+		if (privacyCamDot != null)
+		{
+			privacyCamDot.BeginAnimation(OpacityProperty, null);
+			if (animate)
+			{
+				privacyCamDot.BeginAnimation(OpacityProperty, new DoubleAnimation(cam ? 1.0 : 0.0, TimeSpan.FromMilliseconds(200)));
+			}
+			else
+			{
+				privacyCamDot.Opacity = cam ? 1.0 : 0.0;
+			}
+		}
+	}
+
+	// 隐私圆点芯片：固定 26px 槽位（两个 7px 圆点各占半区），出现/消失只动 Opacity，
+	// 不引起胶囊宽度跳变。橙=麦克风，绿=摄像头。
+	private FrameworkElement PrivacyDotsChip()
+	{
+		privacyDotsHost = new Grid { Width = 26.0, Height = 14.0, VerticalAlignment = VerticalAlignment.Center };
+		privacyMicDot = new Ellipse
+		{
+			Width = 7.0,
+			Height = 7.0,
+			Fill = new SolidColorBrush(Color.FromRgb(255, 150, 60)),
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Center,
+			Opacity = privacyMicOn ? 1.0 : 0.0
+		};
+		privacyCamDot = new Ellipse
+		{
+			Width = 7.0,
+			Height = 7.0,
+			Fill = new SolidColorBrush(Color.FromRgb(64, 200, 120)),
+			HorizontalAlignment = HorizontalAlignment.Right,
+			VerticalAlignment = VerticalAlignment.Center,
+			Opacity = privacyCamOn ? 1.0 : 0.0
+		};
+		privacyDotsHost.Children.Add(privacyMicDot);
+		privacyDotsHost.Children.Add(privacyCamDot);
+		Border shell = ChipShell(new Thickness(0, 0, 0, 0));
+		shell.Child = privacyDotsHost;
+		shell.Padding = new Thickness(4, 0, 4, 0);
+		return shell;
+	}
+
+// —— 番茄钟 ——
 	// 专注面板：从首页专注磁贴弹出（不再藏在设置里）——选时长后开始/停止，一键直达。
 	private void OpenFocusPanel()
 	{
@@ -2690,6 +3457,10 @@ private Style BuildProgressSliderStyle()
 		homeMusicCard.Child = mc;
 		root.Children.Add(homeMusicCard);
 
+		// 暂存架：文件图标+文件名横排（复用首页磁贴视觉语言）；无文件时整卡隐藏
+		root.Children.Add(BuildShelfCard());
+		RebuildShelfUi();
+
 		// 快捷开关：3×2 网格（WiFi/蓝牙/专注/音量/亮度/输出）。
 		// WiFi/蓝牙磁贴点击只进对应列表页（开关在列表页内操作），不再“一点就关”造成误触。
 		UniformGrid tiles = new UniformGrid { Columns = 3, Margin = new Thickness(0, 0, 0, 10) };
@@ -3917,6 +4688,7 @@ private void UpdateTextContrast()
 		{
 			bool sysLight = C.Prefs.Light;
 			textLight = O.FollowSystemTheme ? sysLight : O.Light;
+			RefreshAuraAlpha();
 		}
 		catch
 		{
@@ -4115,6 +4887,7 @@ expandedRoot.Visibility = Visibility.Collapsed;
 		RebuildCollapsed();
 		PositionAnimated(O.CollapsedWidth, O.CollapsedHeight);
 		RefreshClip();
+		UpdateAuraVisibility();
 	}
 
 	public void ShowToast(string app, string title, string body, string aumid = null)
@@ -4305,6 +5078,7 @@ expandEntrance = true;
 		suppressDeactivate = true;
 		Activate();
 		suppressDeactivate = false;
+		UpdateAuraVisibility();
 	}
 
 	public void Collapse()
@@ -4608,6 +5382,7 @@ private string lastFgProc;
 private void SetPage(int page, bool syncSize = true)
 	{
 		currentPage = page;
+		UpdateAuraVisibility();
 		bool sub = page >= 10;
 		if (!sub)
 		{
@@ -6494,6 +7269,11 @@ if (SnapTop())
 		{
 			duration = 600.0;
 		}
+		// 动画风格三档：0 平滑（默认时长）/ 1 弹跳 / 2 利落（0.7× 时长）
+		if (O.MotionStyle == 2)
+		{
+			duration *= 0.7;
+		}
 
 // 在清除动画之前先读当前值（可能正处于上一次动画中�?
 
@@ -6628,7 +7408,7 @@ Width = width;
 			? Math.Max(0.35, Math.Min(1.0, Math.Min(width / fromW, height / fromH)))
 			: 1.0;
 		double startScale = (fromScale > 0.05 && fromScale < 1.0001) ? fromScale : expandScale;
-		EasingFunctionBase ease = O.SpringMotion
+		EasingFunctionBase ease = O.MotionStyle == 1
 			? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 }
 			: (EasingFunctionBase)new CubicEase { EasingMode = EasingMode.EaseOut };
 		EasingFunctionBase rectEase = new CubicEase { EasingMode = EasingMode.EaseOut };
@@ -7164,6 +7944,10 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 			Geometry clip = IslandChrome.RoundedRect(w, h, tl, tr, br, bl);
 			ContentGrid.Clip = clip;
 			Surface.CornerRadius = new CornerRadius(tl, tr, br, bl);
+			if (auraLayer != null)
+			{
+				auraLayer.CornerRadius = new CornerRadius(tl, tr, br, bl);
+			}
 			foreach (Border b in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop"))
 			{
 				b.Clip = clip;
@@ -7743,6 +8527,11 @@ private void RestyleToast()
 					eqVel[i] = 0.0;
 				}
 			}
+		}
+		// 封面取色光晕：切歌或换封面时后台提取主色并平滑过渡（缓存按曲名+歌手）
+		if ((trackSwitched || artworkChanged) && !placeholder)
+		{
+			UpdateAuraForTrack();
 		}
 		else if (sessChanged && !placeholder && !changed && M.Playing && M.Duration <= 0 && key == lastRealTrackKey && lyricAge > 5.0)
 		{
