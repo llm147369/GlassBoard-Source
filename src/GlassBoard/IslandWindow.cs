@@ -199,10 +199,6 @@ private Grid expandedRoot;
 	private bool auraAnimating;
 	private static readonly Dictionary<string, Color> AuraCache = new Dictionary<string, Color>(StringComparer.Ordinal);
 
-	// —— 麦克风/摄像头隐私圆点 ——
-	private Grid privacyDotsHost;
-	private Ellipse privacyMicDot, privacyCamDot;
-	private bool privacyMicOn, privacyCamOn;
 	private Slider volumeSlider, brightnessSlider;
 	private TextBlock volumeValue, brightnessValue;
 	private Border volumeIconHost, brightnessIconHost, outputIconHost;
@@ -272,12 +268,10 @@ toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 			CheckForegroundCleanup();
 		};
 		// 音量 HUD 轮询：系统音量变化（键盘媒体键/其他软件）→ 弹出 HUD（2s 一次，开销可忽略）
-		// 隐私圆点复用同一低频轮询（不新开定时器）
 		hudPollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
 		hudPollTimer.Tick += (object s, EventArgs e) =>
 		{
 			HudPollVolume();
-			PrivacyPoll();
 		};
 		hudPollTimer.Start();
 		BuildUi();
@@ -285,6 +279,7 @@ toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 		SizeChanged += (object s, SizeChangedEventArgs e) => RefreshClip();
 		// 文件暂存架拖放：窗口级接收，收起/展开/Toast 三种形态均可拖入
 		AllowDrop = true;
+		DragEnter += OnShelfDragOver;
 		DragOver += OnShelfDragOver;
 		DragLeave += OnShelfDragLeave;
 		Drop += OnShelfDrop;
@@ -644,15 +639,10 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				// 播放模式右侧只保留频谱跳动条：三段式把宽度让给中部歌词行。
 				// 时钟/电量芯片会占 200px+，384px 宽下中部被压到 ~40px，
 				// 歌词与曲名被 CharacterEllipsis 裁成两三个字（观感=歌词没显示）。
-				// 时钟/电量在非播放收起态与展开首页照常显示。
-				// 暂存架芯片与隐私圆点固定槽位小（约 26-40px），播放态也保留。
+				// 时钟/电量在非播放收起态与展开首页照常显示。暂存架芯片小，播放态也保留。
 				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
 				{
 					rightChips.Children.Add(ShelfChip(0));
-				}
-				if (O.PrivacyDots)
-				{
-					rightChips.Children.Add(PrivacyDotsChip());
 				}
 			}
 			if (rightChips.Children.Count > 0)
@@ -706,10 +696,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
 				{
 					AddChipTo(right, ref first, ShelfChip(gap));
-				}
-				if (O.PrivacyDots)
-				{
-					AddChipTo(right, ref first, PrivacyDotsChip());
 				}
 				AddChipTo(right, ref first, BellChip(iconSize, gap));
 				DockPanel.SetDock(right, Dock.Right);
@@ -854,12 +840,13 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 
 	// 收起态宽度自适应：以设置宽度为基准，内容（角标数字/天气文本/专注倒计时）变多时
 	// 自动加宽，上限 +160px；内容变少收回。轻量直接落位，不走长缩放动画。
-	private void AdaptiveCollapsedWidth()
+	// 收起态实际需要的宽度（只算不改窗口）：供收起动画开始前一次算好目标矩形。
+	private double ComputeCollapsedWidth()
 	{
 		// 播放态由音乐卡布局决定宽度，不参与自适应（歌词/曲目长度波动大）
-		if (mode != Mode.Collapsed || sizeAnimating || collapsedStack == null || _isClosed || (M != null && M.Playing))
+		if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || (M != null && M.Playing))
 		{
-			return;
+			return double.NaN;
 		}
 		try
 		{
@@ -868,19 +855,31 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			double maxW = Math.Min(Math.Max(minW + 1.0, wa.Width - 24.0), minW + 160.0);
 			collapsedStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
 			double need = collapsedStack.DesiredSize.Width + 28.0; // Root 左右阴影边距
-			double target = Math.Max(minW, Math.Min(maxW, need));
-			if (Math.Abs(target - ActualWidth) < 2.0)
-			{
-				return;
-			}
-			BeginAnimation(WidthProperty, null);
-			Width = target;
-			Left = wa.Left + (wa.Width - target) / 2.0;
-			RefreshClip();
+			return Math.Max(minW, Math.Min(maxW, need));
 		}
 		catch
 		{
+			return double.NaN;
 		}
+	}
+
+	private void AdaptiveCollapsedWidth()
+	{
+		// 播放态由音乐卡布局决定宽度，不参与自适应（歌词/曲目长度波动大）
+		if (mode != Mode.Collapsed || sizeAnimating || collapsedStack == null || _isClosed || (M != null && M.Playing))
+		{
+			return;
+		}
+		double target = ComputeCollapsedWidth();
+		if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+		{
+			return;
+		}
+		BeginAnimation(WidthProperty, null);
+		Width = target;
+		Rect wa = MonitorWorkArea();
+		Left = wa.Left + (wa.Width - target) / 2.0;
+		RefreshClip();
 	}
 
 	// —— 三段分区芯片构建 ——
@@ -1253,10 +1252,15 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 	{
 		try
 		{
-			if (!O.ShelfEnabled || !e.Data.GetDataPresent(DataFormats.FileDrop))
+			bool hasFiles = e.Data.GetDataPresent(DataFormats.FileDrop);
+			if (!O.ShelfEnabled || !hasFiles)
 			{
 				e.Effects = DragDropEffects.None;
 				e.Handled = true;
+				if (!shelfDragActive)
+				{
+					Store.Trace("SHELF drag rejected: shelfEnabled=" + O.ShelfEnabled + " fileDrop=" + hasFiles);
+				}
 				return;
 			}
 			e.Effects = DragDropEffects.Copy;
@@ -1265,6 +1269,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			{
 				shelfDragActive = true;
 				SetShelfDragGlow(true);
+				Store.Trace("SHELF drag accepted (enter/over)");
 			}
 		}
 		catch
@@ -1313,6 +1318,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			string[] paths = e.Data.GetData(DataFormats.FileDrop) as string[];
 			if (paths != null && paths.Length > 0)
 			{
+				Store.Trace("SHELF drop: files=" + paths.Length);
 				AddShelfPaths(paths);
 			}
 			e.Handled = true;
@@ -1373,6 +1379,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		{
 			C.Save();
 			RebuildShelfUi();
+			Store.Trace("SHELF added: total=" + O.ShelfPaths.Count);
 		}
 	}
 
@@ -1782,159 +1789,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		}
 		bool show = O.CoverAura && (mode == Mode.Collapsed || (mode == Mode.Expanded && currentPage == -1));
 		auraLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-	}
-
-	// —— 麦克风/摄像头隐私圆点 ——
-	// 挂现有 2s 低频轮询；注册表 ConsentStore 的 LastUsedTimeStop==0 表示正在使用。
-	private void PrivacyPoll()
-	{
-		if (!O.PrivacyDots)
-		{
-			return;
-		}
-		Task.Run(delegate
-		{
-			bool mic = PrivacyBusy("microphone");
-			bool cam = PrivacyBusy("webcam");
-			Dispatcher.BeginInvoke(new Action(delegate
-			{
-				if (_isClosed)
-				{
-					return;
-				}
-				SetPrivacyState(mic, cam);
-			}));
-		});
-	}
-
-	private static bool PrivacyBusy(string kind)
-	{
-		try
-		{
-			using (Microsoft.Win32.RegistryKey root = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\" + kind))
-			{
-				if (root == null)
-				{
-					return false;
-				}
-				foreach (string app in root.GetSubKeyNames())
-				{
-					using (Microsoft.Win32.RegistryKey sub = root.OpenSubKey(app))
-					{
-						if (sub != null && PrivacyStopZero(sub))
-						{
-							return true;
-						}
-					}
-					using (Microsoft.Win32.RegistryKey np = root.OpenSubKey(app + @"\NonPackaged"))
-					{
-						if (np == null)
-						{
-							continue;
-						}
-						foreach (string pkg in np.GetSubKeyNames())
-						{
-							using (Microsoft.Win32.RegistryKey sub2 = np.OpenSubKey(pkg))
-							{
-								if (sub2 != null && PrivacyStopZero(sub2))
-								{
-									return true;
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-		catch
-		{
-			// 读注册表失败静默跳过本轮
-		}
-		return false;
-	}
-
-	private static bool PrivacyStopZero(Microsoft.Win32.RegistryKey key)
-	{
-		try
-		{
-			object v = key.GetValue("LastUsedTimeStop");
-			if (v == null)
-			{
-				return false;
-			}
-			long stop = v is long l ? l : (v is int i ? i : (v is uint u ? (long)u : -1L));
-			return stop == 0L;
-		}
-		catch
-		{
-			return false;
-		}
-	}
-
-	private void SetPrivacyState(bool mic, bool cam)
-	{
-		if (mic == privacyMicOn && cam == privacyCamOn)
-		{
-			return;
-		}
-		privacyMicOn = mic;
-		privacyCamOn = cam;
-		bool animate = O.AnimationEnabled && C.Prefs.Dock.MotionEnabled;
-		if (privacyMicDot != null)
-		{
-			privacyMicDot.BeginAnimation(OpacityProperty, null);
-			if (animate)
-			{
-				privacyMicDot.BeginAnimation(OpacityProperty, new DoubleAnimation(mic ? 1.0 : 0.0, TimeSpan.FromMilliseconds(200)));
-			}
-			else
-			{
-				privacyMicDot.Opacity = mic ? 1.0 : 0.0;
-			}
-		}
-		if (privacyCamDot != null)
-		{
-			privacyCamDot.BeginAnimation(OpacityProperty, null);
-			if (animate)
-			{
-				privacyCamDot.BeginAnimation(OpacityProperty, new DoubleAnimation(cam ? 1.0 : 0.0, TimeSpan.FromMilliseconds(200)));
-			}
-			else
-			{
-				privacyCamDot.Opacity = cam ? 1.0 : 0.0;
-			}
-		}
-	}
-
-	// 隐私圆点芯片：固定 26px 槽位（两个 7px 圆点各占半区），出现/消失只动 Opacity，
-	// 不引起胶囊宽度跳变。橙=麦克风，绿=摄像头。
-	private FrameworkElement PrivacyDotsChip()
-	{
-		privacyDotsHost = new Grid { Width = 26.0, Height = 14.0, VerticalAlignment = VerticalAlignment.Center };
-		privacyMicDot = new Ellipse
-		{
-			Width = 7.0,
-			Height = 7.0,
-			Fill = new SolidColorBrush(Color.FromRgb(255, 150, 60)),
-			HorizontalAlignment = HorizontalAlignment.Left,
-			VerticalAlignment = VerticalAlignment.Center,
-			Opacity = privacyMicOn ? 1.0 : 0.0
-		};
-		privacyCamDot = new Ellipse
-		{
-			Width = 7.0,
-			Height = 7.0,
-			Fill = new SolidColorBrush(Color.FromRgb(64, 200, 120)),
-			HorizontalAlignment = HorizontalAlignment.Right,
-			VerticalAlignment = VerticalAlignment.Center,
-			Opacity = privacyCamOn ? 1.0 : 0.0
-		};
-		privacyDotsHost.Children.Add(privacyMicDot);
-		privacyDotsHost.Children.Add(privacyCamDot);
-		Border shell = ChipShell(new Thickness(0, 0, 0, 0));
-		shell.Child = privacyDotsHost;
-		shell.Padding = new Thickness(4, 0, 4, 0);
-		return shell;
 	}
 
 // —— 番茄钟 ——
@@ -7378,6 +7232,19 @@ BeginAnimation(WidthProperty, null);
 
 // 内容只排版一次；配合内容层自身的淡入（FadeInContent），观感平滑不重排�?
 
+		// 收起预判：内容切换（隐藏展开面板、显示收起条）与目标宽度在动画开始前一次算好——
+		// 收起条第一帧就是终态内容，窗口矩形一步落到最终宽度，动画结束后无二次校正/跳变。
+		bool preShrinking = !firstShow && (fromW > width + 0.5 || fromH > height + 0.5);
+		if (preShrinking && (expandedRoot.Visibility == Visibility.Visible || collapsedRoot.Visibility != Visibility.Visible))
+		{
+			FinishCollapse();
+			double autoW = ComputeCollapsedWidth();
+			if (!double.IsNaN(autoW) && Math.Abs(autoW - width) >= 2.0)
+			{
+				width = autoW;
+				left = wa.Left + (wa.Width - width) / 2.0;
+			}
+		}
 Width = width;
 		Height = height;
 		Left = left;
@@ -7396,7 +7263,7 @@ Width = width;
 		double fx = (fromW > 0.0 && width > 0.0) ? Math.Max(0.35, Math.Min(1.6, fromW / width)) : 0.7;
 		double fy = (fromH > 0.0 && height > 0.0) ? Math.Max(0.35, Math.Min(1.6, fromH / height)) : 0.7;
 		bool growing = width > fromW + 0.5 || height > fromH + 0.5;
-		bool shrinking = (fromW > width + 0.5 || fromH > height + 0.5) && !firstShow;
+		bool shrinking = preShrinking;
 		// One duration formula + one easing curve for BOTH directions (symmetric expand/collapse).
 		// Expand: scale from compressed to 1.0; collapse: scale from 1.0 down to the collapsed
 		// ratio. BackEase overshoot is allowed on RenderTransform only - window-rect properties
@@ -7408,9 +7275,12 @@ Width = width;
 			? Math.Max(0.35, Math.Min(1.0, Math.Min(width / fromW, height / fromH)))
 			: 1.0;
 		double startScale = (fromScale > 0.05 && fromScale < 1.0001) ? fromScale : expandScale;
+		// 展开方向允许 MotionStyle==1 的 BackEase 回弹；收回方向一律 CubicEase——
+		// BackEase 用在收缩上路径非单调（先冲过目标再回落），视觉=缩过头弹回。
 		EasingFunctionBase ease = O.MotionStyle == 1
 			? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 }
 			: (EasingFunctionBase)new CubicEase { EasingMode = EasingMode.EaseOut };
+		EasingFunctionBase collapseEase = new CubicEase { EasingMode = EasingMode.EaseOut };
 		EasingFunctionBase rectEase = new CubicEase { EasingMode = EasingMode.EaseOut };
 		// DropShadowEffect rasterizes the subtree into an intermediate buffer every frame - the
 		// classic WPF animation jank source: remove it for the transition, restore on completion.
@@ -7436,7 +7306,7 @@ Width = width;
 				pinned.HorizontalAlignment = HorizontalAlignment.Center;
 				pinned.CacheMode = new BitmapCache(1.0);
 				pinned.Opacity = 1.0;
-				pinned.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, 0.55, TimeSpan.FromMilliseconds(duration)) { From = 1.0, EasingFunction = ease });
+				pinned.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, 0.55, TimeSpan.FromMilliseconds(duration)) { From = 1.0, EasingFunction = collapseEase });
 			}
 			else if (collapsedRoot.Visibility == Visibility.Visible)
 			{
@@ -7481,25 +7351,17 @@ Width = width;
 				animTargetW = animTargetH = animTargetL = double.NaN;
 				Surface.Effect = IslandChrome.Shadow(O);
 				RefreshClip();
-				// Switch content first (hide expanded panel, show collapsed bar), then unpin:
-				// unpinning before hiding makes the expanded content jump inside the narrow
-				// window for one frame.
-				onDone?.Invoke();
+				// 内容切换（FinishCollapse）与目标宽度已在动画开始前完成——
+				// 动画结束后不再有任何校正/二次落位，落位即终态。
 				if (pinned != null)
 				{
 					UnpinContent(pinned);
-				}
-				// Collapsed-width adaptation was skipped during the animation - re-run once
-				// after landing so bell/focus-chip width changes are not left stale.
-				if (mode == Mode.Collapsed)
-				{
-					AdaptiveCollapsedWidth();
 				}
 			};
 			DoubleAnimation aSc = new DoubleAnimation(sFrom, shrinkScale, TimeSpan.FromMilliseconds(duration))
 			{
 				From = sFrom,
-				EasingFunction = ease
+				EasingFunction = collapseEase
 			};
 			aSc.Completed += done2;
 			pst.BeginAnimation(ScaleTransform.ScaleXProperty, aSc);
@@ -8712,10 +8574,37 @@ public void RefreshWeather()
 	{
 		IntPtr hwnd = new WindowInteropHelper(this).Handle;
 		SetNoActivate(true);
-		// 额外的消息钩子：阻止鼠标点击激活（收起态），全�?显示器变化时重新定位
+		// UIPI 放行：程序以管理员运行时，普通权限资源管理器的文件拖放会被系统静默拦截。
+		// 放行 WM_DROPFILES / WM_COPYGLOBALDATA / WM_COPYDATA 让文件拖放恢复正常。
+		AllowUiMessage(hwnd, 0x0233);
+		AllowUiMessage(hwnd, 0x0049);
+		AllowUiMessage(hwnd, 0x004A);
+		// 额外的消息钩子：阻止鼠标点击激活（收起态），全屏/显示器变化时重新定位
 		HwndSource source = HwndSource.FromHwnd(hwnd);
 		source?.AddHook(WndProcHook);
 	}
+
+	private static void AllowUiMessage(IntPtr hwnd, uint msg)
+	{
+		try
+		{
+			CHANGEFILTERSTRUCT cfs = new CHANGEFILTERSTRUCT { cbSize = (uint)Marshal.SizeOf(typeof(CHANGEFILTERSTRUCT)) };
+			ChangeWindowMessageFilterEx(hwnd, msg, 1, ref cfs); // MSGFLT_ALLOW
+		}
+		catch
+		{
+		}
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct CHANGEFILTERSTRUCT
+	{
+		public uint cbSize;
+		public uint ExtStatus;
+	}
+
+	[DllImport("user32.dll", SetLastError = true)]
+	private static extern bool ChangeWindowMessageFilterEx(IntPtr hWnd, uint msg, uint action, ref CHANGEFILTERSTRUCT changeInfo);
 
 	private IntPtr WndProcHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
 	{

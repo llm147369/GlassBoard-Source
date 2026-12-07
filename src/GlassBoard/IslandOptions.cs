@@ -78,7 +78,6 @@ public sealed class IslandOptions
 		ShelfEnabled = true;
 		ShelfPaths = new List<string>();
 		CoverAura = true;
-		PrivacyDots = true;
 		NotifyArrivalStyle = 0;
 		EyesEnabled = true;
 		HudEnabled = true;
@@ -371,11 +370,6 @@ public sealed class IslandOptions
 	[DataMember]
 	public bool CoverAura = true;
 
-	// —— 灵动岛升级：隐私圆点 ——
-	// 开：麦克风占用橙点、摄像头占用绿点（注册表 ConsentStore 轮询，挂 2s 低频轮询）
-	[DataMember]
-	public bool PrivacyDots = true;
-
 	// 通知到达动画：0=铃铛摇+数字徽标 1=仅徽标 2=无
 	[DataMember]
 	public int NotifyArrivalStyle = 0;
@@ -520,7 +514,6 @@ public sealed class IslandOptions
 			ShelfEnabled = ShelfEnabled,
 			ShelfPaths = (ShelfPaths ?? new List<string>()).Where((string p) => p != null).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
 			CoverAura = CoverAura,
-			PrivacyDots = PrivacyDots,
 			NotifyArrivalStyle = NotifyArrivalStyle,
 			EyesEnabled = EyesEnabled,
 			HudEnabled = HudEnabled,

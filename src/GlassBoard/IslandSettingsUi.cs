@@ -170,7 +170,6 @@ public static class IslandSettingsUi
 			slider(contentPanel, "低电量提醒阈值", 10, 50, d.LowBatteryThreshold, 1, "%", delegate (double v) { d.LowBatteryThreshold = (int)Math.Round(v); Apply(); });
 			check(contentPanel, "文件暂存架（把文件拖到岛上暂存，上限 12 个）", d.ShelfEnabled, delegate (bool v) { d.ShelfEnabled = v; Apply(); });
 			check(contentPanel, "封面取色光晕（切歌时岛面泛主色微光）", d.CoverAura, delegate (bool v) { d.CoverAura = v; Apply(); });
-			check(contentPanel, "麦克风 / 摄像头占用圆点（橙=麦克风，绿=摄像头）", d.PrivacyDots, delegate (bool v) { d.PrivacyDots = v; Apply(); });
 			p.Children.Add(content);
 
 			// —— ⑤ 事件与动效 ——
