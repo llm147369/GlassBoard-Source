@@ -3724,11 +3724,7 @@ public class Controller
 			});
 			stackPanel5.Children.Add(FeatureUi.Button("重置全部组件位置", () =>
 			{
-				Prefs.Widgets.Panels.Clear();
-				Prefs.Widgets.KindPositions.Clear();
-				Prefs.Placement.WidgetLeft = (Prefs.Placement.WidgetTop = null);
-				RefreshWidgets();
-				Save();
+				widgets.ResetLayout();
 			}));
 			bool value2 = false;
 			try
@@ -4655,10 +4651,33 @@ public class Controller
 					s.Frameless = v;
 				});
 				label("无框时可拖动文字区域移动组件；音乐按钮、备忘录输入正常使用。右键可重新进入 DIY，锁定后可从总设置解锁。");
-				action3("所在面板宽度", 240.0, 1000.0, Prefs.Widgets.KindPos(k).Width ?? 450.0, (double v) =>
+				label("所在面板宽度 · 实时生效，松手落盘");
+				double kindWidthNow = Prefs.Widgets.KindPos(k).Width ?? 450.0;
+				TextBlock kwTitle = new TextBlock
 				{
-					Prefs.Widgets.KindPos(k).Width = v;
-				});
+					Text = "所在面板宽度 · " + Math.Round(kindWidthNow),
+					Margin = new Thickness(0.0, 12.0, 0.0, 6.0)
+				};
+				editor.Children.Add(kwTitle);
+				Slider kwSlider = new Slider
+				{
+					Minimum = 240.0,
+					Maximum = 1000.0,
+					Value = kindWidthNow,
+					TickFrequency = 1.0,
+					IsSnapToTickEnabled = true,
+					MinHeight = 36.0
+				};
+				kwSlider.ValueChanged += (object a, RoutedPropertyChangedEventArgs<double> e) =>
+				{
+					kwTitle.Text = "所在面板宽度 · " + Math.Round(kwSlider.Value);
+					double kw = Math.Round(kwSlider.Value);
+					Prefs.Widgets.KindPos(k).Width = kw;
+					widgets.ResizeKind(k, kw, null);
+				};
+				kwSlider.PreviewMouseLeftButtonUp += (object a, MouseButtonEventArgs e) => Save();
+				kwSlider.KeyUp += (object a, System.Windows.Input.KeyEventArgs e) => Save();
+				editor.Children.Add(kwSlider);
 				if (k == "clock")
 				{
 					action2("时钟样式 · 共 13 款", ClockCatalog.Names, s.ClockStyle, (int v) =>

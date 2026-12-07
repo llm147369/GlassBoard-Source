@@ -528,56 +528,328 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
-	// 存量自愈：窗口加载落位时若与已落位的其他组件重叠，沿 +X/+Y 逐级挪开（16px × 最多 50 次）。
-	// 仍挪不开（会被推出工作区）则保留原位并打 Trace；障碍物 = 其余可见窗口（排除 visualizer 装饰层；
-	// Locked 组件不可拖但仍是障碍物）。不重叠时零成本（不落盘）。
+	// —— 统一 placement 解算入口（四条路径共用：拖动 / DIY 改尺寸 / 重置位置 / 加载自愈）——
+	// 输入 kind + 期望矩形，输出合法矩形：工作区钳制 →（可选）屏幕边吸附 →（可选）邻居吸附 →
+	// 冲突解算：先平移自己让位（取位移最小的方向，锚住远离障碍物的一边）；仍放不下再钳制自身
+	// 尺寸到刚好不重叠（不低于最小 240×140）。**永不修改其他组件的 Left/Top**。
+	// 拖动路径传 snapEdges/snapNeighbors=true（贴边滑动、邻居吸附体验），其余路径 false。
+	internal Rect SolvePlacement(string kind, Rect want, bool snapEdges, bool snapNeighbors, bool allowShrink)
+	{
+		windows.TryGetValue(kind, out WidgetWindow self);
+		Rect work = (self != null ? DesktopWindowPolicy.WorkArea(self) : SystemParameters.WorkArea);
+		double w = (double.IsNaN(want.Width) || want.Width < 1.0) ? 240.0 : want.Width;
+		double h = (double.IsNaN(want.Height) || want.Height < 1.0) ? 140.0 : want.Height;
+		double left = want.Left;
+		double top = want.Top;
+		if (double.IsNaN(left))
+		{
+			left = work.Right - w - 18.0;
+		}
+		if (double.IsNaN(top))
+		{
+			top = work.Top + 18.0;
+		}
+		if (snapEdges)
+		{
+			if (Math.Abs(left - work.Left) <= 14.0)
+			{
+				left = work.Left;
+			}
+			else if (Math.Abs(left + w - work.Right) <= 14.0)
+			{
+				left = work.Right - w;
+			}
+			if (Math.Abs(top - work.Top) <= 14.0)
+			{
+				top = work.Top;
+			}
+			else if (Math.Abs(top + h - work.Bottom) <= 14.0)
+			{
+				top = work.Bottom - h;
+			}
+		}
+		if (snapNeighbors)
+		{
+			foreach (WidgetWindow p in Obstacles(self))
+			{
+				double ox = p.Left;
+				double oy = p.Top;
+				double ow = p.Width;
+				double oh = p.Height;
+				bool vRange = top < oy + oh + 14.0 && top + h > oy - 14.0;
+				if (vRange)
+				{
+					if (Math.Abs(left - ox) <= 14.0)
+					{
+						left = ox;
+					}
+					else if (Math.Abs(left + w - (ox + ow)) <= 14.0)
+					{
+						left = ox + ow - w;
+					}
+					else if (Math.Abs(left - (ox + ow)) <= 14.0)
+					{
+						left = ox + ow;
+					}
+					else if (Math.Abs(left + w - ox) <= 14.0)
+					{
+						left = ox - w;
+					}
+				}
+				bool hRange = left < ox + ow + 14.0 && left + w > ox - 14.0;
+				if (hRange)
+				{
+					if (Math.Abs(top - oy) <= 14.0)
+					{
+						top = oy;
+					}
+					else if (Math.Abs(top + h - (oy + oh)) <= 14.0)
+					{
+						top = oy + oh - h;
+					}
+					else if (Math.Abs(top - (oy + oh)) <= 14.0)
+					{
+						top = oy + oh;
+					}
+					else if (Math.Abs(top + h - oy) <= 14.0)
+					{
+						top = oy - h;
+					}
+				}
+			}
+		}
+		// 冲突解算：只动自己。逐轮找重叠障碍物，选位移最小的平移候选（左/右/上/下四方向），
+		// 平移不可行（越界或仍相交）时再缩尺寸（仅 allowShrink）。
+		List<WidgetWindow> obs = Obstacles(self);
+		for (int guard = 0; guard < 16; guard++)
+		{
+			WidgetWindow hit = obs.FirstOrDefault((WidgetWindow p) => Intersects(left, top, w, h, p));
+			if (hit == null)
+			{
+				break;
+			}
+			double ox = hit.Left;
+			double oy = hit.Top;
+			double ow = hit.Width;
+			double oh = hit.Height;
+			double best = double.MaxValue;
+			double bestL = left;
+			double bestT = top;
+			TryShift(ox - w, top, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			TryShift(ox + ow, top, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			TryShift(left, oy - h, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			TryShift(left, oy + oh, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			if (best < double.MaxValue)
+			{
+				left = bestL;
+				top = bestT;
+				continue;
+			}
+			// 平移不可行 → 钳制自身尺寸到刚好不重叠（贴近障碍物边缘）
+			if (!allowShrink)
+			{
+				break;
+			}
+			bool shrunk = false;
+			if (w > 240.0 && ox > left)
+			{
+				double nw = Math.Max(240.0, ox - left);
+				if (nw < w)
+				{
+					w = nw;
+					shrunk = true;
+				}
+			}
+			if (h > 140.0 && oy > top)
+			{
+				double nh = Math.Max(140.0, oy - top);
+				if (nh < h)
+				{
+					h = nh;
+					shrunk = true;
+				}
+			}
+			if (!shrunk)
+			{
+				break;
+			}
+		}
+		left = FeatureRules.Position(left, work.Left, work.Width, w);
+		top = FeatureRules.Position(top, work.Top, work.Height, h);
+		return new Rect(left, top, w, h);
+	}
+
+	// 平移候选：钳回工作区后与障碍物不重叠才入选，取位移最小者。
+	private static void TryShift(double nl, double nt, ref double left, ref double top, ref double best, ref double bestL, ref double bestT, double w, double h, List<WidgetWindow> obs, Rect work)
+	{
+		double nl2 = FeatureRules.Position(nl, work.Left, work.Width, w);
+		double nt2 = FeatureRules.Position(nt, work.Top, work.Height, h);
+		if (obs.Any((WidgetWindow p) => Intersects(nl2, nt2, w, h, p)))
+		{
+			return;
+		}
+		double dist = Math.Abs(nl2 - left) + Math.Abs(nt2 - top);
+		if (dist < best)
+		{
+			best = dist;
+			bestL = nl2;
+			bestT = nt2;
+		}
+	}
+
+	// 障碍物 = 其余可见组件窗口（排除自己与 visualizer 桌面装饰层；Locked 组件不可拖但仍是障碍物）。
+	private List<WidgetWindow> Obstacles(WidgetWindow self)
+	{
+		List<WidgetWindow> list = new List<WidgetWindow>();
+		foreach (WidgetWindow p in windows.Values)
+		{
+			if (p != self && p.Kind != "visualizer" && p.IsVisible)
+			{
+				list.Add(p);
+			}
+		}
+		return list;
+	}
+
+	private static bool Intersects(double l, double t, double w, double h, WidgetWindow p)
+	{
+		return !(l + w <= p.Left || p.Left + p.Width <= l || t + h <= p.Top || p.Top + p.Height <= t);
+	}
+
+	// DIY 尺寸滑杆实时路径：应用宽度/高度 → UpdateOptions → SolvePlacement 解算自身位置（含必要时
+	// 收缩到不重叠）→ 落位。只动自己；visualizer 不解算（锚点定位）。调用方负责落盘。
+	internal void ResizeKind(string kind, double? width, double? height)
+	{
+		if (kind == "visualizer")
+		{
+			WidgetKindPosition vp = C.Prefs.Widgets.KindPos(kind);
+			if (width.HasValue)
+			{
+				vp.Width = Math.Round(width.Value);
+			}
+			if (height.HasValue)
+			{
+				vp.Height = Math.Round(height.Value);
+			}
+			if (windows.TryGetValue(kind, out WidgetWindow vw) && vw != null && !vw.IsStopped)
+			{
+				vw.UpdateOptions(kind);
+			}
+			return;
+		}
+		WidgetKindPosition pos = C.Prefs.Widgets.KindPos(kind);
+		if (width.HasValue)
+		{
+			pos.Width = Math.Round(width.Value);
+		}
+		if (height.HasValue)
+		{
+			pos.Height = Math.Round(height.Value);
+		}
+		if (!windows.TryGetValue(kind, out WidgetWindow w) || w == null || w.IsStopped)
+		{
+			return;
+		}
+		w.UpdateOptions(kind);
+		Rect solved = SolvePlacement(kind, new Rect(w.Left, w.Top, w.Width, w.Height), snapEdges: false, snapNeighbors: false, allowShrink: true);
+		bool moved = Math.Abs(solved.Left - w.Left) > 0.5 || Math.Abs(solved.Top - w.Top) > 0.5;
+		bool sized = Math.Abs(solved.Width - w.Width) > 0.5;
+		if (moved)
+		{
+			pos.Left = solved.Left;
+			pos.Top = solved.Top;
+			Store.Trace("WIDGET RESIZE move kind=" + kind + " -> " + Math.Round(solved.Left) + "," + Math.Round(solved.Top));
+		}
+		if (sized)
+		{
+			pos.Width = Math.Round(solved.Width);
+			Store.Trace("WIDGET RESIZE shrink kind=" + kind + " w=" + Math.Round(solved.Width));
+		}
+		if (moved || sized)
+		{
+			w.UpdateOptions(kind);
+		}
+	}
+
+	// 重置位置：清除旧位置后按**实际尺寸**级联排布（级联步进 = 上一个组件的实际宽/高 + 16px 间距），
+	// 右上角起向下排、触底换列；律动保持锚点定位。排布结果立即落盘。
+	internal void ResetLayout()
+	{
+		WidgetOptions o = C.Prefs.Widgets;
+		o.Panels.Clear();
+		o.KindPositions.Clear();
+		C.Prefs.Placement.WidgetLeft = null;
+		C.Prefs.Placement.WidgetTop = null;
+		Sync();
+		Rect area = SystemParameters.WorkArea;
+		double x = area.Right - 18.0;
+		double y = area.Top + 18.0;
+		double colW = 0.0;
+		foreach (string kind in WidgetRules.Kinds)
+		{
+			if (!WidgetRules.Enabled(o, kind) || kind == "visualizer")
+			{
+				continue;
+			}
+			if (!windows.TryGetValue(kind, out WidgetWindow w) || w == null || !w.IsVisible)
+			{
+				continue;
+			}
+			double wd = (double.IsNaN(w.Width) ? WidgetSizing.SuggestedWidth(kind, 420.0) : w.Width);
+			double ht = (double.IsNaN(w.Height) ? 240.0 : w.Height);
+			if (y + ht > area.Bottom - 18.0)
+			{
+				x -= colW + 16.0;
+				y = area.Top + 18.0;
+				colW = 0.0;
+			}
+			WidgetKindPosition pos = o.KindPos(kind);
+			pos.Left = x - wd;
+			pos.Top = y;
+			w.Relocate(pos.Left.Value, pos.Top.Value);
+			colW = Math.Max(colW, wd);
+			y += ht + 16.0;
+		}
+		C.Save();
+		Store.Trace("WIDGET RESET layout actual-size cascade");
+	}
+
+	// 加载自愈：仅当窗口与障碍物重叠时才解算（同一 SolvePlacement 入口，允许必要时收缩自身尺寸），
+	// 一次到位——解算结果保证不与任何障碍物相交，因此不会像旧实现那样级联推挤邻居。
 	private void ResolveKindOverlaps()
 	{
 		try
 		{
-			Rect area = SystemParameters.WorkArea;
 			foreach (WidgetWindow w in windows.Values.ToList())
 			{
-				if (w == null || !w.IsVisible)
+				if (w == null || !w.IsVisible || w.Kind == "visualizer")
 				{
 					continue;
 				}
-				Rect r = new Rect(w.Left, w.Top, w.Width, w.Height);
-				bool moved = false;
-				bool stuck = false;
-				int guard = 0;
-				while (guard++ < 50)
+				if (!Obstacles(w).Any((WidgetWindow p) => Intersects(w.Left, w.Top, w.Width, w.Height, p)))
 				{
-					WidgetWindow hit = windows.Values.FirstOrDefault((WidgetWindow p) => p != w && p.Kind != "visualizer" && p.IsVisible && !(r.Right <= p.Left || p.Left + p.Width <= r.Left || r.Bottom <= p.Top || p.Top + p.Height <= r.Top));
-					if (hit == null)
-					{
-						break;
-					}
-					double nx = r.Left + 16.0;
-					double ny = r.Top + 16.0;
-					if (nx + r.Width <= area.Right + 1.0 && ny + r.Height <= area.Bottom + 1.0)
-					{
-						r = new Rect(nx, ny, r.Width, r.Height);
-						moved = true;
-					}
-					else
-					{
-						stuck = true;
-						break;
-					}
+					continue;
 				}
+				Rect solved = SolvePlacement(w.Kind, new Rect(w.Left, w.Top, w.Width, w.Height), snapEdges: false, snapNeighbors: false, allowShrink: true);
+				bool moved = Math.Abs(solved.Left - w.Left) > 0.5 || Math.Abs(solved.Top - w.Top) > 0.5;
+				bool sized = Math.Abs(solved.Width - w.Width) > 0.5;
+				WidgetKindPosition pos = C.Prefs.Widgets.KindPos(w.Kind);
 				if (moved)
 				{
-					w.Relocate(r.Left, r.Top);
-					WidgetKindPosition pos = C.Prefs.Widgets.KindPos(w.Kind);
-					pos.Left = r.Left;
-					pos.Top = r.Top;
-					C.Save();
-					Store.Trace("WIDGET overlap fixed kind=" + w.Kind + " -> " + r.Left + "," + r.Top);
+					w.Relocate(solved.Left, solved.Top);
+					pos.Left = solved.Left;
+					pos.Top = solved.Top;
+					Store.Trace("WIDGET overlap fixed kind=" + w.Kind + " -> " + Math.Round(solved.Left) + "," + Math.Round(solved.Top));
 				}
-				else if (stuck)
+				if (sized)
 				{
-					Store.Trace("WIDGET overlap stuck kind=" + w.Kind + " at " + r.Left + "," + r.Top);
+					pos.Width = Math.Round(solved.Width);
+					w.UpdateOptions(w.Kind);
+					Store.Trace("WIDGET overlap shrunk kind=" + w.Kind + " w=" + Math.Round(solved.Width));
+				}
+				if (moved || sized)
+				{
+					C.Save();
 				}
 			}
 		}

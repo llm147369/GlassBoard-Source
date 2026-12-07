@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -303,150 +303,15 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// 拖动管线：候选位置 → 屏幕边吸附 → 邻居吸附 → 碰撞解算（分轴钳制）→ 工作区钳制。
-	// 执行顺序固定：先吸附后解算；贴边（边界相触）不算相交，因此已吸合的位置不会被解算推开。
-	// 障碍物 = 其余可见组件窗口（排除自己与 visualizer 桌面装饰层；Locked 组件不可拖但仍是障碍物）。
+	// 拖动管线统一入口：候选位置 → WidgetManager.SolvePlacement（工作区钳制 → 屏幕边吸附 →
+	// 邻居吸附 → 冲突解算：先平移自己让位、仍放不下才钳制自身尺寸，永不推邻居）。
 	private void ResolveDrag(ref double left, ref double top, bool pointer)
 	{
-		SnapEdges(ref left, ref top, pointer);
-		SnapNeighbors(ref left, ref top);
-		ResolveCollisions(ref left, ref top);
-		Rect work = DesktopWindowPolicy.WorkArea(this, pointer);
-		double w = double.IsNaN(Width) ? 0.0 : Width;
-		double h = double.IsNaN(Height) ? 0.0 : Height;
-		left = FeatureRules.Position(left, work.Left, work.Width, w);
-		top = FeatureRules.Position(top, work.Top, work.Height, h);
+		Rect solved = M.SolvePlacement(Kind, new Rect(left, top, Width, Height), snapEdges: true, snapNeighbors: true, allowShrink: false);
+		left = solved.Left;
+		top = solved.Top;
 	}
 
-	private List<WidgetWindow> DragObstacles()
-	{
-		List<WidgetWindow> list = new List<WidgetWindow>();
-		foreach (WidgetWindow p in M.SnapshotWindows)
-		{
-			if (p != this && p.Kind != "visualizer" && p.IsVisible)
-			{
-				list.Add(p);
-			}
-		}
-		return list;
-	}
-
-	// 邻居吸附：与任一障碍物对应外沿距离 <= 14 DIP 时吸合对齐（左对左 / 右对右 / 左贴右 / 上对上 / 下对下）。
-	private void SnapNeighbors(ref double left, ref double top)
-	{
-		double w = double.IsNaN(Width) ? 0.0 : Width;
-		double h = double.IsNaN(Height) ? 0.0 : Height;
-		foreach (WidgetWindow p in DragObstacles())
-		{
-			double ox = p.Left;
-			double oy = p.Top;
-			double ow = p.Width;
-			double oh = p.Height;
-			bool vRange = top < oy + oh + 14.0 && top + h > oy - 14.0;
-			if (vRange)
-			{
-				if (Math.Abs(left - ox) <= 14.0)
-				{
-					left = ox;
-				}
-				else if (Math.Abs(left + w - (ox + ow)) <= 14.0)
-				{
-					left = ox + ow - w;
-				}
-				else if (Math.Abs(left - (ox + ow)) <= 14.0)
-				{
-					left = ox + ow;
-				}
-				else if (Math.Abs(left + w - ox) <= 14.0)
-				{
-					left = ox - w;
-				}
-			}
-			bool hRange = left < ox + ow + 14.0 && left + w > ox - 14.0;
-			if (hRange)
-			{
-				if (Math.Abs(top - oy) <= 14.0)
-				{
-					top = oy;
-				}
-				else if (Math.Abs(top + h - (oy + oh)) <= 14.0)
-				{
-					top = oy + oh - h;
-				}
-				else if (Math.Abs(top - (oy + oh)) <= 14.0)
-				{
-					top = oy + oh;
-				}
-				else if (Math.Abs(top + h - oy) <= 14.0)
-				{
-					top = oy - h;
-				}
-			}
-		}
-	}
-
-	// 碰撞解算：X/Y 分轴钳制——水平候选与障碍物相交则钳到其左/右边沿（取近侧，间距 0），
-	// 垂直同理。贴边（相触）不算相交。最多 8 轮保证多障碍物场景收敛，拖向别人时沿边滑行永不叠上。
-	private void ResolveCollisions(ref double left, ref double top)
-	{
-		double w = double.IsNaN(Width) ? 0.0 : Width;
-		double h = double.IsNaN(Height) ? 0.0 : Height;
-		for (int pass = 0; pass < 8; pass++)
-		{
-			bool pushed = false;
-			foreach (WidgetWindow p in DragObstacles())
-			{
-				double ox = p.Left;
-				double oy = p.Top;
-				double ow = p.Width;
-				double oh = p.Height;
-				bool yOverlap = top < oy + oh && top + h > oy;
-				if (yOverlap && left < ox + ow && left + w > ox)
-				{
-					double pushLeft = ox - w;
-					double pushRight = ox + ow;
-					left = ((Math.Abs(left - pushLeft) <= Math.Abs(left - pushRight)) ? pushLeft : pushRight);
-					pushed = true;
-				}
-				bool xOverlap = left < ox + ow && left + w > ox;
-				if (xOverlap && top < oy + oh && top + h > oy)
-				{
-					double pushTop = oy - h;
-					double pushBottom = oy + oh;
-					top = ((Math.Abs(top - pushTop) <= Math.Abs(top - pushBottom)) ? pushTop : pushBottom);
-					pushed = true;
-				}
-			}
-			if (!pushed)
-			{
-				break;
-			}
-		}
-	}
-
-	// 边缘吸附：窗口任一边与所在屏幕工作区对应边距离 <= 14 DIP 时贴齐（只改位置，不改尺寸）。
-	private void SnapEdges(ref double left, ref double top, bool pointer = false)
-	{
-		Rect work = DesktopWindowPolicy.WorkArea(this, pointer);
-		double w = double.IsNaN(Width) ? 0.0 : Width;
-		double h = double.IsNaN(Height) ? 0.0 : Height;
-		if (Math.Abs(left - work.Left) <= 14.0)
-		{
-			left = work.Left;
-		}
-		else if (Math.Abs(left + w - work.Right) <= 14.0)
-		{
-			left = work.Right - w;
-		}
-		if (Math.Abs(top - work.Top) <= 14.0)
-		{
-			top = work.Top;
-		}
-		else if (Math.Abs(top + h - work.Bottom) <= 14.0)
-		{
-			top = work.Bottom - h;
-		}
-	}
 
 	private Brush StyleInk(string kind)
 	{
