@@ -7916,10 +7916,27 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 			}
 			System.Windows.Media.Geometry cgClip = ContentGrid.Clip;
 			string clipInfo = cgClip == null ? "null" : cgClip.GetType().Name + " " + cgClip.Bounds.Width.ToString("F0") + "x" + cgClip.Bounds.Height.ToString("F0");
+			// 表面存活检测：窗口矩形中心点的最上层窗口必须是本窗；否则重定向表面已死
+			// （IsWindowVisible/cloaked/像素自检全部正常，但屏幕上该区域显示的是下层窗口）。
+			IntPtr atPoint = WindowFromPoint((int)(rect.Left + (rect.Right - rect.Left) / 2), (int)(rect.Top + Math.Max(1.0, (rect.Bottom - rect.Top) / 2.0)));
+			bool surfaceDead = mode == Mode.Collapsed && atPoint != hwnd;
+			if (surfaceDead)
+			{
+				Store.Trace("ISLAND 3L postcheck SURFACE BEFORE atPoint=" + (atPoint == IntPtr.Zero ? "ZERO" : "0x" + atPoint.ToString("X")) + " self=0x" + hwnd.ToString("X"));
+				// 摘掉视觉树再放回，强制 HwndTarget 重建渲染表面。
+				object oldContent = Content;
+				Content = null;
+				UpdateLayout();
+				Content = oldContent;
+				UpdateLayout();
+				InvalidateVisual();
+				atPoint = WindowFromPoint((int)(rect.Left + (rect.Right - rect.Left) / 2), (int)(rect.Top + Math.Max(1.0, (rect.Bottom - rect.Top) / 2.0)));
+				Store.Trace("ISLAND 3L postcheck SURFACE AFTER atPoint=" + (atPoint == IntPtr.Zero ? "ZERO" : "0x" + atPoint.ToString("X")));
+			}
 			Store.Trace("ISLAND 3L postcheck wpfVis=" + wpfVis + "/" + wpfVisState + " winVis=" + winVis + " cloaked=" + cloaked
 				+ " rect=" + rect.Left + "," + rect.Top + "," + (rect.Right - rect.Left) + "x" + (rect.Bottom - rect.Top)
 				+ " prev=" + prevInfo + " topmostBit=" + topmostBit + " topmostProp=" + Topmost + " healed=" + needHeal
-				+ " clip=" + clipInfo + " px=" + pixelInfo);
+				+ " clip=" + clipInfo + " px=" + pixelInfo + " surface=" + (surfaceDead ? "healed@" + (atPoint == hwnd ? "ok" : "still-dead") : "ok"));
 		}
 		catch (Exception ex)
 		{
@@ -8793,6 +8810,9 @@ public void RefreshWeather()
 
 	[DllImport("user32.dll")]
 	private static extern bool IsWindowVisible(IntPtr hwnd);
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr WindowFromPoint(int x, int y);
 
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
 	private static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int maxCount);
