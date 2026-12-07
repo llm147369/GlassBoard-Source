@@ -90,6 +90,8 @@ public sealed class WidgetWindow : GlassWindow
 	// —— 日历卡片 ——
 	private DateTime calCardMonth = DateTime.MinValue;
 	private TextBlock[] calWeekCells;
+	private List<Grid> calCardCells;
+	private bool calCardStale;
 
 	private DateTime calCardSelected = DateTime.MinValue;
 
@@ -976,6 +978,12 @@ public sealed class WidgetWindow : GlassWindow
 		UpdateMusic();
 		UpdateWeather();
 		UpdateBattery();
+		if (Kind == "calendar")
+		{
+			// Build 期间 building=true 会让 RefreshCalendarCard 早退：42 格骨架在 Build 收尾时补建，
+			// 否则日历只剩标题+星期行+空网格（窗口高停在占位值）。
+			RefreshCalendarCard();
+		}
 		FitContent();
 		WidgetKindPosition widgetPanelPosition = widgets.KindPos(Kind);
 		double? num = widgetPanelPosition.Left;
@@ -1136,8 +1144,8 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			Rect rect = DesktopWindowPolicy.WorkArea(this);
 			double num = Math.Max(100.0, Width - 28.0);
-			// 日历无框：测量宽放宽到 600，让自然宽浮出来（缩放比下限 1.0 时窗口向自然尺寸靠拢）。
-			double measureW = (Kind == "calendar" && BareShell ? 600.0 : 422.0);
+			// 日历：测量宽放宽到 600，让自然宽浮出来（缩放恒 1.0，窗口向自然尺寸靠拢）。
+			double measureW = (Kind == "calendar" ? 600.0 : 422.0);
 			stack.Width = measureW - 32.0;
 			// LayoutTransform 会等比放大 Measure 出的 DesiredSize：先摘掉再测量，
 			// 否则上一次的缩放比例反哺本次高度计算，形成 227↔277 高度极限环。
@@ -1152,8 +1160,13 @@ public sealed class WidgetWindow : GlassWindow
 				stack.LayoutTransform = savedLayoutTransform;
 			}
 			double num2 = Math.Ceiling(stack.DesiredSize.Height);
-			// 日历无框优先把窗口撑到自然尺寸（工作区上限内），不落盘。
-			if (Kind == "calendar" && BareShell)
+			// 日历数据未到：按 4 行日程预留占位高度，禁止先小后大跳变
+			if (Kind == "calendar" && !CalendarService.Loaded)
+			{
+				num2 += 80.0;
+			}
+			// 日历优先把窗口撑到自然尺寸（工作区上限内），不落盘。
+			if (Kind == "calendar")
 			{
 				double natural = Math.Min(rect.Width - 30.0, Math.Max(num, Math.Ceiling(stack.DesiredSize.Width) + 28.0));
 				if (Math.Abs(natural - Width) > 0.5 && !double.IsNaN(natural))
@@ -1169,7 +1182,8 @@ public sealed class WidgetWindow : GlassWindow
 			minimumWidgetHeight = WidgetSizing.MinimumHeight(num2, rect.Height - 30.0);
 			double num3 = num2 * (num / measureW) + 28.0;
 			WidgetKindPosition widgetPanelPosition = M.C.Prefs.Widgets.KindPos(Kind);
-			double num4 = (BareShell ? Math.Min(rect.Height - 30.0, Math.Max(72.0, num3)) : Math.Max(minimumWidgetHeight, Math.Min(rect.Height - 30.0, widgetPanelPosition.Height ?? num3)));
+			// 日历恒按自然高度定窗高：不参与最小高度公式、不被存量 Height 压小。
+			double num4 = (Kind == "calendar" ? Math.Min(rect.Height - 30.0, Math.Max(72.0, num3)) : (BareShell ? Math.Min(rect.Height - 30.0, Math.Max(72.0, num3)) : Math.Max(minimumWidgetHeight, Math.Min(rect.Height - 30.0, widgetPanelPosition.Height ?? num3))));
 			contentScale.Width = num;
 			contentScale.Height = Math.Max(BareShell ? 44 : 100, num4 - 28.0);
 			viewport.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
@@ -1188,6 +1202,12 @@ public sealed class WidgetWindow : GlassWindow
 					ApplyWidgetGlass();
 				}
 			}
+			// 日历验收 Trace：scale / stack DesiredSize / 窗口宽高
+			if (Kind == "calendar")
+			{
+				double sc = ((stack.LayoutTransform as System.Windows.Media.ScaleTransform) != null) ? ((System.Windows.Media.ScaleTransform)stack.LayoutTransform).ScaleX : 1.0;
+				Store.Trace("CAL fit scale=" + sc.ToString("0.000") + " desired=" + stack.DesiredSize.Width.ToString("0") + "x" + stack.DesiredSize.Height.ToString("0") + " win=" + Width.ToString("0") + "x" + Height.ToString("0") + " loaded=" + (CalendarService.Loaded ? 1 : 0));
+			}
 		}
 		finally
 		{
@@ -1201,6 +1221,15 @@ public sealed class WidgetWindow : GlassWindow
 	{
 		if (stack == null || contentScale == null || building)
 		{
+			return;
+		}
+		// 日历不参与等比缩放：LayoutTransform 恒为 null（scale=1.0），窗口尺寸由 FitContent 按自然高度决定。
+		if (Kind == "calendar")
+		{
+			if (stack.LayoutTransform != null)
+			{
+				stack.LayoutTransform = null;
+			}
 			return;
 		}
 		double aw = contentScale.ActualWidth;
@@ -2022,21 +2051,38 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		head.ColumnDefinitions.Add(new ColumnDefinition
 		{
-			Width = new GridLength(34.0)
+			Width = new GridLength(36.0)
 		});
 		head.ColumnDefinitions.Add(new ColumnDefinition());
 		head.ColumnDefinitions.Add(new ColumnDefinition
 		{
-			Width = new GridLength(34.0)
+			Width = new GridLength(36.0)
 		});
-		TextBlock prev = new TextBlock
+		Border prev = new Border
 		{
-			Text = "‹",
-			FontSize = 17.0,
-			Foreground = TextBrush,
+			Width = 36.0,
+			Height = 36.0,
+			CornerRadius = new CornerRadius(10.0),
+			Background = System.Windows.Media.Brushes.Transparent,
 			HorizontalAlignment = HorizontalAlignment.Left,
 			VerticalAlignment = VerticalAlignment.Center,
-			Background = System.Windows.Media.Brushes.Transparent
+			Cursor = Cursors.Hand,
+			Child = new TextBlock
+			{
+				Text = "‹",
+				FontSize = 17.0,
+				Foreground = TextBrush,
+				HorizontalAlignment = HorizontalAlignment.Center,
+				VerticalAlignment = VerticalAlignment.Center
+			}
+		};
+		prev.MouseEnter += delegate
+		{
+			prev.Background = Polish.Card(!LightTheme);
+		};
+		prev.MouseLeave += delegate
+		{
+			prev.Background = System.Windows.Media.Brushes.Transparent;
 		};
 		prev.MouseLeftButtonUp += delegate
 		{
@@ -2064,14 +2110,31 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		head.Children.Add(calCardTitle);
 		Grid.SetColumn(calCardTitle, 1);
-		TextBlock next = new TextBlock
+		Border next = new Border
 		{
-			Text = "›",
-			FontSize = 17.0,
-			Foreground = TextBrush,
+			Width = 36.0,
+			Height = 36.0,
+			CornerRadius = new CornerRadius(10.0),
+			Background = System.Windows.Media.Brushes.Transparent,
 			HorizontalAlignment = HorizontalAlignment.Right,
 			VerticalAlignment = VerticalAlignment.Center,
-			Background = System.Windows.Media.Brushes.Transparent
+			Cursor = Cursors.Hand,
+			Child = new TextBlock
+			{
+				Text = "›",
+				FontSize = 17.0,
+				Foreground = TextBrush,
+				HorizontalAlignment = HorizontalAlignment.Center,
+				VerticalAlignment = VerticalAlignment.Center
+			}
+		};
+		next.MouseEnter += delegate
+		{
+			next.Background = Polish.Card(!LightTheme);
+		};
+		next.MouseLeave += delegate
+		{
+			next.Background = System.Windows.Media.Brushes.Transparent;
 		};
 		next.MouseLeftButtonUp += delegate
 		{
@@ -2084,7 +2147,7 @@ public sealed class WidgetWindow : GlassWindow
 		// 星期行（周一开头，与网格 offset 口径一致）
 		Grid weekRow = new Grid
 		{
-			Margin = new Thickness(0.0, 0.0, 0.0, 2.0)
+			Margin = new Thickness(6.0, 0.0, 6.0, 2.0)
 		};
 		calWeekCells = new TextBlock[7];
 		string[] weekNames = new string[]
@@ -2115,7 +2178,7 @@ public sealed class WidgetWindow : GlassWindow
 		parent.Children.Add(weekRow);
 		calCardGrid = new Grid
 		{
-			Margin = new Thickness(0.0, 0.0, 0.0, 6.0)
+			Margin = new Thickness(6.0, 0.0, 6.0, 6.0)
 		};
 		parent.Children.Add(calCardGrid);
 		calCardList = new StackPanel
@@ -2182,14 +2245,13 @@ public sealed class WidgetWindow : GlassWindow
 				calWeekCells[w].Foreground = (isDow ? new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent)) : ((w >= 5) ? MutedBrush : TextBrush));
 			}
 		}
-		HashSet<DateTime> dots = CalendarService.DaysWithEvents(calCardMonth);
+		calCardCells = new List<Grid>();
 		for (int d = 0; d < 42; d++)
 		{
 			DateTime day = gridStart.AddDays(d);
 			bool inMonth = day.Month == calCardMonth.Month && day.Year == calCardMonth.Year;
 			bool isToday = day == today;
 			bool selected = day == calCardSelected;
-			bool hasDot = dots != null && dots.Contains(day);
 			Grid cell = new Grid
 			{
 				Background = System.Windows.Media.Brushes.Transparent
@@ -2243,19 +2305,6 @@ public sealed class WidgetWindow : GlassWindow
 				};
 				cell.Children.Add(lunar);
 			}
-			if (hasDot && inMonth)
-			{
-				Ellipse dot = new Ellipse
-				{
-					Width = 3.5,
-					Height = 3.5,
-					Fill = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent)),
-					HorizontalAlignment = HorizontalAlignment.Center,
-					VerticalAlignment = VerticalAlignment.Bottom,
-					Margin = new Thickness(0.0, 0.0, 0.0, 1.0)
-				};
-				cell.Children.Add(dot);
-			}
 			DateTime captured = day;
 			cell.MouseLeftButtonUp += delegate
 			{
@@ -2265,8 +2314,58 @@ public sealed class WidgetWindow : GlassWindow
 			Grid.SetColumn(cell, d % 7);
 			Grid.SetRow(cell, d / 7);
 			calCardGrid.Children.Add(cell);
+			calCardCells.Add(cell);
 		}
-		// 今天的日程列表
+		// 圆点与日程列表走局部补刷（骨架不依赖数据，切月即时渲染）
+		RefreshCalendarData();
+	}
+
+	// 局部补刷：只更新网格圆点与今日列表，不整卡重建（数据到达/选中日变化时调用）。
+	private void RefreshCalendarData()
+	{
+		if (building || calCardGrid == null || calCardCells == null)
+		{
+			return;
+		}
+		HashSet<DateTime> dots = CalendarService.DaysWithEvents(calCardMonth);
+		DateTime first = calCardMonth;
+		int offset = ((int)first.DayOfWeek + 6) % 7;
+		DateTime gridStart = first.AddDays(-offset);
+		for (int d = 0; d < 42 && d < calCardCells.Count; d++)
+		{
+			DateTime day = gridStart.AddDays(d);
+			bool inMonth = day.Month == calCardMonth.Month && day.Year == calCardMonth.Year;
+			bool hasDot = dots != null && dots.Contains(day) && inMonth;
+			Grid cell = calCardCells[d];
+			Ellipse old = cell.Children.OfType<Ellipse>().FirstOrDefault();
+			if (hasDot)
+			{
+				if (old == null)
+				{
+					Ellipse dot = new Ellipse
+					{
+						Width = 3.5,
+						Height = 3.5,
+						Fill = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent)),
+						HorizontalAlignment = HorizontalAlignment.Center,
+						VerticalAlignment = VerticalAlignment.Bottom,
+						Margin = new Thickness(0.0, 0.0, 0.0, 1.0)
+					};
+					cell.Children.Add(dot);
+				}
+			}
+			else if (old != null)
+			{
+				cell.Children.Remove(old);
+			}
+		}
+		RebuildCalList();
+		FitContent();
+	}
+
+	// 今日日程列表（局部重建，只动 calCardList）
+	private void RebuildCalList()
+	{
 		calCardList.Children.Clear();
 		calCardHint.Visibility = Visibility.Collapsed;
 		if (!CalendarService.Authorized)
@@ -2366,11 +2465,15 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				if (!building && calCardGrid != null && CalendarService.CacheMonth == calCardMonth)
 				{
-					RefreshCalendarCard();
+					RefreshCalendarData();
+				}
+				else
+				{
+					// 守卫失败（组件重建/隐藏期）：标记待补，TickCalendarCard 下一拍立即补刷，不依赖 30 秒节流
+					calCardStale = true;
 				}
 			});
 		}
-		FitContent();
 	}
 
 	private void TickCalendarCard()
@@ -2380,6 +2483,13 @@ public sealed class WidgetWindow : GlassWindow
 			return;
 		}
 		DateTime now = DateTime.Now;
+		// 补偿刷新：数据到达时回调守卫失败（组件重建/隐藏期）→ 下一拍立即补刷，不依赖 30 秒节流
+		if (calCardStale && !building && calCardGrid != null && CalendarService.CacheMonth == calCardMonth)
+		{
+			calCardStale = false;
+			RefreshCalendarData();
+			return;
+		}
 		if ((now - lastCalCardCheck).TotalSeconds < 30.0)
 		{
 			return;

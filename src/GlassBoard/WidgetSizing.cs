@@ -26,7 +26,7 @@ public static class WidgetSizing
 		switch (kind)
 		{
 		case "calendar":
-			return Math.Max(defaultWidth, 440.0);
+			return Math.Max(defaultWidth, 360.0);
 		case "monitor":
 			return Math.Max(defaultWidth, 560.0);
 		}

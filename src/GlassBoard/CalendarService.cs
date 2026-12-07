@@ -55,7 +55,7 @@ namespace GlassBoard
 		{
 			get
 			{
-				EnsureSta();
+				// 返回最近已知值，绝不在 UI 线程 EnsureSta 阻塞等待；探测只在后台查询线程做。
 				return authorized == true;
 			}
 		}
@@ -127,29 +127,107 @@ namespace GlassBoard
 			LoadMonthAsync(month0, onDone);
 		}
 
+		// 回调登记制：查询在飞时新回调进待发列表（完成后全部触发）；新月份请求进待办月份（完成后自动续查）。
+		private static readonly List<Action> pendingCallbacks = new List<Action>();
+		private static DateTime pendingMonth = DateTime.MinValue;
+
+		// 缓存是否已有数据（UI 用于占位高度判断：未加载按 4 行日程预留）
+		public static bool Loaded
+		{
+			get
+			{
+				return cacheEntries != null;
+			}
+		}
+
 		// 整月查询（后台线程，结果回调到 UI 线程）。查询失败/未授权 → authorized=false。
 		public static void LoadMonthAsync(DateTime month, Action onDone)
 		{
-			if (cacheMonth == month && cacheEntries != null)
+			lock (pendingCallbacks)
 			{
-				onDone?.Invoke();
-				return;
+				if (cacheMonth == month && cacheEntries != null)
+				{
+					// 数据已就绪：直接回调（哪怕别的月份还在飞，本月的缓存不受影响）
+					if (onDone != null)
+					{
+						onDone();
+					}
+					return;
+				}
+				if (cacheLoading)
+				{
+					// 在飞：新回调登记进待发列表；新月份登记为待办月份，完成当前查询后自动续查
+					if (onDone != null)
+					{
+						pendingCallbacks.Add(onDone);
+					}
+					if (month != cacheMonth && month != pendingMonth)
+					{
+						pendingMonth = month;
+					}
+					return;
+				}
 			}
-			if (cacheLoading)
-			{
-				return; // 已有同批查询在飞，等它完成后的回调会统一刷新
-			}
+			RunQuery(month, onDone);
+		}
+
+		private static void RunQuery(DateTime month, Action firstDone)
+		{
 			cacheLoading = true;
 			Task.Run(delegate
 			{
 				List<CalEntry> list = QueryMonth(month);
 				Application.Current.Dispatcher.BeginInvoke(new Action(delegate
 				{
-					cacheLoading = false;
 					cacheMonth = month;
 					cacheEntries = list;
 					lastLoadUtc = DateTime.UtcNow;
-					onDone?.Invoke();
+					cacheLoading = false;
+					List<Action> flush;
+					lock (pendingCallbacks)
+					{
+						flush = new List<Action>(pendingCallbacks);
+						pendingCallbacks.Clear();
+					}
+					if (firstDone != null)
+					{
+						flush.Insert(0, firstDone);
+					}
+					foreach (Action cb in flush)
+					{
+						try
+						{
+							cb();
+						}
+						catch (Exception ex)
+						{
+							Store.Trace("CAL cb error " + ex.Message);
+						}
+					}
+					// 待办月份自动续查（数据到达必达，不丢请求）
+					DateTime nextMonth;
+					lock (pendingCallbacks)
+					{
+						nextMonth = pendingMonth;
+						pendingMonth = DateTime.MinValue;
+					}
+					if (nextMonth != DateTime.MinValue && (cacheMonth != nextMonth || cacheEntries == null))
+					{
+						RunQuery(nextMonth, null);
+					}
+					// 后台预取相邻 ±1 个月（结果丢弃，仅热身系统缓存/提前探测授权）
+					DateTime doneMonth = month;
+					Task.Run(delegate
+					{
+						try
+						{
+							QueryMonth(doneMonth.AddMonths(-1));
+							QueryMonth(doneMonth.AddMonths(1));
+						}
+						catch
+						{
+						}
+					});
 				}));
 			});
 		}
