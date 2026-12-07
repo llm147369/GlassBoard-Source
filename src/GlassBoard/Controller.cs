@@ -60,6 +60,9 @@ public class Controller
 
 	public BoardWindow Board;
 
+	// 灵动岛窗口实例（IslandHub 未启动或窗口已关闭时为 null）
+	public IslandWindow Island => islandHub?.Window;
+
 	public NotifyIcon Tray;
 
 	private bool importing;

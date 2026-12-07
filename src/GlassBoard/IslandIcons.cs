@@ -126,6 +126,11 @@ public static class IslandIcons
 		return PathIcon("M8.5 4 H7 A2 2 0 0 0 5 6 V20 A2 2 0 0 0 7 22 H17 A2 2 0 0 0 19 20 V6 A2 2 0 0 0 17 4 H15.5 M9 4 H15 M9 4.5 V3.2 A1 1 0 0 1 10 2.4 H14 A1 1 0 0 1 15 3.2 V4.5 M9 12 H15 M9 16 H13", brush, size, fill: false, strokeWidth: 1.5);
 	}
 
+	public static FrameworkElement Paperclip(Brush brush, double size)
+	{
+		return PathIcon("M16.5 6 V17.5 C16.5 19.71 14.71 21.5 12.5 21.5 C10.29 21.5 8.5 19.71 8.5 17.5 V5 C8.5 3.62 9.62 2.5 11 2.5 C12.38 2.5 13.5 3.62 13.5 5 V15.5 C13.5 16.05 13.05 16.5 12.5 16.5 C11.95 16.5 11.5 16.05 11.5 15.5 V6 H10 V15.5 C10 16.88 11.12 18 12.5 18 C13.88 18 15 16.88 15 15.5 V5 C15 2.79 13.21 1 11 1 C8.79 1 7 2.79 7 5 V17.5 C7 20.54 9.46 23 12.5 23 C15.54 23 18 20.54 18 17.5 V6 H16.5 Z", brush, size);
+	}
+
 	public static FrameworkElement Play(Brush brush, double size)
 	{
 		return PathIcon("M8 5.2 L19 12 L8 18.8 Z", brush, size);

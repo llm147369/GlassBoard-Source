@@ -1248,11 +1248,49 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 
 		// —— 文件暂存架 ——
 	// 窗口级拖放：收起/展开/Toast 三形态均可拖入；只存路径引用，绝不复制文件本体。
+	private int boardDragPinCount;
+
+	// 大面板拖拽期间：岛临时置顶，保证拖拽指针能到达岛（大面板是全屏置顶窗，
+	// 岛默认非置顶会被盖住导致 DragOver 永远不触发）。拖拽结束后恢复原置顶策略。
+	public void BeginBoardDragPin()
+	{
+		boardDragPinCount++;
+		if (IsVisible)
+		{
+			Topmost = true;
+		}
+	}
+
+	public void EndBoardDragPin()
+	{
+		if (boardDragPinCount > 0)
+		{
+			boardDragPinCount--;
+		}
+		if (boardDragPinCount <= 0 && IsVisible)
+		{
+			ApplyTopmost();
+		}
+	}
+
+	// 暂存架接受的拖放格式：外部文件（FileDrop）+ 大面板内部条目（Entries/Entry）。
+	// DragOver 判定与 Drop 解析共用同一判断，避免“光标可放、松手没反应”。
+	private bool ShelfAccepts(IDataObject data)
+	{
+		if (data == null)
+		{
+			return false;
+		}
+		return data.GetDataPresent(DataFormats.FileDrop)
+			|| data.GetDataPresent("GlassBoard.Entries")
+			|| data.GetDataPresent("GlassBoard.Entry");
+	}
+
 	private void OnShelfDragOver(object sender, DragEventArgs e)
 	{
 		try
 		{
-			bool hasFiles = e.Data.GetDataPresent(DataFormats.FileDrop);
+			bool hasFiles = ShelfAccepts(e.Data);
 			if (!O.ShelfEnabled || !hasFiles)
 			{
 				e.Effects = DragDropEffects.None;
@@ -1311,15 +1349,29 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		{
 			shelfDragActive = false;
 			SetShelfDragGlow(false);
-			if (!O.ShelfEnabled || !e.Data.GetDataPresent(DataFormats.FileDrop))
+			if (!O.ShelfEnabled || !ShelfAccepts(e.Data))
 			{
 				return;
 			}
-			string[] paths = e.Data.GetData(DataFormats.FileDrop) as string[];
-			if (paths != null && paths.Length > 0)
+			// 三种格式统一取路径：FileDrop（外部）优先，其次大面板 Entries/Entry。
+			// 解析逻辑与 BoardWindow.DraggedEntries 保持一致的格式名与类型。
+			List<string> dropped = new List<string>();
+			if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files && files != null)
 			{
-				Store.Trace("SHELF drop: files=" + paths.Length);
-				AddShelfPaths(paths);
+				dropped.AddRange(files);
+			}
+			else if (e.Data.GetDataPresent("GlassBoard.Entries") && e.Data.GetData("GlassBoard.Entries") is string[] entries && entries != null)
+			{
+				dropped.AddRange(entries);
+			}
+			else if (e.Data.GetDataPresent("GlassBoard.Entry") && e.Data.GetData("GlassBoard.Entry") is string single && !string.IsNullOrWhiteSpace(single))
+			{
+				dropped.Add(single);
+			}
+			if (dropped.Count > 0)
+			{
+				Store.Trace("SHELF drop: files=" + dropped.Count);
+				AddShelfPaths(dropped);
 			}
 			e.Handled = true;
 		}
@@ -1403,7 +1455,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		}
 		if (shelfChipText != null)
 		{
-			shelfChipText.Text = "📎 " + O.ShelfPaths.Count;
+			shelfChipText.Text = O.ShelfPaths.Count.ToString();
 		}
 		if (shelfChipShell != null)
 		{
@@ -1440,8 +1492,11 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 	{
 		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
 		shelfChipShell = shell;
-		shelfChipText = new TextBlock { Text = "📎 " + O.ShelfPaths.Count, FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
-		shell.Child = shelfChipText;
+		StackPanel row = new StackPanel { Orientation = Orientation.Horizontal };
+		row.Children.Add(IslandIcons.Paperclip(IconBrush(), Math.Max(11.0, O.FontSize - 1.5)));
+		shelfChipText = new TextBlock { Text = O.ShelfPaths.Count.ToString(), FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 0, 0, 0) };
+		row.Children.Add(shelfChipText);
+		shell.Child = row;
 		shell.Visibility = (O.ShelfEnabled && O.ShelfPaths.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
 		return shell;
 	}
@@ -1450,7 +1505,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 	{
 		try
 		{
-			ImageSource icon = Native.IconCached(path);
 			string name = System.IO.Path.GetFileName(path);
 			Border item = new Border
 			{
@@ -1462,14 +1516,42 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				ToolTip = path
 			};
 			StackPanel row = new StackPanel { Orientation = Orientation.Horizontal };
-			if (icon != null)
+			Image iconImage = new Image { Width = 18, Height = 18, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center };
+			ImageSource cachedIcon = Native.IconCached(path);
+			if (cachedIcon != null)
 			{
-				row.Children.Add(new Image { Source = icon, Width = 18, Height = 18, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center });
+				iconImage.Source = cachedIcon;
 			}
 			else
 			{
-				row.Children.Add(new TextBlock { Text = "📄", FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
+				// IconCached 只查内存缓存、未命中返回 null——未预热过的文件先挂 📄 兜底，
+				// 同时在后台线程真实提取；拿到后回 UI 线程换图。元素被重建/移除时静默丢弃。
+				TextBlock fallbackIcon = new TextBlock { Text = "📄", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+				row.Children.Add(fallbackIcon);
+				Task.Run(delegate
+				{
+					try
+					{
+						ImageSource extracted = Native.Icon(path);
+						if (extracted == null)
+						{
+							return;
+						}
+						Dispatcher.BeginInvoke(new Action(delegate
+						{
+							if (ReferenceEquals(iconImage.Parent, row) && row.Parent != null && !ReferenceEquals(iconImage.Source, extracted))
+							{
+								iconImage.Source = extracted;
+								row.Children.Remove(fallbackIcon);
+							}
+						}));
+					}
+					catch
+					{
+					}
+				});
 			}
+			row.Children.Add(iconImage);
 			row.Children.Add(new TextBlock { Text = name, FontSize = 11, Foreground = TextBrush, MaxWidth = 110, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
 			item.Child = row;
 			bool down = false;

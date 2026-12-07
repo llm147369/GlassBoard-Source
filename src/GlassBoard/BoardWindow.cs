@@ -2861,12 +2861,14 @@ public class BoardWindow : GlassWindow
 		ModalBusy = true;
 		activeDrag = true;
 		C.Dock.BeginBoardPinDrag();
+		C.Island?.BeginBoardDragPin();
 		try
 		{
 			DragDrop.DoDragDrop(tile, dataObject, DragDropEffects.Copy | DragDropEffects.Move);
 		}
 		finally
 		{
+			C.Island?.EndBoardDragPin();
 			C.Dock.EndBoardPinDrag();
 			EndDragPreview();
 			ModalBusy = modalBusy;
