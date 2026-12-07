@@ -923,6 +923,8 @@ public sealed class WidgetWindow : GlassWindow
 	{
 		M = manager;
 		Kind = kind;
+		// 组件内边距覆写为 10（基类 14 留给灵动岛）；玻璃 Surface 从 10px 内缘开始。
+		Root.Margin = new Thickness(10.0);
 		InitializeBareDragging();
 		// 时钟帧钩生命周期跟随可见性：隐藏即脱钩（Rendering 订阅存在会让 WPF 渲染时钟
 		// 每帧 tick，消息泵每秒空转几十圈）；可见时按需重挂（仅时钟面板有秒针变化）。
@@ -1463,7 +1465,7 @@ public sealed class WidgetWindow : GlassWindow
 					BorderThickness = new Thickness(1.0),
 					CornerRadius = new CornerRadius(22.0),
 					Tag = kind,
-					Padding = (StyleFor(kind).Frameless ? new Thickness(4.0) : new Thickness(12.0)),
+					Padding = (StyleFor(kind).Frameless ? new Thickness(4.0) : new Thickness(8.0)),
 					Margin = new Thickness(0.0),
 					Child = stackPanel
 				};
@@ -1545,7 +1547,7 @@ public sealed class WidgetWindow : GlassWindow
 
 	private ContextMenu WidgetMenu(string kind)
 	{
-		ContextMenu contextMenu = MenuTheme.Create(LightTheme, M.C.Prefs.Dock.Accent, M.C.Prefs.Widgets.Material.Tint, (int)WidgetSizing.Background(M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)));
+		ContextMenu contextMenu = MenuTheme.Create(LightTheme, M.C.Prefs.Dock.Accent, M.C.Prefs.Widgets.Material.Tint, (int)WidgetSizing.Background(M.C.Prefs, M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)));
 		if (kind == "clock")
 		{
 			MenuItem menuItem = new MenuItem
@@ -1708,7 +1710,7 @@ public sealed class WidgetWindow : GlassWindow
 			Width = 190.0,
 			Minimum = 0.0,
 			Maximum = 100.0,
-			Value = 100.0 - WidgetSizing.Background(M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)),
+			Value = 100.0 - WidgetSizing.Background(M.C.Prefs, M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)),
 			IsSnapToTickEnabled = true,
 			TickFrequency = 5.0
 		};
@@ -1734,6 +1736,18 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			M.C.Save();
 		};
+		MenuItem resetTransparency = new MenuItem
+		{
+			Header = "恢复跟随统一透明度",
+			IsEnabled = M.C.Prefs.Widgets.KindPos(Kind).OpacityPercent.HasValue
+		};
+		resetTransparency.Click += (object ss, RoutedEventArgs ee) =>
+		{
+			M.C.Prefs.Widgets.KindPos(Kind).OpacityPercent = null;
+			M.C.Save();
+			ApplyWidgetGlass();
+		};
+		contextMenu.Items.Add(resetTransparency);
 		MenuItem menuItem10 = new MenuItem
 		{
 			Header = "组件设置"
@@ -1754,7 +1768,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
-		ContextMenu contextMenu = MenuTheme.Create(LightTheme, M.C.Prefs.Dock.Accent, M.C.Prefs.Widgets.Material.Tint, (int)WidgetSizing.Background(M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)));
+		ContextMenu contextMenu = MenuTheme.Create(LightTheme, M.C.Prefs.Dock.Accent, M.C.Prefs.Widgets.Material.Tint, (int)WidgetSizing.Background(M.C.Prefs, M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)));
 		contextMenu.Closed += (object ss, RoutedEventArgs ee) =>
 		{
 			M.C.Save();

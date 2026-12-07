@@ -38,15 +38,17 @@ public static class WidgetSizing
 		return LayoutRules.Clamp(pos.OpacityPercent ?? options.OpacityPercent, 0.0, 100.0, 72.0);
 	}
 
-	// 统一外观开启时：全局透明度优先，忽略组件独立值（组件右键菜单单独调过透明度时，
-	// 组件值会盖掉统一值，导致「统一透明度」只有 Dock 变化）。非破坏性：组件独立值保留，
-	// 关闭统一后各组件恢复自己的透明度。
+	// 透明度解析优先级：per-kind 覆盖值（右键菜单单独设过）> 统一外观值（Unify 开时取
+	// GlobalStyle.OpacityPercent，组件侧保留 Max(10, ·) 下限，与 ApplyGlobalStyle 灌入口径一致）
+	// > 组件全局值（Widgets.OpacityPercent）。组件独立值保留：关闭统一后各组件恢复自己的透明度；
+	// 调用方若想"全部归统一"需显式清空各 KindPos 的覆盖值。
 	public static double Background(Preferences prefs, WidgetOptions options, WidgetKindPosition pos)
 	{
-		if (prefs.GlobalStyle.Unify)
+		if (pos.OpacityPercent.HasValue)
 		{
-			return LayoutRules.Clamp(options.OpacityPercent, 0.0, 100.0, 72.0);
+			return LayoutRules.Clamp(pos.OpacityPercent.Value, 0.0, 100.0, 72.0);
 		}
-		return Background(options, pos);
+		double basePercent = prefs.GlobalStyle.Unify ? Math.Max(10.0, prefs.GlobalStyle.OpacityPercent) : options.OpacityPercent;
+		return LayoutRules.Clamp(basePercent, 0.0, 100.0, 72.0);
 	}
 }
