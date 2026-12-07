@@ -111,6 +111,11 @@ public class WidgetOptions
 	[DataMember]
 	public bool KindLayoutMigrated;
 
+	// 迁移时旧面板高度曾被平摊进 KindPositions.Height——此标志表示已一次性释放
+	// （除律动外高度全部回到内容自适应），避免升级用户窗口下方留出大片空白。
+	[DataMember]
+	public bool KindHeightsReleased;
+
 	[DataMember]
 	public List<ClockAlarm> Alarms = new List<ClockAlarm>();
 

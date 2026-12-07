@@ -303,11 +303,33 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
+	// 全分离改造后窗口高度一律由内容自适应（FitContent），DIY 高度滑杆之外不应有固定高度。
+	// 老版本迁移时曾把旧面板高度平摊进 Height——这里一次性释放（律动除外，其尺寸完全由 DIY 决定），
+	// 之后新建/恢复的组件都按内容自然高度落位。
+	private void ReleaseLegacyHeights(WidgetOptions o)
+	{
+		if (o.KindHeightsReleased)
+		{
+			return;
+		}
+		foreach (WidgetKindPosition pos in o.KindPositions)
+		{
+			if (pos.Kind != "visualizer")
+			{
+				pos.Height = null;
+			}
+		}
+		o.KindHeightsReleased = true;
+		C.Save();
+		Store.Trace("WIDGET heights released");
+	}
+
 	private void Reconcile()
 	{
 		WidgetOptions o = C.Prefs.Widgets;
 		o.Normalize();
 		MigrateKindLayout(o);
+		ReleaseLegacyHeights(o);
 		List<string> enabled = WidgetRules.Kinds.Where((string k) => WidgetRules.Enabled(o, k)).ToList();
 		LastError = "";
 		Store.Trace("WIDGET SYNC enabled=" + string.Join(",", enabled) + " windows=" + windows.Count);
@@ -403,8 +425,8 @@ public sealed class WidgetManager : IDisposable
 	}
 
 	// 面板制 → 全分离的一次性迁移：每个已启用 kind 的初始位置 = 原面板位置 + 级联偏移（+28px/窗，
-	// 按 Kinds 数组序号），并做工作区钳制，保证不重叠、不出屏；Width/Height/OpacityPercent
-	// 从原面板平摊（HideControls 已废弃，不迁移）。律动保持锚点定位（Left/Top 仅记录，窗口仍按锚点+偏移摆放）。
+	// 按 Kinds 数组序号），并做工作区钳制，保证不重叠、不出屏；Width/OpacityPercent 从原面板平摊
+	// （Height 不平摊，交给内容自适应；HideControls 已废弃，不迁移）。律动保持锚点定位（Left/Top 仅记录，窗口仍按锚点+偏移摆放）。
 	// 完成即 KindLayoutMigrated=true 并落盘——此后 *Panel 字段与 Panels 不再被任何逻辑读取。
 	private void MigrateKindLayout(WidgetOptions o)
 	{
@@ -434,7 +456,6 @@ public sealed class WidgetManager : IDisposable
 				WidgetPanelPosition legacy = o.Position(oldPanel);
 				WidgetKindPosition pos = o.KindPos(kind);
 				pos.Width = legacy.Width;
-				pos.Height = legacy.Height;
 				pos.OpacityPercent = legacy.OpacityPercent;
 				double w = pos.Width ?? 420.0;
 				double h = pos.Height ?? 240.0;
