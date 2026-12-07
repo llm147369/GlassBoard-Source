@@ -7210,6 +7210,10 @@ Width = width;
 				}
 				Surface.BeginAnimation(OpacityProperty, null);
 				Surface.Opacity = 1.0;
+				// 窗口级透明度必须归位：firstShow 淡入动画是 HoldEnd 状态（基值 0），
+				// 公共清理摘除动画后窗口会回落到基值 0 → 整窗 alpha=0 → 岛"消失"。
+				BeginAnimation(OpacityProperty, null);
+				Opacity = 1.0;
 				// 接力层清理同样无条件：任何路径触发 done2 都必须把收起条复位到终态，防止
 				// 预置的 Opacity 0 / Scale 1.05 残留成"整岛消失"。
 				ClearPinnedVisuals(collapsedRoot);
@@ -7317,6 +7321,9 @@ Width = width;
 				}
 				Surface.BeginAnimation(OpacityProperty, null);
 				Surface.Opacity = 1.0;
+				// 窗口级透明度归位（与 done2 同一根因：firstShow 淡入 HoldEnd 基值 0）。
+				BeginAnimation(OpacityProperty, null);
+				Opacity = 1.0;
 				// 目标层清理同样无条件（与 done2 对称）。
 				if (target != null && crossFade)
 				{
@@ -7947,6 +7954,14 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 				pwOpaque = -2;
 			}
 			bool surfaceDead = mode == Mode.Collapsed && pwOpaque == 0;
+			// 无条件防御：窗口级透明度残留 0（firstShow 淡入 HoldEnd 基值 0 被摘除动画触发）
+			// 会让整窗 alpha=0 而 WPF/Win32 状态一切正常——直接归位。
+			if (Opacity < 0.05)
+			{
+				Store.Trace("ISLAND 3L postcheck winOp=0 -> restore");
+				BeginAnimation(OpacityProperty, null);
+				Opacity = 1.0;
+			}
 			if (surfaceDead)
 			{
 				Store.Trace("ISLAND 3L postcheck SURFACE vacant pwOpaque=0 winOp=" + Opacity.ToString("F3") + " self=0x" + hwnd.ToString("X") + " -> rebuild");
