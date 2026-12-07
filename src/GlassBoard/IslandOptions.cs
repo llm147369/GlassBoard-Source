@@ -77,7 +77,6 @@ public sealed class IslandOptions
 		MotionStyle = -1;
 		ShelfEnabled = true;
 		ShelfPaths = new List<string>();
-		CoverAura = true;
 		NotifyArrivalStyle = 0;
 		EyesEnabled = true;
 		HudEnabled = true;
@@ -365,11 +364,6 @@ public sealed class IslandOptions
 	[DataMember]
 	public List<string> ShelfPaths = new List<string>();
 
-	// —— 灵动岛升级：封面取色光晕 ——
-	// 开：按封面主色在收起态/首页岛面渲染低透明辉光，切歌 600ms 平滑过渡
-	[DataMember]
-	public bool CoverAura = true;
-
 	// 通知到达动画：0=铃铛摇+数字徽标 1=仅徽标 2=无
 	[DataMember]
 	public int NotifyArrivalStyle = 0;
@@ -513,7 +507,6 @@ public sealed class IslandOptions
 			MotionStyle = MotionStyle,
 			ShelfEnabled = ShelfEnabled,
 			ShelfPaths = (ShelfPaths ?? new List<string>()).Where((string p) => p != null).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
-			CoverAura = CoverAura,
 			NotifyArrivalStyle = NotifyArrivalStyle,
 			EyesEnabled = EyesEnabled,
 			HudEnabled = HudEnabled,

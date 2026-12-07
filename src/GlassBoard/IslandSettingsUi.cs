@@ -169,7 +169,6 @@ public static class IslandSettingsUi
 			combo(contentPanel, "标题与歌词对齐", new[] { "居中", "靠左" }, d.MusicAlignCenter ? 0 : 1, delegate (int v) { d.MusicAlignCenter = v == 0; Apply(); });
 			slider(contentPanel, "低电量提醒阈值", 10, 50, d.LowBatteryThreshold, 1, "%", delegate (double v) { d.LowBatteryThreshold = (int)Math.Round(v); Apply(); });
 			check(contentPanel, "文件暂存架（把文件拖到岛上暂存，上限 12 个）", d.ShelfEnabled, delegate (bool v) { d.ShelfEnabled = v; Apply(); });
-			check(contentPanel, "封面取色光晕（切歌时岛面泛主色微光）", d.CoverAura, delegate (bool v) { d.CoverAura = v; Apply(); });
 			p.Children.Add(content);
 
 			// —— ⑤ 事件与动效 ——

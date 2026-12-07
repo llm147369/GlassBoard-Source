@@ -186,18 +186,10 @@ private Grid expandedRoot;
 	// —— 文件暂存架 ——
 	private Border shelfCard;
 	private StackPanel shelfStack;
-	private Border shelfChipShell;
-	private TextBlock shelfChipText;
 	private bool shelfDragActive;
 
 	// —— 封面取色光晕 ——
-	private Border auraLayer;
-	private SolidColorBrush auraBrush;
-	private Color auraColorCurrent;
-	private Color auraColorTarget;
-	private int auraToken;
-	private bool auraAnimating;
-	private static readonly Dictionary<string, Color> AuraCache = new Dictionary<string, Color>(StringComparer.Ordinal);
+	private Border shelfGlowLayer;
 
 	private Slider volumeSlider, brightnessSlider;
 	private TextBlock volumeValue, brightnessValue;
@@ -544,19 +536,18 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		hudBar.Child = hudRow;
 		ContentGrid.Children.Add(hudBar);
 
-		// 封面光晕层：叠在玻璃面(Surface)之上、全部内容之下，只做氛围不改布局；
-		// 拖入暂存架时临时复用为橙色描边反馈。命中测试关闭，绝不挡点击。
-		auraBrush = new SolidColorBrush(Color.FromArgb(0, 120, 160, 255));
-		auraLayer = new Border
+		// 拖放反馈层：叠在玻璃面(Surface)之上、全部内容之下，只在 DragOver 期间显示；
+		// 颜色跟随当前强调色 Accent。命中测试关闭，绝不挡点击。
+		shelfGlowLayer = new Border
 		{
-			BorderBrush = auraBrush,
-			BorderThickness = new Thickness(1.5),
+			BorderBrush = new SolidColorBrush(IconPacks.AccentColor(O.Accent)),
+			BorderThickness = new Thickness(2.5),
 			IsHitTestVisible = false,
 			Visibility = Visibility.Collapsed,
 			Margin = new Thickness(1)
 		};
 		int ccIdx = Root.Children.IndexOf(ContentGrid);
-		Root.Children.Insert(ccIdx, auraLayer);
+		Root.Children.Insert(ccIdx, shelfGlowLayer);
 
 		ContentGrid.Children.Add(collapsedRoot);
 		ContentGrid.Children.Add(toastCard);
@@ -1320,26 +1311,23 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		SetShelfDragGlow(false);
 	}
 
-	// 拖入反馈：岛面描边临时橙色高亮；离开/放下后还原为光晕色（或隐藏）
+	// 拖入反馈：岛面描边强调色高亮；仅在 DragOver 期间显示，离开/放下后隐藏
 	private void SetShelfDragGlow(bool on)
 	{
-		if (auraLayer == null)
+		if (shelfGlowLayer == null)
 		{
 			shelfDragActive = false;
 			return;
 		}
 		if (on)
 		{
-			auraLayer.BorderBrush = new SolidColorBrush(Color.FromArgb(200, 255, 165, 60));
-			auraLayer.BorderThickness = new Thickness(2.5);
-			auraLayer.Visibility = Visibility.Visible;
+			shelfGlowLayer.BorderBrush = new SolidColorBrush(IconPacks.AccentColor(O.Accent));
+			shelfGlowLayer.Visibility = Visibility.Visible;
 		}
 		else
 		{
 			shelfDragActive = false;
-			auraLayer.BorderBrush = auraBrush;
-			auraLayer.BorderThickness = new Thickness(1.5);
-			UpdateAuraVisibility();
+			shelfGlowLayer.Visibility = Visibility.Collapsed;
 		}
 	}
 
@@ -1453,14 +1441,9 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				}
 			}
 		}
-		if (shelfChipText != null)
-		{
-			shelfChipText.Text = O.ShelfPaths.Count.ToString();
-		}
-		if (shelfChipShell != null)
-		{
-			shelfChipShell.Visibility = (O.ShelfEnabled && O.ShelfPaths.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
-		}
+		// 收起态芯片显隐只由重建时的 O.ShelfPaths.Count 决定——与岛上其他状态变更
+		// 走同一条重建路径，不再戳字段引用（字段与视觉树实例会脱节）。
+		RebuildCollapsed();
 		if (mode == Mode.Expanded && currentPage == -1)
 		{
 			SyncExpandedSize();
@@ -1491,12 +1474,12 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 	private FrameworkElement ShelfChip(double gap)
 	{
 		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
-		shelfChipShell = shell;
 		StackPanel row = new StackPanel { Orientation = Orientation.Horizontal };
 		row.Children.Add(IslandIcons.Paperclip(IconBrush(), Math.Max(11.0, O.FontSize - 1.5)));
-		shelfChipText = new TextBlock { Text = O.ShelfPaths.Count.ToString(), FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 0, 0, 0) };
-		row.Children.Add(shelfChipText);
+		TextBlock chipText = new TextBlock { Text = O.ShelfPaths.Count.ToString(), FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 0, 0, 0) };
+		row.Children.Add(chipText);
 		shell.Child = row;
+		Store.Trace("SHELF chip built: count=" + O.ShelfPaths.Count);
 		shell.Visibility = (O.ShelfEnabled && O.ShelfPaths.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
 		return shell;
 	}
@@ -1653,225 +1636,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		RebuildShelfUi();
 	}
 
-	// —— 封面取色光晕 ——
-	// 后台提取主色（16×16 平均 + HSV 钳制），按曲名+歌手缓存；切歌 600ms 平滑过渡。
-	private void UpdateAuraForTrack()
-	{
-		try
-		{
-			if (!O.CoverAura || M == null)
-			{
-				return;
-			}
-			string key = (M.Title ?? "") + "|" + (M.Artist ?? "");
-			Color cached;
-			lock (AuraCache)
-			{
-				if (AuraCache.TryGetValue(key, out cached))
-				{
-					AnimateAuraColor(cached);
-					return;
-				}
-			}
-			ImageSource art = M.Artwork;
-			System.Windows.Media.Imaging.BitmapSource bs = art as System.Windows.Media.Imaging.BitmapSource;
-			if (bs == null)
-			{
-				AnimateAuraColor(IconPacks.AccentColor(O.Accent));
-				return;
-			}
-			try
-			{
-				if (!bs.IsFrozen)
-				{
-					bs.Freeze();
-				}
-			}
-			catch
-			{
-			}
-			int token = ++auraToken;
-			Task.Run(delegate
-			{
-				try
-				{
-					Color c = AuraColorFrom(bs);
-					if (c.A == 0)
-					{
-						c = IconPacks.AccentColor(O.Accent);
-					}
-					lock (AuraCache)
-					{
-						if (AuraCache.Count > 64)
-						{
-							AuraCache.Clear();
-						}
-						AuraCache[key] = c;
-					}
-					Dispatcher.BeginInvoke(new Action(delegate
-					{
-						if (token != auraToken || _isClosed)
-						{
-							return;
-						}
-						AnimateAuraColor(c);
-					}));
-				}
-				catch
-				{
-				}
-			});
-		}
-		catch
-		{
-		}
-	}
-
-	private static Color AuraColorFrom(System.Windows.Media.Imaging.BitmapSource art)
-	{
-		try
-		{
-			const int tw = 16;
-			const int th = 16;
-			System.Windows.Media.Imaging.BitmapSource small = art;
-			if (art.PixelWidth > tw || art.PixelHeight > th)
-			{
-				small = new System.Windows.Media.Imaging.TransformedBitmap(art, new ScaleTransform(tw / (double)art.PixelWidth, th / (double)art.PixelHeight));
-			}
-			System.Windows.Media.Imaging.FormatConvertedBitmap conv = new System.Windows.Media.Imaging.FormatConvertedBitmap(small, PixelFormats.Bgra32, null, 0);
-			conv.Freeze();
-			int pw = conv.PixelWidth;
-			int ph = conv.PixelHeight;
-			byte[] px = new byte[pw * ph * 4];
-			conv.CopyPixels(px, pw * 4, 0);
-			long r = 0, g = 0, b = 0;
-			int n = pw * ph;
-			for (int i = 0; i < n; i++)
-			{
-				b += px[i * 4];
-				g += px[i * 4 + 1];
-				r += px[i * 4 + 2];
-			}
-			double R = r / (double)n / 255.0;
-			double G = g / (double)n / 255.0;
-			double B = b / (double)n / 255.0;
-			// HSV 钳制：饱和度 0.25..0.75、明度 0.45..0.80——避开纯黑/纯白与荧光色
-			double mx = Math.Max(R, Math.Max(G, B));
-			double mn = Math.Min(R, Math.Min(G, B));
-			double v = Math.Max(0.45, Math.Min(0.80, mx));
-			double s = mx < 1e-6 ? 0.0 : (mx - mn) / mx;
-			s = Math.Max(0.25, Math.Min(0.75, s));
-			double h;
-			if (mx - mn < 1e-6)
-			{
-				h = 0.0;
-			}
-			else if (mx == R)
-			{
-				h = 60.0 * ((G - B) / (mx - mn) % 6.0);
-			}
-			else if (mx == G)
-			{
-				h = 60.0 * ((B - R) / (mx - mn) + 2.0);
-			}
-			else
-			{
-				h = 60.0 * ((R - G) / (mx - mn) + 4.0);
-			}
-			if (h < 0.0)
-			{
-				h += 360.0;
-			}
-			double cc = v * s;
-			double x = cc * (1.0 - Math.Abs((h / 60.0) % 2.0 - 1.0));
-			double m2 = v - cc;
-			double r2, g2, b2;
-			if (h < 60.0) { r2 = cc; g2 = x; b2 = 0.0; }
-			else if (h < 120.0) { r2 = x; g2 = cc; b2 = 0.0; }
-			else if (h < 180.0) { r2 = 0.0; g2 = cc; b2 = x; }
-			else if (h < 240.0) { r2 = 0.0; g2 = x; b2 = cc; }
-			else if (h < 300.0) { r2 = x; g2 = 0.0; b2 = cc; }
-			else { r2 = cc; g2 = 0.0; b2 = x; }
-			return Color.FromRgb((byte)Math.Round((r2 + m2) * 255.0), (byte)Math.Round((g2 + m2) * 255.0), (byte)Math.Round((b2 + m2) * 255.0));
-		}
-		catch
-		{
-			return Color.FromArgb(0, 0, 0, 0);
-		}
-	}
-
-	// 主色 → 低透明辉光色（深浅色外观自适应：浅色下透明度更低）
-	private void AnimateAuraColor(Color baseColor)
-	{
-		byte alpha = (byte)(textLight ? 70 : 115);
-		AnimateAura(Color.FromArgb(alpha, baseColor.R, baseColor.G, baseColor.B));
-	}
-
-	private void AnimateAura(Color target)
-	{
-		if (_isClosed || auraBrush == null)
-		{
-			return;
-		}
-		auraColorTarget = target;
-		// 全局动画关闭（或岛动画关闭）→ 直接跳色
-		if (!O.AnimationEnabled || !C.Prefs.Dock.MotionEnabled)
-		{
-			auraColorCurrent = target;
-			auraBrush.BeginAnimation(SolidColorBrush.ColorProperty, null);
-			auraBrush.Color = target;
-			return;
-		}
-		if (auraAnimating)
-		{
-			return; // 进行中的动画完成时接力到最新目标
-		}
-		auraAnimating = true;
-		Color to = auraColorTarget;
-		ColorAnimation ca = new ColorAnimation
-		{
-			From = auraColorCurrent,
-			To = to,
-			Duration = TimeSpan.FromMilliseconds(600),
-			EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-		};
-		ca.Completed += delegate
-		{
-			auraColorCurrent = to;
-			auraAnimating = false;
-			if (auraColorCurrent != auraColorTarget)
-			{
-				AnimateAura(auraColorTarget);
-			}
-		};
-		auraBrush.BeginAnimation(SolidColorBrush.ColorProperty, ca);
-	}
-
-	private void RefreshAuraAlpha()
-	{
-		// 明暗外观切换：按新 textLight 重算辉光透明度（颜色本体不变）
-		if (auraColorTarget.A == 0 && auraColorCurrent.A == 0)
-		{
-			return;
-		}
-		Color baseC = Color.FromRgb(auraColorTarget.R, auraColorTarget.G, auraColorTarget.B);
-		AnimateAuraColor(baseC);
-	}
-
-	private void UpdateAuraVisibility()
-	{
-		if (auraLayer == null)
-		{
-			return;
-		}
-		if (shelfDragActive)
-		{
-			auraLayer.Visibility = Visibility.Visible;
-			return;
-		}
-		bool show = O.CoverAura && (mode == Mode.Collapsed || (mode == Mode.Expanded && currentPage == -1));
-		auraLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-	}
 
 // —— 番茄钟 ——
 	// 专注面板：从首页专注磁贴弹出（不再藏在设置里）——选时长后开始/停止，一键直达。
@@ -4624,7 +4388,6 @@ private void UpdateTextContrast()
 		{
 			bool sysLight = C.Prefs.Light;
 			textLight = O.FollowSystemTheme ? sysLight : O.Light;
-			RefreshAuraAlpha();
 		}
 		catch
 		{
@@ -4823,7 +4586,6 @@ expandedRoot.Visibility = Visibility.Collapsed;
 		RebuildCollapsed();
 		PositionAnimated(O.CollapsedWidth, O.CollapsedHeight);
 		RefreshClip();
-		UpdateAuraVisibility();
 	}
 
 	public void ShowToast(string app, string title, string body, string aumid = null)
@@ -5014,7 +4776,6 @@ expandEntrance = true;
 		suppressDeactivate = true;
 		Activate();
 		suppressDeactivate = false;
-		UpdateAuraVisibility();
 	}
 
 	public void Collapse()
@@ -5318,7 +5079,6 @@ private string lastFgProc;
 private void SetPage(int page, bool syncSize = true)
 	{
 		currentPage = page;
-		UpdateAuraVisibility();
 		bool sub = page >= 10;
 		if (!sub)
 		{
@@ -7363,7 +7123,6 @@ Width = width;
 			? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 }
 			: (EasingFunctionBase)new CubicEase { EasingMode = EasingMode.EaseOut };
 		EasingFunctionBase collapseEase = new CubicEase { EasingMode = EasingMode.EaseOut };
-		EasingFunctionBase rectEase = new CubicEase { EasingMode = EasingMode.EaseOut };
 		// DropShadowEffect rasterizes the subtree into an intermediate buffer every frame - the
 		// classic WPF animation jank source: remove it for the transition, restore on completion.
 		Surface.Effect = null;
@@ -7427,8 +7186,6 @@ Width = width;
 				{
 					return;
 				}
-				BeginAnimation(LeftProperty, null);
-				Left = left;
 				sizeAnimating = false;
 				animTargetW = animTargetH = animTargetL = double.NaN;
 				Surface.Effect = IslandChrome.Shadow(O);
@@ -7448,14 +7205,9 @@ Width = width;
 			aSc.Completed += done2;
 			pst.BeginAnimation(ScaleTransform.ScaleXProperty, aSc);
 			pst.BeginAnimation(ScaleTransform.ScaleYProperty, aSc);
-			// Left centering merges into the main transition: same duration, same easing family
-			// (non-overshooting), one pass - the old separate 150ms correction is gone.
-			DoubleAnimation aL = new DoubleAnimation(fromL, left, TimeSpan.FromMilliseconds(duration))
-			{
-				From = fromL,
-				EasingFunction = rectEase
-			};
-			BeginAnimation(LeftProperty, aL);
+			// 收回时 Left 与宽高一样在动画开始帧一步落位（与展开完全对称）——
+			// 全程只剩一个运动：钉住内容的 ScaleTransform（原点 0.5,0 向上收拢）+ Opacity 淡出。
+			Left = left;
 			RefreshClip();
 			return;
 		}
@@ -7888,9 +7640,9 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 			Geometry clip = IslandChrome.RoundedRect(w, h, tl, tr, br, bl);
 			ContentGrid.Clip = clip;
 			Surface.CornerRadius = new CornerRadius(tl, tr, br, bl);
-			if (auraLayer != null)
+			if (shelfGlowLayer != null)
 			{
-				auraLayer.CornerRadius = new CornerRadius(tl, tr, br, bl);
+				shelfGlowLayer.CornerRadius = new CornerRadius(tl, tr, br, bl);
 			}
 			foreach (Border b in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop"))
 			{
@@ -8472,12 +8224,7 @@ private void RestyleToast()
 				}
 			}
 		}
-		// 封面取色光晕：切歌或换封面时后台提取主色并平滑过渡（缓存按曲名+歌手）
-		if ((trackSwitched || artworkChanged) && !placeholder)
-		{
-			UpdateAuraForTrack();
-		}
-		else if (sessChanged && !placeholder && !changed && M.Playing && M.Duration <= 0 && key == lastRealTrackKey && lyricAge > 5.0)
+		if (sessChanged && !placeholder && !changed && M.Playing && M.Duration <= 0 && key == lastRealTrackKey && lyricAge > 5.0)
 		{
 			// 会话重启不再判 untrusted：汽水音乐等播放器切歌后 GSMTC 会话会多次重建，
 			// 该判定会把正常切歌误伤为"位置不可知"，导致歌词行被清空（完全不显示）。
