@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -3710,17 +3710,7 @@ public class Controller
 				RefreshWidgets();
 				Save();
 			}));
-			func3(stackPanel5, "隐藏小组件右上角关闭和更多按钮", Prefs.Widgets.HideControls, (bool hideControls) =>
-			{
-				Prefs.Widgets.HideControls = hideControls;
-				foreach (WidgetKindPosition pos in Prefs.Widgets.KindPositions)
-				{
-					pos.HideControls = null;
-				}
-				RefreshWidgets();
-				Save();
-			});
-			func2(stackPanel5, "组件背景透明度（100% 全透明）", 0.0, 100.0, 100.0 - (g.Unify ? g.OpacityPercent : Prefs.Widgets.OpacityPercent), 5.0, "%", (double num3) =>
+			Slider globalGlassSlider = func2(stackPanel5, "组件背景透明度（100% 全透明）", 0.0, 100.0, 100.0 - (g.Unify ? g.OpacityPercent : Prefs.Widgets.OpacityPercent), 5.0, "%", (double num3) =>
 			{
 				double pct = 100.0 - num3;
 				if (g.Unify)
@@ -3734,9 +3724,14 @@ public class Controller
 				{
 					pos2.OpacityPercent = null;
 				}
-				RefreshWidgets();
-				Save();
+				// 实时跟手：每次 ValueChanged 直达各组件窗的轻量玻璃重绘（不整窗重建）。
+				foreach (WidgetWindow w in widgets.SnapshotWindows)
+				{
+					w.ApplyWidgetGlass();
+				}
 			});
+			globalGlassSlider.PreviewMouseLeftButtonUp += (object s, MouseButtonEventArgs e) => Save();
+			globalGlassSlider.KeyUp += (object s, System.Windows.Input.KeyEventArgs e) => Save();
 			func2(stackPanel5, "本地音乐音量", 0.0, 1.0, Prefs.Widgets.Volume, 0.05, "", (double volume) =>
 			{
 				Prefs.Widgets.Volume = volume;

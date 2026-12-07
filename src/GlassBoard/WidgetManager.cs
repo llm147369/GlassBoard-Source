@@ -403,8 +403,8 @@ public sealed class WidgetManager : IDisposable
 	}
 
 	// 面板制 → 全分离的一次性迁移：每个已启用 kind 的初始位置 = 原面板位置 + 级联偏移（+28px/窗，
-	// 按 Kinds 数组序号），并做工作区钳制，保证不重叠、不出屏；Width/Height/OpacityPercent/
-	// HideControls 从原面板平摊。律动保持锚点定位（Left/Top 仅记录，窗口仍按锚点+偏移摆放）。
+	// 按 Kinds 数组序号），并做工作区钳制，保证不重叠、不出屏；Width/Height/OpacityPercent
+	// 从原面板平摊（HideControls 已废弃，不迁移）。律动保持锚点定位（Left/Top 仅记录，窗口仍按锚点+偏移摆放）。
 	// 完成即 KindLayoutMigrated=true 并落盘——此后 *Panel 字段与 Panels 不再被任何逻辑读取。
 	private void MigrateKindLayout(WidgetOptions o)
 	{
@@ -436,7 +436,6 @@ public sealed class WidgetManager : IDisposable
 				pos.Width = legacy.Width;
 				pos.Height = legacy.Height;
 				pos.OpacityPercent = legacy.OpacityPercent;
-				pos.HideControls = legacy.HideControls;
 				double w = pos.Width ?? 420.0;
 				double h = pos.Height ?? 240.0;
 				double x = legacy.Left ?? (area.Right - w - 18.0 - (double)(oldPanel % 2) * (w - 8.0));

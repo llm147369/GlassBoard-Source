@@ -37,8 +37,6 @@ public sealed class WidgetWindow : GlassWindow
 
 	private readonly Thumb moveGrip;
 
-	private readonly Thumb resizeGrip;
-
 	public readonly string Kind;
 
 	// 手动拖动管线状态：裸拖与 grip/指针拖共用（候选位置 → 邻居吸附 → 碰撞解算 → 落位）。
@@ -211,7 +209,6 @@ public sealed class WidgetWindow : GlassWindow
 
 	public bool IsStopped => stopped;
 
-	private bool ControlsHidden => M.C.Prefs.Widgets.KindPos(Kind).HideControls ?? M.C.Prefs.Widgets.HideControls;
 
 	private WidgetStyle StyleFor(string kind)
 	{
@@ -986,51 +983,7 @@ public sealed class WidgetWindow : GlassWindow
 			// 拖动结束后把 Dock 提回组件之上（律动/时钟等绝不盖住 Dock）。
 			M.C.Dock.RaiseAboveWidgets();
 		};
-		resizeGrip = new Thumb
-		{
-			Width = 20.0,
-			Height = 20.0,
-			HorizontalAlignment = HorizontalAlignment.Right,
-			VerticalAlignment = VerticalAlignment.Bottom,
-			Margin = new Thickness(0.0, 0.0, 7.0, 7.0),
-			Cursor = Cursors.SizeNWSE,
-			ToolTip = "拖动调整组件大小；内容自动适配，最小宽度 240，最小高度按内容计算"
-		};
-		FrameworkElementFactory frameworkElementFactory = new FrameworkElementFactory(typeof(Border));
-		frameworkElementFactory.SetValue(Border.BackgroundProperty, Brushes.Transparent);
-		FrameworkElementFactory frameworkElementFactory2 = new FrameworkElementFactory(typeof(System.Windows.Shapes.Path));
-		frameworkElementFactory2.SetValue(System.Windows.Shapes.Path.DataProperty, Geometry.Parse("M 4,16 L 16,4 M 10,16 L 16,10"));
-		frameworkElementFactory2.SetValue(Shape.StrokeProperty, Polish.Muted(light: false));
-		frameworkElementFactory2.SetValue(Shape.StrokeThicknessProperty, 1.5);
-		frameworkElementFactory.AppendChild(frameworkElementFactory2);
-		resizeGrip.Template = new ControlTemplate(typeof(Thumb))
-		{
-			VisualTree = frameworkElementFactory
-		};
-		Root.Children.Add(resizeGrip);
-		resizeGrip.DragDelta += (object s, DragDeltaEventArgs e) =>
-		{
-			if (!M.C.Prefs.Widgets.Locked)
-			{
-				Rect rect = DesktopWindowPolicy.WorkArea(this);
-				WidgetKindPosition widgetPanelPosition = M.C.Prefs.Widgets.KindPos(Kind);
-				widgetPanelPosition.Width = Math.Max(Math.Min(240.0, rect.Width - 30.0), Math.Min(rect.Width - 30.0, Width + e.HorizontalChange));
-				widgetPanelPosition.Height = Math.Max(Math.Min(minimumWidgetHeight, rect.Height - 30.0), Math.Min(rect.Height - 30.0, Height + e.VerticalChange));
-				Width = widgetPanelPosition.Width.Value;
-				FitContent();
-				Left = FeatureRules.Position(Left, rect.Left, rect.Width, Width);
-				Top = FeatureRules.Position(Top, rect.Top, rect.Height, Height);
-			}
-		};
-		resizeGrip.DragCompleted += (object s, DragCompletedEventArgs e) =>
-		{
-			WidgetKindPosition widgetPanelPosition = M.C.Prefs.Widgets.KindPos(Kind);
-			widgetPanelPosition.Left = Left;
-			widgetPanelPosition.Top = Top;
-			M.C.Save();
-			Backdrop(LightTheme);
-			ApplyWidgetGlass();
-		};
+		// 组件尺寸只在设置 DIY 宽/高滑杆里调（WidgetSizing 路径），无缩放手柄。
 		Closed += (object s, EventArgs e) =>
 		{
 			// 只有用户主动关闭才禁用组件；程序退出/系统关机时保持启用状态。
@@ -1122,7 +1075,7 @@ public sealed class WidgetWindow : GlassWindow
 	{
 		WidgetOptions widgets = M.C.Prefs.Widgets;
 		// 单 kind 窗口：Kind 在构造时固定，UpdateOptions 只刷新选项
-		bool flag = signature != Kind + "/" + M.C.Prefs.Light + "/" + widgets.CompactMusic + "/" + ControlsHidden + "/" + AppearanceSignature + "/" + GlassMaterials.DarkSurface(widgets.Material, M.C.Prefs.Light) + "/" + M.C.Prefs.Dock.Accent + "/" + widgets.VisualizerStyle + "/" + widgets.VisualizerColor;
+		bool flag = signature != Kind + "/" + M.C.Prefs.Light + "/" + widgets.CompactMusic + "/" + AppearanceSignature + "/" + GlassMaterials.DarkSurface(widgets.Material, M.C.Prefs.Light) + "/" + M.C.Prefs.Dock.Accent + "/" + widgets.VisualizerStyle + "/" + widgets.VisualizerColor;
 		LightTheme = M.C.Prefs.Light;
 		MotionEnabled = M.C.Prefs.Dock.MotionEnabled;
 		MotionLevel = M.C.Prefs.Dock.MotionLevel;
@@ -1131,7 +1084,6 @@ public sealed class WidgetWindow : GlassWindow
 		GlassPercent = (BareShell ? 0.0 : WidgetSizing.Background(M.C.Prefs, widgets, widgets.KindPos(Kind)));
 		ApplyTopmost();
 		moveGrip.Visibility = ((BareShell || widgets.Locked || Kind == "clock") ? Visibility.Collapsed : Visibility.Visible);
-		resizeGrip.Visibility = ((BareShell || widgets.Locked) ? Visibility.Collapsed : Visibility.Visible);
 		Polish.Apply(this, LightTheme);
 		Rect rect = DesktopWindowPolicy.WorkArea(this);
 		if (Kind == "visualizer")
@@ -1148,7 +1100,7 @@ public sealed class WidgetWindow : GlassWindow
 		if (flag)
 		{
 			Build();
-			signature = Kind + "/" + LightTheme + "/" + widgets.CompactMusic + "/" + ControlsHidden + "/" + AppearanceSignature + "/" + GlassMaterials.DarkSurface(widgets.Material, LightTheme) + "/" + M.C.Prefs.Dock.Accent + "/" + widgets.VisualizerStyle + "/" + widgets.VisualizerColor;
+			signature = Kind + "/" + LightTheme + "/" + widgets.CompactMusic + "/" + AppearanceSignature + "/" + GlassMaterials.DarkSurface(widgets.Material, LightTheme) + "/" + M.C.Prefs.Dock.Accent + "/" + widgets.VisualizerStyle + "/" + widgets.VisualizerColor;
 		}
 		Tick();
 		UpdateMusic();
@@ -1400,7 +1352,8 @@ public sealed class WidgetWindow : GlassWindow
 		stack.LayoutTransform = (Math.Abs(s - 1.0) < 0.005) ? null : new System.Windows.Media.ScaleTransform(s, s);
 	}
 
-	private void ApplyWidgetGlass()
+	// 轻量玻璃重绘（不重建窗口）：设置页/右键透明度滑杆拖动中实时调用。
+	internal void ApplyWidgetGlass()
 	{
 		SetGlassOpacity(BareShell ? 0.0 : WidgetSizing.Background(M.C.Prefs, M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)));
 		Surface.BorderBrush = ((GlassPercent == 0.0) ? Brushes.Transparent : Polish.Line(LightTheme));
@@ -1510,7 +1463,7 @@ public sealed class WidgetWindow : GlassWindow
 					BorderThickness = new Thickness(1.0),
 					CornerRadius = new CornerRadius(22.0),
 					Tag = kind,
-					Padding = (StyleFor(kind).Frameless ? new Thickness(4.0) : new Thickness(18.0)),
+					Padding = (StyleFor(kind).Frameless ? new Thickness(4.0) : new Thickness(12.0)),
 					Margin = new Thickness(0.0),
 					Child = stackPanel
 				};
@@ -1790,17 +1743,6 @@ public sealed class WidgetWindow : GlassWindow
 			M.C.ConfigureWidgets();
 		};
 		contextMenu.Items.Add(menuItem10);
-		MenuItem menuItem11 = new MenuItem
-		{
-			Header = (ControlsHidden ? "显示右上角关闭和更多按钮" : "隐藏右上角关闭和更多按钮")
-		};
-		menuItem11.Click += (object s, RoutedEventArgs e) =>
-		{
-			M.C.Prefs.Widgets.KindPos(Kind).HideControls = !ControlsHidden;
-			M.C.Save();
-			M.Sync();
-		};
-		contextMenu.Items.Insert(0, menuItem11);
 		AddAppearanceMenu(contextMenu, kind);
 		return contextMenu;
 	}
@@ -1813,17 +1755,6 @@ public sealed class WidgetWindow : GlassWindow
 			return;
 		}
 		ContextMenu contextMenu = MenuTheme.Create(LightTheme, M.C.Prefs.Dock.Accent, M.C.Prefs.Widgets.Material.Tint, (int)WidgetSizing.Background(M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)));
-		MenuItem menuItem = new MenuItem
-		{
-			Header = (ControlsHidden ? "显示右上角关闭和更多按钮" : "隐藏右上角关闭和更多按钮")
-		};
-		menuItem.Click += (object ss, RoutedEventArgs ee) =>
-		{
-			M.C.Prefs.Widgets.KindPos(Kind).HideControls = !ControlsHidden;
-			M.C.Save();
-			M.Sync();
-		};
-		contextMenu.Items.Add(menuItem);
 		contextMenu.Closed += (object ss, RoutedEventArgs ee) =>
 		{
 			M.C.Save();
@@ -1867,42 +1798,16 @@ public sealed class WidgetWindow : GlassWindow
 		grid.Children.Add(textBlock);
 		if (kind == "notes")
 		{
-			// 待办入口：右上角加号（独立于右上角控件组，HideControls 时依然可见）。
+			// 待办入口：右上角加号（右上角控件组已删除，加号即顶替其位置）。
 			Button todoPlus = Glyph("plus", () =>
 			{
 				ToggleTodos();
 			}, 26.0);
 			todoPlus.ToolTip = "待办事项";
 			todoPlus.HorizontalAlignment = HorizontalAlignment.Right;
-			todoPlus.Margin = new Thickness(0.0, 0.0, ControlsHidden ? 0.0 : 54.0, 0.0);
+			todoPlus.Margin = new Thickness(0.0, 0.0, 0.0, 0.0);
 			grid.Children.Add(todoPlus);
 		}
-		StackPanel stackPanel = new StackPanel
-		{
-			Tag = "widgetControls",
-			Orientation = Orientation.Horizontal,
-			HorizontalAlignment = HorizontalAlignment.Right
-		};
-		Button options = Small("•••", () =>
-		{
-		});
-		options.ToolTip = "融合、分离与组件设置";
-		options.Click += (object s, RoutedEventArgs e) =>
-		{
-			ContextMenu contextMenu = WidgetMenu(kind);
-			options.ContextMenu = contextMenu;
-			contextMenu.PlacementTarget = options;
-			contextMenu.IsOpen = true;
-		};
-		stackPanel.Children.Add(options);
-		Button button = Glyph("close", () =>
-		{
-			M.Enable(kind, value: false);
-		}, 26.0);
-		button.ToolTip = "关闭这个组件";
-		stackPanel.Children.Add(button);
-		stackPanel.Visibility = (ControlsHidden ? Visibility.Collapsed : Visibility.Visible);
-		grid.Children.Add(stackPanel);
 		parent.Children.Add(grid);
 	}
 
@@ -4336,7 +4241,7 @@ public sealed class WidgetWindow : GlassWindow
 				widgetStyle.ClockStyle = (widgetStyle.MusicButtons = j);
 				UpdateOptions(text);
 				UpdateLayout();
-				if (Surface.Visibility != Visibility.Collapsed || moveGrip.Visibility != Visibility.Collapsed || resizeGrip.Visibility != Visibility.Collapsed)
+				if (Surface.Visibility != Visibility.Collapsed || moveGrip.Visibility != Visibility.Collapsed)
 				{
 					throw new Exception("无框组件仍有外框或编辑控件");
 				}
