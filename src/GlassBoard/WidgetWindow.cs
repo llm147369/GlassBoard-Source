@@ -962,8 +962,21 @@ public sealed class WidgetWindow : GlassWindow
 				M.C.Save();
 			}
 		}
-		Left = FeatureRules.Position(num ?? (rect.Right - Width - 18.0 - (double)(PanelId % 2) * (Width - 8.0)), rect.Left, rect.Width, Width);
-		Top = FeatureRules.Position(num2 ?? (rect.Top + 18.0 + (double)(PanelId / 2 * 245)), rect.Top, rect.Height, Height);
+		double finalLeft = num ?? (rect.Right - Width - 18.0 - (double)(PanelId % 2) * (Width - 8.0));
+		double finalTop = num2 ?? (rect.Top + 18.0 + (double)(PanelId / 2 * 245));
+		// NaN/Infinity 兜底：任一位置源损坏（Dock 未显示、配置异常、显示器枚举中途）都会
+		// 让窗口 Left/Top=NaN → 面板创建抛异常进入 60s 冷却 → 组件永远打不开。
+		// 这里统一落回工作区右上默认位，保证"打开"本身永远成功。
+		if (double.IsNaN(finalLeft) || double.IsInfinity(finalLeft))
+		{
+			finalLeft = rect.Right - Width - 18.0;
+		}
+		if (double.IsNaN(finalTop) || double.IsInfinity(finalTop))
+		{
+			finalTop = rect.Top + 18.0;
+		}
+		Left = FeatureRules.Position(finalLeft, rect.Left, rect.Width, Width);
+		Top = FeatureRules.Position(finalTop, rect.Top, rect.Height, Height);
 		Backdrop(LightTheme);
 		ApplyWidgetGlass();
 		Store.Trace("WIDGET GLASS panel=" + PanelId + " bare=" + BareShell + " glass=" + GlassPercent + " styles=" + string.Join(",", Kinds.Select((string k) => k + ":" + StyleFor(k).Frameless)));
@@ -1034,7 +1047,17 @@ public sealed class WidgetWindow : GlassWindow
 		default:
 			// 下方：Dock 栏上方，留 12px 间距保证不重合（底边固定，向上生长）。
 			left = centerX + ox;
-			top = M.C.Dock.Top - Height - 12.0 + oy;
+			double dockTop = M.C.Dock.Top;
+			if (double.IsNaN(dockTop) || double.IsInfinity(dockTop) || !M.C.Dock.IsVisible)
+			{
+				// Dock 从未显示（Top=NaN）/隐藏时：贴工作区底部，绝不把 NaN 传入窗口位置
+				// （NaN 会原样穿过 FeatureRules.Position，律动面板创建即失败，永远打不开）。
+				top = rect.Bottom - Height - 12.0 + oy;
+			}
+			else
+			{
+				top = dockTop - Height - 12.0 + oy;
+			}
 			break;
 		}
 	}

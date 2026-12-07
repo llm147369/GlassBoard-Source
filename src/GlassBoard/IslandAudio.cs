@@ -80,6 +80,8 @@ public static class IslandAudio
 	private static DateTime lastDataUtc = DateTime.UtcNow;
 	private static System.Threading.Timer stallWatch;
 	private static bool stallBusy;
+	private static bool starting;
+	private static int startGen;
 
 	// 采集静默看门狗：WASAPI 共享流偶发静默停发（无 RecordingStopped 事件），
 	// 每 2s 检查一次，数据断流 >2.5s 且仍有使用者时强制重建采集。
@@ -109,6 +111,7 @@ public static class IslandAudio
 			{
 				old = capture;
 				capture = null;
+				running = false; // Start() 以 running 防重入：看门狗重建前必须先复位
 			}
 			try
 			{
@@ -145,12 +148,14 @@ public static class IslandAudio
 			System.Threading.Thread.Sleep(600);
 			lock (gate)
 			{
-				if (!running || users <= 0 || restartAttempts >= 10)
+				// users>0 且未在启动中才重试：running 与否不拦（启动失败/超时后
+				// running=false 正是需要重试的场景；成功采集期间 restartAttempts 恒 0）。
+				if (users <= 0 || starting || restartAttempts >= 10)
 				{
 					return;
 				}
+				restartAttempts++;
 			}
-			restartAttempts++;
 			Start();
 		});
 	}
@@ -183,96 +188,127 @@ public static class IslandAudio
 
 	public static void Start()
 	{
+		int myGen;
 		lock (gate)
 		{
-			if (running && capture != null)
+			if (running || starting)
 			{
 				return;
 			}
-			running = true;
+			starting = true;
+			myGen = ++startGen;
 		}
 		// NAudio 的 MMDeviceEnumerator 创建/启动全部放到专用 STA 线程：某些进程状态下
 		// MTA/界面线程上的 COM 激活会返回 __ComObject 导致 InvalidCast（本机实测干净
-		// STA 环境成功），且 COM 激活卡住时不应阻塞界面线程（曾出现 16 秒窗口初始化）。
+		// STA 环境成功）。调用线程绝不等待：开启律动时设置界面不再卡死（旧版同步等待
+		// 最长 8 秒，COM 激活慢的机器上直接假死，用户以为"打不开"）。
+		// 失败/超时后交给 ScheduleRestart 自动重试（最多 10 次约 6 秒内），
+		// 音频设备慢热（开机后、蓝牙音箱、虚拟机）时采集最终能接上。
+		System.Threading.ManualResetEvent done = new System.Threading.ManualResetEvent(false);
 		Exception failure = null;
-		bool timedOut = false;
-		using (System.Threading.ManualResetEvent done = new System.Threading.ManualResetEvent(false))
+		System.Threading.Thread th = new System.Threading.Thread(new System.Threading.ThreadStart(delegate
 		{
-			System.Threading.Thread th = new System.Threading.Thread(new System.Threading.ThreadStart(delegate
+			try
 			{
-				try
+				WasapiLoopbackCapture cap = new WasapiLoopbackCapture();
+				cap.DataAvailable += OnData;
+				cap.RecordingStopped += (object s, StoppedEventArgs e) => OnRecordingStopped(cap, e);
+				cap.StartRecording();
+				lock (gate)
 				{
-					WasapiLoopbackCapture cap = new WasapiLoopbackCapture();
-					cap.DataAvailable += OnData;
-					cap.RecordingStopped += (object s, StoppedEventArgs e) => OnRecordingStopped(cap, e);
-					cap.StartRecording();
-					lock (gate)
+					bool keep = myGen == startGen && users > 0;
+					if (keep)
 					{
-						if (running)
+						capture = cap;
+						running = true;
+						lastDataUtc = DateTime.UtcNow;
+					}
+					else
+					{
+						// 已被 Stop 取代或无人使用：回收晚到实例，不留僵尸采集。
+						try
 						{
-							capture = cap;
+							cap.StopRecording();
 						}
-						else
+						catch
 						{
-							// 超时已把 running 置 false：晚到的成功实例直接回收，不留僵尸采集
-							try
-							{
-								cap.StopRecording();
-							}
-							catch
-							{
-							}
-							try
-							{
-								cap.Dispose();
-							}
-							catch
-							{
-							}
+						}
+						try
+						{
+							cap.Dispose();
+						}
+						catch
+						{
 						}
 					}
 				}
-				catch (Exception ex)
-				{
-					failure = ex;
-				}
-				finally
-				{
-					done.Set();
-				}
-			}));
-			th.IsBackground = true;
-			th.SetApartmentState(System.Threading.ApartmentState.STA);
-			th.Start();
-			if (!done.WaitOne(8000))
-			{
-				timedOut = true;
 			}
-		}
-		if (failure != null || timedOut)
+			catch (Exception ex)
+			{
+				failure = ex;
+			}
+			finally
+			{
+				lock (gate)
+				{
+					if (myGen == startGen && !running)
+					{
+						starting = false;
+					}
+				}
+				done.Set();
+			}
+		}));
+		th.IsBackground = true;
+		th.SetApartmentState(System.Threading.ApartmentState.STA);
+		th.Start();
+		// 独立看护线程限时 8 秒：COM 激活永久卡死时放行后续重试（starting 复位），
+		// 晚到的成功实例由 myGen != startGen 或 users==0 自动回收。
+		System.Threading.ThreadPool.QueueUserWorkItem(delegate
 		{
+			if (done.WaitOne(8000))
+			{
+				return;
+			}
 			lock (gate)
 			{
-				running = false;
-				capture = null;
-			}
-			// 没有音频设备/被安全策略拒绝时静默降级：跳动条保持静止，不影响小岛。
-			string asm = "";
-			foreach (System.Reflection.Assembly a in AppDomain.CurrentDomain.GetAssemblies())
-			{
-				if (a.FullName.StartsWith("NAudio"))
+				if (myGen == startGen && !running)
 				{
-					asm += (asm.Length == 0 ? "" : "|") + a.FullName + "@" + (a.IsDynamic ? "mem" : a.Location);
+					starting = false;
+					Store.Trace("AUDIO loopback start timeout (STA thread stuck), will retry");
+					ScheduleRestart();
 				}
 			}
-			Store.Trace("AUDIO loopback start failed: " + (timedOut ? "timeout" : failure.GetType().Name + " " + failure.Message) + " ap=" + System.Threading.Thread.CurrentThread.GetApartmentState() + " naudio=" + asm);
-			return;
-		}
-		lastDataUtc = DateTime.UtcNow;
+		});
 		if (stallWatch == null)
 		{
 			stallWatch = new System.Threading.Timer(OnStallCheck, null, 2000, 2000);
 		}
+		// 失败在 STA 线程里记录后由 finally 复位 starting；这里只登记诊断。
+		// 立即失败（无音频设备等）也要走重试，否则一次失败永远静止（看门狗依赖 running）。
+		System.Threading.ThreadPool.QueueUserWorkItem(delegate
+		{
+			done.WaitOne();
+			if (failure != null)
+			{
+				string asm = "";
+				foreach (System.Reflection.Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+				{
+					if (a.FullName.StartsWith("NAudio"))
+					{
+						asm += (asm.Length == 0 ? "" : "|") + a.FullName + "@" + (a.IsDynamic ? "mem" : a.Location);
+					}
+				}
+				Store.Trace("AUDIO loopback start failed: " + failure.GetType().Name + " " + failure.Message + " ap=" + System.Threading.Thread.CurrentThread.GetApartmentState() + " naudio=" + asm);
+				lock (gate)
+				{
+					if (users > 0)
+					{
+						ScheduleRestart();
+					}
+				}
+			}
+		});
 	}
 
 	private static void OnRecordingStopped(WasapiLoopbackCapture cap, StoppedEventArgs e)
@@ -283,8 +319,9 @@ public static class IslandAudio
 			if (ReferenceEquals(capture, cap))
 			{
 				capture = null;
+				running = false; // 复位后 Start() 才允许重建（running 是防重入标志）
 			}
-			restart = running && users > 0;
+			restart = users > 0;
 		}
 		Store.Trace("AUDIO stopped ex=" + (e.Exception != null ? e.Exception.GetType().Name : "null") + " restart=" + restart);
 		if (restart)
@@ -303,6 +340,8 @@ public static class IslandAudio
 		lock (gate)
 		{
 			running = false;
+			starting = false; // 允许 Stop 后立即重新 Acquire→Start（在途 STA 线程作废）
+			startGen++;
 			cap = capture;
 			capture = null;
 		}
