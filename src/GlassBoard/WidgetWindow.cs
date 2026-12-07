@@ -58,6 +58,8 @@ public sealed class WidgetWindow : GlassWindow
 	private string signature = "";
 
 	private StackPanel stack;
+	private bool dragCandidate;
+	private Point dragCandidatePoint;
 
 	private ScrollViewer viewport;
 
@@ -229,6 +231,16 @@ public sealed class WidgetWindow : GlassWindow
 		// 三条路径（裸拖 / grip / 标题拖）共用同一套 Root 级事件，拖动过程中实时不重叠。
 		Root.PreviewMouseMove += (object a, MouseEventArgs e) =>
 		{
+			// 点击/拖动分离：移动超过 5 DIP 才把候选转正为拖动并捕获。
+			if (!dragActive && dragCandidate && !M.C.Prefs.Widgets.Locked)
+			{
+				Point now = Mouse.GetPosition(null);
+				if (Math.Abs(now.X - dragCandidatePoint.X) > 5.0 || Math.Abs(now.Y - dragCandidatePoint.Y) > 5.0)
+				{
+					dragCandidate = false;
+					BeginManualDrag();
+				}
+			}
 			if (!dragActive)
 			{
 				return;
@@ -236,7 +248,10 @@ public sealed class WidgetWindow : GlassWindow
 			Point current = Mouse.GetPosition(null);
 			double l = dragStartLeft + (current.X - dragStartPoint.X);
 			double t = dragStartTop + (current.Y - dragStartPoint.Y);
-			ResolveDrag(ref l, ref t, pointer: true);
+			// 拖动过程纯跟随：只做工作区钳制；吸附与冲突解算全部留到 MouseUp 落位时一次执行。
+			Rect wa = DesktopWindowPolicy.WorkArea(this);
+			l = FeatureRules.Position(l, wa.Left, wa.Width, Width);
+			t = FeatureRules.Position(t, wa.Top, wa.Height, Height);
 			Left = l;
 			Top = t;
 		};
@@ -244,6 +259,8 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			if (!dragActive)
 			{
+				// 未达拖动阈值：普通点击，原样放行给原元素（日历格子、‹ › 箭头）。
+				dragCandidate = false;
 				return;
 			}
 			dragActive = false;
@@ -254,6 +271,12 @@ public sealed class WidgetWindow : GlassWindow
 			catch
 			{
 			}
+			double l = Left;
+			double t = Top;
+			// 落位时才跑一次 SolvePlacement：屏幕边吸附 + 邻居吸附 + 冲突解算。
+			ResolveDrag(ref l, ref t, pointer: false);
+			Left = l;
+			Top = t;
 			WidgetKindPosition widgetPanelPosition = M.C.Prefs.Widgets.KindPos(Kind);
 			widgetPanelPosition.Left = Left;
 			widgetPanelPosition.Top = Top;
@@ -283,8 +306,9 @@ public sealed class WidgetWindow : GlassWindow
 				}
 				if (dependencyObject == Root)
 				{
-					e.Handled = true;
-					BeginManualDrag();
+					// 只记录候选起点：不 Handled、不捕获，移动超阈值才转正为拖动；未超阈值松手 = 普通点击。
+					dragCandidate = true;
+					dragCandidatePoint = Mouse.GetPosition(null);
 				}
 			}
 		};
@@ -409,7 +433,8 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				// 一 kind 一窗后卡片只是布局容器：背景浓度只由窗口玻璃层（GlassPercent）涂一遍，
 				// 卡片不再自涂 Fill + Line，否则 framed 组件出现"玻璃外圈 + 卡片内底"双层背景与双道描边。
-				item.Background = null;
+				// 无框（BareShell）时给透明画刷保命中：整块组件面积可抓拖，但不产生视觉背景。
+				item.Background = (BareShell ? System.Windows.Media.Brushes.Transparent : null);
 				item.BorderBrush = null;
 				item.BorderThickness = new Thickness(0.0);
 				PaintCard(item, text);
@@ -832,15 +857,21 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			if (!M.C.Prefs.Widgets.Locked)
 			{
-				double l = Left + e.HorizontalChange;
-				double t = Top + e.VerticalChange;
-				ResolveDrag(ref l, ref t, pointer: true);
+				// 拖动过程纯跟随（仅工作区钳制），吸附/解算留到 DragCompleted。
+				Rect wa = DesktopWindowPolicy.WorkArea(this);
+				double l = FeatureRules.Position(Left + e.HorizontalChange, wa.Left, wa.Width, Width);
+				double t = FeatureRules.Position(Top + e.VerticalChange, wa.Top, wa.Height, Height);
 				Left = l;
 				Top = t;
 			}
 		};
 		moveGrip.DragCompleted += (object s, DragCompletedEventArgs e) =>
 		{
+			double l = Left;
+			double t = Top;
+			ResolveDrag(ref l, ref t, pointer: false);
+			Left = l;
+			Top = t;
 			WidgetKindPosition widgetPanelPosition = M.C.Prefs.Widgets.KindPos(Kind);
 			widgetPanelPosition.Left = Left;
 			widgetPanelPosition.Top = Top;
@@ -2258,13 +2289,16 @@ public sealed class WidgetWindow : GlassWindow
 			};
 			if (isToday)
 			{
-				Border fill = new Border
+				// 今天标记：正圆 + 强调色填充，数字压其上为白色。
+				Ellipse todayCircle = new Ellipse
 				{
-					CornerRadius = new CornerRadius(6.0),
-					Background = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent)),
-					Margin = new Thickness(1.0)
+					Width = 34.0,
+					Height = 34.0,
+					HorizontalAlignment = HorizontalAlignment.Center,
+					VerticalAlignment = VerticalAlignment.Center,
+					Fill = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent))
 				};
-				cell.Children.Add(fill);
+				cell.Children.Add(todayCircle);
 			}
 			else if (selected)
 			{
@@ -2392,14 +2426,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		else if (items.Count == 0)
 		{
-			TextBlock empty = new TextBlock
-			{
-				Text = (calCardSelected == DateTime.Now.Date ? "今天没有日程" : "当天没有日程"),
-				Foreground = MutedBrush,
-				FontSize = 11.0,
-				Margin = new Thickness(0.0, 2.0, 0.0, 0.0)
-			};
-			calCardList.Children.Add(empty);
+			// 空状态不显示任何文字（去掉"今天没有日程/当天没有日程"）。
 		}
 		else
 		{

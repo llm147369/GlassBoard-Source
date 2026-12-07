@@ -6,15 +6,14 @@ namespace GlassBoard;
 
 public static class WidgetRules
 {
-	public static readonly string[] Kinds = new string[8] { "clock", "weather", "music", "notes", "visualizer", "battery", "calendar", "monitor" };
+	public static readonly string[] Kinds = new string[7] { "clock", "weather", "music", "visualizer", "battery", "calendar", "monitor" };
 
-	public static readonly string[] Names = new string[8] { "时钟", "天气", "音乐", "备忘录", "音乐律动", "设备电量", "日历", "系统监控" };
+	public static readonly string[] Names = new string[7] { "时钟", "天气", "音乐", "音乐律动", "设备电量", "日历", "系统监控" };
 
 	public static bool Enabled(WidgetOptions o, string kind)
 	{
 		return kind switch
 		{
-			"notes" => o.Notes, 
 			"music" => o.Music, 
 			"weather" => o.Weather, 
 			"clock" => o.Clock, 
