@@ -7916,27 +7916,90 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 			}
 			System.Windows.Media.Geometry cgClip = ContentGrid.Clip;
 			string clipInfo = cgClip == null ? "null" : cgClip.GetType().Name + " " + cgClip.Bounds.Width.ToString("F0") + "x" + cgClip.Bounds.Height.ToString("F0");
-			// 表面存活检测：窗口矩形中心点的最上层窗口必须是本窗；否则重定向表面已死
-			// （IsWindowVisible/cloaked/像素自检全部正常，但屏幕上该区域显示的是下层窗口）。
-			IntPtr atPoint = WindowFromPoint((int)(rect.Left + (rect.Right - rect.Left) / 2), (int)(rect.Top + Math.Max(1.0, (rect.Bottom - rect.Top) / 2.0)));
-			bool surfaceDead = mode == Mode.Collapsed && atPoint != hwnd;
+			// 表面自证：WindowFromPoint 对本进程的玻璃 WPF 层窗口不可靠（Dock 可见也
+			// 会返回 DefView），改用 PrintWindow 自证——抓窗口实际合成输出是否空白
+			int pwOpaque = -1;
+			try
+			{
+				System.Drawing.Bitmap pw = new System.Drawing.Bitmap(Math.Max(1, (int)rect.Right - (int)rect.Left), Math.Max(1, (int)rect.Bottom - (int)rect.Top));
+				using (System.Drawing.Graphics pg = System.Drawing.Graphics.FromImage(pw))
+				{
+					IntPtr hdc = pg.GetHdc();
+					PrintWindow(hwnd, hdc, 2u);
+					pg.ReleaseHdc(hdc);
+				}
+				int op = 0;
+				for (int y = 0; y < pw.Height; y += 4)
+				{
+					for (int x = 0; x < pw.Width; x += 4)
+					{
+						if (pw.GetPixel(x, y).A > 8)
+						{
+							op++;
+						}
+					}
+				}
+				pwOpaque = op;
+				pw.Dispose();
+			}
+			catch (Exception ex)
+			{
+				pwOpaque = -2;
+			}
+			bool surfaceDead = mode == Mode.Collapsed && pwOpaque == 0;
 			if (surfaceDead)
 			{
-				Store.Trace("ISLAND 3L postcheck SURFACE BEFORE atPoint=" + (atPoint == IntPtr.Zero ? "ZERO" : "0x" + atPoint.ToString("X")) + " self=0x" + hwnd.ToString("X"));
-				// 摘掉视觉树再放回，强制 HwndTarget 重建渲染表面。
-				object oldContent = Content;
-				Content = null;
+				Store.Trace("ISLAND 3L postcheck SURFACE vacant pwOpaque=0 self=0x" + hwnd.ToString("X") + " -> rebuild");
+				// 底层重建：RootVisual 摘挂强制断连 + 窗口尺寸微动，强制 HwndTarget 重建 DWM 重定向表面。
+				HwndSource src = (HwndSource)PresentationSource.FromVisual(this);
+				if (src != null)
+				{
+					src.RootVisual = null;
+				}
+				Width += 1.0;
 				UpdateLayout();
-				Content = oldContent;
+				Width -= 1.0;
 				UpdateLayout();
+				if (src != null)
+				{
+					src.RootVisual = Root;
+				}
 				InvalidateVisual();
-				atPoint = WindowFromPoint((int)(rect.Left + (rect.Right - rect.Left) / 2), (int)(rect.Top + Math.Max(1.0, (rect.Bottom - rect.Top) / 2.0)));
-				Store.Trace("ISLAND 3L postcheck SURFACE AFTER atPoint=" + (atPoint == IntPtr.Zero ? "ZERO" : "0x" + atPoint.ToString("X")));
+				// 复检：再次 PrintWindow 验证
+				pwOpaque = -3;
+				try
+				{
+					System.Drawing.Bitmap pw2 = new System.Drawing.Bitmap(Math.Max(1, (int)rect.Right - (int)rect.Left), Math.Max(1, (int)rect.Bottom - (int)rect.Top));
+					using (System.Drawing.Graphics pg2 = System.Drawing.Graphics.FromImage(pw2))
+					{
+						IntPtr hdc2 = pg2.GetHdc();
+						PrintWindow(hwnd, hdc2, 2u);
+						pg2.ReleaseHdc(hdc2);
+					}
+					int op2 = 0;
+					for (int y = 0; y < pw2.Height; y += 4)
+					{
+						for (int x = 0; x < pw2.Width; x += 4)
+						{
+							if (pw2.GetPixel(x, y).A > 8)
+							{
+								op2++;
+							}
+						}
+					}
+					pwOpaque = op2;
+					pw2.Dispose();
+				}
+				catch
+				{
+					pwOpaque = -4;
+				}
+				Store.Trace("ISLAND 3L postcheck SURFACE recheck pwOpaque=" + pwOpaque);
 			}
 			Store.Trace("ISLAND 3L postcheck wpfVis=" + wpfVis + "/" + wpfVisState + " winVis=" + winVis + " cloaked=" + cloaked
 				+ " rect=" + rect.Left + "," + rect.Top + "," + (rect.Right - rect.Left) + "x" + (rect.Bottom - rect.Top)
 				+ " prev=" + prevInfo + " topmostBit=" + topmostBit + " topmostProp=" + Topmost + " healed=" + needHeal
-				+ " clip=" + clipInfo + " px=" + pixelInfo + " surface=" + (surfaceDead ? "healed@" + (atPoint == hwnd ? "ok" : "still-dead") : "ok"));
+				+ " clip=" + clipInfo + " px=" + pixelInfo + " pwOpaque=" + pwOpaque);
 		}
 		catch (Exception ex)
 		{
@@ -8813,6 +8876,9 @@ public void RefreshWeather()
 
 	[DllImport("user32.dll")]
 	private static extern IntPtr WindowFromPoint(int x, int y);
+
+	[DllImport("user32.dll")]
+	private static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
 
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
 	private static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int maxCount);
