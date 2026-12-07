@@ -7230,6 +7230,8 @@ Width = width;
 					sizeAnimating = false;
 					animTargetW = animTargetH = animTargetL = double.NaN;
 					Surface.Effect = IslandChrome.Shadow(O);
+					// 800ms 后做 Win32 窗口层复查（可见性 / Cloak / Z 序），消失时自愈。
+					SchedulePostCheck();
 				}
 				RefreshClip();
 				Store.Trace("ISLAND 3L done2 end collOp=" + collapsedRoot.Opacity + " collVis=" + collapsedRoot.Visibility + " expVis=" + expandedRoot.Visibility
@@ -7825,6 +7827,77 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 		}
 		el.Clip = null;
 		el.CacheMode = null;
+	}
+	// —— 收回动画结束后的 Win32 窗口层复查与自愈 ——
+	// 三层动画只动 WPF 视觉树；若窗口在 Win32 层被隐藏 / DWM Cloak / Z 序压住，
+	// WPF 状态看起来全对但整窗不可见。done2 完成后延迟 800ms 复查并自愈。
+	private void SchedulePostCheck()
+	{
+		DispatcherTimer postTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800.0) };
+		postTimer.Tick += (object s, EventArgs e) =>
+		{
+			((DispatcherTimer)s).Stop();
+			PostCheckWin32();
+		};
+		postTimer.Start();
+	}
+	private void PostCheckWin32()
+	{
+		try
+		{
+			// 全屏抑制/关闭中不复查也不自愈——不许把隐藏中的岛拉出来。
+			if (mode == Mode.Hidden || _isClosed)
+			{
+				return;
+			}
+			IntPtr hwnd = new WindowInteropHelper(this).Handle;
+			bool wpfVis = IsVisible;
+			Visibility wpfVisState = Visibility;
+			bool winVis = IsWindowVisible(hwnd);
+			int cloaked = 0;
+			DwmGetWindowAttribute(hwnd, 14, out cloaked, sizeof(int));
+			Native.RECT rect;
+			Native.GetWindowRect(hwnd, out rect);
+			IntPtr prev = Native.GetWindow(hwnd, 3u);
+			string prevInfo = "none";
+			if (prev != IntPtr.Zero)
+			{
+				System.Text.StringBuilder cls = new System.Text.StringBuilder(256);
+				System.Text.StringBuilder title = new System.Text.StringBuilder(256);
+				GetClassName(prev, cls, 256);
+				GetWindowText(prev, title, 256);
+				Native.RECT prevRect;
+				Native.GetWindowRect(prev, out prevRect);
+				prevInfo = cls + " | " + title + " | " + prevRect.Left + "," + prevRect.Top + "," + (prevRect.Right - prevRect.Left) + "x" + (prevRect.Bottom - prevRect.Top);
+			}
+			bool topmostBit = (GetWindowLongW(hwnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+			bool needHeal = mode == Mode.Collapsed && (!winVis || cloaked != 0);
+			if (needHeal)
+			{
+				Store.Trace("ISLAND 3L postcheck BEFORE winVis=" + winVis + " cloaked=" + cloaked + " topmostBit=" + topmostBit);
+				if (PresentationSource.FromVisual(this) == null)
+				{
+					Show();
+				}
+				else
+				{
+					Visibility = Visibility.Visible;
+				}
+				SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
+				ApplyTopmost();
+				winVis = IsWindowVisible(hwnd);
+				cloaked = 0;
+				DwmGetWindowAttribute(hwnd, 14, out cloaked, sizeof(int));
+				Store.Trace("ISLAND 3L postcheck AFTER winVis=" + winVis + " cloaked=" + cloaked);
+			}
+			Store.Trace("ISLAND 3L postcheck wpfVis=" + wpfVis + "/" + wpfVisState + " winVis=" + winVis + " cloaked=" + cloaked
+				+ " rect=" + rect.Left + "," + rect.Top + "," + (rect.Right - rect.Left) + "x" + (rect.Bottom - rect.Top)
+				+ " prev=" + prevInfo + " topmostBit=" + topmostBit + " topmostProp=" + Topmost + " healed=" + needHeal);
+		}
+		catch (Exception ex)
+		{
+			Store.LogError("IslandWindow.PostCheckWin32", ex);
+		}
 	}
 	private void RefreshClip()
 	{
@@ -8690,6 +8763,18 @@ public void RefreshWeather()
 
 	[DllImport("user32.dll", EntryPoint = "GetWindowLongW", SetLastError = true)]
 	private static extern int GetWindowLongW(IntPtr hwnd, int index);
+
+	[DllImport("user32.dll")]
+	private static extern bool IsWindowVisible(IntPtr hwnd);
+
+	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+	private static extern int GetClassName(IntPtr hwnd, System.Text.StringBuilder name, int maxCount);
+
+	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+	private static extern int GetWindowText(IntPtr hwnd, System.Text.StringBuilder text, int maxCount);
+
+	[DllImport("dwmapi.dll")]
+	private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out int value, int size);
 
 	[DllImport("user32.dll")]
 	private static extern IntPtr GetForegroundWindow();
