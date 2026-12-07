@@ -344,7 +344,6 @@ public sealed class WidgetManager : IDisposable
 			// 新实例：让灵动岛重新绑定，保证音乐页/收起条继续工作
 			C.ReattachMusic();
 		}
-		HashSet<string> freshKinds = new HashSet<string>();
 		foreach (string kind in enabled)
 		{
 			if (!windows.TryGetValue(kind, out var value3))
@@ -355,7 +354,6 @@ public sealed class WidgetManager : IDisposable
 				}
 				value3 = new WidgetWindow(this, kind);
 				windows.Add(kind, value3);
-				freshKinds.Add(kind);
 			}
 			try
 			{
@@ -401,7 +399,7 @@ public sealed class WidgetManager : IDisposable
 		}
 		Weather.Update();
 		Battery.SetEnabled(o.Battery);
-		ResolveKindOverlaps(freshKinds);
+		ResolveKindOverlaps();
 	}
 
 	// 面板制 → 全分离的一次性迁移：每个已启用 kind 的初始位置 = 原面板位置 + 级联偏移（+28px/窗，
@@ -461,42 +459,56 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
-	// 本次 Sync 新建的窗口若与其他窗口完全重叠，向右下按 28px 错开（最多 12 步）。
-	// 只允许"本次新建"的窗口让路：用户摆好的旧窗口是固定障碍物，永不被动。
-	private void ResolveKindOverlaps(HashSet<string> freshKinds)
+	// 存量自愈：窗口加载落位时若与已落位的其他组件重叠，沿 +X/+Y 逐级挪开（16px × 最多 50 次）。
+	// 仍挪不开（会被推出工作区）则保留原位并打 Trace；障碍物 = 其余可见窗口（排除 visualizer 装饰层；
+	// Locked 组件不可拖但仍是障碍物）。不重叠时零成本（不落盘）。
+	private void ResolveKindOverlaps()
 	{
 		try
 		{
 			Rect area = SystemParameters.WorkArea;
-			foreach (string kind in WidgetRules.Kinds)
+			foreach (WidgetWindow w in windows.Values.ToList())
 			{
-				if (!freshKinds.Contains(kind) || !windows.TryGetValue(kind, out WidgetWindow w) || !w.IsVisible)
+				if (w == null || !w.IsVisible)
 				{
 					continue;
 				}
 				Rect r = new Rect(w.Left, w.Top, w.Width, w.Height);
 				bool moved = false;
+				bool stuck = false;
 				int guard = 0;
-				while (guard++ < 12)
+				while (guard++ < 50)
 				{
-					WidgetWindow hit = windows.Values.FirstOrDefault((WidgetWindow p) => p != w && p.IsVisible && !(r.Right <= p.Left + 1.0 || p.Left + p.Width <= r.Left + 1.0 || r.Bottom <= p.Top + 1.0 || p.Top + p.Height <= r.Top + 1.0));
+					WidgetWindow hit = windows.Values.FirstOrDefault((WidgetWindow p) => p != w && p.Kind != "visualizer" && p.IsVisible && !(r.Right <= p.Left || p.Left + p.Width <= r.Left || r.Bottom <= p.Top || p.Top + p.Height <= r.Top));
 					if (hit == null)
 					{
 						break;
 					}
-					r = new Rect(r.Left + 28.0, r.Top + 28.0, r.Width, r.Height);
-					moved = true;
+					double nx = r.Left + 16.0;
+					double ny = r.Top + 16.0;
+					if (nx + r.Width <= area.Right + 1.0 && ny + r.Height <= area.Bottom + 1.0)
+					{
+						r = new Rect(nx, ny, r.Width, r.Height);
+						moved = true;
+					}
+					else
+					{
+						stuck = true;
+						break;
+					}
 				}
 				if (moved)
 				{
-					r.X = Math.Max(area.Left + 8.0, Math.Min(r.X, area.Right - 8.0 - r.Width));
-					r.Y = Math.Max(area.Top + 8.0, Math.Min(r.Y, area.Bottom - 8.0 - r.Height));
 					w.Relocate(r.Left, r.Top);
-					WidgetKindPosition pos = C.Prefs.Widgets.KindPos(kind);
+					WidgetKindPosition pos = C.Prefs.Widgets.KindPos(w.Kind);
 					pos.Left = r.Left;
 					pos.Top = r.Top;
 					C.Save();
-					Store.Trace("WIDGET overlap fixed kind=" + kind + " -> " + r.Left + "," + r.Top);
+					Store.Trace("WIDGET overlap fixed kind=" + w.Kind + " -> " + r.Left + "," + r.Top);
+				}
+				else if (stuck)
+				{
+					Store.Trace("WIDGET overlap stuck kind=" + w.Kind + " at " + r.Left + "," + r.Top);
 				}
 			}
 		}
