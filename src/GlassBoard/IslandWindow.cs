@@ -7074,12 +7074,27 @@ BeginAnimation(WidthProperty, null);
 
 // 内容只排版一次；配合内容层自身的淡入（FadeInContent），观感平滑不重排�?
 
-		// 收起预判：内容切换（隐藏展开面板、显示收起条）与目标宽度在动画开始前一次算好——
-		// 收起条第一帧就是终态内容，窗口矩形一步落到最终宽度，动画结束后无二次校正/跳变。
+		// 收起接力预置：展开面板保持可见（动画期间钉住 + 遮罩收拢 + 淡出），收起条在动画
+		// 开始帧预置为可见（Opacity 0、Scale 1.05、顶部锚点），45%–100% 时间窗内交叉淡入——
+		// 内容切换在动画中完成，Completed 只做清理与状态落位，不再出现"切一下"的 pop。
 		bool preShrinking = !firstShow && (fromW > width + 0.5 || fromH > height + 0.5);
+		bool fromExpanded = false;
 		if (preShrinking && (expandedRoot.Visibility == Visibility.Visible || collapsedRoot.Visibility != Visibility.Visible))
 		{
-			FinishCollapse();
+			fromExpanded = expandedRoot.Visibility == Visibility.Visible;
+			Store.Trace("ISLAND 3L preShrink fromExpanded=" + fromExpanded + " expVis=" + expandedRoot.Visibility + " collVis=" + collapsedRoot.Visibility);
+			collapsedRoot.Visibility = Visibility.Visible;
+			RebuildCollapsed();
+			collapsedRoot.BeginAnimation(OpacityProperty, null);
+			collapsedRoot.Opacity = 0.0;
+			if (collapsedRoot.RenderTransform is ScaleTransform cstPre)
+			{
+				cstPre.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+				cstPre.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+			}
+			collapsedRoot.RenderTransformOrigin = new Point(0.5, 0.0);
+			collapsedRoot.RenderTransform = new ScaleTransform(1.05, 1.05);
+			RefreshClip();
 			double autoW = ComputeCollapsedWidth();
 			if (!double.IsNaN(autoW) && Math.Abs(autoW - width) >= 2.0)
 			{
@@ -7106,111 +7121,287 @@ Width = width;
 		double fy = (fromH > 0.0 && height > 0.0) ? Math.Max(0.35, Math.Min(1.6, fromH / height)) : 0.7;
 		bool growing = width > fromW + 0.5 || height > fromH + 0.5;
 		bool shrinking = preShrinking;
-		// One duration formula + one easing curve for BOTH directions (symmetric expand/collapse).
-		// Expand: scale from compressed to 1.0; collapse: scale from 1.0 down to the collapsed
-		// ratio. BackEase overshoot is allowed on RenderTransform only - window-rect properties
-		// (Left below) always use the non-overshooting CubicEase.
-		double expandScale = growing
-			? Math.Max(0.5, Math.Min(1.0, Math.Min(fx, fy)))
-			: (shrinking ? 1.0 : Math.Max(0.92, Math.Min(1.08, (fx + fy) / 2.0)));
-		double shrinkScale = shrinking
-			? Math.Max(0.35, Math.Min(1.0, Math.Min(width / fromW, height / fromH)))
-			: 1.0;
-		double startScale = (fromScale > 0.05 && fromScale < 1.0001) ? fromScale : expandScale;
-		// 展开方向允许 MotionStyle==1 的 BackEase 回弹；收回方向一律 CubicEase——
-		// BackEase 用在收缩上路径非单调（先冲过目标再回落），视觉=缩过头弹回。
-		EasingFunctionBase ease = O.MotionStyle == 1
-			? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 }
-			: (EasingFunctionBase)new CubicEase { EasingMode = EasingMode.EaseOut };
-		EasingFunctionBase collapseEase = new CubicEase { EasingMode = EasingMode.EaseOut };
+		// 三层接力形变：玻璃（Surface 顶部锚点等比缩放，全程 0%–100%）+
+		// 源内容（Clip 遮罩收拢 + 淡出 + 微缩，0%–55%）+ 接力内容（45%–100% 交叉淡入）。
+		// 三层共用 SoftBezierEase（cubic-bezier(0.22,1.0,0.36,1.0)）；MotionStyle==1 时仅玻璃层
+		// 改用 BackEase(Amplitude 0.35)——内容层永不回弹。窗口矩形属性仍一步落位、不用 BackEase。
 		// DropShadowEffect rasterizes the subtree into an intermediate buffer every frame - the
 		// classic WPF animation jank source: remove it for the transition, restore on completion.
 		Surface.Effect = null;
 		if (shrinking)
 		{
-			// COLLAPSE - fully symmetric with expand: the window rect lands on the target in one
-			// step (the Width/Height/Left jump above), so there is no per-frame WM_SIZE, no
-			// re-layout and no per-frame RefreshClip via SizeChanged. The visual shrink is pure
-			// compositing: the pinned content root scales 1.0 -> collapsed ratio on its own
-			// RenderTransform, and the Left centering rides the SAME animation (same duration +
-			// easing), replacing the old trailing 150ms correction.
-			FrameworkElement pinned = null;
-			if (expandedRoot.Visibility == Visibility.Visible)
+			// COLLAPSE 三层接力形变（窗口矩形已一步落位，全程零重排）：
+			// ① 玻璃层 Surface：顶部锚点等比缩放，从展开态相对收起态的比例缩回 1.0，0%–100%；
+			// ② 源内容（钉住的展开面板）：Clip 自上而下收拢（宽度同步按宽比）+ Opacity 1→0 + Scale 1→0.96，0%–55%；
+			// ③ 接力层（收起条）：动画开始帧已预置可见（Opacity 0、Scale 1.05），45%–100% 淡入到位。
+			FrameworkElement pinned = fromExpanded && expandedRoot.Visibility == Visibility.Visible
+				? expandedRoot
+				: (collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null);
+			bool crossFade = pinned != null && ReferenceEquals(pinned, expandedRoot);
+			double contentW = Math.Max(1.0, fromW - 28.0);
+			double contentH = Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0));
+			double collapsedH = Math.Max(1.0, height - (SnapTop() ? 14.0 : 28.0));
+			double wRatio = fromW > 0.0 ? Math.Max(0.2, Math.Min(5.0, width / fromW)) : 1.0;
+			EasingFunctionBase bezierEase = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
+			EasingFunctionBase glassEase = O.MotionStyle == 1
+				? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 }
+				: bezierEase;
+			transitionToken++;
+			int tokShrink = transitionToken;
+			// ① 玻璃层：与内容同曲线，从展开态相对比例缩回 1.0（中途反向时接续当前值）
+			double surfFrom = Math.Max(0.35, Math.Min(1.6, 1.0 / wRatio));
+			if (!firstShow && Surface.RenderTransform is ScaleTransform sst && sst.ScaleX > 0.05 && sst.ScaleX < 1.7 && Math.Abs(sst.ScaleX - 1.0) > 0.002)
 			{
-				pinned = expandedRoot;
-				double contentW = Math.Max(1.0, fromW - 28.0);
-				double contentH = Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0));
+				surfFrom = sst.ScaleX;
+			}
+			Surface.RenderTransformOrigin = new Point(0.5, 0.0);
+			ScaleTransform srf = new ScaleTransform(surfFrom, surfFrom);
+			Surface.RenderTransform = srf;
+			DoubleAnimation aGlassX = new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase };
+			DoubleAnimation aGlassY = new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase };
+			srf.BeginAnimation(ScaleTransform.ScaleXProperty, aGlassX);
+			srf.BeginAnimation(ScaleTransform.ScaleYProperty, aGlassY);
+			Store.Trace("ISLAND 3L glass mounted surfFrom=" + surfFrom.ToString("F3"));
+			// ② 源内容：保持原始尺寸，遮罩自上而下收拢 + 淡出 + 微缩（0%–55% 内完成）
+			if (pinned != null)
+			{
 				if (double.IsNaN(pinned.Width) || pinned.Width <= 0.0)
 				{
 					PinContent(pinned, contentW, contentH);
 				}
 				pinned.HorizontalAlignment = HorizontalAlignment.Center;
 				pinned.CacheMode = new BitmapCache(1.0);
-				pinned.Opacity = 1.0;
-				pinned.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, 0.55, TimeSpan.FromMilliseconds(duration)) { From = 1.0, EasingFunction = collapseEase });
-			}
-			else if (collapsedRoot.Visibility == Visibility.Visible)
-			{
-				pinned = collapsedRoot;
-				if (double.IsNaN(pinned.Width) || pinned.Width <= 0.0)
+				Rect fromRect = new Rect(0.0, 0.0, contentW, contentH);
+				if (pinned.Clip is RectangleGeometry rg0 && !rg0.Rect.IsEmpty && rg0.Rect.Width > 0.0 && rg0.Rect.Height > 0.0 && (rg0.Rect.Height < contentH - 0.5 || rg0.Rect.Width < contentW - 0.5))
 				{
-					PinContent(pinned, Math.Max(1.0, fromW - 28.0), Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0)));
+					fromRect = rg0.Rect; // 中途反向：从当前遮罩接续
 				}
-				pinned.HorizontalAlignment = HorizontalAlignment.Center;
-				pinned.CacheMode = new BitmapCache(1.0);
-			}
-			animTargetW = width;
-			animTargetH = height;
-			animTargetL = left;
-			sizeAnimStart = Environment.TickCount;
-			sizeAnimating = true;
-			transitionToken++;
-			int tokShrink = transitionToken;
-			// Continue from the current visual scale when reversing an expand mid-flight.
-			double sFrom = (fromScale > 0.05 && fromScale < 1.0001) ? Math.Max(0.35, Math.Min(1.0, fromScale)) : 1.0;
-			ScaleTransform pst = new ScaleTransform(sFrom, sFrom);
-			if (pinned != null)
-			{
+				Rect toRect = new Rect(0.0, 0.0, Math.Max(1.0, contentW * wRatio), collapsedH);
+				RectangleGeometry rg = new RectangleGeometry(fromRect);
+				pinned.Clip = rg;
+				double opFrom = pinned.Opacity > 0.0 && pinned.Opacity < 1.0 ? pinned.Opacity : 1.0;
+				double scFrom = pinned.RenderTransform is ScaleTransform pst0 && pst0.ScaleX > 0.05 && pst0.ScaleX < 1.05 ? pst0.ScaleX : 1.0;
+				ScaleTransform pst = new ScaleTransform(scFrom, scFrom);
 				pinned.RenderTransformOrigin = new Point(0.5, 0.0);
 				pinned.RenderTransform = pst;
+				TimeSpan srcLen = TimeSpan.FromMilliseconds(duration * 0.55);
+				// 交叉淡化时源内容完全隐去（接力层接档）；无接力（Toast 收起）保持 0.55 半透明收拢。
+				double opTo = crossFade ? 0.0 : 0.55;
+				pinned.BeginAnimation(OpacityProperty, new DoubleAnimation(opFrom, opTo, srcLen) { From = opFrom, EasingFunction = bezierEase });
+				pst.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scFrom, 0.96, srcLen) { From = scFrom, EasingFunction = bezierEase });
+				pst.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scFrom, 0.96, srcLen) { From = scFrom, EasingFunction = bezierEase });
+				rg.BeginAnimation(RectangleGeometry.RectProperty, new RectAnimation(fromRect, toRect, srcLen) { EasingFunction = bezierEase });
+				Store.Trace("ISLAND 3L src mounted opTo=" + opTo);
 			}
 			EventHandler done2 = (object s2, EventArgs e2) =>
 			{
-				// Unconditional visual-layer cleanup even when this animation was replaced by a
-				// newer transition (the token check below only gates state changes).
-				if (pinned != null)
+				// —— 无条件窗口树复位（令牌不门控任何清理）：Root / Surface 变换、Surface 透明度
+				//    一律复位；ContentGrid.Clip 只能由 RefreshClip() 按当前窗口尺寸重建，不许残留动画 Rect。 ——
+				Root.RenderTransform = null;
+				if (Surface.RenderTransform != null)
 				{
-					ClearPinnedVisuals(pinned);
+					if (Surface.RenderTransform is ScaleTransform srfNow)
+					{
+						srfNow.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+						srfNow.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+					}
+					Surface.RenderTransform = null;
+					Surface.RenderTransformOrigin = new Point(0.5, 0.5);
 				}
-				if (tokShrink != transitionToken)
+				Surface.BeginAnimation(OpacityProperty, null);
+				Surface.Opacity = 1.0;
+				// 接力层清理同样无条件：任何路径触发 done2 都必须把收起条复位到终态，防止
+				// 预置的 Opacity 0 / Scale 1.05 残留成"整岛消失"。
+				ClearPinnedVisuals(collapsedRoot);
+				Store.Trace("ISLAND 3L done2 enter tok=" + tokShrink + "/" + transitionToken + " cross=" + crossFade);
+				// 令牌只门控状态推进（内容切换/标志复位/阴影装回），不门控任何清理。
+				if (tokShrink == transitionToken)
 				{
-					return;
+					// 结束清理：摘遮罩/变换/缓存，展开内容 Unpin 并隐藏——接力已把收起条送到终态。
+					if (pinned != null)
+					{
+						ClearPinnedVisuals(pinned);
+						UnpinContent(pinned);
+					}
+					if (crossFade)
+					{
+						expandedRoot.Visibility = Visibility.Collapsed;
+					}
+					sizeAnimating = false;
+					animTargetW = animTargetH = animTargetL = double.NaN;
+					Surface.Effect = IslandChrome.Shadow(O);
 				}
-				sizeAnimating = false;
-				animTargetW = animTargetH = animTargetL = double.NaN;
-				Surface.Effect = IslandChrome.Shadow(O);
 				RefreshClip();
-				// 内容切换（FinishCollapse）与目标宽度已在动画开始前完成——
-				// 动画结束后不再有任何校正/二次落位，落位即终态。
-				if (pinned != null)
-				{
-					UnpinContent(pinned);
-				}
+				Store.Trace("ISLAND 3L done2 end collOp=" + collapsedRoot.Opacity + " collVis=" + collapsedRoot.Visibility + " expVis=" + expandedRoot.Visibility
+					+ " rootScale=" + (Root.RenderTransform is ScaleTransform rEnd ? rEnd.ScaleX : 1.0).ToString("F3")
+					+ " surfScale=" + (Surface.RenderTransform is ScaleTransform sEnd ? sEnd.ScaleX : 1.0).ToString("F3")
+					+ " clip=" + (ContentGrid.Clip is RectangleGeometry cgEnd ? cgEnd.Rect.Width.ToString("F0") + "x" + cgEnd.Rect.Height.ToString("F0") : (ContentGrid.Clip == null ? "null" : ContentGrid.Clip.GetType().Name))
+					+ " rect=" + Left.ToString("F0") + "," + Top.ToString("F0") + "," + ActualWidth.ToString("F0") + "," + ActualHeight.ToString("F0"));
 			};
-			DoubleAnimation aSc = new DoubleAnimation(sFrom, shrinkScale, TimeSpan.FromMilliseconds(duration))
+			aGlassX.Completed += done2;
+			// 兜底：极端情况下动画 Completed 不触发时，定时器按 duration+150ms 幂等补刀，
+			// 保证清理与状态落位必然发生（token 守卫决定谁先执行）。
+			DispatcherTimer doneBackstop = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(duration + 150.0) };
+			doneBackstop.Tick += (object s, EventArgs e) =>
 			{
-				From = sFrom,
-				EasingFunction = collapseEase
+				((DispatcherTimer)s).Stop();
+				done2(s, e);
 			};
-			aSc.Completed += done2;
-			pst.BeginAnimation(ScaleTransform.ScaleXProperty, aSc);
-			pst.BeginAnimation(ScaleTransform.ScaleYProperty, aSc);
-			// 收回时 Left 与宽高一样在动画开始帧一步落位（与展开完全对称）——
-			// 全程只剩一个运动：钉住内容的 ScaleTransform（原点 0.5,0 向上收拢）+ Opacity 淡出。
+			doneBackstop.Start();
+			// ③ 接力层：收起条 45%–100% 交叉淡入（已预置 Opacity 0、Scale 1.05、顶部锚点）
+			if (crossFade)
+			{
+				double copFrom = collapsedRoot.Opacity > 0.0 && collapsedRoot.Opacity < 1.0 ? collapsedRoot.Opacity : 0.0;
+				double cscFrom = collapsedRoot.RenderTransform is ScaleTransform cstNow && cstNow.ScaleX > 0.05 && cstNow.ScaleX < 1.2 ? cstNow.ScaleX : 1.05;
+				TimeSpan tgtLen = TimeSpan.FromMilliseconds(duration * 0.55);
+				TimeSpan tgtStart = TimeSpan.FromMilliseconds(duration * 0.45);
+				collapsedRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(copFrom, 1.0, tgtLen) { From = copFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
+				ScaleTransform cst = (ScaleTransform)collapsedRoot.RenderTransform;
+				cst.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(cscFrom, 1.0, tgtLen) { From = cscFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
+				cst.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(cscFrom, 1.0, tgtLen) { From = cscFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
+			}
+			// 收回时 Left 与宽高一样在动画开始帧一步落位（与展开完全对称）——全程零横向滑动。
 			Left = left;
+			RefreshClip();
+			Store.Trace("ISLAND 3L shrink branch end");
+			return;
+		}
+		if (growing)
+		{
+			// EXPAND 三层接力形变（收回的严格逆过程，窗口矩形已一步落位）：
+			// ① 玻璃层 Surface：从收起态相对比例放大回 1.0，0%–100%；
+			// ② 源内容（钉住的收起条）：Opacity 1→0 + Scale 1→1.05，0%–45% 后隐藏；
+			// ③ 目标内容（展开面板）：Clip 从胶囊可见高展开到全高（宽度同步按宽比）+ Opacity 0→1 + Scale 0.96→1.0，45%–100%。
+			double contentW = Math.Max(1.0, width - 28.0);
+			double contentH = Math.Max(1.0, height - (SnapTop() ? 14.0 : 28.0));
+			double collapsedH = Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0));
+			double wRatio = fromW > 0.0 ? Math.Max(0.2, Math.Min(5.0, width / fromW)) : 1.0;
+			EasingFunctionBase bezierEase = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
+			EasingFunctionBase glassEase = O.MotionStyle == 1
+				? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 }
+				: bezierEase;
+			FrameworkElement source = collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null;
+			FrameworkElement target = expandedRoot.Visibility == Visibility.Visible ? expandedRoot : null;
+			bool crossFade = source != null && target != null && !ReferenceEquals(source, target);
+			bool sourceLeaves = source != null && (crossFade || target == null);
+			transitionToken++;
+			int tokGrow = transitionToken;
+			// ① 玻璃层（中途反向接续当前值）
+			double surfFrom = Math.Max(0.35, Math.Min(1.6, 1.0 / wRatio));
+			if (!firstShow && Surface.RenderTransform is ScaleTransform sst && sst.ScaleX > 0.05 && sst.ScaleX < 1.7 && Math.Abs(sst.ScaleX - 1.0) > 0.002)
+			{
+				surfFrom = sst.ScaleX;
+			}
+			Surface.RenderTransformOrigin = new Point(0.5, 0.0);
+			ScaleTransform srf = new ScaleTransform(surfFrom, surfFrom);
+			Surface.RenderTransform = srf;
+			DoubleAnimation aGlassX = new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase };
+			DoubleAnimation aGlassY = new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase };
+			srf.BeginAnimation(ScaleTransform.ScaleXProperty, aGlassX);
+			srf.BeginAnimation(ScaleTransform.ScaleYProperty, aGlassY);
+			EventHandler doneGrow = (object s, EventArgs e) =>
+			{
+				// —— 与 done2 对称：无条件窗口树复位（令牌不门控任何清理）。 ——
+				Root.RenderTransform = null;
+				if (Surface.RenderTransform != null)
+				{
+					if (Surface.RenderTransform is ScaleTransform srfNow)
+					{
+						srfNow.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+						srfNow.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+					}
+					Surface.RenderTransform = null;
+					Surface.RenderTransformOrigin = new Point(0.5, 0.5);
+				}
+				Surface.BeginAnimation(OpacityProperty, null);
+				Surface.Opacity = 1.0;
+				// 目标层清理同样无条件（与 done2 对称）。
+				if (target != null && crossFade)
+				{
+					ClearPinnedVisuals(target);
+				}
+				// 令牌只门控状态推进，不门控任何清理。
+				if (tokGrow == transitionToken)
+				{
+					if (source != null)
+					{
+						ClearPinnedVisuals(source);
+						UnpinContent(source);
+						if (crossFade)
+						{
+							source.Visibility = Visibility.Collapsed;
+						}
+					}
+					sizeAnimating = false;
+					animTargetW = animTargetH = animTargetL = double.NaN;
+					Surface.Effect = IslandChrome.Shadow(O);
+				}
+				RefreshClip();
+				Store.Trace("ISLAND 3L doneGrow end rootScale=" + (Root.RenderTransform is ScaleTransform rEnd ? rEnd.ScaleX : 1.0).ToString("F3")
+					+ " surfScale=" + (Surface.RenderTransform is ScaleTransform sEnd ? sEnd.ScaleX : 1.0).ToString("F3")
+					+ " clip=" + (ContentGrid.Clip is RectangleGeometry cgEnd ? cgEnd.Rect.Width.ToString("F0") + "x" + cgEnd.Rect.Height.ToString("F0") : (ContentGrid.Clip == null ? "null" : ContentGrid.Clip.GetType().Name))
+					+ " rect=" + Left.ToString("F0") + "," + Top.ToString("F0") + "," + ActualWidth.ToString("F0") + "," + ActualHeight.ToString("F0"));
+			};
+			aGlassX.Completed += doneGrow;
+			// 兜底：与 shrinking 分支对称——Completed 不触发时定时器幂等补刀。
+			DispatcherTimer growBackstop = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(duration + 150.0) };
+			growBackstop.Tick += (object s, EventArgs e) =>
+			{
+				((DispatcherTimer)s).Stop();
+				doneGrow(s, e);
+			};
+			growBackstop.Start();
+			// ② 源内容（0%–45%）：钉住原始尺寸，淡出 + 微缩到 1.05
+			if (sourceLeaves)
+			{
+				if (double.IsNaN(source.Width) || source.Width <= 0.0)
+				{
+					PinContent(source, Math.Max(1.0, fromW - 28.0), Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0)));
+				}
+				source.HorizontalAlignment = HorizontalAlignment.Center;
+				source.CacheMode = new BitmapCache(1.0);
+				double opFrom = source.Opacity > 0.0 && source.Opacity < 1.0 ? source.Opacity : 1.0;
+				double scFrom = source.RenderTransform is ScaleTransform cst0 && cst0.ScaleX > 0.05 && cst0.ScaleX < 1.2 ? cst0.ScaleX : 1.0;
+				ScaleTransform cst = new ScaleTransform(scFrom, scFrom);
+				source.RenderTransformOrigin = new Point(0.5, 0.0);
+				source.RenderTransform = cst;
+				TimeSpan srcLen = TimeSpan.FromMilliseconds(duration * 0.45);
+				source.BeginAnimation(OpacityProperty, new DoubleAnimation(opFrom, 0.0, srcLen) { From = opFrom, EasingFunction = bezierEase });
+				cst.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scFrom, 1.05, srcLen) { From = scFrom, EasingFunction = bezierEase });
+				cst.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scFrom, 1.05, srcLen) { From = scFrom, EasingFunction = bezierEase });
+			}
+			// ③ 目标内容（45%–100%）：遮罩从胶囊高展开到全高 + 淡入 + 微缩复位
+			if (target != null && crossFade)
+			{
+				double opFrom = target.Opacity > 0.0 && target.Opacity < 1.0 ? target.Opacity : 0.0;
+				double scFrom = target.RenderTransform is ScaleTransform est0 && est0.ScaleX > 0.05 && est0.ScaleX < 1.05 ? est0.ScaleX : 0.96;
+				Rect fromRect = new Rect(0.0, 0.0, Math.Max(1.0, Math.Min(contentW, fromW - 28.0)), collapsedH);
+				if (target.Clip is RectangleGeometry rg0 && !rg0.Rect.IsEmpty && rg0.Rect.Width > 0.0 && rg0.Rect.Height > 0.0 && rg0.Rect.Height < contentH - 0.5)
+				{
+					fromRect = rg0.Rect;
+				}
+				RectangleGeometry rg = new RectangleGeometry(fromRect);
+				target.Clip = rg;
+				target.Opacity = opFrom;
+				target.RenderTransformOrigin = new Point(0.5, 0.0);
+				ScaleTransform est = new ScaleTransform(scFrom, scFrom);
+				target.RenderTransform = est;
+				TimeSpan tgtLen = TimeSpan.FromMilliseconds(duration * 0.55);
+				TimeSpan tgtStart = TimeSpan.FromMilliseconds(duration * 0.45);
+				target.BeginAnimation(OpacityProperty, new DoubleAnimation(opFrom, 1.0, tgtLen) { From = opFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
+				est.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scFrom, 1.0, tgtLen) { From = scFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
+				est.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scFrom, 1.0, tgtLen) { From = scFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
+				rg.BeginAnimation(RectangleGeometry.RectProperty, new RectAnimation(fromRect, new Rect(0.0, 0.0, contentW, contentH), tgtLen) { BeginTime = tgtStart, EasingFunction = bezierEase });
+			}
 			RefreshClip();
 			return;
 		}
+		// steady（微调/Toast 独占等小幅变化）：保留 Root 缩放路径，曲线与时长沿用旧口径。
+		EasingFunctionBase ease = O.MotionStyle == 1
+			? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 }
+			: (EasingFunctionBase)new CubicEase { EasingMode = EasingMode.EaseOut };
+		double expandScale = Math.Max(0.92, Math.Min(1.08, (fx + fy) / 2.0));
+		double startScale = (fromScale > 0.05 && fromScale < 1.0001) ? fromScale : expandScale;
 		// Base value 1.0: whether the animation ends naturally or is cleared, it converges to
 		// the correct final state without snapping back.
 		ScaleTransform st = new ScaleTransform(startScale, startScale, width / 2.0, 0.0);
@@ -7628,6 +7819,11 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 		}
 		el.RenderTransform = null;
 		el.RenderTransformOrigin = new Point(0.5, 0.5);
+		if (el.Clip is RectangleGeometry crg)
+		{
+			crg.BeginAnimation(RectangleGeometry.RectProperty, null);
+		}
+		el.Clip = null;
 		el.CacheMode = null;
 	}
 	private void RefreshClip()
@@ -8570,4 +8766,62 @@ internal static double CurrentRefreshRate()
 
 	[DllImport("user32.dll", SetLastError = true)]
 	private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+}
+
+// cubic-bezier(0.22, 1.0, 0.36, 1.0)：起步柔和、中段利落、结尾无弹跳的统一缓动曲线。
+// 三层接力形变（玻璃/源内容/接力内容）共用这一条曲线，靠时间窗错开，不靠曲线差异。
+// EaseInCore 实现该曲线的 180° 旋转（EaseIn 侧）；本类只配合 EasingMode.EaseOut 使用，
+// 基类翻转后实际输出即目标曲线 y(solveT(u))（x(t)=0.66t(1-t)²+1.08t²(1-t)+t³ 单调可逆）。
+public class SoftBezierEase : EasingFunctionBase
+{
+	protected override Freezable CreateInstanceCore()
+	{
+		return new SoftBezierEase();
+	}
+
+	protected override double EaseInCore(double normalizedTime)
+	{
+		if (normalizedTime <= 0.0)
+		{
+			return 0.0;
+		}
+		if (normalizedTime >= 1.0)
+		{
+			return 1.0;
+		}
+		double t = SolveForT(1.0 - normalizedTime);
+		double y = 3.0 * t * (1.0 - t) + t * t * t;
+		return 1.0 - y;
+	}
+
+	// x(t) = 0.66t(1-t)² + 1.08t²(1-t) + t³，解析导数 x'(t) = 0.66 - 0.48t + 1.74t² 恒正。
+	// 牛顿迭代 8 轮内收敛到 1e-7；查表也可，但每次过渡只求百次量级的值，迭代足够便宜。
+	private static double SolveForT(double x)
+	{
+		double t = x;
+		for (int i = 0; i < 8; i++)
+		{
+			double omt = 1.0 - t;
+			double xt = 0.66 * t * omt * omt + 1.08 * t * t * omt + t * t * t;
+			if (Math.Abs(xt - x) < 1e-7)
+			{
+				break;
+			}
+			double dx = 0.66 - 0.48 * t + 1.74 * t * t;
+			if (Math.Abs(dx) < 1e-12)
+			{
+				break;
+			}
+			t -= (xt - x) / dx;
+			if (t < 0.0)
+			{
+				t = 0.0;
+			}
+			else if (t > 1.0)
+			{
+				t = 1.0;
+			}
+		}
+		return t;
+	}
 }
