@@ -3140,6 +3140,14 @@ public class Controller
 				draft.Reflections = reflections;
 				live();
 			});
+			func4(stackPanel3, "悬停特效", new string[6]
+			{
+				"经典放大", "放大 + 光晕", "放大 + 上浮", "放大 + 倾斜", "光晕 + 上浮", "全效（含玻璃光斑）"
+			}, draft.HoverEffect, (int hoverEffect) =>
+			{
+				draft.HoverEffect = hoverEffect;
+				live();
+			});
 			func3(stackPanel3, "锁定 Dock 位置", Prefs.Placement.DockLocked, (bool dockLocked) =>
 			{
 				Prefs.Placement.DockLocked = dockLocked;

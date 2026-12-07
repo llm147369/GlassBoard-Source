@@ -184,6 +184,16 @@ public class DockWindow : GlassWindow
 		public System.Windows.Controls.Button Button;
 		public ScaleTransform Scale;
 		public TranslateTransform Shift;
+		// 悬停特效分量（同一 RenderTransform 组内独立更新，绝不替换组本身）：
+		// Tilt=朝光标方向倾斜（SkewTransform.AngleX）、Lift=被光标托起（TranslateTransform.Y）、
+		// Glow=预建光晕（只改 Opacity 一个参数，其余图标 Effect 必须为 null）
+		public SkewTransform Tilt;
+		public TranslateTransform Lift;
+		public System.Windows.Media.Effects.DropShadowEffect Glow;
+		// HoverW=本帧光标距离衰减权重（与缩放同一条 smoothstep 曲线，0..1），
+		// HoverWCurrent=指数平滑后的展示权重（特效与缩放同平滑度，离开后自然归零）
+		public double HoverW;
+		public double HoverWCurrent;
 		public double BaseCenter = double.NaN;
 		public double Current = 1.0;
 		public double Target = 1.0;
@@ -192,7 +202,15 @@ public class DockWindow : GlassWindow
 		// 弹入动画（添加图标）：节点注册时 Current/Scale 直接落在此值，
 		// 帧循环按悬停引擎同一套指数平滑把 Current 推回 Target（通常 1.0）。
 		public double PopFrom = 1.0;
-	}	private readonly List<ZoomNode> zoomNodes = new List<ZoomNode>();
+	}
+	private readonly List<ZoomNode> zoomNodes = new List<ZoomNode>();
+	// 玻璃光斑（悬停特效第 5 档）：径向渐变 Ellipse 叠在玻璃背景与图标之间，
+	// 帧引擎只改 spotTf.X 与 Opacity 两个参数（零分配），颜色跟随强调色。
+	private System.Windows.Shapes.Ellipse spotEllipse;
+	private RadialGradientBrush spotBrush;
+	private TranslateTransform spotTf;
+	private double spotOpacity;
+	private double spotX = double.NaN;
 	private System.Windows.Threading.DispatcherTimer zoomLeaveTimer;
 	private bool zoomHoverActive;
 	private double zoomMouseX = double.NaN;
@@ -372,6 +390,30 @@ public class DockWindow : GlassWindow
 			desktopRaised = r;
 			ApplyTopmost();
 		});
+		spotEllipse = new System.Windows.Shapes.Ellipse
+		{
+			Width = 240.0,
+			Height = 240.0,
+			IsHitTestVisible = false,
+			Opacity = 0.0
+		};
+		System.Windows.Media.Color spotColor = Accent(C.Prefs.Dock.Accent);
+		spotBrush = new RadialGradientBrush
+		{
+			GradientOrigin = new System.Windows.Point(0.5, 0.5),
+			Center = new System.Windows.Point(0.5, 0.5),
+			RadiusX = 0.5,
+			RadiusY = 0.5
+		};
+		spotBrush.GradientStops.Add(new GradientStop(System.Windows.Media.Color.FromArgb(96, spotColor.R, spotColor.G, spotColor.B), 0.0));
+		spotBrush.GradientStops.Add(new GradientStop(System.Windows.Media.Color.FromArgb(0, spotColor.R, spotColor.G, spotColor.B), 1.0));
+		spotEllipse.Fill = spotBrush;
+		spotTf = new TranslateTransform(0.0, 0.0);
+		spotEllipse.RenderTransform = spotTf;
+		Canvas spotCanvas = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
+		spotCanvas.Children.Add(spotEllipse);
+		// 光斑层必须在 Items 之前加入：Z 序 = 玻璃背景 < 光斑 < 图标。
+		ContentGrid.Children.Add(spotCanvas);
 		ContentGrid.Children.Add(Items);
 		MouseMove += OnDockZoomMove;
 		MouseLeave += OnDockZoomLeave;
@@ -950,6 +992,13 @@ public class DockWindow : GlassWindow
 		// 帧循环捕获 BaseCenter 后按视觉 X 重排一次（见 OnZoomFrameTick）。
 		zoomNodes.Clear();
 		zoomReorderPending = true;
+		// 光斑颜色跟随强调色（第 5 档）：重建只改 GradientStop 颜色，元素/画刷实例复用。
+		if (spotBrush != null)
+		{
+			System.Windows.Media.Color sc2 = Accent(C.Prefs.Dock.Accent);
+			spotBrush.GradientStops[0].Color = System.Windows.Media.Color.FromArgb(96, sc2.R, sc2.G, sc2.B);
+			spotBrush.GradientStops[1].Color = System.Windows.Media.Color.FromArgb(0, sc2.R, sc2.G, sc2.B);
+		}
 		Items.Margin = new Thickness(dock.HoverPadding());
 		Surface.CornerRadius = new CornerRadius(dock.Radius);
 		Rect rect = (dockWorkingArea = DesktopWindowPolicy.WorkArea(this));
@@ -2186,10 +2235,18 @@ public class DockWindow : GlassWindow
 		// MouseEnter/MouseLeave 互相触发形成死循环，图标会不停跳动。
 		// 放大锚点偏下（0.8）：顶部溢出由窗口上方的透明延展区（zoomExtra）吸收。
 		// 变换组 = 先缩放（绕自身锚点）后水平推开（Shift），推开量不受缩放影响。
+		// 变换组 = 先缩放（绕自身锚点）后水平推开（Shift），推开量不受缩放影响。
+		// 悬停特效分量：倾斜 Tilt（SkewTransform 沿 X 轴，锚点同 0.5,0.8）、
+		// 上浮 Lift（TranslateTransform.Y）。两者与缩放/推开共享同一组，
+		// 帧引擎只改各自参数，任何情况下都不替换 button.RenderTransform 组本身。
 		TranslateTransform shift = new TranslateTransform(0.0, 0.0);
+		SkewTransform tilt = new SkewTransform(0.0, 0.0);
+		TranslateTransform lift = new TranslateTransform(0.0, 0.0);
 		TransformGroup zoomTf = new TransformGroup();
 		zoomTf.Children.Add(scale);
 		zoomTf.Children.Add(shift);
+		zoomTf.Children.Add(tilt);
+		zoomTf.Children.Add(lift);
 		button.RenderTransform = zoomTf;
 		button.RenderTransformOrigin = new System.Windows.Point(0.5, 0.8);
 		button.UseLayoutRounding = true;
@@ -2202,7 +2259,17 @@ public class DockWindow : GlassWindow
 		{
 			Button = button,
 			Scale = scale,
-			Shift = shift
+			Shift = shift,
+			Tilt = tilt,
+			Lift = lift,
+			// 悬停光晕：预建唯一 DropShadowEffect，帧引擎只改 Opacity 一个参数（零分配）。
+			Glow = new System.Windows.Media.Effects.DropShadowEffect
+			{
+				Color = Accent(C.Prefs.Dock.Accent),
+				BlurRadius = 18.0,
+				ShadowDepth = 0.0,
+				Opacity = 0.0
+			}
 		};
 		if (popIn && MotionEnabled)
 		{
@@ -2396,7 +2463,9 @@ public class DockWindow : GlassWindow
 			return;
 		}
 		double amp = Math.Min(1.0, (C.Prefs.Dock.Zoom - 1.0) * MotionLevel);
-		if (amp <= 0.001)
+		// zoom=1.0（无放大）时 amp=0：若悬停特效档位 >0 仍要唤醒帧循环驱动特效，
+		// 否则经典放大用户行为完全不变（HoverEffect=0 时本行等价于原 amp<=0.001）。
+		if (amp <= 0.001 && C.Prefs.Dock.HoverEffect <= 0)
 		{
 			return;
 		}
@@ -2465,6 +2534,9 @@ public class DockWindow : GlassWindow
 		}
 		double amp = Math.Min(1.0, (C.Prefs.Dock.Zoom - 1.0) * MotionLevel);
 		double radius = Math.Max(40.0, C.Prefs.Dock.IconSize * 1.6);
+		// 悬停特效档位（0..5）：0=经典放大 1=放大+光晕 2=放大+上浮 3=放大+倾斜
+		// 4=光晕+上浮 5=全效（+玻璃光斑）。Zoom=1.0 时 amp=0，特效靠 HoverW 独立驱动。
+		int hoverFx = C.Prefs.Dock.HoverEffect;
 		// 1) 目标缩放：smoothstep（s²(3-2s)）曲线——macOS Dock 同款手感，比余弦更自然
 		// 每帧重捕获 BaseCenter：按钮位置在窗口宽度动画/布局未稳时会漂移，
 		// 一次性捕获会把瞬态坐标当永久锚点（悬停左边缘空白却放大第一个图标）。
@@ -2478,13 +2550,17 @@ public class DockWindow : GlassWindow
 			}
 			n.BaseCenter = n.Button.TranslatePoint(new System.Windows.Point(w * 0.5, 0.0), Items).X - n.Shift.X;
 			double t = 1.0;
-			if (zoomHoverActive && !double.IsNaN(zoomMouseX) && amp > 0.001)
+			double fall = 0.0;
+			if (zoomHoverActive && !double.IsNaN(zoomMouseX) && (amp > 0.001 || hoverFx > 0))
 			{
 				double dx = Math.Abs(zoomMouseX - n.BaseCenter);
 				double u = Math.Max(0.0, 1.0 - dx / radius);
-				double fall = u * u * (3.0 - 2.0 * u);
+				fall = u * u * (3.0 - 2.0 * u);
 				t = 1.0 + amp * fall;
 			}
+			// HoverW 与缩放共用同一条 smoothstep 权重：放大为 1 的用户（zoom=1.0）
+			// 特效幅度曲线与放大用户完全一致，只差 amp 对 Target 的贡献。
+			n.HoverW = fall;
 			n.Target = t;
 		}
 		// 2) 指数平滑 + 速度上限：k 随真实帧间隔自适应（时间常数约 30ms——跟手且无台阶）。
@@ -2502,6 +2578,9 @@ public class DockWindow : GlassWindow
 				d = maxD;
 			}
 			n.Current += d;
+			// 特效权重与缩放同平滑度（同一 k、同 30ms 时间常数）：
+			// 光标滑过后光晕/上浮/倾斜以相同节奏淡出，离开窗口后 HoverW 目标为 0 自然归零。
+			n.HoverWCurrent += (n.HoverW - n.HoverWCurrent) * k;
 		}
 		// 2.5) 视觉顺序校正：Refresh 重建按钮时按构建顺序注册，而 ArrangeDockItems
 		// 随后按用户布局重排 Items 子元素——注册顺序 ≠ 视觉顺序，按注册序推邻居
@@ -2540,6 +2619,81 @@ public class DockWindow : GlassWindow
 				System.Windows.Controls.Panel.SetZIndex(n.Button, z);
 			}
 		}
+		// 3.5) 悬停特效（档位见 OnDockZoomMove 注释）。原则：与放大共用权重、只动
+		// 每个节点预建分量的少数参数、零堆分配（无 LINQ、无事件对象、无新建画刷）。
+		// 光晕只亮权重最高的 3 个图标：光标快速横划时一路点亮一路熄灭，
+		// 比“阈值全亮全灭”更接近真实光照的连续感。
+		if (hoverFx > 0)
+		{
+			ZoomNode t1 = null;
+			ZoomNode t2 = null;
+			ZoomNode t3 = null;
+			foreach (ZoomNode n in zoomNodes)
+			{
+				double w2 = n.HoverWCurrent;
+				if (w2 <= 0.05)
+				{
+					continue;
+				}
+				if (t1 == null || w2 > t1.HoverWCurrent)
+				{
+					t3 = t2;
+					t2 = t1;
+					t1 = n;
+				}
+				else if (t2 == null || w2 > t2.HoverWCurrent)
+				{
+					t3 = t2;
+					t2 = n;
+				}
+				else if (t3 == null || w2 > t3.HoverWCurrent)
+				{
+					t3 = n;
+				}
+			}
+			bool glowOn = hoverFx == 1 || hoverFx == 4 || hoverFx == 5;
+			bool liftOn = hoverFx == 2 || hoverFx == 4 || hoverFx == 5;
+			bool tiltOn = hoverFx == 3 || hoverFx == 5;
+			foreach (ZoomNode n in zoomNodes)
+			{
+				double w2 = n.HoverWCurrent;
+				if (glowOn && (n == t1 || n == t2 || n == t3))
+				{
+					// 只改 Opacity 一个参数；阴影对象每节点预建一次，永不逐帧重建。
+					if (!ReferenceEquals(n.Button.Effect, n.Glow))
+					{
+						n.Button.Effect = n.Glow;
+					}
+					n.Glow.Opacity = 0.6 * w2;
+				}
+				else if (glowOn && ReferenceEquals(n.Button.Effect, n.Glow))
+				{
+					// 不在光环内：摘掉自己挂的光晕（绝不动其他代码设置的 Effect）。
+					n.Button.Effect = null;
+				}
+				n.Lift.Y = liftOn ? -7.0 * w2 : 0.0;
+				if (tiltOn && !double.IsNaN(zoomMouseX))
+				{
+					double off = Math.Max(-1.0, Math.Min(1.0, (zoomMouseX - n.BaseCenter) / radius));
+					n.Tilt.AngleX = -off * w2 * 6.0;
+				}
+				else
+				{
+					n.Tilt.AngleX = 0.0;
+				}
+			}
+		}
+		// 3.6) 玻璃光斑（仅第 5 档）：强度与位置各自指数平滑（同 k），
+		// 光标在玻璃上滑动时柔和尾随；离场 target=0 自然淡出。
+		double spotTarget = (hoverFx == 5 && zoomHoverActive) ? 1.0 : 0.0;
+		spotOpacity += (spotTarget - spotOpacity) * k;
+		if (!double.IsNaN(zoomMouseX))
+		{
+			spotX += (zoomMouseX - spotX) * k;
+			spotTf.X = spotX - spotEllipse.Width * 0.5;
+		}
+		spotTf.Y = (ContentGrid.ActualHeight - spotEllipse.Height) * 0.5;
+		spotEllipse.Opacity = spotOpacity;
 		bool settle = true;
 		foreach (ZoomNode n in zoomNodes)
 		{
@@ -2556,12 +2710,35 @@ public class DockWindow : GlassWindow
 				n.Scale.ScaleX = n.Current;
 				n.Scale.ScaleY = n.Current;
 			}
+			// 特效权重未收敛也不停帧：光晕/上浮/倾斜残差 <0.002 时视觉为零，
+			// 停帧后由下方 settle 分支一次性归零，不残留半透明光晕。
+			if (Math.Abs(n.HoverW - n.HoverWCurrent) > 0.002)
+			{
+				settle = false;
+			}
+		}
+		if (Math.Abs(spotTarget - spotOpacity) > 0.01)
+		{
+			settle = false;
 		}
 		// 4) 全部稳定 → 停帧 + 脱钩（Rendering 订阅存在本身会让 WPF 渲染时钟每帧 tick：
 		// 每秒 60-120 个 WM_TIMER 在消息泵空转，Dock 大窗每帧被渲染管线轮询。
 		// 脱钩后渲染循环彻底停，下次 MouseMove/弹入再挂）；下次 MouseMove 自动唤醒
 		if (settle)
 		{
+			// 一次性收尾清零：特效残值此刻已 <阈值（视觉为零），落位到精确 0
+			// 保证下次进入（无论新节点还是复用节点）从确定状态出发。
+			foreach (ZoomNode n in zoomNodes)
+			{
+				n.Lift.Y = 0.0;
+				n.Tilt.AngleX = 0.0;
+				if (ReferenceEquals(n.Button.Effect, n.Glow))
+				{
+					n.Button.Effect = null;
+				}
+			}
+			spotOpacity = 0.0;
+			spotEllipse.Opacity = 0.0;
 			zoomAnimating = false;
 			zoomHoverActive = false;
 			RestoreZoomShadow();

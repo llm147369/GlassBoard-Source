@@ -122,6 +122,10 @@ public class DockOptions
 	[DataMember]
 	public bool Reflections = true;
 
+	// 悬停特效：0=经典放大 1=放大+光晕 2=放大+上浮 3=放大+倾斜 4=光晕+上浮 5=全效
+	[DataMember]
+	public int HoverEffect;
+
 	[DataMember]
 	public MaterialOptions Material = new MaterialOptions();
 
@@ -174,6 +178,7 @@ public class DockOptions
 		SharperIcons = false;
 		IconRipple = true;
 		Reflections = true;
+		HoverEffect = 0;
 		HideDelay = 900.0;
 		EdgeRange = 12.0;
 		BlurRadius = 18.0;
@@ -186,6 +191,7 @@ public class DockOptions
 		dockOptions.ItemOrder = (ItemOrder ?? new List<string>()).ToList();
 		dockOptions.RunningOrder = (RunningOrder ?? new List<string>()).ToList();
 		dockOptions.Material = (Material ?? new MaterialOptions()).Copy();
+		dockOptions.HoverEffect = HoverEffect;
 		return dockOptions;
 	}
 
@@ -217,6 +223,7 @@ public class DockOptions
 		IconPack = Math.Max(0, Math.Min(IconPacks.Names.Length - 1, IconPack));
 		MaxPinned = Math.Max(3, Math.Min(30, MaxPinned));
 		ComputerStyle = Math.Max(0, Math.Min(1, ComputerStyle));
+		HoverEffect = Math.Max(0, Math.Min(5, HoverEffect));
 	}
 
 	public int SystemCount()
