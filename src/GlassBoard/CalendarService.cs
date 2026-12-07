@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -324,6 +325,225 @@ namespace GlassBoard
 			catch (Exception ex)
 			{
 				Store.Trace("CAL open system failed " + ex.Message);
+			}
+		}
+
+		// ---- 农历小字（桌面组件日历格 + 灵动岛日历页共用）----
+		// 优先级：农历节日 > 二十四节气 > 初一显示月名（闰月前缀"闰"）> 日名。
+		// 农历换算用 System.Globalization.ChineseLunisolarCalendar（闰月按 GetLeapMonth 正确换算，禁止手算）。
+
+		private static readonly string[] lunarMonths = new string[]
+		{
+			"正月",
+			"二月",
+			"三月",
+			"四月",
+			"五月",
+			"六月",
+			"七月",
+			"八月",
+			"九月",
+			"十月",
+			"冬月",
+			"腊月"
+		};
+
+		private static readonly string[] lunarDays = new string[]
+		{
+			"初一",
+			"初二",
+			"初三",
+			"初四",
+			"初五",
+			"初六",
+			"初七",
+			"初八",
+			"初九",
+			"初十",
+			"十一",
+			"十二",
+			"十三",
+			"十四",
+			"十五",
+			"十六",
+			"十七",
+			"十八",
+			"十九",
+			"二十",
+			"廿一",
+			"廿二",
+			"廿三",
+			"廿四",
+			"廿五",
+			"廿六",
+			"廿七",
+			"廿八",
+			"廿九",
+			"三十"
+		};
+
+		private static readonly string[] lunarFestivals = new string[]
+		{
+			"春节",
+			"元宵",
+			"端午",
+			"七夕",
+			"中秋",
+			"重阳",
+			"腊八"
+		};
+
+		private static readonly int[] lunarFestivalMonths = new int[]
+		{
+			1,
+			1,
+			5,
+			7,
+			8,
+			9,
+			12
+		};
+
+		private static readonly int[] lunarFestivalDays = new int[]
+		{
+			1,
+			15,
+			5,
+			7,
+			15,
+			9,
+			8
+		};
+
+		private static readonly string[] termNames = new string[]
+		{
+			"小寒",
+			"大寒",
+			"立春",
+			"雨水",
+			"惊蛰",
+			"春分",
+			"清明",
+			"谷雨",
+			"立夏",
+			"小满",
+			"芒种",
+			"夏至",
+			"小暑",
+			"大暑",
+			"立秋",
+			"处暑",
+			"白露",
+			"秋分",
+			"寒露",
+			"霜降",
+			"立冬",
+			"小雪",
+			"大雪",
+			"冬至"
+		};
+
+		// 通用公式 [Y*D+C]-L 的世纪系数（Y=世纪内年，D=0.2422，L=世纪内闰年数）：
+		// 20 世纪（1900-2000）与 21 世纪（2001-2100）各 24 个，1900-2100 覆盖。
+		private static readonly double[] termC20 = new double[]
+		{
+			6.11, 20.84, 4.6295, 19.4599, 6.3826, 21.4155, 5.59, 20.888,
+			6.318, 21.86, 6.5, 22.2, 7.928, 23.65, 8.35, 23.95,
+			8.44, 23.822, 9.098, 24.218, 8.218, 23.08, 7.9, 22.6
+		};
+
+		private static readonly double[] termC21 = new double[]
+		{
+			5.4055, 20.12, 3.87, 18.73, 5.63, 20.646, 4.81, 20.1,
+			5.52, 21.04, 5.678, 21.37, 7.108, 22.83, 7.5, 23.13,
+			7.646, 23.042, 8.318, 23.438, 7.438, 22.36, 7.18, 21.94
+		};
+
+		private static readonly ChineseLunisolarCalendar lunarCal = new ChineseLunisolarCalendar();
+
+		// 某公历日期的农历小字；范围外（<1901）返回 null。
+		public static string LunarText(DateTime day)
+		{
+			try
+			{
+				if (day.Year < 1901 || day.Year > 2100)
+				{
+					return null;
+				}
+				// 农历年可能与公历年错位（1 月仍属旧农历年）：闰月与天数都按农历年查
+				int lunarYear = lunarCal.GetYear(day);
+				int leapMonth = lunarCal.GetLeapMonth(lunarYear);
+				int month = lunarCal.GetMonth(day);
+				int d = lunarCal.GetDayOfMonth(day);
+				bool isLeap = (leapMonth > 0 && month == leapMonth);
+				// 闰月年：闰月之后的月份号 +1（GetMonth 返回月序），归一化回真实月序
+				int realMonth = month;
+				if (leapMonth > 0 && month > leapMonth)
+				{
+					realMonth = month - 1;
+				}
+				string term = TermOf(day);
+				if (term != null)
+				{
+					return term;
+				}
+				// 除夕 = 春节前一天（闰月年月序会偏移到 13，GetDaysInMonth 查不准，直接反推）
+				DateTime chunjie = lunarCal.ToDateTime(lunarYear + 1, 1, 1, 0, 0, 0, 0);
+				if (day.Date == chunjie.Date.AddDays(-1.0))
+				{
+					return "除夕";
+				}
+				for (int f = 0; f < lunarFestivals.Length; f++)
+				{
+					if (!isLeap && realMonth == lunarFestivalMonths[f] && d == lunarFestivalDays[f])
+					{
+						return lunarFestivals[f];
+					}
+				}
+				if (d == 1)
+				{
+					return (isLeap ? "闰" : "") + lunarMonths[realMonth - 1];
+				}
+				return lunarDays[d - 1];
+			}
+			catch
+			{
+				return null;
+			}
+		}
+
+		// 二十四节气（1900-2100 通用公式，误差 <1 天，仅用于格内小字）。
+		private static string TermOf(DateTime day)
+		{
+			try
+			{
+				int y = day.Year;
+				if (y < 1900 || y > 2100)
+				{
+					return null;
+				}
+				bool c21 = (y >= 2001);
+				double[] C = (c21 ? termC21 : termC20);
+				int baseY = (c21 ? 2000 : 1900);
+				int Y = y - baseY;
+				int L = Y / 4;
+				int m = day.Month;
+				int d = day.Day;
+				for (int k = 0; k < 2; k++)
+				{
+					int idx = (m - 1) * 2 + k;
+					double dayVal = Y * 0.2422 + C[idx] - (double)L;
+					int dayN = (int)Math.Floor(dayVal);
+					if (dayN == d)
+					{
+						return termNames[idx];
+					}
+				}
+				return null;
+			}
+			catch
+			{
+				return null;
 			}
 		}
 	}
