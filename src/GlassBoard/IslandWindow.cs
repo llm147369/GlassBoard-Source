@@ -7890,9 +7890,36 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 				DwmGetWindowAttribute(hwnd, 14, out cloaked, sizeof(int));
 				Store.Trace("ISLAND 3L postcheck AFTER winVis=" + winVis + " cloaked=" + cloaked);
 			}
+			// 渲染内容像素自检：区分“窗口在但内容空白/全透明”与“窗口被遮挡”。
+			string pixelInfo = "skip";
+			try
+			{
+				int wpx = Math.Max(1, (int)Math.Ceiling(ActualWidth));
+				int hpx = Math.Max(1, (int)Math.Ceiling(ActualHeight));
+				System.Windows.Media.Imaging.RenderTargetBitmap rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(wpx, hpx, 96.0, 96.0, System.Windows.Media.PixelFormats.Pbgra32);
+				rtb.Render(Root);
+				int[] px = new int[wpx * hpx];
+				rtb.CopyPixels(px, wpx * 4, 0);
+				int opaque = 0;
+				for (int i = 0; i < px.Length; i++)
+				{
+					if ((px[i] & 0xFF000000) != 0)
+					{
+						opaque++;
+					}
+				}
+				pixelInfo = opaque + "/" + px.Length;
+			}
+			catch (Exception ex)
+			{
+				pixelInfo = "err:" + ex.Message;
+			}
+			System.Windows.Media.Geometry cgClip = ContentGrid.Clip;
+			string clipInfo = cgClip == null ? "null" : cgClip.GetType().Name + " " + cgClip.Bounds.Width.ToString("F0") + "x" + cgClip.Bounds.Height.ToString("F0");
 			Store.Trace("ISLAND 3L postcheck wpfVis=" + wpfVis + "/" + wpfVisState + " winVis=" + winVis + " cloaked=" + cloaked
 				+ " rect=" + rect.Left + "," + rect.Top + "," + (rect.Right - rect.Left) + "x" + (rect.Bottom - rect.Top)
-				+ " prev=" + prevInfo + " topmostBit=" + topmostBit + " topmostProp=" + Topmost + " healed=" + needHeal);
+				+ " prev=" + prevInfo + " topmostBit=" + topmostBit + " topmostProp=" + Topmost + " healed=" + needHeal
+				+ " clip=" + clipInfo + " px=" + pixelInfo);
 		}
 		catch (Exception ex)
 		{
