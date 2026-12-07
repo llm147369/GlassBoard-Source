@@ -923,9 +923,9 @@ public class Controller
 		Prefs.BoardMaterial = g.Material.Copy();
 		Prefs.Widgets.Material = g.Material.Copy();
 		Prefs.Dock.OpacityPercent = g.OpacityPercent;
-		// 统一透明度拉到 100%：Dock 全透且无边框；大面板/组件保留 10% 底与边框（留一点边）
+		// 统一透明度拉到 100%：Dock 全透且无边框；大面板保留 10% 底与边框（留一点边）。
+		// 组件背景走四档预设（BgPreset），不再读透明度。
 		Prefs.OpacityPercent = Math.Max(10.0, g.OpacityPercent);
-		Prefs.Widgets.OpacityPercent = Math.Max(10.0, g.OpacityPercent);
 		Prefs.Dock.BlurRadius = g.Blur;
 		Prefs.Dock.EdgeStrength = g.Edge;
 		Prefs.Dock.Radius = g.Radius;
@@ -2543,8 +2543,6 @@ public class Controller
 					Margin = new Thickness(0.0, 0.0, 5.0, 4.0)
 				};
 				panel.Children.Add(control);
-				// caption 挂到 Tag 供外部（如 Unify 开关回调）动态改标题。
-				control.Tag = caption;
 				control.ValueChanged += (object s, RoutedPropertyChangedEventArgs<double> e) =>
 				{
 					caption.Text = label + "  " + control.Value.ToString("0.##") + unit;
@@ -2683,9 +2681,6 @@ public class Controller
 			};
 			Slider uOpacity = null;
 			Slider uBoard = null;
-			// 组件页的全局透明度滑杆（声明前置：unifyBox 回调需要跨区更新它的标题与值）。
-			Slider globalGlassSlider = null;
-			TextBlock globalGlassCaption = null;
 			System.Windows.Controls.CheckBox unifyBox = func3(stackPanel2, "统一 Dock / 大面板 / 组件外观（开启后下方全局样式同时作用于三处）", g.Unify, (bool unify) =>
 			{
 				g.Unify = unify;
@@ -2698,12 +2693,6 @@ public class Controller
 					g.Radius = Prefs.Dock.Radius;
 				}
 				liveGlobal();
-				// 同步组件页滑杆标题与当前生效值（值变化会走滑杆回调：Unify 开=写统一值并清覆盖）。
-				if (globalGlassCaption != null && globalGlassSlider != null)
-				{
-					globalGlassCaption.Text = (unify ? "统一透明度（作用于 Dock / 大面板 / 组件）" : "组件背景透明度（100% 全透明）");
-					globalGlassSlider.Value = 100.0 - (unify ? g.OpacityPercent : Prefs.Widgets.OpacityPercent);
-				}
 			});
 			stackPanel2.Children.Add(new TextBlock
 			{
@@ -3721,34 +3710,6 @@ public class Controller
 				RefreshWidgets();
 				Save();
 			}));
-			globalGlassSlider = func2(stackPanel5, (g.Unify ? "统一透明度（作用于 Dock / 大面板 / 组件）" : "组件背景透明度（100% 全透明）"), 0.0, 100.0, 100.0 - (g.Unify ? g.OpacityPercent : Prefs.Widgets.OpacityPercent), 5.0, "%", (double num3) =>
-			{
-				double pct = 100.0 - num3;
-				if (g.Unify)
-				{
-					// 调统一 = 全部归统一：覆盖值一并清空，各组件回到统一解析链。
-					g.OpacityPercent = pct;
-					foreach (WidgetKindPosition pos2 in Prefs.Widgets.KindPositions)
-					{
-						pos2.OpacityPercent = null;
-					}
-					liveGlobal();
-					return;
-				}
-				Prefs.Widgets.OpacityPercent = pct;
-				foreach (WidgetKindPosition pos2 in Prefs.Widgets.KindPositions)
-				{
-					pos2.OpacityPercent = null;
-				}
-				// 实时跟手：每次 ValueChanged 直达各组件窗的轻量玻璃重绘（不整窗重建）。
-				foreach (WidgetWindow w in widgets.SnapshotWindows)
-				{
-					w.ApplyWidgetGlass();
-				}
-			});
-			globalGlassCaption = (TextBlock)globalGlassSlider.Tag;
-			globalGlassSlider.PreviewMouseLeftButtonUp += (object s, MouseButtonEventArgs e) => Save();
-			globalGlassSlider.KeyUp += (object s, System.Windows.Input.KeyEventArgs e) => Save();
 			func2(stackPanel5, "本地音乐音量", 0.0, 1.0, Prefs.Widgets.Volume, 0.05, "", (double volume) =>
 			{
 				Prefs.Widgets.Volume = volume;

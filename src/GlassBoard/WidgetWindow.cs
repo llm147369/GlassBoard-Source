@@ -203,7 +203,7 @@ public sealed class WidgetWindow : GlassWindow
 
 	private double vizWavePhase;
 
-	private bool BareShell => StyleFor(Kind).Frameless;
+	private bool BareShell => (StyleFor(Kind).Frameless || M.C.Prefs.Widgets.KindPos(Kind).BgPreset == 3);
 
 	private string AppearanceSignature => StyleFor(Kind).Signature() + "/" + M.C.Prefs.Widgets.Locked;
 
@@ -1083,7 +1083,7 @@ public sealed class WidgetWindow : GlassWindow
 		MotionLevel = M.C.Prefs.Dock.MotionLevel;
 		ConfigureGlass(M.C.Prefs.Dock, widgets.Material);
 		SetSurfaceRadius(M.C.Prefs.Dock.Radius);
-		GlassPercent = (BareShell ? 0.0 : WidgetSizing.Background(M.C.Prefs, widgets, widgets.KindPos(Kind)));
+		GlassPercent = (BareShell ? 0.0 : WidgetSizing.PresetGlass(widgets.KindPos(Kind).BgPreset));
 		ApplyTopmost();
 		moveGrip.Visibility = ((BareShell || widgets.Locked || Kind == "clock") ? Visibility.Collapsed : Visibility.Visible);
 		Polish.Apply(this, LightTheme);
@@ -1357,7 +1357,7 @@ public sealed class WidgetWindow : GlassWindow
 	// 轻量玻璃重绘（不重建窗口）：设置页/右键透明度滑杆拖动中实时调用。
 	internal void ApplyWidgetGlass()
 	{
-		SetGlassOpacity(BareShell ? 0.0 : WidgetSizing.Background(M.C.Prefs, M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)));
+		SetGlassOpacity(BareShell ? 0.0 : WidgetSizing.PresetGlass(M.C.Prefs.Widgets.KindPos(Kind).BgPreset));
 		Surface.BorderBrush = ((GlassPercent == 0.0) ? Brushes.Transparent : Polish.Line(LightTheme));
 		ApplyCardAppearance();
 	}
@@ -1547,7 +1547,7 @@ public sealed class WidgetWindow : GlassWindow
 
 	private ContextMenu WidgetMenu(string kind)
 	{
-		ContextMenu contextMenu = MenuTheme.Create(LightTheme, M.C.Prefs.Dock.Accent, M.C.Prefs.Widgets.Material.Tint, (int)WidgetSizing.Background(M.C.Prefs, M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)));
+		ContextMenu contextMenu = MenuTheme.Create(LightTheme, M.C.Prefs.Dock.Accent, M.C.Prefs.Widgets.Material.Tint, (int)WidgetSizing.PresetGlass(M.C.Prefs.Widgets.KindPos(Kind).BgPreset));
 		if (kind == "clock")
 		{
 			MenuItem menuItem = new MenuItem
@@ -1701,53 +1701,38 @@ public sealed class WidgetWindow : GlassWindow
 		contextMenu.Items.Add(menuItem9);
 		MenuItem newItem = new MenuItem
 		{
-			Header = "背景透明度（100% 为全透明）",
+			Header = "背景预设",
 			IsEnabled = false
 		};
 		contextMenu.Items.Add(newItem);
-		Slider transparency = new Slider
+		string[] presetNames = new string[]
 		{
-			Width = 190.0,
-			Minimum = 0.0,
-			Maximum = 100.0,
-			Value = 100.0 - WidgetSizing.Background(M.C.Prefs, M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)),
-			IsSnapToTickEnabled = true,
-			TickFrequency = 5.0
+			"标准",
+			"浓郁",
+			"轻透",
+			"无框"
 		};
-		transparency.ValueChanged += (object ss, RoutedPropertyChangedEventArgs<double> ee) =>
+		for (int i = 0; i < presetNames.Length; i++)
 		{
-			M.C.Prefs.Widgets.KindPos(Kind).OpacityPercent = 100.0 - transparency.Value;
-			ApplyWidgetGlass();
-		};
-		transparency.PreviewMouseLeftButtonUp += (object ss, MouseButtonEventArgs ee) =>
-		{
-			M.C.Save();
-		};
-		transparency.KeyUp += (object ss, KeyEventArgs ee) =>
-		{
-			M.C.Save();
-		};
-		contextMenu.Items.Add(new MenuItem
-		{
-			Header = transparency,
-			StaysOpenOnClick = true
-		});
+			int preset = i;
+			MenuItem presetItem = new MenuItem
+			{
+				Header = presetNames[i],
+				IsCheckable = true,
+				IsChecked = (M.C.Prefs.Widgets.KindPos(Kind).BgPreset == preset)
+			};
+			presetItem.Click += (object ss, RoutedEventArgs ee) =>
+			{
+				M.C.Prefs.Widgets.KindPos(Kind).BgPreset = preset;
+				M.C.Save();
+				ApplyWidgetGlass();
+			};
+			contextMenu.Items.Add(presetItem);
+		}
 		contextMenu.Closed += (object ss, RoutedEventArgs ee) =>
 		{
 			M.C.Save();
 		};
-		MenuItem resetTransparency = new MenuItem
-		{
-			Header = "恢复跟随统一透明度",
-			IsEnabled = M.C.Prefs.Widgets.KindPos(Kind).OpacityPercent.HasValue
-		};
-		resetTransparency.Click += (object ss, RoutedEventArgs ee) =>
-		{
-			M.C.Prefs.Widgets.KindPos(Kind).OpacityPercent = null;
-			M.C.Save();
-			ApplyWidgetGlass();
-		};
-		contextMenu.Items.Add(resetTransparency);
 		MenuItem menuItem10 = new MenuItem
 		{
 			Header = "组件设置"
@@ -1768,7 +1753,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
-		ContextMenu contextMenu = MenuTheme.Create(LightTheme, M.C.Prefs.Dock.Accent, M.C.Prefs.Widgets.Material.Tint, (int)WidgetSizing.Background(M.C.Prefs, M.C.Prefs.Widgets, M.C.Prefs.Widgets.KindPos(Kind)));
+		ContextMenu contextMenu = MenuTheme.Create(LightTheme, M.C.Prefs.Dock.Accent, M.C.Prefs.Widgets.Material.Tint, (int)WidgetSizing.PresetGlass(M.C.Prefs.Widgets.KindPos(Kind).BgPreset));
 		contextMenu.Closed += (object ss, RoutedEventArgs ee) =>
 		{
 			M.C.Save();

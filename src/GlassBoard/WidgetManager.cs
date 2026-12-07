@@ -328,6 +328,7 @@ public sealed class WidgetManager : IDisposable
 	{
 		WidgetOptions o = C.Prefs.Widgets;
 		o.Normalize();
+		MigrateBgPreset(o);
 		MigrateKindLayout(o);
 		ReleaseLegacyHeights(o);
 		List<string> enabled = WidgetRules.Kinds.Where((string k) => WidgetRules.Enabled(o, k)).ToList();
@@ -456,7 +457,7 @@ public sealed class WidgetManager : IDisposable
 				WidgetPanelPosition legacy = o.Position(oldPanel);
 				WidgetKindPosition pos = o.KindPos(kind);
 				pos.Width = legacy.Width;
-				pos.OpacityPercent = legacy.OpacityPercent;
+				pos.OpacityPercent = null;
 				double w = pos.Width ?? 420.0;
 				double h = pos.Height ?? 240.0;
 				double x = legacy.Left ?? (area.Right - w - 18.0 - (double)(oldPanel % 2) * (w - 8.0));
@@ -472,6 +473,54 @@ public sealed class WidgetManager : IDisposable
 			o.KindLayoutMigrated = true;
 			C.Save();
 			Store.Trace("WIDGET MIGRATE kind layout: " + string.Join(",", o.KindPositions.Select((WidgetKindPosition p) => p.Kind + "=" + p.Left + "," + p.Top)));
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
+	}
+
+	// 透明度 → 四档预设的一次性归档：按旧解析（per-kind 覆盖 → 统一外观值 → 组件全局）的生效浓度落档。
+	// =0 或原本 Frameless → 3（无框）；>=85 → 1（浓郁）；55-84 → 0（标准）；<55 → 2（轻透）。
+	// 完成后 BgPresetMigrated=true，此后 BgPreset 是唯一背景来源（OpacityPercent 只留作旧档兼容）。
+	private void MigrateBgPreset(WidgetOptions o)
+	{
+		if (o.BgPresetMigrated)
+		{
+			return;
+		}
+		try
+		{
+			foreach (string kind in WidgetRules.Kinds)
+			{
+				WidgetKindPosition pos = o.KindPositions.FirstOrDefault((WidgetKindPosition x) => x.Kind == kind);
+				if (pos == null)
+				{
+					continue;
+				}
+				double oldPercent = pos.OpacityPercent ?? (C.Prefs.GlobalStyle.Unify ? Math.Max(10.0, C.Prefs.GlobalStyle.OpacityPercent) : o.OpacityPercent);
+				int preset;
+				if (oldPercent <= 0.0 || o.Style(kind).Frameless)
+				{
+					preset = 3;
+				}
+				else if (oldPercent >= 85.0)
+				{
+					preset = 1;
+				}
+				else if (oldPercent >= 55.0)
+				{
+					preset = 0;
+				}
+				else
+				{
+					preset = 2;
+				}
+				Store.Trace("WIDGET BGPRESET migrate kind=" + kind + " old=" + oldPercent.ToString("F0") + " -> preset=" + preset);
+				pos.BgPreset = preset;
+			}
+			o.BgPresetMigrated = true;
+			C.Save();
 		}
 		catch (Exception ex)
 		{

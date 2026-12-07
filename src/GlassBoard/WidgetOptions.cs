@@ -116,6 +116,11 @@ public class WidgetOptions
 	[DataMember]
 	public bool KindHeightsReleased;
 
+	// 透明度 → 四档预设（BgPreset）的一次性归档标志：按旧解析生效浓度落档后置 true，
+	// 此后 BgPreset 是唯一背景来源（OpacityPercent 字段保留兼容旧档，不再读取）。
+	[DataMember]
+	public bool BgPresetMigrated;
+
 	[DataMember]
 	public List<ClockAlarm> Alarms = new List<ClockAlarm>();
 

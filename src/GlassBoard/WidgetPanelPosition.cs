@@ -76,6 +76,10 @@ public class WidgetKindPosition
 	[DataMember]
 	public double? OpacityPercent;
 
+	// 背景四档预设：0 标准 / 1 浓郁 / 2 轻透 / 3 无框（默认 0）。
+	[DataMember]
+	public int BgPreset;
+
 	public void Normalize()
 	{
 		Kind = (Kind ?? "").Trim();
@@ -85,6 +89,7 @@ public class WidgetKindPosition
 		{
 			OpacityPercent = LayoutRules.Clamp(OpacityPercent.Value, 0.0, 100.0, 72.0);
 		}
+		BgPreset = (int)LayoutRules.Clamp(BgPreset, 0.0, 3.0, 0.0);
 		if (Left.HasValue && (double.IsNaN(Left.Value) || double.IsInfinity(Left.Value)))
 		{
 			Left = null;
