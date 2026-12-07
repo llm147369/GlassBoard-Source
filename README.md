@@ -29,7 +29,7 @@
 - 目标框架：.NET Framework 4.8（SDK 风格 csproj，WPF + WinForms，LangVersion 14）
 - 依赖：`src\lib\Interop.UIAutomationClient.dll`（已随仓库提供）
 - 视频动态壁纸依赖：`Microsoft.Web.WebView2` NuGet 包（构建自动还原），发布目录需含 `WebView2Loader.dll`（x64，已随仓库提供于 `lib\`）及 `Microsoft.Web.WebView2.*.dll`；运行端需要系统已安装 WebView2 运行时（Win10/11 通常自带）
-- 嵌入资源：`GlassBoard.MediaBridge.ps1`、`GlassBoard.NativeMediaBridge.ps1`、`GlassBoard\ControlCenter.ps1` 及 `GlassBoard\Assets\` 下图片资源
+- 嵌入资源：`GlassBoard.MediaBridge.ps1`、`GlassBoard.NativeMediaBridge.ps1` 及 `GlassBoard\Assets\` 下图片资源
 - 发布目录需包含：`lib\NPSMLib.dll`（音乐兼容通道：进度条/拖动/封面补充，缺失时仅系统媒体会话可用）、`data\AppGroups.tsv`（应用自动分组规则）——两者均已随仓库提供，发布时一并复制到程序根目录
 
 ```powershell
