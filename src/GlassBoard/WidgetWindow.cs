@@ -39,11 +39,14 @@ public sealed class WidgetWindow : GlassWindow
 
 	public readonly string Kind;
 
-	// 手动拖动管线状态：裸拖与 grip/指针拖共用（候选位置 → 邻居吸附 → 碰撞解算 → 落位）。
+	// 手动拖动管线状态：裸拖与 grip/指针拖共用。抓取偏移制（鼠标 − 窗口左上角），
+	// MouseMove 热路径只有一行位置计算；dragActive 期间一切位置/尺寸/重烘焙入口被守卫。
 	private bool dragActive;
-	private double dragStartLeft;
-	private double dragStartTop;
-	private Point dragStartPoint;
+	private bool gripDragging;
+	private double dragOffsetX;
+	private double dragOffsetY;
+	private Point dragDownPoint;
+	internal bool DragActive => dragActive || gripDragging;
 
 	
 
@@ -243,8 +246,8 @@ public sealed class WidgetWindow : GlassWindow
 				return;
 			}
 			Point current = Mouse.GetPosition(null);
-			double dx = current.X - dragStartPoint.X;
-			double dy = current.Y - dragStartPoint.Y;
+			double dx = current.X - dragDownPoint.X;
+			double dy = current.Y - dragDownPoint.Y;
 			if (!dragMoved)
 			{
 				// 还没产生位移：不算拖动（此时松手 = 普通点击，原样放行给原元素）。
@@ -265,12 +268,11 @@ public sealed class WidgetWindow : GlassWindow
 					}
 				}
 			}
-			// 拖动过程纯跟随：只做工作区钳制；吸附与冲突解算全部留到 MouseUp 落位时一次执行。
+			// 热路径就这一行位置计算：鼠标屏幕坐标 − 抓取偏移，仅工作区钳制。
+			// 吸附/冲突解算全部留到 MouseUp 落位时一次执行。
 			Rect wa = DesktopWindowPolicy.WorkArea(this);
-			double l = FeatureRules.Position(dragStartLeft + dx, wa.Left, wa.Width, Width);
-			double t = FeatureRules.Position(dragStartTop + dy, wa.Top, wa.Height, Height);
-			Left = l;
-			Top = t;
+			Left = FeatureRules.Position(current.X - dragOffsetX, wa.Left, wa.Width, Width);
+			Top = FeatureRules.Position(current.Y - dragOffsetY, wa.Top, wa.Height, Height);
 		};
 		Root.LostMouseCapture += (object a, MouseEventArgs e) =>
 		{
@@ -333,27 +335,39 @@ public sealed class WidgetWindow : GlassWindow
 				}
 				if (dependencyObject == Root)
 				{
-					// 零延迟进入拖动态：只记起点，不 Handled、不捕获（点击要原样留给原元素）。
+					// 零延迟进入拖动态：记录抓取偏移（鼠标屏幕坐标 − 窗口 Left/Top），不 Handled、不捕获。
+					Point p = Mouse.GetPosition(null);
 					dragActive = true;
 					dragMoved = false;
 					capturedForDrag = false;
-					dragStartLeft = Left;
-					dragStartTop = Top;
-					dragStartPoint = Mouse.GetPosition(null);
+					dragDownPoint = p;
+					dragOffsetX = p.X - Left;
+					dragOffsetY = p.Y - Top;
 				}
 			}
 		};
 	}
 
-	// 手动拖入口：记录起点并捕获鼠标（标题拖共用）。
+	// 拖动守卫：拖动态期间任何路径的 Backdrop 重烘焙都直接跳过（烘焙结果基于旧位置，会闪）。
+	public override void Backdrop(bool light)
+	{
+		if (dragActive)
+		{
+			return;
+		}
+		base.Backdrop(light);
+	}
+
+	// 手动拖入口：记录抓取偏移并捕获鼠标（标题拖共用）。
 	private void BeginManualDrag()
 	{
+		Point p = Mouse.GetPosition(null);
 		dragActive = true;
 		dragMoved = false;
 		capturedForDrag = true;
-		dragStartLeft = Left;
-		dragStartTop = Top;
-		dragStartPoint = Mouse.GetPosition(null);
+		dragDownPoint = p;
+		dragOffsetX = p.X - Left;
+		dragOffsetY = p.Y - Top;
 		try
 		{
 			Root.CaptureMouse();
@@ -886,6 +900,11 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		moveGrip.Template = GlassWindow.GripTemplate();
 		Root.Children.Add(moveGrip);
+		moveGrip.DragStarted += (object s, DragStartedEventArgs e) =>
+		{
+			// 拖动守卫：grip 拖动期间与裸拖同等对待，任何位置/尺寸/重烘焙入口都被跳过。
+			gripDragging = true;
+		};
 		moveGrip.DragDelta += (object s, DragDeltaEventArgs e) =>
 		{
 			if (!M.C.Prefs.Widgets.Locked)
@@ -900,6 +919,7 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		moveGrip.DragCompleted += (object s, DragCompletedEventArgs e) =>
 		{
+			gripDragging = false;
 			double l = Left;
 			double t = Top;
 			ResolveDrag(ref l, ref t, pointer: false);
@@ -1009,6 +1029,12 @@ public sealed class WidgetWindow : GlassWindow
 
 	public void UpdateOptions(string kind)
 	{
+		if (dragActive)
+		{
+			// 拖动守卫：选项同步/重建会把窗口拽回存档位置与尺寸，拖动态期间整个入口跳过。
+			// 数据刷新走独立 Tick() 链，不受影响。
+			return;
+		}
 		WidgetOptions widgets = M.C.Prefs.Widgets;
 		// 单 kind 窗口：Kind 在构造时固定，UpdateOptions 只刷新选项
 		bool flag = signature != Kind + "/" + M.C.Prefs.Light + "/" + widgets.CompactMusic + "/" + AppearanceSignature + "/" + GlassMaterials.DarkSurface(widgets.Material, M.C.Prefs.Light) + "/" + M.C.Prefs.Dock.Accent + "/" + widgets.VisualizerStyle + "/" + widgets.VisualizerColor;
@@ -1197,6 +1223,11 @@ public sealed class WidgetWindow : GlassWindow
 		// 不做内容自适应，否则调宽度会按比例连带改高度、位置跟着漂移。
 		if (Kind == "visualizer")
 		{
+			return;
+		}
+		if (dragActive)
+		{
+			// 拖动守卫：拖动态期间一切尺寸重算/位置修正入口直接跳过，窗口只跟随鼠标。
 			return;
 		}
 		if (stack == null || contentScale == null || building || resizing)

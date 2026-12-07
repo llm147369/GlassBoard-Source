@@ -378,6 +378,11 @@ public sealed class WidgetManager : IDisposable
 				value3 = new WidgetWindow(this, kind);
 				windows.Add(kind, value3);
 			}
+			if (value3.DragActive)
+			{
+				// 拖动守卫：窗口正在被拖时跳过选项同步/重建，绝不把窗口拽回存档位置。
+				continue;
+			}
 			try
 			{
 				value3.UpdateOptions(kind);
@@ -536,6 +541,11 @@ public sealed class WidgetManager : IDisposable
 	internal Rect SolvePlacement(string kind, Rect want, bool snapEdges, bool snapNeighbors, bool allowShrink)
 	{
 		windows.TryGetValue(kind, out WidgetWindow self);
+		if (self != null && self.DragActive)
+		{
+			// 拖动守卫：正在被拖的窗口不做任何解算，原样返回期望矩形。
+			return want;
+		}
 		Rect work = (self != null ? DesktopWindowPolicy.WorkArea(self) : SystemParameters.WorkArea);
 		double w = (double.IsNaN(want.Width) || want.Width < 1.0) ? 240.0 : want.Width;
 		double h = (double.IsNaN(want.Height) || want.Height < 1.0) ? 140.0 : want.Height;
@@ -822,8 +832,9 @@ public sealed class WidgetManager : IDisposable
 		{
 			foreach (WidgetWindow w in windows.Values.ToList())
 			{
-				if (w == null || !w.IsVisible || w.Kind == "visualizer")
+				if (w == null || !w.IsVisible || w.Kind == "visualizer" || w.DragActive)
 				{
+					// DragActive：拖动守卫——正在被拖的窗口既不挪动也不收缩，位置完全交给鼠标。
 					continue;
 				}
 				if (!Obstacles(w).Any((WidgetWindow p) => Intersects(w.Left, w.Top, w.Width, w.Height, p)))
