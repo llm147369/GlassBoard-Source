@@ -7170,7 +7170,7 @@ Width = width;
 					PinContent(pinned, contentW, contentH);
 				}
 				pinned.HorizontalAlignment = HorizontalAlignment.Center;
-				pinned.CacheMode = new BitmapCache(1.0);
+				pinned.CacheMode = null; // �ż� BitmapCache��3L ���ͬʱ�� Clip �ᵼ��ÿ֡�ع��ż����ȹر���
 				Rect fromRect = new Rect(0.0, 0.0, contentW, contentH);
 				if (pinned.Clip is RectangleGeometry rg0 && !rg0.Rect.IsEmpty && rg0.Rect.Width > 0.0 && rg0.Rect.Height > 0.0 && (rg0.Rect.Height < contentH - 0.5 || rg0.Rect.Width < contentW - 0.5))
 				{
@@ -7361,7 +7361,7 @@ Width = width;
 					PinContent(source, Math.Max(1.0, fromW - 28.0), Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0)));
 				}
 				source.HorizontalAlignment = HorizontalAlignment.Center;
-				source.CacheMode = new BitmapCache(1.0);
+				source.CacheMode = null; // �ż� BitmapCache��3L ���ͬʱ�� Clip �ᵼ��ÿ֡�ع��ż����ȹر���
 				double opFrom = source.Opacity > 0.0 && source.Opacity < 1.0 ? source.Opacity : 1.0;
 				double scFrom = source.RenderTransform is ScaleTransform cst0 && cst0.ScaleX > 0.05 && cst0.ScaleX < 1.2 ? cst0.ScaleX : 1.0;
 				ScaleTransform cst = new ScaleTransform(scFrom, scFrom);
