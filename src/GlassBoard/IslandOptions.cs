@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -289,6 +289,7 @@ public sealed class IslandOptions
 	public bool EqualizerEnabled = true;
 
 	// 收起态标题/歌词对齐：true=居中（默认），false=靠左
+	[DataMember]
 	public bool MusicAlignCenter = true;
 
 	// —— 剪贴板历史 ——
@@ -361,6 +362,8 @@ public sealed class IslandOptions
 	[DataMember]
 	public List<string> ShelfPaths = new List<string>();
 
+	// 收起态监控芯片：CPU% + 内存%（默认关）
+	[DataMember]
 	public bool ShowMonitorChip = false;
 
 	// 通知到达动画：0=铃铛摇+数字徽标 1=仅徽标 2=无
@@ -442,6 +445,7 @@ public sealed class IslandOptions
 			CollapsedHeight = CollapsedHeight,
 			ExpandedWidth = ExpandedWidth,
 			TopGap = TopGap,
+			HorizontalOffset = HorizontalOffset,
 			MonitorIndex = MonitorIndex,
 			Material = (Material ?? new MaterialOptions()).Copy(),
 			Accent = Accent,

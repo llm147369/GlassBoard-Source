@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -189,12 +189,8 @@ private Grid expandedRoot;
 	// —— 封面取色光晕 ——
 private bool chromeShelfGlowState;
 private bool collapsedContentDirty;
-private bool adaptAnimating;
-private double adaptPendingW = double.NaN;
-private long lastAdaptTick;
 private System.Windows.Threading.DispatcherTimer adaptTimer;
 private bool pagesDirty;
-	private bool weatherChipSynced;
 	private Border shelfGlowLayer;
 
 	private TextBlock monChipCpu, monChipCpuVal, monChipMem, monChipMemVal;
@@ -272,19 +268,6 @@ toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 		hudPollTimer.Tick += (object s, EventArgs e) =>
 		{
 			HudPollVolume();
-			// 天气芯片到位兜底：WidgetManager 晚建/事件漏订阅时，数据一旦到位立即补芯片
-			if (mode == Mode.Collapsed && !_isClosed)
-			{
-				bool hasNow = O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null;
-				if (hasNow != weatherChipSynced)
-				{
-					weatherChipSynced = hasNow;
-					if (hasNow)
-					{
-						RebuildCollapsed();
-					}
-				}
-			}
 		};
 		hudPollTimer.Start();
 		// 监控页/芯片数值：MonitorService 每拍在 UI 线程回调刷新
@@ -295,7 +278,6 @@ toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 			C.Weather.Changed += OnDataChipRefresh;
 		}
 		BatteryCore.Changed += OnDataChipRefresh;
-		weatherChipSynced = O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null;
 		BuildUi();
 		SourceInitialized += OnSourceInitialized;
 		SizeChanged += (object s, SizeChangedEventArgs e) => RefreshClip();
@@ -916,66 +898,43 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 
 private void AdaptiveCollapsedWidth()
 {
-	// 收起态宽度完全自适应内容：任何内容变化都会触发重测
+	// 收起态宽度完全自适应内容：无状态实现——每次调用现测目标宽度，
+	// 变化 <2px 直接返回；否则 120ms 防抖合并连续调用，到时从当前值平滑动画到最新目标。
+	// 无任何状态标志：动画被外部掐掉不会卡死，下次内容变化自然重新触发。
 	if (mode != Mode.Collapsed || sizeAnimating || collapsedStack == null || _isClosed)
 	{
 		return;
 	}
 	double target = ComputeCollapsedWidth();
-	if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 3.0)
+	if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
 	{
 		return;
 	}
-	long now = Environment.TickCount;
-	if (!adaptAnimating && Math.Abs(target - (double.IsNaN(adaptPendingW) ? ActualWidth : adaptPendingW)) < 8.0)
+	if (adaptTimer == null)
 	{
-		return;
-	}
-	adaptPendingW = target;
-	if (adaptAnimating)
-	{
-		if (now - lastAdaptTick > 400)
+		adaptTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120.0) };
+		adaptTimer.Tick += (object s, EventArgs e) =>
 		{
-			// 卡死自愈：宽度动画被外部（PositionAnimated 落位/ApplyStyle）掐掉后
-			// Completed 不会触发，adaptAnimating 会永久卡 true——超时即复位重跑。
-			adaptAnimating = false;
-			BeginAnimation(WidthProperty, null);
-			BeginAnimation(LeftProperty, null);
-		}
-		else
-		{
-			lastAdaptTick = now;
-			return;
-		}
+			adaptTimer.Stop();
+			RunAdaptWidth();
+		};
 	}
-	if (now - lastAdaptTick < 300)
-	{
-		if (adaptTimer == null)
-		{
-			adaptTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(260.0) };
-			adaptTimer.Tick += (object s, EventArgs e) =>
-			{
-				adaptTimer.Stop();
-				RunAdaptWidth();
-			};
-		}
-		adaptTimer.Stop();
-		adaptTimer.Start();
-		return;
-	}
-	RunAdaptWidth();
+	adaptTimer.Stop();
+	adaptTimer.Start();
 }
 
 private void RunAdaptWidth()
 {
-	if (mode != Mode.Collapsed || double.IsNaN(adaptPendingW) || _isClosed)
+	if (mode != Mode.Collapsed || collapsedStack == null || _isClosed)
 	{
 		return;
 	}
-	double target = adaptPendingW;
-	adaptPendingW = double.NaN;
-	adaptAnimating = true;
-	lastAdaptTick = Environment.TickCount;
+	// 触发时重新现测：防抖窗口内的连续变化只落一次最终目标
+	double target = ComputeCollapsedWidth();
+	if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+	{
+		return;
+	}
 	BeginAnimation(WidthProperty, null);
 	BeginAnimation(LeftProperty, null);
 	Rect wa = MonitorWorkArea();
@@ -991,7 +950,6 @@ private void RunAdaptWidth()
 		BeginAnimation(LeftProperty, null);
 		Width = target;
 		Left = toL;
-		adaptAnimating = false;
 		RefreshClip();
 	};
 	BeginAnimation(WidthProperty, aW);
@@ -7081,14 +7039,6 @@ private void RunWhenIdle(Action work)
 	{
 		// 三层接力（源内容遮罩/淡出 + 接力层交叉淡入）只由 allowHandoff 显式控制：
 		// Expand/Collapse 传 true；toast、同态尺寸变化、ApplyStyle 传 false。
-		// 本方法会掐掉 Width/Left 动画，必须顺手复位宽度自适应状态，防止 adaptAnimating 卡死。
-		adaptAnimating = false;
-		adaptPendingW = double.NaN;
-		if (adaptTimer != null)
-		{
-			adaptTimer.Stop();
-			adaptTimer = null;
-		}
 		// 有限性守卫：任何 NaN/Infinity 尺寸直接落位，绝不让无效值进入动画
 		// （WPF 对 Window.Height 动画求值出 NaN 会抛 InvalidOperationException）。
 		if (double.IsNaN(width) || double.IsInfinity(width) || double.IsNaN(height) || double.IsInfinity(height) || width <= 0 || height <= 0)
