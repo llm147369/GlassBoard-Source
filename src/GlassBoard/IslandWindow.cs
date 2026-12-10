@@ -8265,6 +8265,9 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 			}
 			foreach (Border b in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop"))
 			{
+				// 岛底图由 AddIslandBackdrop 自建：这里兜底绑定 Surface 矩形 + RenderTransform，
+				// 收起动画/宽度自适应期间底图与玻璃层同缩放同平移（不再短一截/偏移）。
+				BindLayerToSurface(b);
 				b.Clip = clip;
 				if (b.Child is Border inner)
 				{

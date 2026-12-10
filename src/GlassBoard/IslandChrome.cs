@@ -102,8 +102,10 @@ public static class IslandChrome
 		}
 		return new DropShadowEffect
 		{
-			BlurRadius = 10 + 22 * shadow,
-			ShadowDepth = 2 + 6 * shadow,
+			// Root 边距 14px 是阴影唯一空间：参数必须让阴影在 14px 内衰减完，
+			// 否则窗口边界截断出矩形直边（Dock 外圈方框根因）。
+			BlurRadius = 6 + 10 * shadow,
+			ShadowDepth = 1 + 3 * shadow,
 			Opacity = 0.18 + 0.22 * shadow,
 			Color = Colors.Black
 		};

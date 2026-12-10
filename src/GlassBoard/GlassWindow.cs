@@ -437,24 +437,41 @@ public class GlassWindow : Window
 	private void CaptureBackdropAsync(Native.RECT rect, int dpi, System.Windows.Thickness margin, bool light, double blur, double saturation, bool live)
 	{
 		int gen = ++backdropBakeGen;
-		// 捕获期间把本窗标记 WDA_EXCLUDEFROMCAPTURE：底图不得拍到自家窗口边框/旧位置鬼影。
-		IntPtr selfHwnd = new WindowInteropHelper(this).Handle;
+		// 防自家边框鬼影：捕获瞬间隐藏本窗（WDA_EXCLUDEFROMCAPTURE 会让屏幕截图区域纯黑，
+		// 被纯黑检测放弃，导致 Dock/岛/大面板全部无底图——不可用）。捕获后恢复原可见性。
 		Task.Run(delegate
 		{
 			System.Windows.Media.Imaging.BitmapImage baked = null;
-			if (selfHwnd != IntPtr.Zero)
+			System.Windows.Visibility prevVis = System.Windows.Visibility.Visible;
+			try
 			{
-				Native.SetWindowDisplayAffinity(selfHwnd, 17u); // WDA_EXCLUDEFROMCAPTURE
+				Dispatcher.Invoke(new Action(delegate
+				{
+					prevVis = Visibility;
+					Visibility = System.Windows.Visibility.Hidden;
+				}), System.Windows.Threading.DispatcherPriority.Send);
+			}
+			catch
+			{
+				// 窗口已关闭：不再隐藏，直接退出。
+				return;
 			}
 			try
 			{
+				System.Threading.Thread.Sleep(90); // 等合成器把窗口撤出屏幕捕获
 				baked = BakeBackdropWorker(rect, dpi, margin, blur, saturation, live);
 			}
 			finally
 			{
-				if (selfHwnd != IntPtr.Zero)
+				try
 				{
-					Native.SetWindowDisplayAffinity(selfHwnd, 0u);
+					Dispatcher.Invoke(new Action(delegate
+					{
+						Visibility = prevVis;
+					}), System.Windows.Threading.DispatcherPriority.Send);
+				}
+				catch
+				{
 				}
 			}
 			try
@@ -1153,6 +1170,13 @@ public class GlassWindow : Window
 			Mode = System.Windows.Data.BindingMode.OneWay
 		});
 		el.SetBinding(MarginProperty, new System.Windows.Data.Binding("Margin")
+		{
+			Source = Surface,
+			Mode = System.Windows.Data.BindingMode.OneWay
+		});
+		// Surface 的缩放/平移走 RenderTransform（岛收起动画、宽度自适应）：三层必须同步，
+		// 否则 material/backdrop 停原位、玻璃层已偏移（收起态右半截玻璃短一截的根因）。
+		el.SetBinding(RenderTransformProperty, new System.Windows.Data.Binding("RenderTransform")
 		{
 			Source = Surface,
 			Mode = System.Windows.Data.BindingMode.OneWay
