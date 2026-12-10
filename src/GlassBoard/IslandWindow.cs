@@ -194,6 +194,7 @@ private double adaptPendingW = double.NaN;
 private long lastAdaptTick;
 private System.Windows.Threading.DispatcherTimer adaptTimer;
 private bool pagesDirty;
+	private bool weatherChipSynced;
 	private Border shelfGlowLayer;
 
 	private TextBlock monChipCpu, monChipCpuVal, monChipMem, monChipMemVal;
@@ -271,10 +272,30 @@ toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 		hudPollTimer.Tick += (object s, EventArgs e) =>
 		{
 			HudPollVolume();
+			// 天气芯片到位兜底：WidgetManager 晚建/事件漏订阅时，数据一旦到位立即补芯片
+			if (mode == Mode.Collapsed && !_isClosed)
+			{
+				bool hasNow = O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null;
+				if (hasNow != weatherChipSynced)
+				{
+					weatherChipSynced = hasNow;
+					if (hasNow)
+					{
+						RebuildCollapsed();
+					}
+				}
+			}
 		};
 		hudPollTimer.Start();
 		// 监控页/芯片数值：MonitorService 每拍在 UI 线程回调刷新
 		MonitorService.Updated += MonitorTick;
+		// 天气/电量数据到达：收起态重建芯片并自适应宽度（冷启动数据晚到也能自动变宽）
+		if (C.Weather != null)
+		{
+			C.Weather.Changed += OnDataChipRefresh;
+		}
+		BatteryCore.Changed += OnDataChipRefresh;
+		weatherChipSynced = O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null;
 		BuildUi();
 		SourceInitialized += OnSourceInitialized;
 		SizeChanged += (object s, SizeChangedEventArgs e) => RefreshClip();
@@ -330,6 +351,11 @@ IslandAudio.AudioLevels += OnAudioLevels;
 		Closed += (object s, EventArgs e) =>
 		{
 			MonitorService.Updated -= MonitorTick;
+			if (C.Weather != null)
+			{
+				C.Weather.Changed -= OnDataChipRefresh;
+			}
+			BatteryCore.Changed -= OnDataChipRefresh;
 			MonitorService.Release();
 			toastTimer.Stop();
 			progressTimer.Stop();
@@ -1986,6 +2012,31 @@ private void RunAdaptWidth()
 	}
 
 	private bool AnyPageEnabled() => O.ShowMusicPage || O.ShowNotificationsPage || O.ShowControlPage;
+
+	private void OnDataChipRefresh()
+	{
+		if (_isClosed)
+		{
+			return;
+		}
+		try
+		{
+			Dispatcher.BeginInvoke(new Action(delegate
+			{
+				if (_isClosed || mode != Mode.Collapsed)
+				{
+					return;
+				}
+				if (O.ShowWeatherChip || O.ShowBatteryChip)
+				{
+					RebuildCollapsed(); // 尾部自带 AdaptiveCollapsedWidth 平滑变宽
+				}
+			}), DispatcherPriority.ApplicationIdle);
+		}
+		catch
+		{
+		}
+	}
 
 	private WeatherSnapshot SafeWeather()
 	{
