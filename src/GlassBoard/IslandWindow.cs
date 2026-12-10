@@ -908,8 +908,19 @@ private void AdaptiveCollapsedWidth()
 	adaptPendingW = target;
 	if (adaptAnimating)
 	{
-		lastAdaptTick = now;
-		return;
+		if (now - lastAdaptTick > 400)
+		{
+			// 卡死自愈：宽度动画被外部（PositionAnimated 落位/ApplyStyle）掐掉后
+			// Completed 不会触发，adaptAnimating 会永久卡 true——超时即复位重跑。
+			adaptAnimating = false;
+			BeginAnimation(WidthProperty, null);
+			BeginAnimation(LeftProperty, null);
+		}
+		else
+		{
+			lastAdaptTick = now;
+			return;
+		}
 	}
 	if (now - lastAdaptTick < 300)
 	{
@@ -4604,7 +4615,7 @@ expandedRoot.Visibility = Visibility.Collapsed;
 		progressTimer.Start();
 		fullscreenTimer.Start();
 		RebuildCollapsed();
-		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight);
+		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight, null, false);
 		RefreshClip();
 	}
 
@@ -7017,10 +7028,16 @@ private void RunWhenIdle(Action work)
 
 	private void PositionAnimated(double width, double height, Action onDone = null, bool allowHandoff = true)
 	{
-		// 进入时的形态快照：三层接力（源内容遮罩/淡出 + 接力层交叉淡入）只允许
-		// 「展开↔收起」跨态过渡运行；同态尺寸变化（收起→收起、toast→toast）只做
-		// 玻璃缩放/直接落位，内容保持可见，绝不淡出重现。
-		Mode fromMode = mode;
+		// 三层接力（源内容遮罩/淡出 + 接力层交叉淡入）只由 allowHandoff 显式控制：
+		// Expand/Collapse 传 true；toast、同态尺寸变化、ApplyStyle 传 false。
+		// 本方法会掐掉 Width/Left 动画，必须顺手复位宽度自适应状态，防止 adaptAnimating 卡死。
+		adaptAnimating = false;
+		adaptPendingW = double.NaN;
+		if (adaptTimer != null)
+		{
+			adaptTimer.Stop();
+			adaptTimer = null;
+		}
 		// 有限性守卫：任何 NaN/Infinity 尺寸直接落位，绝不让无效值进入动画
 		// （WPF 对 Window.Height 动画求值出 NaN 会抛 InvalidOperationException）。
 		if (double.IsNaN(width) || double.IsInfinity(width) || double.IsNaN(height) || double.IsInfinity(height) || width <= 0 || height <= 0)
@@ -7172,7 +7189,7 @@ BeginAnimation(WidthProperty, null);
 		// 收起接力预置：展开面板保持可见（动画期间钉住 + 遮罩收拢 + 淡出），收起条在动画
 		// 开始帧预置为可见（Opacity 0、Scale 1.05、顶部锚点），45%–100% 时间窗内交叉淡入——
 		// 内容切换在动画中完成，Completed 只做清理与状态落位，不再出现"切一下"的 pop。
-		bool preShrinking = !firstShow && allowHandoff && mode != Mode.Toast && fromMode != mode && (fromW > width + 0.5 || fromH > height + 0.5);
+		bool preShrinking = !firstShow && allowHandoff && mode != Mode.Toast && (fromW > width + 0.5 || fromH > height + 0.5);
 		bool fromExpanded = false;
 		if (preShrinking && (expandedRoot.Visibility == Visibility.Visible || collapsedRoot.Visibility != Visibility.Visible))
 		{
@@ -7221,9 +7238,9 @@ Width = width;
 			// ① 玻璃层 Surface：顶部锚点等比缩放，从展开态相对收起态的比例缩回 1.0，0%–100%；
 			// ② 源内容（钉住的展开面板）：Clip 自上而下收拢（宽度同步按宽比）+ Opacity 1→0 + Scale 1→0.96，0%–55%；
 			// ③ 接力层（收起条）：动画开始帧已预置可见（Opacity 0、Scale 1.05），45%–100% 淡入到位。
-			FrameworkElement pinned = fromMode != mode && fromExpanded && expandedRoot.Visibility == Visibility.Visible
+			FrameworkElement pinned = allowHandoff && fromExpanded && expandedRoot.Visibility == Visibility.Visible
 				? expandedRoot
-				: (fromMode != mode && collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null);
+				: (allowHandoff && collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null);
 			bool crossFade = pinned != null && ReferenceEquals(pinned, expandedRoot);
 Image snapshotImg = null;
 		if (pinned != null && ReferenceEquals(pinned, expandedRoot))
@@ -7433,8 +7450,8 @@ Image snapshotImg = null;
 			EasingFunctionBase glassEase = O.MotionStyle == 1
 				? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 }
 				: bezierEase;
-			FrameworkElement source = allowHandoff && fromMode != mode && collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null;
-			FrameworkElement target = allowHandoff && fromMode != mode && expandedRoot.Visibility == Visibility.Visible ? expandedRoot : null;
+			FrameworkElement source = allowHandoff && collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null;
+			FrameworkElement target = allowHandoff && expandedRoot.Visibility == Visibility.Visible ? expandedRoot : null;
 			bool crossFade = source != null && target != null && !ReferenceEquals(source, target);
 			// 同态尺寸变化（如收起态样式切换加宽）target==null：源内容不许淡出到 0，保持可见。
 			bool sourceLeaves = source != null && crossFade;
@@ -8438,11 +8455,23 @@ RebuildCollapsed();
 		// AdaptiveCollapsedWidth 平滑处理，避免同态接力动画把收起内容淡出重现。
 		if (mode == Mode.Expanded)
 		{
-			PositionAnimated(MeasureExpandedWidth(), MeasureExpandedHeight());
+			PositionAnimated(MeasureExpandedWidth(), MeasureExpandedHeight(), null, false);
 		}
 		else if (mode == Mode.Collapsed)
 		{
-			PositionAnimated(ActualWidth, O.CollapsedHeight);
+			Rect waC = MonitorWorkArea();
+			double nlC = waC.Left + (waC.Width - ActualWidth) / 2.0 + O.HorizontalOffset;
+			double ntC = SnapTop() ? waC.Top : waC.Top + Math.Max(0, O.TopGap);
+			if (Math.Abs(ActualHeight - O.CollapsedHeight) < 0.5)
+			{
+				// 尺寸未变：只校正位置，不发动任何动画（避免掐掉宽度自适应）
+				Left = nlC;
+				Top = ntC;
+			}
+			else
+			{
+				PositionAnimated(ActualWidth, O.CollapsedHeight, null, false);
+			}
 		}
 		// 全屏策略即时生效
 		CheckFullscreen();
@@ -9023,7 +9052,7 @@ public void RefreshWeather()
 				{
 					double w = mode == Mode.Expanded ? MeasureExpandedWidth() : CollapseTargetWidth();
 					double h = mode == Mode.Expanded ? MeasureExpandedHeight() : O.CollapsedHeight;
-					PositionAnimated(w, h);
+					PositionAnimated(w, h, null, false);
 					ArmWallpaperRedo();
 				}
 			}), DispatcherPriority.ApplicationIdle);
