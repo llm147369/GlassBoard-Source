@@ -437,9 +437,26 @@ public class GlassWindow : Window
 	private void CaptureBackdropAsync(Native.RECT rect, int dpi, System.Windows.Thickness margin, bool light, double blur, double saturation, bool live)
 	{
 		int gen = ++backdropBakeGen;
+		// 捕获期间把本窗标记 WDA_EXCLUDEFROMCAPTURE：底图不得拍到自家窗口边框/旧位置鬼影。
+		IntPtr selfHwnd = new WindowInteropHelper(this).Handle;
 		Task.Run(delegate
 		{
-			System.Windows.Media.Imaging.BitmapImage baked = BakeBackdropWorker(rect, dpi, margin, blur, saturation, live);
+			System.Windows.Media.Imaging.BitmapImage baked = null;
+			if (selfHwnd != IntPtr.Zero)
+			{
+				Native.SetWindowDisplayAffinity(selfHwnd, 17u); // WDA_EXCLUDEFROMCAPTURE
+			}
+			try
+			{
+				baked = BakeBackdropWorker(rect, dpi, margin, blur, saturation, live);
+			}
+			finally
+			{
+				if (selfHwnd != IntPtr.Zero)
+				{
+					Native.SetWindowDisplayAffinity(selfHwnd, 0u);
+				}
+			}
 			try
 			{
 				Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(delegate
@@ -831,6 +848,8 @@ public class GlassWindow : Window
 			existing.Opacity = (CurrentMaterial.LiveBlur ? 1.0 : (LightTheme ? 0.8 : 0.66));
 			existing.Clip = existingClip;
 			element.Clip = existingClip;
+			BindLayerToSurface(existing);
+			BindLayerToSurface(element);
 			element.Opacity = (GlassPercent == 0.0 ? 0.0 : (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0));
 			foreach (Border duplicate in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop" && b != element).ToList())
 			{
@@ -858,6 +877,8 @@ public class GlassWindow : Window
 			Child = border,
 			Opacity = (GlassPercent == 0.0 ? 0.0 : (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0))
 		};
+		BindLayerToSurface(border);
+		BindLayerToSurface(wrapper);
 		Root.Children.Insert(0, wrapper);
 	}
 
@@ -895,9 +916,12 @@ public class GlassWindow : Window
 			where b.Tag as string == "backdrop"
 			select b)
 		{
+			// 兜底：确保任意路径创建的底图层都锁定到 Surface 矩形（绑定幂等）。
+			BindLayerToSurface(item);
 			item.Clip = clip;
 			if (item.Child is Border border)
 			{
+				BindLayerToSurface(border);
 				border.Clip = clip;
 				border.CornerRadius = Surface.CornerRadius;
 				border.Opacity = (LightTheme ? 0.8 : 0.66);
@@ -908,6 +932,7 @@ public class GlassWindow : Window
 		Border mat = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "material");
 		if (mat != null)
 		{
+			BindLayerToSurface(mat);
 			mat.Clip = BackdropClip();
 		}
 	}
@@ -977,6 +1002,7 @@ public class GlassWindow : Window
 				Tag = "material",
 				IsHitTestVisible = false
 			};
+			BindLayerToSurface(border);
 			Root.Children.Insert(Math.Min(1, Root.Children.Count), border);
 		}
 		border.Visibility = glassVis;
@@ -1108,6 +1134,56 @@ public class GlassWindow : Window
 			mat.CornerRadius = Surface.CornerRadius;
 		}
 		RefreshBackdropStyle();
+		TraceLayerRects("radius");
+	}
+
+	// 三层逐像素对齐：backdrop/material 层与 Surface 共用同一矩形（尺寸、Margin/左上偏移
+	// 全部跟随 Surface），裁切几何也基于同一尺寸——禁止只对尺寸不对位置造成错位露边。
+	// 布局系统会自动跟随 Surface 尺寸变化，杜绝"窗口尺寸变了但 Clip 几何过期"的方框残留。
+	protected void BindLayerToSurface(FrameworkElement el)
+	{
+		el.SetBinding(WidthProperty, new System.Windows.Data.Binding("ActualWidth")
+		{
+			Source = Surface,
+			Mode = System.Windows.Data.BindingMode.OneWay
+		});
+		el.SetBinding(HeightProperty, new System.Windows.Data.Binding("ActualHeight")
+		{
+			Source = Surface,
+			Mode = System.Windows.Data.BindingMode.OneWay
+		});
+		el.SetBinding(MarginProperty, new System.Windows.Data.Binding("Margin")
+		{
+			Source = Surface,
+			Mode = System.Windows.Data.BindingMode.OneWay
+		});
+		el.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
+		el.VerticalAlignment = System.Windows.VerticalAlignment.Top;
+	}
+
+	// 三层实际矩形与裁切 bounds 诊断：圆角拖动/展开收起后各打一次，用于对齐验收。
+	protected void TraceLayerRects(string tag)
+	{
+		try
+		{
+			System.Windows.Point sp = Surface.TranslatePoint(new System.Windows.Point(0.0, 0.0), Root);
+			string line = "LAYERS " + tag + " " + GetType().Name
+				+ " surface=" + sp.X.ToString("0.#") + "," + sp.Y.ToString("0.#") + " " + Surface.ActualWidth.ToString("0.#") + "x" + Surface.ActualHeight.ToString("0.#");
+			foreach (Border b in Root.Children.OfType<Border>().Where((Border bb) => bb.Tag as string == "backdrop" || bb.Tag as string == "material"))
+			{
+				System.Windows.Point p = b.TranslatePoint(new System.Windows.Point(0.0, 0.0), Root);
+				line += " " + b.Tag + "=" + p.X.ToString("0.#") + "," + p.Y.ToString("0.#") + " " + b.ActualWidth.ToString("0.#") + "x" + b.ActualHeight.ToString("0.#");
+			}
+			Geometry g = BackdropClip();
+			if (g != null)
+			{
+				line += " clip=" + g.Bounds.X.ToString("0.#") + "," + g.Bounds.Y.ToString("0.#") + " " + g.Bounds.Width.ToString("0.#") + "x" + g.Bounds.Height.ToString("0.#");
+			}
+			Store.Trace(line);
+		}
+		catch
+		{
+		}
 	}
 
 	protected virtual void AnimateOpen()

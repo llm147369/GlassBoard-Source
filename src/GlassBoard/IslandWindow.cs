@@ -8272,6 +8272,8 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 					inner.CornerRadius = new CornerRadius(tl, tr, br, bl);
 				}
 			}
+			// 展开/收起落位后打一次三层对齐诊断（与圆角拖动共用同一输出格式）。
+			TraceLayerRects("clip");
 		}
 		catch
 		{
@@ -8428,7 +8430,7 @@ MaterialOptions m = FollowMaterial(o);
 			expandedBackdropStale = true;
 		}
 		SetGlassOpacity(o.OpacityPercent);
-		IslandChrome.Apply(Surface, o, light);
+		IslandChrome.Apply(Surface, o, light, unified);
 // 吸附模式：完全无边框线（顶边贴屏、两侧和底边都由玻璃填充和阴影界定形状）�?
 
 // 悬浮模式四边 1px�?

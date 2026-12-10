@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -31,7 +31,9 @@ public sealed class IslandPreview : Border
 			o = new IslandOptions();
 		}
 		bool light = IslandChrome.EffectiveLight(o, C != null ? C.Prefs.Light : true);
-		IslandChrome.Apply(this, o, light);
+		// 设置页预览与真实窗口同一逻辑：统一开启时走全局材质填充。
+		bool unified = o.FollowSystemTheme && C != null && C.Prefs.GlobalStyle != null && C.Prefs.GlobalStyle.Unify;
+		IslandChrome.Apply(this, o, light, unified);
 		// 顶部吸附模式：与真实窗口一致，顶角为 0、底角为设置圆角，且完全无边框线。
 		if (o.TopGap <= 0.5)
 		{

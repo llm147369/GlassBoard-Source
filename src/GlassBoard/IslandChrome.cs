@@ -15,7 +15,7 @@ public static class IslandChrome
 {
 	// 把 IslandOptions 应用到 Surface Border（背景、边框、阴影、圆角、背景图）。
 	// 不设置 Width/Height/位置——由调用方决定。
-	public static void Apply(Border surface, IslandOptions o, bool light)
+	public static void Apply(Border surface, IslandOptions o, bool light, bool unified = false)
 	{
 		if (o == null)
 		{
@@ -67,6 +67,18 @@ public static class IslandChrome
 				{
 					bg = null;
 				}
+			}
+		}
+		// 统一材质兜底：CustomImage 失败/未设时走与 Dock 同一条填充管线，
+		// 禁止 SolidFill 纯色覆盖（统一+Apple 玻璃下岛必须与 Dock 同观感）。
+		if (bg == null && unified)
+		{
+			try
+			{
+				bg = GlassMaterials.Fill(o.Material ?? new MaterialOptions(), light, o.OpacityPercent, o.Accent);
+			}
+			catch
+			{
 			}
 		}
 		surface.Background = bg ?? SolidFill(o, light);
