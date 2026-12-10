@@ -212,7 +212,7 @@ public sealed class WidgetWindow : GlassWindow
 
 	private double vizWavePhase;
 
-	private bool BareShell => (StyleFor(Kind).Frameless || M.C.Prefs.Widgets.KindPos(Kind).BgPreset == 3);
+	private bool BareShell => (Kind == "visualizer" || StyleFor(Kind).Frameless || M.C.Prefs.Widgets.KindPos(Kind).BgPreset == 3);
 
 	private string AppearanceSignature => StyleFor(Kind).Signature() + "/" + M.C.Prefs.Widgets.Locked;
 

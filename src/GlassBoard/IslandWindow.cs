@@ -240,6 +240,8 @@ private int transitionToken;
 	// 展开态底图脏标记：收起期间若基类管线重捕（钩子/壁纸广播），展开区底图即被替换/过期，
 	// 下次展开前必须重捕展开区域（含当时遮挡窗口的残留画面），否则残留随展开放大成"脏层"。
 	private bool expandedBackdropStale = true;
+	private string expandedBackdropSig = "";
+	private string lastMaterialSig = "";
 	public bool Expanded => mode == Mode.Expanded;
 // 自愈看护用：窗口已被关闭（无法再 Show�?
 public bool IsClosedWindow => _isClosed;
@@ -4796,8 +4798,9 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		SetPage(page >= 0 ? page : PickDefaultPage(), false);
 		// 收起期间底图若被基类管线重捕过（窗口关闭/最小化/壁纸广播），展开底图已过期：
 		// 面板显示前把展开区域重新截一遍，避免"过期残留/收起条小图拉伸"形成的脏层随展开放大。
-		if (expandedBackdropStale)
+		if (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow())
 		{
+			expandedBackdropStale = false;
 			RefreshExpandedBackdrop();
 		}
 		SetNoActivate(false);
@@ -7471,6 +7474,21 @@ Image snapshotImg = null;
 			DoubleAnimation aGlassY = new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase };
 			srf.BeginAnimation(ScaleTransform.ScaleXProperty, aGlassX);
 			srf.BeginAnimation(ScaleTransform.ScaleYProperty, aGlassY);
+			// 底图/货架辉光与玻璃层完全同步缩放（与收起动画对称）：展开过渡期间底图与玻璃对齐，
+			// 顶部不露出收起态玻璃带。
+			List<FrameworkElement> chromeEls = Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop").Cast<FrameworkElement>().ToList();
+			if (shelfGlowLayer != null && shelfGlowLayer.Visibility == Visibility.Visible)
+			{
+				chromeEls.Add(shelfGlowLayer);
+			}
+			foreach (FrameworkElement ce in chromeEls)
+			{
+				ce.RenderTransformOrigin = new Point(0.5, 0.0);
+				ScaleTransform cst = new ScaleTransform(surfFrom, surfFrom);
+				ce.RenderTransform = cst;
+				cst.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase });
+				cst.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase });
+			}
 			EventHandler doneGrow = (object s, EventArgs e) =>
 			{
 				// —— 与 done2 对称：无条件窗口树复位（令牌不门控任何清理）。 ——
@@ -7510,6 +7528,16 @@ Image snapshotImg = null;
 					sizeAnimating = false;
 					animTargetW = animTargetH = animTargetL = double.NaN;
 					Surface.Effect = IslandChrome.Shadow(O);
+					foreach (FrameworkElement ce in chromeEls)
+					{
+						if (ce.RenderTransform is ScaleTransform cstNow2)
+						{
+							cstNow2.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+							cstNow2.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+						}
+						ce.RenderTransform = null;
+						ce.RenderTransformOrigin = new Point(0.5, 0.5);
+					}
 					if (mode == Mode.Toast)
 					{
 						collapsedRoot.Visibility = Visibility.Collapsed;
@@ -7767,7 +7795,10 @@ private void RefreshExpandedBackdrop()
 	{
 		Rect wa = MonitorWorkArea();
 		double top = SnapTop() ? wa.Top : wa.Top + Math.Max(0, O.TopGap);
-		CaptureExpandedBackdrop(wa, top);
+		if (CaptureExpandedBackdrop(wa, top))
+		{
+			expandedBackdropStale = false;
+		}
 	}
 	catch (Exception ex)
 	{
@@ -7806,7 +7837,14 @@ private bool CaptureExpandedBackdrop(Rect wa, double top)
 				Right = (int)Math.Round((exLeft + ew) * dpi / 96.0),
 				Bottom = (int)Math.Round((top + eh) * dpi / 96.0)
 			};
-			return CaptureBackdropAllowDark(er);
+			bool ok = CaptureBackdropAllowDark(er);
+			if (ok)
+			{
+				// 记录底图键：区域+材质签名+展开尺寸，展开完成时用 ExpandedBackdropSigNow() 校验。
+				expandedBackdropSig = BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, CurrentMaterial.Saturation, CurrentMaterial.LiveBlur)
+					+ "|" + ew.ToString("0.#") + "x" + eh.ToString("0.#") + "|" + MaterialSig(CurrentMaterial);
+			}
+			return ok;
 		}
 		catch (Exception ex)
 		{
@@ -7831,12 +7869,14 @@ private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
 			}
 			int dpi = Native.DpiOf(hwnd);
 			int margin = (int)Math.Round(14.0 * dpi / 96.0);
+			// 吸附模式窗口顶边贴屏：顶部无内缩（壁纸顶行就是窗口顶行），其余三边保持 14px。
+			int marginTop = SnapTop() ? 0 : margin;
 			int w = Math.Max(1, rect.Right - rect.Left - 2 * margin);
-			int h = Math.Max(1, rect.Bottom - rect.Top - 2 * margin);
+			int h = Math.Max(1, rect.Bottom - rect.Top - marginTop - margin);
 			Native.RECT src = new Native.RECT
 			{
 				Left = rect.Left + margin,
-				Top = rect.Top + margin,
+				Top = rect.Top + marginTop,
 				Right = rect.Right - margin,
 				Bottom = rect.Bottom - margin
 			};
@@ -8215,6 +8255,10 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 			Geometry clip = IslandChrome.RoundedRect(w, h, tl, tr, br, bl);
 			ContentGrid.Clip = clip;
 			Surface.CornerRadius = new CornerRadius(tl, tr, br, bl);
+			// 吸附模式（TopGap=0）：Surface 顶边贴屏幕顶，阴影向上扩散的部分会被窗口边缘
+			// 截成暗带。裁切顶边齐平、其余三边放宽 48（阴影最大 BlurRadius 32+Depth 8），
+			// 顶部阴影不放行，左右下完整保留。非吸附模式无裁切，四周阴影原样。
+			Surface.Clip = (SnapTop() ? new RectangleGeometry(new Rect(-48.0, 0.0, w + 96.0, h + 48.0)) : null);
 			if (shelfGlowLayer != null)
 			{
 				shelfGlowLayer.CornerRadius = new CornerRadius(tl, tr, br, bl);
@@ -8369,6 +8413,14 @@ MaterialOptions m = FollowMaterial(o);
 		m.Gloss = 0.0;
 		m.Grain = 0.0;
 		SetMaterial(m);
+		string matSigNow = MaterialSig(m);
+		if (matSigNow != lastMaterialSig)
+		{
+			// 材质签名变化（种类/模糊/饱和度/不透明度/主题）→ 展开底图立即过期，
+			// 不依赖异步刷新回调：收起态切材质后马上展开也能拿到新材质的底图。
+			lastMaterialSig = matSigNow;
+			expandedBackdropStale = true;
+		}
 		SetGlassOpacity(o.OpacityPercent);
 		IslandChrome.Apply(Surface, o, light);
 // 吸附模式：完全无边框线（顶边贴屏、两侧和底边都由玻璃填充和阴影界定形状）�?
@@ -8478,6 +8530,42 @@ RebuildCollapsed();
 		CheckFullscreen();
 	}
 
+	// 材质签名：参与展开底图键比对的所有材质/主题参数（不含 Surface 圆角等纯视觉项）。
+	private string MaterialSig(MaterialOptions m)
+	{
+		return m.Kind + "|" + m.Tint + "|" + m.Gloss.ToString("0.##") + "|" + m.Grain.ToString("0.##") + "|"
+			+ m.Saturation.ToString("0.##") + "|" + m.BlurOverride.ToString("0.##") + "|" + m.LiveBlur
+			+ "|" + LightTheme + "|" + (O == null ? "0" : O.OpacityPercent.ToString("0.##"));
+	}
+
+	// 当前展开尺寸+材质+区域下的期望底图键：展开完成/展开前用它校验已有底图是否仍然匹配。
+	private string ExpandedBackdropSigNow()
+	{
+		try
+		{
+			double ew = MeasureExpandedWidth();
+			double eh = MeasureExpandedHeight();
+			IntPtr hwnd = new WindowInteropHelper(this).Handle;
+			int dpi = Native.DpiOf(hwnd);
+			Rect wa = MonitorWorkArea();
+			double top = SnapTop() ? wa.Top : wa.Top + Math.Max(0, O.TopGap);
+			double exLeft = wa.Left + (wa.Width - ew) / 2.0;
+			Native.RECT er = new Native.RECT
+			{
+				Left = (int)Math.Round(exLeft * dpi / 96.0),
+				Top = (int)Math.Round(top * dpi / 96.0),
+				Right = (int)Math.Round((exLeft + ew) * dpi / 96.0),
+				Bottom = (int)Math.Round((top + eh) * dpi / 96.0)
+			};
+			return BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, CurrentMaterial.Saturation, CurrentMaterial.LiveBlur)
+				+ "|" + ew.ToString("0.#") + "x" + eh.ToString("0.#") + "|" + MaterialSig(CurrentMaterial);
+		}
+		catch
+		{
+			return "";
+		}
+	}
+
 	// “跟随主题”时材质也跟随全局玻璃材质（面板与主题页所选，含 Apple 玻璃的
 	// 模糊半径/饱和度/实时循环）；固定浅色/深色时用灵动岛自己的材质。
 	private MaterialOptions FollowMaterial(IslandOptions o)
@@ -8498,6 +8586,12 @@ RebuildCollapsed();
 			m.Gloss = 0.0;
 			m.Grain = 0.0;
 			SetMaterial(m);
+			string matSigNow = MaterialSig(m);
+			if (matSigNow != lastMaterialSig)
+			{
+				lastMaterialSig = matSigNow;
+				expandedBackdropStale = true;
+			}
 			SetGlassOpacity(O.OpacityPercent);
 			// 透明度变化会改变“实际背景亮度”判定（全透明时背景=壁纸），同步重估文字颜色。
 			bool before = textLight;
