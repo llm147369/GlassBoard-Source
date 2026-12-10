@@ -94,6 +94,9 @@ public static class IslandChrome
 
 	// 阴影单独抽出：过渡动画期间临时摘除 Surface.Effect（DropShadowEffect 每帧都要
 	// 把子树光栅化进中间缓冲再模糊——它是 WPF 动画卡顿的经典来源），动画结束再装回。
+	// 材质规范 v1：与 GlassWindow 共用同一组阴影参数（GlassWindow.BuildShadow 唯一来源），
+	// 上限 BlurRadius≤12 / ShadowDepth≤4 / Opacity≤0.32、方向向下为主；TopGap=0 吸附态
+	// 顶部无阴影由 IslandWindow.RefreshClip 的顶部齐平裁切保证（左右下保留）。
 	public static Effect Shadow(IslandOptions o)
 	{
 		double shadow = o == null ? 0.0 : Math.Max(0.0, Math.Min(1.0, o.ShadowStrength));
@@ -101,22 +104,15 @@ public static class IslandChrome
 		{
 			return null;
 		}
-		return new DropShadowEffect
-		{
-			// Root 边距 14px 是阴影唯一空间：参数必须让阴影在 14px 内衰减完，
-			// 否则窗口边界截断出矩形直边（Dock 外圈方框根因）。
-			BlurRadius = 6 + 10 * shadow,
-			ShadowDepth = 1 + 3 * shadow,
-			Opacity = 0.18 + 0.22 * shadow,
-			Color = Colors.Black
-		};
+		return GlassWindow.BuildShadow(shadow);
 	}
 
 	// 灵动岛只用一层扁平底色：黑白配色 + 不透明度，不叠渐变/噪点。
 	// 模糊由窗口背景截图层提供（“模糊程度”控制其 BlurEffect 半径）。
 	private static Brush SolidFill(IslandOptions o, bool light)
 	{
-		Color c = light ? Color.FromRgb(234, 237, 244) : Color.FromRgb(24, 26, 32);
+		// 材质规范 v1 标准 Tint 色（与 GlassMaterials.Fill 默认一致），仅非统一模式使用。
+		Color c = light ? Color.FromRgb(240, 242, 248) : Color.FromRgb(28, 30, 38);
 		if (TryParseColor(o.BackgroundColor, out Color custom))
 		{
 			c = custom; // 兼容旧预设皮肤写入的背景色

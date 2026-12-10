@@ -14,10 +14,12 @@ public static class GlassMaterials
 		{
 			return Brushes.Transparent;
 		}
+		// 材质规范 v1：Tint 唯一标准色——深色 rgba(28,30,38) / 浅色 rgba(240,242,248)，
+		// 浓度由 GlassPercent 统一控制（0 = 零玻璃层）。
 		Color color;
 		if (string.IsNullOrEmpty(options.Tint))
 		{
-			color = (light ? Color.FromRgb(234, 237, 244) : Color.FromRgb(24, 26, 32));
+			color = (light ? Color.FromRgb(240, 242, 248) : Color.FromRgb(28, 30, 38));
 			// 强调色 12% 掺入玻璃底色：仅大面板等保留区域使用；Dock / 组件背景传 -1 不掺色
 			if (accent >= 0)
 			{
@@ -63,6 +65,12 @@ public static class GlassMaterials
 			endColor.A = (byte)((double)(int)color.A * 0.25);
 		}
 		return new LinearGradientBrush(startColor, endColor, 65.0);
+	}
+
+	// 材质规范 v1：饱和度定义域 1.4–1.7（烘焙时应用一次，运行时不参与）。
+	public static double ClampSaturation(double s)
+	{
+		return Math.Max(1.4, Math.Min(1.7, s));
 	}
 
 	// 深色调 tint 直接压玻璃底色时，浅色主题的深色文字会不可读：按色调亮度判定"深色表面"，
@@ -541,7 +549,8 @@ public static class GlassMaterials
 	{
 		using (System.IO.MemoryStream ms = new System.IO.MemoryStream())
 		{
-			using (System.Drawing.Bitmap small = Downsample(bitmap, Math.Max(1, bitmap.Width / 4), Math.Max(1, bitmap.Height / 4)))
+			// 材质规范 v1：1/8 高质量缩小（与 Bake 同标准），饱和一次应用。
+			using (System.Drawing.Bitmap small = Downsample(bitmap, Math.Max(1, bitmap.Width / 8), Math.Max(1, bitmap.Height / 8)))
 			{
 				if (blurPx >= 1.0)
 				{

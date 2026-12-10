@@ -2783,7 +2783,7 @@ public class Controller
 				Margin = new Thickness(0.0, 8.0, 0.0, 2.0)
 			};
 			stackPanel2.Children.Add(appleTitle);
-			appleSaturation = func2(stackPanel2, "饱和度增强", 1.0, 2.0, g.Material.Saturation, 0.05, " 倍", (double saturation) =>
+			appleSaturation = func2(stackPanel2, "饱和度增强", 1.4, 1.7, g.Material.Saturation, 0.05, " 倍", (double saturation) =>
 			{
 				g.Material.Saturation = saturation;
 				applePropagate();
@@ -2793,7 +2793,7 @@ public class Controller
 				g.Material.TintAlpha = tintAlpha / 100.0;
 				applePropagate();
 			});
-			appleBlur = func2(stackPanel2, "模糊半径（实时预览）", 8.0, 96.0, (g.Material.BlurOverride > 0.0 ? g.Material.BlurOverride : 40.0), 2.0, " px", (double blurOverride) =>
+			appleBlur = func2(stackPanel2, "模糊半径（实时预览）", 28.0, 36.0, (g.Material.BlurOverride > 0.0 ? g.Material.BlurOverride : 36.0), 2.0, " px", (double blurOverride) =>
 			{
 				g.Material.BlurOverride = blurOverride;
 				applePropagate();
@@ -2867,7 +2867,7 @@ public class Controller
 				draft.MotionLevel = motionLevel;
 				live();
 			});
-			func2(stackPanel2, "玻璃模糊", 0.0, 40.0, g.Unify ? g.Blur : draft.BlurRadius, 2.0, "", (double blurRadius) =>
+			func2(stackPanel2, "玻璃模糊", 28.0, 36.0, Math.Max(28.0, Math.Min(36.0, g.Unify ? g.Blur : draft.BlurRadius)), 2.0, "", (double blurRadius) =>
 			{
 				if (g.Unify)
 				{
@@ -5146,7 +5146,7 @@ public class Controller
 	{
 		int i = Math.Max(0, Math.Min(MaterialPresetValues.Length - 1, preset));
 		m.Kind = MaterialPresetValues[i].kind;
-		m.Gloss = MaterialPresetValues[i].gloss;
+		m.Gloss = Math.Min(0.12, MaterialPresetValues[i].gloss);
 		m.Grain = MaterialPresetValues[i].grain;
 		m.Tint = MaterialPresetValues[i].tint;
 		m.Saturation = MaterialPresetValues[i].saturation;
@@ -5243,7 +5243,7 @@ public class Controller
 		};
 		action("反光", options.Gloss, (double v) =>
 		{
-			options.Gloss = v;
+			options.Gloss = Math.Min(0.12, v);
 		});
 		action("细纹理", options.Grain, (double v) =>
 		{

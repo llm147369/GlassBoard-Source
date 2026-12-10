@@ -98,38 +98,12 @@ internal static class GlassCapture
 				}
 				if (IsBlank(crop))
 				{
-					// 近黑帧：PrintWindow 对 D3D 壁纸窗口（WPE 等）恒黑。
-					// allowScreenBlt=false（实时帧）：禁止屏幕兜底——本窗未隐藏时整屏拷贝
-					// 会把自家玻璃上一帧拍进去，逐帧叠加→增亮+饱和度漂移；本帧放弃，
-					// 调用方保留旧底图（冻结）。非 live 低频路径隐藏本窗后允许兜底。
+					// 材质规范 v1 §3：禁止整屏截图兜底。近黑帧（PrintWindow 对 D3D 壁纸
+					// 窗口如 WPE 恒黑）一律放弃该候选，本帧保留旧底图；低频重捕在所有
+					// 候选都失败时直接采纳壁纸文件的静态渲染参考（干净同色系，绝无
+					// 应用窗口画面，也绝不回退屏幕合成结果）。
 					crop.Dispose();
-					// 动态壁纸下彻底放弃整屏兜底：屏幕合成结果包含覆盖在壁纸层之上的
-					// 应用窗口画面（应用启动屏/全屏应用与深色壁纸低 diff 时被当壁纸采纳
-					// → Dock 底图瞬间黑/脏）。低频重捕在 best==null 时直接采纳静态渲染参考。
-					if (dynamic)
-					{
-						continue;
-					}
-					if (!allowScreenBlt)
-					{
-						continue;
-					}
-					crop = ScreenBlt(rect);
-					if (crop == null || IsBlank(crop))
-					{
-						try
-						{
-							Store.Trace("GC crop-blank hwnd=" + hwnd.ToInt64() + " cls=" + ClassName(hwnd));
-						}
-						catch
-						{
-						}
-						if (crop != null)
-						{
-							crop.Dispose();
-						}
-						continue;
-					}
+					continue;
 				}
 				GridDiff(crop, reference, out double mean, out int changed, out double maxCell, out bool[] mask);
 				if (mean < bestMean)
@@ -151,10 +125,11 @@ internal static class GlassCapture
 			}
 			if (best == null)
 			{
-				if (dynamic && allowScreenBlt && reference != null)
+				// 低频重捕（隐藏本窗路径）：所有候选都打不出干净帧（D3D 壁纸层）或
+				// 壁纸层被污染时，直接采纳壁纸文件的静态渲染参考——捕获源始终是
+				// "壁纸区域裁切"（文件区域读帧 / 壁纸窗口当前帧），整屏截图路径已删除。
+				if (allowScreenBlt && reference != null)
 				{
-					// 低频重捕 + 动态壁纸：所有候选都打印不到帧（D3D 层），用静态渲染
-					// 参考顶替——干净同色系底图，绝不黑、绝不带应用窗口画面。
 					return reference;
 				}
 				reference?.Dispose();
@@ -615,48 +590,4 @@ internal static class GlassCapture
 	[DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
 	private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
 
-	[DllImport("gdi32.dll")]
-	private static extern bool BitBlt(IntPtr hdcDest, int xDest, int yDest, int w, int h, IntPtr hdcSrc, int xSrc, int ySrc, uint rop);
-
-	[DllImport("user32.dll")]
-	private static extern IntPtr GetDC(IntPtr hWnd);
-
-	[DllImport("user32.dll")]
-	private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
-
-	// D3D 壁纸窗口（WPEDesktopDX11Window 等）PrintWindow 恒黑（swapchain 不经 GDI）：
-	// 屏幕 BitBlt 目标区域作为最后手段，结果仍要过 TryCapture 的纯净度校验（动态壁纸
-	// 分支 Blocky 判定），图标/窗口拍进去会被判污染回退静态参考——绝不直接采信。
-	private static Bitmap ScreenBlt(Native.RECT rect)
-	{
-		try
-		{
-			int w = rect.Right - rect.Left;
-			int h = rect.Bottom - rect.Top;
-			if (w < 8 || h < 8)
-			{
-				return null;
-			}
-			Bitmap bmp = new Bitmap(w, h, PixelFormat.Format24bppRgb);
-			using (Graphics g = Graphics.FromImage(bmp))
-			{
-				IntPtr hdc = g.GetHdc();
-				IntPtr screenDc = GetDC(IntPtr.Zero);
-				try
-				{
-					BitBlt(hdc, 0, 0, w, h, screenDc, rect.Left, rect.Top, 0xCC0020u);
-				}
-				finally
-				{
-					ReleaseDC(IntPtr.Zero, screenDc);
-					g.ReleaseHdc(hdc);
-				}
-			}
-			return bmp;
-		}
-		catch
-		{
-			return null;
-		}
-	}
 }

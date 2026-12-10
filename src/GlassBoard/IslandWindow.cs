@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -7844,7 +7844,7 @@ private bool CaptureExpandedBackdrop(Rect wa, double top)
 			if (ok)
 			{
 				// 记录底图键：区域+材质签名+展开尺寸，展开完成时用 ExpandedBackdropSigNow() 校验。
-				expandedBackdropSig = BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, CurrentMaterial.Saturation, CurrentMaterial.LiveBlur)
+				expandedBackdropSig = BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur)
 					+ "|" + ew.ToString("0.#") + "x" + eh.ToString("0.#") + "|" + MaterialSig(CurrentMaterial);
 			}
 			return ok;
@@ -7927,11 +7927,11 @@ private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
 				// 统一烘焙（与基类同管线）：模糊关闭/很小时保留原分辨率；否则 1/8 高质量
 				// 缩小 + 盒式模糊烘进小图。运行时图层不挂 BlurEffect：展开/收起动画每帧
 				// 改变图层尺寸时高斯模糊整层重渲染，动画被拖僵且产生 banding。
-				System.Windows.Media.Imaging.BitmapImage img = GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 8.0);
+				System.Windows.Media.Imaging.BitmapImage img = GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 8.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation));
 				// 同步基类缓存键：展开态下基类 Backdrop 可见分支校验键匹配后只刷样式，
 				// 不会因"基类缓存空/过期"而反复触发重捕（设置页实时预览会闪窗）。
 				cachedBackdrop = img;
-				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, CurrentMaterial.Saturation);
+				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation));
 				CacheCapture(bitmap);
 				AddIslandBackdrop(img);
 				return true;
@@ -8637,7 +8637,7 @@ RebuildCollapsed();
 	private string MaterialSig(MaterialOptions m)
 	{
 		return m.Kind + "|" + m.Tint + "|" + m.Gloss.ToString("0.##") + "|" + m.Grain.ToString("0.##") + "|"
-			+ m.Saturation.ToString("0.##") + "|" + m.BlurOverride.ToString("0.##") + "|" + m.LiveBlur
+			+ GlassMaterials.ClampSaturation(m.Saturation).ToString("0.##") + "|" + m.BlurOverride.ToString("0.##") + "|" + m.LiveBlur
 			+ "|" + LightTheme + "|" + (O == null ? "0" : O.OpacityPercent.ToString("0.##"));
 	}
 
@@ -8660,7 +8660,7 @@ RebuildCollapsed();
 				Right = (int)Math.Round((exLeft + ew) * dpi / 96.0),
 				Bottom = (int)Math.Round((top + eh) * dpi / 96.0)
 			};
-			return BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, CurrentMaterial.Saturation, CurrentMaterial.LiveBlur)
+			return BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur)
 				+ "|" + ew.ToString("0.#") + "x" + eh.ToString("0.#") + "|" + MaterialSig(CurrentMaterial);
 		}
 		catch

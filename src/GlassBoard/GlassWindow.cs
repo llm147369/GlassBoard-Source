@@ -36,6 +36,23 @@ public class GlassWindow : Window
 	// 阴影效果实例复用：每次打开面板不再重建 Effect（重建会强制整窗重新栅格化，造成首帧卡顿）
 	private DropShadowEffect surfaceShadow;
 
+	// 材质规范 v1：阴影参数唯一来源（GlassWindow 与 IslandChrome 共用，禁止各写一份）。
+	// 上限 BlurRadius≤12 / ShadowDepth≤4 / Opacity≤0.32，方向向下为主；
+	// 在 Root 14px 边距内衰减到零（σ≈4 → 2σ=8，偏移 4，向下最大 12px），不被窗口边缘截成直边框。
+	// strength 为滑杆强度 0–1（IslandChrome 传入），GlassWindow 自身恒 1。
+	internal static DropShadowEffect BuildShadow(double strength)
+	{
+		double s = Math.Max(0.0, Math.Min(1.0, strength));
+		return new DropShadowEffect
+		{
+			BlurRadius = 12.0 * s,
+			ShadowDepth = 4.0 * s,
+			Opacity = 0.32 * s,
+			Direction = 270.0,
+			Color = Colors.Black
+		};
+	}
+
 	protected BitmapImage cachedBackdrop;
 
 	protected string backdropKey = "";
@@ -64,7 +81,8 @@ public class GlassWindow : Window
 
 	protected double MotionLevel = 1.0;
 
-	protected double BlurRadius = 18.0;
+	// 材质规范 v1：烘焙模糊定义域 28–36（底图烘焙时一次性模糊，运行时不挂 BlurEffect）。
+	protected double BlurRadius = 32.0;
 
 	protected double EdgeStrength = 1.0;
 
@@ -80,20 +98,26 @@ public class GlassWindow : Window
 	{
 		get
 		{
-			// Apple 玻璃等预设自带专属模糊半径（BlurOverride>0）：覆盖"种类×窗口模糊"的默认计算
+			// 材质规范 v1：任意路径的烘焙模糊半径收敛到定义域 28–36
+			// （Apple 预设 BlurOverride 越界值、种类×窗口默认计算一律 clamp）。
+			double raw;
 			if (CurrentMaterial.BlurOverride > 0.0)
 			{
-				return CurrentMaterial.BlurOverride;
+				raw = CurrentMaterial.BlurOverride;
 			}
-			if (CurrentMaterial.Kind != 1)
+			else if (CurrentMaterial.Kind == 2)
 			{
-				if (CurrentMaterial.Kind != 2)
-				{
-					return BlurRadius;
-				}
-				return Math.Min(40.0, BlurRadius * 1.3);
+				raw = BlurRadius * 1.3;
 			}
-			return BlurRadius * 0.25;
+			else if (CurrentMaterial.Kind == 1)
+			{
+				raw = BlurRadius * 0.25;
+			}
+			else
+			{
+				raw = BlurRadius;
+			}
+			return Math.Max(28.0, Math.Min(36.0, raw));
 		}
 	}
 
@@ -212,13 +236,7 @@ public class GlassWindow : Window
 		Root.Margin = new Thickness(14.0);
 		Surface.CornerRadius = new CornerRadius(radius);
 		Surface.BorderThickness = new Thickness(1.0);
-		surfaceShadow = new DropShadowEffect
-		{
-			BlurRadius = 16.0,
-			ShadowDepth = 4.0,
-			Opacity = 0.40,
-			Color = Colors.Black
-		};
+		surfaceShadow = BuildShadow(1.0);
 		Surface.Effect = surfaceShadow;
 		Root.Children.Add(Surface);
 		Root.Children.Add(ContentGrid);
@@ -432,7 +450,7 @@ public class GlassWindow : Window
 		System.Windows.Thickness margin = Root.Margin;
 		bool lightSnap = LightTheme;
 		double blurSnap = MaterialBlur;
-		double satSnap = CurrentMaterial.Saturation;
+		double satSnap = GlassMaterials.ClampSaturation(CurrentMaterial.Saturation);
 		bool liveSnap = CurrentMaterial.LiveBlur;
 		CaptureBackdropAsync(rect, dpi, margin, lightSnap, blurSnap, satSnap, liveSnap);
 	}
@@ -588,7 +606,7 @@ public class GlassWindow : Window
 			return;
 		}
 		double blur = MaterialBlur;
-		double saturation = CurrentMaterial.Saturation;
+		double saturation = GlassMaterials.ClampSaturation(CurrentMaterial.Saturation);
 		bool live = CurrentMaterial.LiveBlur;
 		int gen = ++backdropBakeGen;
 		Task.Run(delegate
@@ -672,7 +690,7 @@ public class GlassWindow : Window
 			rect = default(Native.RECT);
 			return "";
 		}
-		return BackdropKeyOfRect(rect, Native.DpiOf(hwnd), LightTheme, MaterialBlur, CurrentMaterial.Saturation, CurrentMaterial.LiveBlur);
+		return BackdropKeyOfRect(rect, Native.DpiOf(hwnd), LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur);
 	}
 
 	private void RemoveBackdropBorders()
@@ -713,8 +731,8 @@ public class GlassWindow : Window
 			}
 			using (bitmap)
 			{
-				cachedBackdrop = (CurrentMaterial.LiveBlur ? GlassMaterials.BakeLive(bitmap, MaterialBlur, MaterialBlur / 4.0, CurrentMaterial.Saturation) : GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 8.0, CurrentMaterial.Saturation));
-				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, CurrentMaterial.Saturation, CurrentMaterial.LiveBlur);
+				cachedBackdrop = (CurrentMaterial.LiveBlur ? GlassMaterials.BakeLive(bitmap, MaterialBlur, MaterialBlur / 4.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation)) : GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 8.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation)));
+				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur);
 				// 不先移除旧层：AddBackdrop 优先原地替换现有 ImageBrush（去掉先删后加造成的闪帧），
 				// 只有图层缺失时才新建。
 				AddBackdrop(cachedBackdrop);
@@ -833,7 +851,7 @@ public class GlassWindow : Window
 		System.Windows.Thickness margin = Root.Margin;
 		bool light = LightTheme;
 		double blur = MaterialBlur;
-		double saturation = CurrentMaterial.Saturation;
+		double saturation = GlassMaterials.ClampSaturation(CurrentMaterial.Saturation);
 		long area = (long)(rect.Right - rect.Left) * (rect.Bottom - rect.Top);
 		// 自动降级：超大表面（≥3MP，如 4K 屏的大面板/跨屏 Dock）或软件渲染 →
 		// 静态式烘焙（Bake 1/8 单模糊、无折射三件套）+ 5fps，CPU 开销降一个数量级。
@@ -973,7 +991,7 @@ public class GlassWindow : Window
 			// 同步执行会让窗口显示后正在拖动/移动鼠标的操作明显卡顿——
 			// 控制中心打开 240ms 后恰逢本次防抖刷新，用户拖动窗口/移动鼠标会感到冻结。
 			int dpi = Native.DpiOf(hwnd);
-			CaptureBackdropAsync(rect, dpi, Root.Margin, LightTheme, MaterialBlur, CurrentMaterial.Saturation, CurrentMaterial.LiveBlur);
+			CaptureBackdropAsync(rect, dpi, Root.Margin, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur);
 		}
 		catch (Exception ex)
 		{
@@ -1162,7 +1180,7 @@ public class GlassWindow : Window
 	public void SetGlassOpacity(double percent)
 	{
 		GlassPercent = LayoutRules.GlassOpacity(percent);
-		string sig = (LightTheme ? 1 : 0) + "|" + CurrentMaterial.Kind + "|" + CurrentMaterial.Gloss + "|" + CurrentMaterial.Grain + "|" + CurrentMaterial.Tint + "|" + AccentIndex + "|" + CurrentMaterial.Shadow + "|" + CurrentMaterial.Saturation + "|" + CurrentMaterial.TintAlpha + "|" + CurrentMaterial.TintBlend + "|" + CurrentMaterial.Specular + "|" + CurrentMaterial.Hairline + "|" + CurrentMaterial.BlurOverride + "|" + CurrentMaterial.LiveBlur;
+		string sig = (LightTheme ? 1 : 0) + "|" + CurrentMaterial.Kind + "|" + CurrentMaterial.Gloss + "|" + CurrentMaterial.Grain + "|" + CurrentMaterial.Tint + "|" + AccentIndex + "|" + CurrentMaterial.Shadow + "|" + GlassMaterials.ClampSaturation(CurrentMaterial.Saturation) + "|" + CurrentMaterial.TintAlpha + "|" + CurrentMaterial.TintBlend + "|" + CurrentMaterial.Specular + "|" + CurrentMaterial.Hairline + "|" + CurrentMaterial.BlurOverride + "|" + CurrentMaterial.LiveBlur;
 		bool materialChanged = !glassApplied || sig != materialSig;
 		// 零玻璃层：Surface/backdrop/material 三层全隐（无框组件如律动的最终防线——
 		// 任何刷新路径都不能让它们复活）。放在短路判断之前，每次调用都强制同步。
@@ -1189,13 +1207,7 @@ public class GlassWindow : Window
 		}
 		if (surfaceShadow == null)
 		{
-			surfaceShadow = new DropShadowEffect
-			{
-				BlurRadius = 16.0,
-				ShadowDepth = 4.0,
-				Opacity = 0.40,
-				Color = Colors.Black
-			};
+			surfaceShadow = BuildShadow(1.0);
 		}
 		Surface.Background = GlassMaterials.Fill(CurrentMaterial, LightTheme, GlassPercent, AccentForFill);
 		Surface.BorderBrush = ((GlassPercent == 0.0) ? System.Windows.Media.Brushes.Transparent : Polish.Line(LightTheme));
@@ -1229,28 +1241,18 @@ public class GlassWindow : Window
 			return;
 		}
 		Grid grid = (Grid)(border.Child = new Grid());
+		// 材质规范 v1：Gloss 高光定义域 0.06–0.12（越界值 clamp 到上限）。
 		if (CurrentMaterial.Gloss > 0.0)
 		{
+			double gloss = Math.Min(0.12, CurrentMaterial.Gloss);
 			grid.Children.Add(new Border
 			{
 				CornerRadius = Surface.CornerRadius,
-				Background = new LinearGradientBrush(System.Windows.Media.Color.FromArgb((byte)Math.Round(CurrentMaterial.Gloss * 90.0), byte.MaxValue, byte.MaxValue, byte.MaxValue), Colors.Transparent, 90.0)
+				Background = new LinearGradientBrush(System.Windows.Media.Color.FromArgb((byte)Math.Round(gloss * 90.0), byte.MaxValue, byte.MaxValue, byte.MaxValue), Colors.Transparent, 90.0)
 			});
 		}
-		if (CurrentMaterial.Grain > 0.0)
-		{
-			grid.Children.Add(new Border
-			{
-				CornerRadius = Surface.CornerRadius,
-				Background = new ImageBrush(GlassMaterials.Grain())
-				{
-					TileMode = TileMode.Tile,
-					ViewportUnits = BrushMappingMode.Absolute,
-					Viewport = new Rect(0.0, 0.0, 32.0, 32.0)
-				},
-				Opacity = CurrentMaterial.Grain
-			});
-		}
+		// 材质规范 v1：Grain 噪点 0——材质层不再叠噪点纹理（GlassMaterials.Grain 保留供数据兼容，
+		// 渲染管线禁用：任何刷新路径都不得让噪点复活）。
 		// Apple 玻璃镜面高光：顶部 3px 三层高光带（强光→柔光渐隐）+ 底部 1px 弱反光，
 		// 模拟玻璃厚度与边缘聚光（Apple 双方向 CASDFHighlightLayer 思路）
 		if (CurrentMaterial.Specular)
@@ -1275,16 +1277,8 @@ public class GlassWindow : Window
 				Background = new LinearGradientBrush(Colors.Transparent, System.Windows.Media.Color.FromArgb((byte)(CurrentMaterial.LiveBlur ? 22 : 15), byte.MaxValue, byte.MaxValue, byte.MaxValue), 90.0)
 			});
 		}
-		// Apple 玻璃发丝边框：表面内侧白色 1px 细边框（与边缘高光并存，白线叠在高光内侧）
-		if (CurrentMaterial.Hairline)
-		{
-			grid.Children.Add(new Border
-			{
-				CornerRadius = new CornerRadius(Math.Max(0.0, Surface.CornerRadius.TopLeft - 1.0), Math.Max(0.0, Surface.CornerRadius.TopRight - 1.0), Math.Max(0.0, Surface.CornerRadius.BottomRight - 1.0), Math.Max(0.0, Surface.CornerRadius.BottomLeft - 1.0)),
-				BorderThickness = new Thickness(1.0),
-				BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb((byte)(CurrentMaterial.LiveBlur ? 52 : 38), byte.MaxValue, byte.MaxValue, byte.MaxValue))
-			});
-		}
+		// 材质规范 v1：发丝边 1px 只描一圈——Surface.BorderBrush（Polish.Line）就是唯一发丝边；
+		// 材质层不再叠第二圈内描边（旧 Hairline 分支删除，防止双描边）。
 		// Apple 玻璃柔光层：70° 右上定向柔光（模拟液体玻璃的定向光源），
 		// 四段渐变 22/16/10/4 从右上到左下渐隐。
 		if (CurrentMaterial.LiveBlur)
