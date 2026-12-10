@@ -439,11 +439,13 @@ public class GlassWindow : Window
 		int gen = ++backdropBakeGen;
 		// 防自家边框鬼影：捕获瞬间隐藏本窗（WDA_EXCLUDEFROMCAPTURE 会让屏幕截图区域纯黑，
 		// 被纯黑检测放弃，导致 Dock/岛/大面板全部无底图——不可用）。捕获后恢复原可见性。
+		// 本路径只被首启/区域变化/壁纸广播等低频场景调用（实时帧走 TickLiveBlur 不隐藏），
+		// 因此无条件隐藏：live 材质窗口区域变化时也必须排除自身，否则截屏自反馈。
 		Task.Run(delegate
 		{
 			System.Windows.Media.Imaging.BitmapImage baked = null;
 			System.Windows.Visibility prevVis = System.Windows.Visibility.Visible;
-			bool hideForCapture = !live;
+			bool hideForCapture = true;
 			try
 			{
 				if (hideForCapture)
@@ -522,7 +524,7 @@ public class GlassWindow : Window
 				Right = rect.Left + ml + num,
 				Bottom = rect.Top + mt + num2
 			};
-			Bitmap bitmap = GlassCapture.Acquire(src, out bool fromFile);
+			Bitmap bitmap = GlassCapture.Acquire(src, out bool fromFile, true);
 			if (bitmap == null)
 			{
 				try
@@ -594,7 +596,7 @@ public class GlassWindow : Window
 				Right = rect.Left + ml + num,
 				Bottom = rect.Top + mt + num2
 			};
-			Bitmap bitmap = GlassCapture.Acquire(src, out bool fromFile);
+			Bitmap bitmap = GlassCapture.Acquire(src, out bool fromFile, true);
 			if (bitmap == null)
 			{
 				return false;
@@ -779,7 +781,10 @@ public class GlassWindow : Window
 				Right = rect.Left + ml + num,
 				Bottom = rect.Top + mt + num2
 			};
-			Bitmap bitmap = GlassCapture.Acquire(src, out bool fromFile);
+			// allowScreenBlt=false：实时帧禁止整屏兜底（本窗未隐藏，截屏会拍进自家玻璃
+			// 逐帧叠加→颜色漂移增亮）。黑帧时本帧放弃、保留旧底图（冻结），
+			// 区域/材质变化时由 ScheduleBackdropRefresh→CaptureBackdropAsync 隐藏本窗重截。
+			Bitmap bitmap = GlassCapture.Acquire(src, out bool fromFile, false);
 			if (bitmap == null)
 			{
 				return null;
@@ -877,9 +882,67 @@ public class GlassWindow : Window
 		if (element != null && element.Child is Border existing)
 		{
 			Geometry existingClip = BackdropClip();
-			existing.Background = new ImageBrush(bitmapImage) { Stretch = Stretch.Fill };
+			double targetOpacity = (CurrentMaterial.LiveBlur ? 1.0 : (LightTheme ? 0.8 : 0.66));
+			ImageBrush nb = new ImageBrush(bitmapImage) { Stretch = Stretch.Fill };
+			if (CurrentMaterial.LiveBlur)
+			{
+				// live 高频帧（10fps）直接换图：交叉淡化会把每 100ms 的新帧叠成拖影，
+				// 且动画永远追不上帧率。交叉淡化只用于低频硬切换（展开/收起/区域变化）。
+				existing.Background = nb;
+				existing.CornerRadius = Surface.CornerRadius;
+				existing.Opacity = targetOpacity;
+				existing.Clip = existingClip;
+				element.Clip = existingClip;
+				BindLayerToSurface(existing);
+				BindLayerToSurface(element);
+				element.Opacity = (GlassPercent == 0.0 ? 0.0 : GlassPercent / 100.0);
+				foreach (Border duplicate in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop" && b != element).ToList())
+				{
+					Root.Children.Remove(duplicate);
+				}
+				return;
+			}
+			// 交叉淡化：新底图以 overlay 淡入（300ms），完成后替换主层并移除 overlay——
+			// 禁止硬切贴层（展开/收起/区域变化时"先旧后新"闪层的根源）。
+			Border ov = new Border
+			{
+				CornerRadius = Surface.CornerRadius,
+				Background = nb,
+				Opacity = 0.0,
+				Clip = existingClip,
+				IsHitTestVisible = false,
+				Tag = "backdrop-fade"
+			};
+			foreach (Border stale in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop-fade").ToList())
+			{
+				Root.Children.Remove(stale);
+			}
+			int wrapperIdx = Root.Children.IndexOf(element);
+			Root.Children.Insert(wrapperIdx < 0 ? 0 : wrapperIdx + 1, ov);
+			BindLayerToSurface(ov);
+			System.Windows.Media.Animation.DoubleAnimation fadeIn = new System.Windows.Media.Animation.DoubleAnimation(0.0, targetOpacity, TimeSpan.FromMilliseconds(300.0))
+			{
+				EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+			};
+			fadeIn.Completed += delegate
+			{
+				try
+				{
+					if (!Root.Children.Contains(element))
+					{
+						return;
+					}
+					existing.Background = nb;
+					existing.Opacity = targetOpacity;
+					Root.Children.Remove(ov);
+				}
+				catch
+				{
+				}
+			};
+			ov.BeginAnimation(OpacityProperty, fadeIn);
 			existing.CornerRadius = Surface.CornerRadius;
-			existing.Opacity = (CurrentMaterial.LiveBlur ? 1.0 : (LightTheme ? 0.8 : 0.66));
+			existing.Opacity = targetOpacity;
 			existing.Clip = existingClip;
 			element.Clip = existingClip;
 			BindLayerToSurface(existing);
@@ -900,7 +963,7 @@ public class GlassWindow : Window
 			{
 				Stretch = Stretch.Fill
 			},
-			Opacity = (CurrentMaterial.LiveBlur ? 1.0 : (LightTheme ? 0.8 : 0.66))
+			Opacity = 0.0
 		};
 		// 模糊已烘进底图（见 CaptureRegion），运行时不再挂 BlurEffect。
 		border.Clip = BackdropClip();
@@ -914,6 +977,11 @@ public class GlassWindow : Window
 		BindLayerToSurface(border);
 		BindLayerToSurface(wrapper);
 		Root.Children.Insert(0, wrapper);
+		// 首贴淡入（纯填充→底图的硬切同样会闪层）。
+		border.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0.0, (CurrentMaterial.LiveBlur ? 1.0 : (LightTheme ? 0.8 : 0.66)), TimeSpan.FromMilliseconds(300.0))
+		{
+			EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+		});
 	}
 
 	// 底图/材质层统一的显示裁剪区：与捕获源区同源（Root.Margin 内容区），

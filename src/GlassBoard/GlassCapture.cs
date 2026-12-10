@@ -20,7 +20,9 @@ internal static class GlassCapture
 	// 优先从 Windows 壁纸文件直接裁切；文件不可读时只读取专用壁纸 WorkerW，
 	// 不读取屏幕合成结果。
 	// fromFile=true 表示结果来自壁纸文件，调用方可以跳过黑帧重试（文件源不可能捕到黑帧）。
-	public static Bitmap Acquire(Native.RECT rect, out bool fromFile)
+	// allowScreenBlt=false 用于实时帧：本窗未隐藏时禁止整屏兜底（会把自家玻璃拍进去，
+	// 逐帧自反馈→颜色漂移增亮）；非 live 低频路径隐藏本窗后传 true。
+	public static Bitmap Acquire(Native.RECT rect, out bool fromFile, bool allowScreenBlt)
 	{
 		fromFile = false;
 		Bitmap bitmap = WallpaperSource.TryCapture(rect);
@@ -29,7 +31,7 @@ internal static class GlassCapture
 			fromFile = true;
 			return bitmap;
 		}
-		return TryCapture(rect);
+		return TryCapture(rect, allowScreenBlt);
 	}
 
 	// 渲染指定物理像素矩形对应的壁纸 WorkerW 区域，并做“纯净度校验”：
@@ -37,7 +39,7 @@ internal static class GlassCapture
 	// 悬浮窗、应用窗口画进壁纸层的外来内容会破坏一致性 → 丢弃该层，
 	// 直接返回壁纸文件的干净渲染。静态参考（壁纸文件）不可用时一律放弃捕获。
 	// 失败/近黑帧时返回 null（调用方保留现有底图，绝不回退整屏截图）。
-	public static Bitmap TryCapture(Native.RECT rect)
+	public static Bitmap TryCapture(Native.RECT rect, bool allowScreenBlt)
 	{
 		try
 		{
@@ -96,9 +98,15 @@ internal static class GlassCapture
 				}
 				if (IsBlank(crop))
 				{
-					// 近黑帧：PrintWindow 对 D3D 壁纸窗口恒黑——屏幕 BitBlt 兜底，
-					// 结果照常进入纯净度校验（Blocky 判污染回退静态参考）。
+					// 近黑帧：PrintWindow 对 D3D 壁纸窗口（WPE 等）恒黑。
+					// allowScreenBlt=false（实时帧）：禁止屏幕兜底——本窗未隐藏时整屏拷贝
+					// 会把自家玻璃上一帧拍进去，逐帧叠加→增亮+饱和度漂移；本帧放弃，
+					// 调用方保留旧底图（冻结）。非 live 低频路径隐藏本窗后允许兜底。
 					crop.Dispose();
+					if (!allowScreenBlt)
+					{
+						continue;
+					}
 					crop = ScreenBlt(rect);
 					if (crop == null || IsBlank(crop))
 					{

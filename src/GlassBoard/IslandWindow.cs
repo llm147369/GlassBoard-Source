@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -4880,6 +4880,9 @@ expandEntrance = true;
 			collapsedRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(collapsedRoot.Opacity, 1.0, TimeSpan.FromMilliseconds(140.0)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
 		}
 		RefreshClip();
+		// 收起收尾：窗口已缩回收起条尺寸，安排一次隐藏式重捕（交叉淡化贴图），
+		// 底图从展开大图过渡到收起区域图——禁止硬切（用户验收：收起全程材质一致无闪层）。
+		ScheduleBackdropRefresh(LightTheme, 200);
 	}
 
 	private void RebuildCollapsedIfDirty()
@@ -7854,33 +7857,49 @@ private bool CaptureExpandedBackdrop(Rect wa, double top)
 	}
 
 private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
+{
+	try
 	{
+		if (Width < 40.0 || Height < 40.0 || GlassPercent == 0.0)
+		{
+			return false;
+		}
+		IntPtr hwnd = new WindowInteropHelper(this).Handle;
+		Native.RECT rect = originalRect ?? default(Native.RECT);
+		if (!originalRect.HasValue && (!Native.GetWindowRect(hwnd, out rect) || rect.Right - rect.Left < 56 || rect.Bottom - rect.Top < 56))
+		{
+			return false;
+		}
+		int dpi = Native.DpiOf(hwnd);
+		int margin = (int)Math.Round(14.0 * dpi / 96.0);
+		// 吸附模式窗口顶边贴屏：顶部无内缩（壁纸顶行就是窗口顶行），其余三边保持 14px。
+		int marginTop = SnapTop() ? 0 : margin;
+		int w = Math.Max(1, rect.Right - rect.Left - 2 * margin);
+		int h = Math.Max(1, rect.Bottom - rect.Top - marginTop - margin);
+		Native.RECT src = new Native.RECT
+		{
+			Left = rect.Left + margin,
+			Top = rect.Top + marginTop,
+			Right = rect.Right - margin,
+			Bottom = rect.Bottom - margin
+		};
+		// 捕获瞬间隐藏本窗，等合成器撤出后截屏：屏幕兜底路径不会把自家玻璃拍进去
+		// （自反馈→逐帧增亮/颜色漂移）。展开前预捕时窗口还是收起条，隐藏 90ms
+		// 无可见闪烁（展开动画尚未开始）；低频路径（壁纸变更/启动补图）单次闪烁可接受。
+		Visibility prevVis = Visibility;
+		bool hidden = false;
+		if (prevVis != Visibility.Hidden)
+		{
+			Visibility = Visibility.Hidden;
+			hidden = true;
+		}
 		try
 		{
-			if (Width < 40.0 || Height < 40.0 || GlassPercent == 0.0)
+			if (hidden)
 			{
-				return false;
+				System.Threading.Thread.Sleep(90); // 等合成器把窗口撤出屏幕捕获
 			}
-			IntPtr hwnd = new WindowInteropHelper(this).Handle;
-			Native.RECT rect = originalRect ?? default(Native.RECT);
-			if (!originalRect.HasValue && (!Native.GetWindowRect(hwnd, out rect) || rect.Right - rect.Left < 56 || rect.Bottom - rect.Top < 56))
-			{
-				return false;
-			}
-			int dpi = Native.DpiOf(hwnd);
-			int margin = (int)Math.Round(14.0 * dpi / 96.0);
-			// 吸附模式窗口顶边贴屏：顶部无内缩（壁纸顶行就是窗口顶行），其余三边保持 14px。
-			int marginTop = SnapTop() ? 0 : margin;
-			int w = Math.Max(1, rect.Right - rect.Left - 2 * margin);
-			int h = Math.Max(1, rect.Bottom - rect.Top - marginTop - margin);
-			Native.RECT src = new Native.RECT
-			{
-				Left = rect.Left + margin,
-				Top = rect.Top + marginTop,
-				Right = rect.Right - margin,
-				Bottom = rect.Bottom - margin
-			};
-			System.Drawing.Bitmap bitmap = GlassCapture.Acquire(src, out bool fromFile);
+			System.Drawing.Bitmap bitmap = GlassCapture.Acquire(src, out bool fromFile, true);
 			if (bitmap == null)
 			{
 				Store.Trace("ISLAND dark-fail src=" + src.Left + "," + src.Top + " " + w + "x" + h + " dyn=" + WallpaperSource.DynamicWallpaperActive() + " vid=" + VideoWallpaper.IsActive);
@@ -7917,17 +7936,31 @@ private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
 				return true;
 			}
 		}
-		catch (Exception ex)
+		finally
 		{
-			Store.Log(ex);
+			if (hidden)
+			{
+				Visibility = prevVis;
+			}
 		}
-		return false;
 	}
+	catch (Exception ex)
+	{
+		Store.Log(ex);
+	}
+	return false;
+}
 
 // 前台窗口变化/壁纸广播触发的可见态重捕：展开态必须走灵动岛自己的底图管线
 // （允许深色底图 + 烘焙模糊，运行时无 BlurEffect），收起态回退基类管线。
 public override void RecaptureBackdrop(bool light)
 {
+	// 展开/收起动画进行中跳过重捕：动画全程保持同一底图，禁止中途硬切贴层
+	// （"先旧后新"闪层的根源之一）。收尾重捕由 FinishCollapse 调度。
+	if (sizeAnimating || expandEntrance)
+	{
+		return;
+	}
 	if (mode != Mode.Expanded)
 	{
 		base.RecaptureBackdrop(light);
@@ -7958,21 +7991,24 @@ public override void RecaptureBackdrop(bool light)
 		Store.Log(ex);
 	}
 }
-
 // 与基�?AddBackdrop 相同的两层结构（内层模糊�?+ 外层透明度），供深色壁纸回退使用�?
 private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
+{
+	double w = Math.Max(1, ActualWidth - 28);
+	double h = Math.Max(1, ActualHeight - (SnapTop() ? 14 : 28));
+	CornerRadii(out double tl, out double tr, out double br, out double bl);
+	Geometry clip = IslandChrome.RoundedRect(w, h, tl, tr, br, bl);
+	double targetOpacity = LightTheme ? 0.8 : 0.66;
+	Border existingOuter = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "backdrop" && b.Child is Border);
+	if (existingOuter != null && existingOuter.Child is Border existingInner)
 	{
-		double w = Math.Max(1, ActualWidth - 28);
-		double h = Math.Max(1, ActualHeight - (SnapTop() ? 14 : 28));
-		CornerRadii(out double tl, out double tr, out double br, out double bl);
-		Geometry clip = IslandChrome.RoundedRect(w, h, tl, tr, br, bl);
-		Border existingOuter = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "backdrop" && b.Child is Border);
-		if (existingOuter != null && existingOuter.Child is Border existingInner)
+		ImageBrush nb = new ImageBrush(image) { Stretch = Stretch.Fill };
+		if (CurrentMaterial.LiveBlur)
 		{
+			// live 高频帧直接换图：交叉淡化会把 10fps 帧叠成拖影。
+			existingInner.Background = nb;
+			existingInner.Opacity = targetOpacity;
 			existingInner.CornerRadius = new CornerRadius(tl, tr, br, bl);
-			existingInner.IsHitTestVisible = false;
-			existingInner.Background = new ImageBrush(image) { Stretch = Stretch.Fill };
-			existingInner.Opacity = LightTheme ? 0.8 : 0.66;
 			existingInner.Clip = clip;
 			existingOuter.Clip = clip;
 			existingOuter.Opacity = GlassPercent / 100.0;
@@ -7982,32 +8018,86 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 			}
 			return;
 		}
-		foreach (Border b in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop").ToList())
+		// 交叉淡化：新底图以 overlay 淡入（300ms），完成后替换主层并移除 overlay——
+		// 展开/收起/区域变化的硬切贴层是"先旧后新"闪层的根源。
+		Border ov = new Border
 		{
-			Root.Children.Remove(b);
-		}
-		Border inner = new Border
-		{
-			Tag = "backdrop",
 			CornerRadius = new CornerRadius(tl, tr, br, bl),
-			IsHitTestVisible = false,
-			Background = new ImageBrush(image) { Stretch = Stretch.Fill },
-			Opacity = LightTheme ? 0.8 : 0.66,
+			Background = nb,
+			Opacity = 0.0,
 			Clip = clip,
-			Effect = null
-		};
-		Border outer = new Border
-		{
-			Tag = "backdrop",
 			IsHitTestVisible = false,
-			Opacity = GlassPercent / 100.0,
-			Child = inner
+			Tag = "backdrop-fade"
 		};
-		Root.Children.Insert(0, outer);
-		Store.Trace("ISLAND backdrop captured (dark wallpaper) w=" + w + "x" + h + " blur=" + MaterialBlur + (MaterialBlur < 6.0 ? "(full)" : "(baked)"));
+		foreach (Border stale in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop-fade").ToList())
+		{
+			Root.Children.Remove(stale);
+		}
+		int outerIdx = Root.Children.IndexOf(existingOuter);
+		Root.Children.Insert(outerIdx < 0 ? 0 : outerIdx + 1, ov);
+		BindLayerToSurface(ov);
+		System.Windows.Media.Animation.DoubleAnimation fadeIn = new System.Windows.Media.Animation.DoubleAnimation(0.0, targetOpacity, TimeSpan.FromMilliseconds(300.0))
+		{
+			EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+		};
+		fadeIn.Completed += delegate
+		{
+			try
+			{
+				if (!Root.Children.Contains(existingOuter))
+				{
+					return;
+				}
+				existingInner.Background = nb;
+				Root.Children.Remove(ov);
+			}
+			catch
+			{
+			}
+		};
+		ov.BeginAnimation(OpacityProperty, fadeIn);
+		existingInner.CornerRadius = new CornerRadius(tl, tr, br, bl);
+		existingInner.IsHitTestVisible = false;
+		existingInner.Opacity = targetOpacity;
+		existingInner.Clip = clip;
+		existingOuter.Clip = clip;
+		existingOuter.Opacity = GlassPercent / 100.0;
+		foreach (Border duplicate in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop" && b != existingOuter).ToList())
+		{
+			Root.Children.Remove(duplicate);
+		}
+		return;
 	}
-
-	// 动画期间把内容固定到最终尺寸：窗口逐帧变化时，内容不再逐帧 measure/arrange。
+	foreach (Border b in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop").ToList())
+	{
+		Root.Children.Remove(b);
+	}
+	Border inner = new Border
+	{
+		Tag = "backdrop",
+		CornerRadius = new CornerRadius(tl, tr, br, bl),
+		IsHitTestVisible = false,
+		Background = new ImageBrush(image) { Stretch = Stretch.Fill },
+		Opacity = 0.0,
+		Clip = clip,
+		Effect = null
+	};
+	Border outer = new Border
+	{
+		Tag = "backdrop",
+		IsHitTestVisible = false,
+		Opacity = GlassPercent / 100.0,
+		Child = inner
+	};
+	Root.Children.Insert(0, outer);
+	// 首贴淡入（纯填充→底图的硬切同样会闪层）。
+	inner.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0.0, targetOpacity, TimeSpan.FromMilliseconds(300.0))
+	{
+		EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
+	});
+	Store.Trace("ISLAND backdrop captured (dark wallpaper) w=" + w + "x" + h + " blur=" + MaterialBlur + (MaterialBlur < 6.0 ? "(full)" : "(baked)"));
+}
+// 动画期间把内容固定到最终尺寸：窗口逐帧变化时，内容不再逐帧 measure/arrange。
 	// 逐帧重排是 AllowsTransparency 窗口“抽帧卡顿”的最大来源；固定后每帧只有裁剪+合成。
 	private void PinContent(FrameworkElement el, double w, double h)
 	{
