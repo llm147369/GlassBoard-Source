@@ -8409,9 +8409,15 @@ Root.Margin = SnapTop() ? new Thickness(14, 0, 14, 14) : new Thickness(14);
 // 那层噪点就是“磨砂质感”，高光+噪点叠在半透明底色上形成“两层背景”�?
 
 MaterialOptions m = FollowMaterial(o);
-		m.Kind = 0;
-		m.Gloss = 0.0;
-		m.Grain = 0.0;
+		// 全局材质统一（且岛跟随系统主题）时不再强制扁平填充：跟随 Dock/大面板/组件同一材质；
+		// 未统一时保持历史行为——单层扁平底色（Kind=0 纯色，去高光与噪点）。
+		bool unified = o.FollowSystemTheme && C.Prefs.GlobalStyle != null && C.Prefs.GlobalStyle.Unify;
+		if (!unified)
+		{
+			m.Kind = 0;
+			m.Gloss = 0.0;
+			m.Grain = 0.0;
+		}
 		SetMaterial(m);
 		string matSigNow = MaterialSig(m);
 		if (matSigNow != lastMaterialSig)
@@ -8582,9 +8588,13 @@ RebuildCollapsed();
 		try
 		{
 			MaterialOptions m = FollowMaterial(O);
-			m.Kind = 0;
-			m.Gloss = 0.0;
-			m.Grain = 0.0;
+			bool unified = O.FollowSystemTheme && C.Prefs.GlobalStyle != null && C.Prefs.GlobalStyle.Unify;
+			if (!unified)
+			{
+				m.Kind = 0;
+				m.Gloss = 0.0;
+				m.Grain = 0.0;
+			}
 			SetMaterial(m);
 			string matSigNow = MaterialSig(m);
 			if (matSigNow != lastMaterialSig)

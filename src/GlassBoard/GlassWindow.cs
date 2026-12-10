@@ -360,6 +360,13 @@ public class GlassWindow : Window
 	public virtual void Backdrop(bool light)
 	{
 		LightTheme = light;
+		// 零玻璃层直接返回：无框组件不捕获、不烘焙、不显示底图，任何刷新路径不许复活。
+		if (GlassPercent == 0.0)
+		{
+			ReleaseBackdrop();
+			SetGlassOpacity(0.0);
+			return;
+		}
 		SetGlassOpacity(GlassPercent);
 		Surface.BorderBrush = ((GlassPercent == 0.0) ? ((System.Windows.Media.Brush)System.Windows.Media.Brushes.Transparent) : ((System.Windows.Media.Brush)new LinearGradientBrush(System.Windows.Media.Color.FromArgb((byte)Math.Min(255.0, 145.0 * EdgeStrength), byte.MaxValue, byte.MaxValue, byte.MaxValue), System.Windows.Media.Color.FromArgb((byte)Math.Min(255.0, 35.0 * EdgeStrength), byte.MaxValue, byte.MaxValue, byte.MaxValue), 90.0)));
 		if (IsVisible)
@@ -637,6 +644,11 @@ public class GlassWindow : Window
 	// 不允许带进后台线程），重捕+烘焙丢到线程池，完成后回到 UI 线程换底图。
 	private void TickLiveBlur()
 	{
+		if (GlassPercent == 0.0 || CurrentMaterial == null || !CurrentMaterial.LiveBlur)
+		{
+			liveBlurBusy = false;
+			return;
+		}
 		if (liveBlurBusy)
 		{
 			return;
@@ -741,6 +753,11 @@ public class GlassWindow : Window
 	// 壁纸/显示器/DPI 变化后的重捕调度：合并连续广播，保持现有底图直到新图就绪。
 	public void ScheduleBackdropRefresh(bool light, int delayMs = 1200)
 	{
+		if (GlassPercent == 0.0)
+		{
+			// 零玻璃层：无底图需求，直接丢弃刷新请求（无框组件被壁纸广播排队刷新的复活路径）。
+			return;
+		}
 		if (backdropRefreshTimer == null)
 		{
 			backdropRefreshTimer = new System.Windows.Threading.DispatcherTimer
@@ -800,6 +817,11 @@ public class GlassWindow : Window
 
 	private void AddBackdrop(BitmapImage bitmapImage)
 	{
+		if (GlassPercent == 0.0)
+		{
+			// 后台烘焙结果回来时玻璃已关（如组件切无框）：不贴图。
+			return;
+		}
 		Border element = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "backdrop" && b.Child is Border);
 		if (element != null && element.Child is Border existing)
 		{
@@ -809,7 +831,7 @@ public class GlassWindow : Window
 			existing.Opacity = (CurrentMaterial.LiveBlur ? 1.0 : (LightTheme ? 0.8 : 0.66));
 			existing.Clip = existingClip;
 			element.Clip = existingClip;
-			element.Opacity = (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0);
+			element.Opacity = (GlassPercent == 0.0 ? 0.0 : (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0));
 			foreach (Border duplicate in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop" && b != element).ToList())
 			{
 				Root.Children.Remove(duplicate);
@@ -834,7 +856,7 @@ public class GlassWindow : Window
 			Tag = "backdrop",
 			Clip = border.Clip,
 			Child = border,
-			Opacity = (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0)
+			Opacity = (GlassPercent == 0.0 ? 0.0 : (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0))
 		};
 		Root.Children.Insert(0, wrapper);
 	}
@@ -845,8 +867,14 @@ public class GlassWindow : Window
 	{
 		try
 		{
-			double w = Math.Max(1.0, Width - Root.Margin.Left - Root.Margin.Right);
-			double h = Math.Max(1.0, Height - Root.Margin.Top - Root.Margin.Bottom);
+			// 三层同几何：以 Surface 实际矩形为唯一来源（不再按窗口 Width/Height/Margin 推算），
+			// backdrop/material 的尺寸与裁切永远与 Surface 严丝合缝。
+			double w = (!double.IsNaN(Surface.ActualWidth) && Surface.ActualWidth > 0.0)
+				? Surface.ActualWidth
+				: Math.Max(1.0, Width - Root.Margin.Left - Root.Margin.Right);
+			double h = (!double.IsNaN(Surface.ActualHeight) && Surface.ActualHeight > 0.0)
+				? Surface.ActualHeight
+				: Math.Max(1.0, Height - Root.Margin.Top - Root.Margin.Bottom);
 			if (double.IsNaN(w) || double.IsInfinity(w) || double.IsNaN(h) || double.IsInfinity(h) || w <= 0.0 || h <= 0.0)
 			{
 				return null;
@@ -899,6 +927,19 @@ public class GlassWindow : Window
 		GlassPercent = LayoutRules.GlassOpacity(percent);
 		string sig = (LightTheme ? 1 : 0) + "|" + CurrentMaterial.Kind + "|" + CurrentMaterial.Gloss + "|" + CurrentMaterial.Grain + "|" + CurrentMaterial.Tint + "|" + AccentIndex + "|" + CurrentMaterial.Shadow + "|" + CurrentMaterial.Saturation + "|" + CurrentMaterial.TintAlpha + "|" + CurrentMaterial.TintBlend + "|" + CurrentMaterial.Specular + "|" + CurrentMaterial.Hairline + "|" + CurrentMaterial.BlurOverride + "|" + CurrentMaterial.LiveBlur;
 		bool materialChanged = !glassApplied || sig != materialSig;
+		// 零玻璃层：Surface/backdrop/material 三层全隐（无框组件如律动的最终防线——
+		// 任何刷新路径都不能让它们复活）。放在短路判断之前，每次调用都强制同步。
+		System.Windows.Visibility glassVis = (GlassPercent == 0.0 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible);
+		Surface.Visibility = glassVis;
+		foreach (Border b0 in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop").ToList())
+		{
+			b0.Visibility = glassVis;
+		}
+		Border mat0 = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "material");
+		if (mat0 != null)
+		{
+			mat0.Visibility = glassVis;
+		}
 		if (!materialChanged && Math.Abs(GlassPercent - lastGlassPercent) < 0.001)
 		{
 			return;
@@ -926,7 +967,7 @@ public class GlassWindow : Window
 			where b.Tag as string == "backdrop"
 			select b)
 		{
-			item.Opacity = (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0);
+			item.Opacity = (GlassPercent == 0.0 ? 0.0 : (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0));
 		}
 		Border border = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "material");
 		if (border == null)
@@ -938,12 +979,13 @@ public class GlassWindow : Window
 			};
 			Root.Children.Insert(Math.Min(1, Root.Children.Count), border);
 		}
+		border.Visibility = glassVis;
 		border.CornerRadius = Surface.CornerRadius;
 		// 材质层裁剪：圆角外的直角 gloss/grain 纹理残影是"污点"来源之一
 		border.Clip = BackdropClip();
 		// 材质层（高光/发丝/柔光）与底图同随窗口透明度缩放：透明度 100% 时玻璃全隐，
 		// 否则会出现"透明窗口上浮着白色高光边"的脏点。
-		border.Opacity = (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0);
+		border.Opacity = (GlassPercent == 0.0 ? 0.0 : (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0));
 		if (!materialChanged && border.Child != null)
 		{
 			return;
@@ -1059,6 +1101,12 @@ public class GlassWindow : Window
 	public void SetSurfaceRadius(double radius)
 	{
 		Surface.CornerRadius = new CornerRadius(radius);
+		// 材质层圆角与 Surface 同帧同步（RefreshBackdropStyle 已同步底图/材质层裁切）。
+		Border mat = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "material");
+		if (mat != null)
+		{
+			mat.CornerRadius = Surface.CornerRadius;
+		}
 		RefreshBackdropStyle();
 	}
 

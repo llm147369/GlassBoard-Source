@@ -1000,7 +1000,7 @@ public class DockWindow : GlassWindow
 			spotBrush.GradientStops[1].Color = System.Windows.Media.Color.FromArgb(0, sc2.R, sc2.G, sc2.B);
 		}
 		Items.Margin = new Thickness(dock.HoverPadding());
-		Surface.CornerRadius = new CornerRadius(dock.Radius);
+		SetSurfaceRadius(dock.Radius);
 		Rect rect = (dockWorkingArea = DesktopWindowPolicy.WorkArea(this));
 		dockScreenArea = DesktopWindowPolicy.WorkArea(this, pointer: false, fullScreen: true);
 		// hExtra（悬停放大水平延展）也占用窗口宽度：VisiblePinned 的可用宽度必须扣掉它，
@@ -1294,7 +1294,7 @@ public class DockWindow : GlassWindow
 		ConfigureGlass(dock);
 		ApplyTopmost();
 		Items.Margin = new Thickness(dock.HoverPadding());
-		Surface.CornerRadius = new CornerRadius(dock.Radius);
+		SetSurfaceRadius(dock.Radius);
 		dockWorkingArea = DesktopWindowPolicy.WorkArea(this);
 		// 预览期间不重算窗口宽高：拖“图标尺寸/间距”滑杆时若窗口尺寸连续变化
 		// 而图标行未重建，会出现窗口与内容不匹配的畸形（两端空档反复变宽/收缩）。

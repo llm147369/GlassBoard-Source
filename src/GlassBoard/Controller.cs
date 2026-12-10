@@ -922,6 +922,12 @@ public class Controller
 		Prefs.Dock.Material = g.Material.Copy();
 		Prefs.BoardMaterial = g.Material.Copy();
 		Prefs.Widgets.Material = g.Material.Copy();
+		if (Prefs.Island == null)
+		{
+			Prefs.Island = new IslandOptions();
+		}
+		Prefs.Island.Material = g.Material.Copy();
+		Prefs.Island.OpacityPercent = g.OpacityPercent;
 		Prefs.Dock.OpacityPercent = g.OpacityPercent;
 		// 统一透明度拉到 100%：Dock 全透且无边框；大面板保留 10% 底与边框（留一点边）。
 		// 组件背景走四档预设（BgPreset），不再读透明度。
@@ -2681,7 +2687,7 @@ public class Controller
 			};
 			Slider uOpacity = null;
 			Slider uBoard = null;
-			System.Windows.Controls.CheckBox unifyBox = func3(stackPanel2, "统一 Dock / 大面板 / 组件外观（开启后下方全局样式同时作用于三处）", g.Unify, (bool unify) =>
+			System.Windows.Controls.CheckBox unifyBox = func3(stackPanel2, "统一 Dock / 大面板 / 组件 / 灵动岛外观（开启后下方全局样式同时作用于四处）", g.Unify, (bool unify) =>
 			{
 				g.Unify = unify;
 				if (unify)
