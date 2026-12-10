@@ -50,6 +50,13 @@ internal static class GlassCapture
 			List<IntPtr> candidates = FindWallpaperCandidates();
 			if (candidates.Count == 0)
 			{
+				try
+				{
+					Store.Trace("GC no-cand dyn=" + WallpaperSource.DynamicWallpaperActive() + " vid=" + VideoWallpaper.IsActive);
+				}
+				catch
+				{
+				}
 				return null;
 			}
 			// 壁纸文件的静态渲染：既是“干净标准”，也是壁纸层被污染时的回退结果。
@@ -58,6 +65,13 @@ internal static class GlassCapture
 			Bitmap reference = WallpaperSource.RenderStatic(rect);
 			if (reference == null)
 			{
+				try
+				{
+					Store.Trace("GC no-ref cands=" + candidates.Count + " dyn=" + WallpaperSource.DynamicWallpaperActive());
+				}
+				catch
+				{
+				}
 				return null;
 			}
 			bool dynamic = WallpaperSource.DynamicWallpaperActive();
@@ -71,13 +85,36 @@ internal static class GlassCapture
 				Bitmap crop = CaptureRegion(hwnd, rect);
 				if (crop == null)
 				{
+					try
+					{
+						Store.Trace("GC crop-null hwnd=" + hwnd.ToInt64() + " cls=" + ClassName(hwnd));
+					}
+					catch
+					{
+					}
 					continue;
 				}
 				if (IsBlank(crop))
 				{
-					// 近黑帧（锁屏/显示器关闭时壁纸层渲染为黑）：该候选作废
+					// 近黑帧：PrintWindow 对 D3D 壁纸窗口恒黑——屏幕 BitBlt 兜底，
+					// 结果照常进入纯净度校验（Blocky 判污染回退静态参考）。
 					crop.Dispose();
-					continue;
+					crop = ScreenBlt(rect);
+					if (crop == null || IsBlank(crop))
+					{
+						try
+						{
+							Store.Trace("GC crop-blank hwnd=" + hwnd.ToInt64() + " cls=" + ClassName(hwnd));
+						}
+						catch
+						{
+						}
+						if (crop != null)
+						{
+							crop.Dispose();
+						}
+						continue;
+					}
 				}
 				GridDiff(crop, reference, out double mean, out int changed, out double maxCell, out bool[] mask);
 				if (mean < bestMean)
@@ -100,6 +137,13 @@ internal static class GlassCapture
 			if (best == null)
 			{
 				reference?.Dispose();
+				try
+				{
+					Store.Trace("GC no-best cands=" + candidates.Count + " dyn=" + dynamic);
+				}
+				catch
+				{
+				}
 				return null;
 			}
 			if (!dynamic)
@@ -387,19 +431,36 @@ internal static class GlassCapture
 			HashSet<int> pids = WallpaperSource.WallpaperProcessIds();
 			if (pids.Count > 0)
 			{
-				EnumWindows(delegate (IntPtr h, IntPtr l)
+				// WPE/Lively 的壁纸渲染窗口多数是 Progman 的子窗口（顶层枚举看不到），
+				// 顶层带 WS_EX_TOOLWINDOW 的宿主也会被排除。顶层 + Progman 子窗口两路
+				// 收集，按 pid 过滤 + 可见 + 至少 640x360 才算候选。
+				Action<IntPtr> collect = delegate (IntPtr h)
 				{
 					GetWindowThreadProcessId(h, out uint pid);
-					if (pids.Contains((int)pid) && IsWindowVisible(h) && (GetWindowLong(h, -20) & 0x80u) == 0u)
+					if (!pids.Contains((int)pid) || !IsWindowVisible(h))
 					{
-						Native.RECT r;
-						if (Native.GetWindowRect(h, out r) && r.Right - r.Left >= 640 && r.Bottom - r.Top >= 360)
-						{
-							list.Add(h);
-						}
+						return;
 					}
+					Native.RECT r;
+					if (Native.GetWindowRect(h, out r) && r.Right - r.Left >= 640 && r.Bottom - r.Top >= 360 && !list.Contains(h))
+					{
+						list.Add(h);
+					}
+				};
+				EnumWindows(delegate (IntPtr h, IntPtr l)
+				{
+					collect(h);
 					return true;
 				}, IntPtr.Zero);
+				IntPtr progman = FindWindow("Progman", null);
+				if (progman != IntPtr.Zero)
+				{
+					EnumChildWindows(progman, delegate (IntPtr h, IntPtr l)
+					{
+						collect(h);
+						return true;
+					}, IntPtr.Zero);
+				}
 				if (list.Count > 0)
 				{
 					return list;
@@ -518,6 +579,9 @@ internal static class GlassCapture
 	[DllImport("user32.dll")]
 	private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
 
+	[DllImport("user32.dll")]
+	private static extern bool EnumChildWindows(IntPtr hWndParent, EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
 	private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
 
@@ -529,4 +593,49 @@ internal static class GlassCapture
 
 	[DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
 	private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+	[DllImport("gdi32.dll")]
+	private static extern bool BitBlt(IntPtr hdcDest, int xDest, int yDest, int w, int h, IntPtr hdcSrc, int xSrc, int ySrc, uint rop);
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr GetDC(IntPtr hWnd);
+
+	[DllImport("user32.dll")]
+	private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+
+	// D3D 壁纸窗口（WPEDesktopDX11Window 等）PrintWindow 恒黑（swapchain 不经 GDI）：
+	// 屏幕 BitBlt 目标区域作为最后手段，结果仍要过 TryCapture 的纯净度校验（动态壁纸
+	// 分支 Blocky 判定），图标/窗口拍进去会被判污染回退静态参考——绝不直接采信。
+	private static Bitmap ScreenBlt(Native.RECT rect)
+	{
+		try
+		{
+			int w = rect.Right - rect.Left;
+			int h = rect.Bottom - rect.Top;
+			if (w < 8 || h < 8)
+			{
+				return null;
+			}
+			Bitmap bmp = new Bitmap(w, h, PixelFormat.Format24bppRgb);
+			using (Graphics g = Graphics.FromImage(bmp))
+			{
+				IntPtr hdc = g.GetHdc();
+				IntPtr screenDc = GetDC(IntPtr.Zero);
+				try
+				{
+					BitBlt(hdc, 0, 0, w, h, screenDc, rect.Left, rect.Top, 0xCC0020u);
+				}
+				finally
+				{
+					ReleaseDC(IntPtr.Zero, screenDc);
+					g.ReleaseHdc(hdc);
+				}
+			}
+			return bmp;
+		}
+		catch
+		{
+			return null;
+		}
+	}
 }

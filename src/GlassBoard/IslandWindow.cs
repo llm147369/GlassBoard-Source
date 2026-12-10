@@ -7883,6 +7883,7 @@ private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
 			System.Drawing.Bitmap bitmap = GlassCapture.Acquire(src, out bool fromFile);
 			if (bitmap == null)
 			{
+				Store.Trace("ISLAND dark-fail src=" + src.Left + "," + src.Top + " " + w + "x" + h + " dyn=" + WallpaperSource.DynamicWallpaperActive() + " vid=" + VideoWallpaper.IsActive);
 				return false;
 			}
 			using (bitmap)

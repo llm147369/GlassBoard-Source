@@ -443,13 +443,17 @@ public class GlassWindow : Window
 		{
 			System.Windows.Media.Imaging.BitmapImage baked = null;
 			System.Windows.Visibility prevVis = System.Windows.Visibility.Visible;
+			bool hideForCapture = !live;
 			try
 			{
-				Dispatcher.Invoke(new Action(delegate
+				if (hideForCapture)
 				{
-					prevVis = Visibility;
-					Visibility = System.Windows.Visibility.Hidden;
-				}), System.Windows.Threading.DispatcherPriority.Send);
+					Dispatcher.Invoke(new Action(delegate
+					{
+						prevVis = Visibility;
+						Visibility = System.Windows.Visibility.Hidden;
+					}), System.Windows.Threading.DispatcherPriority.Send);
+				}
 			}
 			catch
 			{
@@ -458,20 +462,26 @@ public class GlassWindow : Window
 			}
 			try
 			{
-				System.Threading.Thread.Sleep(90); // 等合成器把窗口撤出屏幕捕获
+				if (hideForCapture)
+				{
+					System.Threading.Thread.Sleep(90); // 等合成器把窗口撤出屏幕捕获
+				}
 				baked = BakeBackdropWorker(rect, dpi, margin, blur, saturation, live);
 			}
 			finally
 			{
-				try
+				if (hideForCapture)
 				{
-					Dispatcher.Invoke(new Action(delegate
+					try
 					{
-						Visibility = prevVis;
-					}), System.Windows.Threading.DispatcherPriority.Send);
-				}
-				catch
-				{
+						Dispatcher.Invoke(new Action(delegate
+						{
+							Visibility = prevVis;
+						}), System.Windows.Threading.DispatcherPriority.Send);
+					}
+					catch
+					{
+					}
 				}
 			}
 			try
@@ -515,6 +525,13 @@ public class GlassWindow : Window
 			Bitmap bitmap = GlassCapture.Acquire(src, out bool fromFile);
 			if (bitmap == null)
 			{
+				try
+				{
+					Store.Trace("RENDER bake-fail cls=" + GetType().Name + " src=" + src.Left + "," + src.Top + " " + (src.Right - src.Left) + "x" + (src.Bottom - src.Top) + " dyn=" + WallpaperSource.DynamicWallpaperActive() + " vid=" + VideoWallpaper.IsActive);
+				}
+				catch
+				{
+				}
 				return null;
 			}
 			using (bitmap)
