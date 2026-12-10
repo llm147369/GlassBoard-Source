@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -193,25 +193,10 @@ private bool adaptAnimating;
 private double adaptPendingW = double.NaN;
 private long lastAdaptTick;
 private System.Windows.Threading.DispatcherTimer adaptTimer;
+private bool pagesDirty;
 	private Border shelfGlowLayer;
 
-	// —— 日历页 / 系统监控页 ——
-	private Grid calendarPage;
-	private Grid monitorPage;
-	private Border calTile, monTile;
-	private TextBlock calChipText;
 	private TextBlock monChipCpu, monChipCpuVal, monChipMem, monChipMemVal;
-	private DateTime calViewMonth = DateTime.MinValue;
-	private DateTime calSelDate = DateTime.MinValue;
-	private TextBlock calMonthTitle, calDayLabel, calHintText;
-	private UniformGrid calGrid;
-	private StackPanel calList;
-	private int lastCalMinute = -1;
-
-	// 监控页行控件（BuildMonitorPage 填充，MonitorTick 刷新）
-	private TextBlock monCpuText, monMemText, monNetText, monGpuText;
-	private System.Windows.Controls.ProgressBar monCpuBar, monMemBar, monNetBar, monGpuBar;
-	private Border monGpuRow;
 
 	private Slider volumeSlider, brightnessSlider;
 	private TextBlock volumeValue, brightnessValue;
@@ -286,7 +271,6 @@ toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 		hudPollTimer.Tick += (object s, EventArgs e) =>
 		{
 			HudPollVolume();
-			CalMinuteTick();
 		};
 		hudPollTimer.Start();
 		// 监控页/芯片数值：MonitorService 每拍在 UI 线程回调刷新
@@ -431,9 +415,7 @@ collapsedRoot = new Grid { Background = Brushes.Transparent };
 		notesPage = BuildNotesPage();
 		noteEditPage = BuildNoteEditPage();
 		noteViewPage = BuildNoteViewPage();
-		calendarPage = BuildCalendarPage();
-		monitorPage = BuildMonitorPage();
-		foreach (Grid page in new[] { homePage, musicPage, notificationsPage, clipboardPage, controlPage, wifiPage, btPage, notesPage, noteEditPage, noteViewPage, calendarPage, monitorPage })
+		foreach (Grid page in new[] { homePage, musicPage, notificationsPage, clipboardPage, controlPage, wifiPage, btPage, notesPage, noteEditPage, noteViewPage })
 		{
 			page.Visibility = Visibility.Collapsed;
 			pageHost.Children.Add(page);
@@ -643,9 +625,35 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				collapsedStack.Children.Add(coverBox);
 			}
 
-			// 播放模式右端：跳动条（布局 0/1）+ 时钟/电量迷你芯片（仅布局 0）
-			StackPanel rightChips = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
-			if (layout != 2 && O.EqualizerEnabled)
+		// 播放模式右端：跳动条（布局 0/1）+ 暂存架芯片；监控芯片叠放在跳动条上方（右对齐，压缩字号）
+		StackPanel rightChips = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
+		bool eqOn = layout != 2 && O.EqualizerEnabled;
+		if (eqOn && O.ShowMonitorChip)
+		{
+			// 叠放：监控芯片在上、跳动条在下，总高不超收起高度（芯片 10px、跳动条压缩）
+			StackPanel stackRight = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+			FrameworkElement mc = MonitorChip(0, 10.0);
+			if (mc != null)
+			{
+				stackRight.Children.Add(mc);
+			}
+			FrameworkElement shelf = null;
+			if (layout == 0 && O.ShelfEnabled && O.ShelfPaths.Count > 0)
+			{
+				shelf = ShelfChip(0);
+				stackRight.Children.Add(shelf);
+			}
+			equalizerBars = BuildEqualizer(true);
+			stackRight.Children.Add(equalizerBars);
+			rightChips.Children.Add(stackRight);
+			if (mode == Mode.Collapsed)
+			{
+				StartEqualizer();
+			}
+		}
+		else
+		{
+			if (eqOn)
 			{
 				equalizerBars = BuildEqualizer();
 				rightChips.Children.Add(equalizerBars);
@@ -656,20 +664,17 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			}
 			if (layout == 0)
 			{
-				// 播放模式右侧只保留频谱跳动条：三段式把宽度让给中部歌词行。
-				// 时钟/电量芯片会占 200px+，384px 宽下中部被压到 ~40px，
-				// 歌词与曲名被 CharacterEllipsis 裁成两三个字（观感=歌词没显示）。
-				// 时钟/电量在非播放收起态与展开首页照常显示。暂存架芯片小，播放态也保留。
 				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
 				{
 					rightChips.Children.Add(ShelfChip(0));
 				}
 			}
-			if (rightChips.Children.Count > 0)
-			{
-				DockPanel.SetDock(rightChips, Dock.Right);
-				collapsedStack.Children.Add(rightChips);
-			}
+		}
+		if (rightChips.Children.Count > 0)
+		{
+			DockPanel.SetDock(rightChips, Dock.Right);
+			collapsedStack.Children.Add(rightChips);
+		}
 		}
 		else
 		{
@@ -710,14 +715,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
 				{
 					AddChipTo(right, ref first, ShelfChip(gap));
-				}
-				if (O.ShowCalendarChip)
-				{
-					FrameworkElement cc = CalendarChip(gap);
-					if (cc != null)
-					{
-						AddChipTo(right, ref first, cc);
-					}
 				}
 				if (O.ShowMonitorChip)
 				{
@@ -965,269 +962,37 @@ private void RunAdaptWidth()
 	RefreshClip();
 }
 
-	// 日历页/监控页托管与芯片（数据源 CalendarService / MonitorService）
+	// 监控芯片托管（数据源 MonitorService）
 	private void UpdateMonitorActive()
 	{
-		bool need = (mode == Mode.Expanded && currentPage == 15) || (mode == Mode.Collapsed && O.ShowMonitorChip && Visibility == Visibility.Visible);
+		bool need = mode == Mode.Collapsed && O.ShowMonitorChip && Visibility == Visibility.Visible;
 		MonitorService.SetActive("island", need);
 	}
 
-	private Grid BuildCalendarPage()
-	{
-		Grid g = new Grid();
-		StackPanel root = new StackPanel { Margin = new Thickness(0, 0, 0, 0) };
-		g.Children.Add(root);
 
-		// 头部：‹ 月份 › + 今天
-		Grid head = new Grid();
-		head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-		head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-		head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-		head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-		StackPanel navLeft = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
-		Border prevBtn2 = IconButton(IslandIcons.Chevron(IconBrush(), 12), delegate
-		{
-			calViewMonth = calViewMonth.AddMonths(-1);
-			calSelDate = DateTime.MinValue;
-			RefreshCalendarPage();
-		});
-		prevBtn2.Width = 24;
-		prevBtn2.Height = 24;
-		prevBtn2.CornerRadius = new CornerRadius(12);
-		navLeft.Children.Add(prevBtn2);
-		Grid.SetColumn(navLeft, 0);
-		head.Children.Add(navLeft);
-		calMonthTitle = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
-		Grid.SetColumn(calMonthTitle, 1);
-		head.Children.Add(calMonthTitle);
-		Grid flipIcon = new Grid { RenderTransformOrigin = new Point(0.5, 0.5) };
-		flipIcon.Children.Add(IslandIcons.Chevron(IconBrush(), 12));
-		flipIcon.RenderTransform = new RotateTransform(180.0);
-		Border nextBtn2 = IconButton(flipIcon, delegate
-		{
-			calViewMonth = calViewMonth.AddMonths(1);
-			calSelDate = DateTime.MinValue;
-			RefreshCalendarPage();
-		});
-		nextBtn2.Width = 24;
-		nextBtn2.Height = 24;
-		nextBtn2.CornerRadius = new CornerRadius(12);
-		Grid.SetColumn(nextBtn2, 2);
-		head.Children.Add(nextBtn2);
-		TextBlock todayBtn = new TextBlock { Text = "今天", FontSize = 11, Foreground = new SolidColorBrush(IconPacks.AccentColor(O.Accent)), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right, Cursor = Cursors.Hand, Margin = new Thickness(6, 0, 0, 0) };
-		todayBtn.MouseLeftButtonUp += delegate
-		{
-			calViewMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-			calSelDate = DateTime.Today;
-			RefreshCalendarPage();
-		};
-		Grid.SetColumn(todayBtn, 3);
-		head.Children.Add(todayBtn);
-		root.Children.Add(head);
-
-		// 月网格：7 列表头（周一开头）+ 42 天
-		calGrid = new UniformGrid { Columns = 7, Margin = new Thickness(0, 10, 0, 6) };
-		root.Children.Add(calGrid);
-
-		// 选中日标签 + 日程列表
-		calDayLabel = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = TextBrush, Margin = new Thickness(2, 4, 0, 4) };
-		root.Children.Add(calDayLabel);
-		calList = new StackPanel();
-		root.Children.Add(calList);
-		calHintText = new TextBlock
-		{
-			Text = "未获得日历权限，点此打开 Windows 日历",
-			FontSize = 11,
-			Foreground = MutedBrush,
-			Margin = new Thickness(2, 6, 0, 0),
-			Cursor = Cursors.Hand,
-			Visibility = Visibility.Collapsed,
-			TextWrapping = TextWrapping.Wrap
-		};
-		calHintText.MouseLeftButtonUp += delegate { CalendarService.OpenSystemCalendar(); };
-		root.Children.Add(calHintText);
-		return g;
-	}
-
-	private void RefreshCalendarPage()
-	{
-		if (calGrid == null)
-		{
-			return;
-		}
-		try
-		{
-			if (calViewMonth == DateTime.MinValue)
-			{
-				calViewMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-			}
-			if (calSelDate == DateTime.MinValue)
-			{
-				calSelDate = DateTime.Today;
-			}
-			calMonthTitle.Text = calViewMonth.ToString("yyyy年M月");
-			CalendarService.LoadMonthAsync(calViewMonth, delegate
-			{
-				RenderCalendarGrid();
-				RenderCalendarList();
-			});
-			RenderCalendarGrid();
-			RenderCalendarList();
-		}
-		catch (Exception ex)
-		{
-			Store.Trace("CAL page " + ex.Message);
-		}
-	}
-
-	private void RenderCalendarGrid()
+	// 监控芯片数值刷新（由 MonitorService.Updated 每拍驱动）
+	private void MonitorTick()
 	{
 		try
 		{
-			calGrid.Children.Clear();
-			// 周表头（周一开头）
-			string[] wk = { "一", "二", "三", "四", "五", "六", "日" };
-			foreach (string s in wk)
+			if (monChipCpuVal != null)
 			{
-				TextBlock h = new TextBlock { Text = s, FontSize = 10, Foreground = MutedBrush, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 3) };
-				calGrid.Children.Add(h);
-			}
-			DateTime m0 = calViewMonth;
-			DateTime first = m0;
-			int lead = ((int)first.DayOfWeek + 6) % 7; // 周一=0
-			DateTime gridStart = first.AddDays(-lead);
-			DateTime today = DateTime.Today;
-			HashSet<DateTime> dots = CalendarService.DaysWithEvents(m0);
-			Brush accent = new SolidColorBrush(IconPacks.AccentColor(O.Accent));
-			for (int i = 0; i < 42; i++)
-			{
-				DateTime d = gridStart.AddDays(i);
-				bool inMonth = d.Month == m0.Month && d.Year == m0.Year;
-				bool isToday = d == today;
-				bool hasDot = dots.Contains(d.Date);
-				bool sel = d == calSelDate;
-				Border cell = new Border
-				{
-					CornerRadius = new CornerRadius(8),
-					Background = sel ? ChipBrush() : Brushes.Transparent,
-					Cursor = Cursors.Hand,
-					Margin = new Thickness(1),
-					Tag = d
-				};
-				StackPanel sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-				TextBlock num = new TextBlock
-				{
-					Text = d.Day.ToString(),
-					FontSize = 11,
-					FontWeight = isToday ? FontWeights.Bold : FontWeights.Normal,
-					Foreground = isToday ? accent : (inMonth ? TextBrush : MutedBrush),
-					Opacity = inMonth ? 1.0 : 0.42,
-					HorizontalAlignment = HorizontalAlignment.Center
-				};
-				sp.Children.Add(num);
-				Ellipse dot = new Ellipse { Width = 4, Height = 4, Fill = accent, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0), Visibility = hasDot ? Visibility.Visible : Visibility.Collapsed };
-				sp.Children.Add(dot);
-				cell.Child = sp;
-				cell.MouseLeftButtonUp += delegate
-				{
-					calSelDate = (DateTime)cell.Tag;
-					RenderCalendarGrid();
-					RenderCalendarList();
-				};
-				calGrid.Children.Add(cell);
+				monChipCpuVal.Text = string.Format("{0,3:0}%", MonitorService.CpuPercent);
+				monChipMemVal.Text = string.Format("{0,3:0}%", MonitorService.MemPercent);
 			}
 		}
 		catch (Exception ex)
 		{
-			Store.Trace("CAL grid " + ex.Message);
+			Store.Trace("MON ui " + ex.Message);
 		}
 	}
 
-	private void RenderCalendarList()
-	{
-		if (calList == null)
-		{
-			return;
-		}
-		try
-		{
-			calList.Children.Clear();
-			calDayLabel.Text = calSelDate.ToString("M月d日 ddd");
-			List<CalendarService.CalEntry> items = CalendarService.ForDay(calSelDate);
-			calHintText.Visibility = items != null && CalendarService.Authorized ? Visibility.Collapsed : Visibility.Visible;
-			if (items == null)
-			{
-				TextBlock loading = new TextBlock { Text = "正在读取日程…", FontSize = 11, Foreground = MutedBrush, Margin = new Thickness(2, 4, 0, 0) };
-				calList.Children.Add(loading);
-				return;
-			}
-			if (items.Count == 0)
-			{
-				TextBlock none = new TextBlock { Text = "这一天没有日程", FontSize = 11, Foreground = MutedBrush, Margin = new Thickness(2, 4, 0, 0) };
-				calList.Children.Add(none);
-				return;
-			}
-			foreach (CalendarService.CalEntry e in items)
-			{
-				Border row = new Border
-				{
-					CornerRadius = new CornerRadius(10),
-					Background = CardBrush(),
-					Padding = new Thickness(10, 7, 10, 7),
-					Margin = new Thickness(0, 0, 0, 5),
-					Cursor = Cursors.Hand
-				};
-				StackPanel sp = new StackPanel();
-				TextBlock time = new TextBlock
-				{
-					Text = (e.AllDay ? "全天" : e.Start.ToString("HH:mm")) + (e.AllDay ? "" : " - " + e.End.ToString("HH:mm")),
-					FontSize = 10,
-					Foreground = new SolidColorBrush(IconPacks.AccentColor(O.Accent))
-				};
-				sp.Children.Add(time);
-				TextBlock subj = new TextBlock { Text = e.Subject.Length > 0 ? e.Subject : "（无标题）", FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = TextBrush, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) };
-				sp.Children.Add(subj);
-				if (!string.IsNullOrEmpty(e.Location))
-				{
-					TextBlock loc = new TextBlock { Text = e.Location, FontSize = 10.5, Foreground = MutedBrush, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 1, 0, 0) };
-					sp.Children.Add(loc);
-				}
-				row.Child = sp;
-				CalendarService.CalEntry captured = e;
-				row.MouseLeftButtonUp += delegate { CalendarService.Open(captured); };
-				calList.Children.Add(row);
-			}
-		}
-		catch (Exception ex)
-		{
-			Store.Trace("CAL list " + ex.Message);
-		}
-	}
 
-	// 收起态日历芯片：今天的下一个日程；无日程返回 null（不占位）
-	private FrameworkElement CalendarChip(double gap)
-	{
-		string txt = CalendarService.ChipText(DateTime.Now);
-		if (txt == null)
-		{
-			return null;
-		}
-		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
-		StackPanel row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-		TextBlock ico = new TextBlock { Text = "📅", FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
-		row.Children.Add(ico);
-		calChipText = new TextBlock { Text = txt, FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 210, TextTrimming = TextTrimming.CharacterEllipsis };
-		row.Children.Add(calChipText);
-		shell.Child = row;
-		return shell;
-	}
-
-	// 收起态监控芯片：CPU% + 内存%（数值由 MonitorService.Updated 驱动）
-	private FrameworkElement MonitorChip(double gap)
+	private FrameworkElement MonitorChip(double gap, double fsOverride = -1.0)
 	{
 		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
 		StackPanel row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-		double fs = Math.Max(10.0, O.FontSize - 1.5);
+		double fs = fsOverride > 0 ? fsOverride : Math.Max(10.0, O.FontSize - 1.5);
 		// 数值用 Consolas 等宽 + %3d 定长格式（"--% 占位同为 4 字符）：CPU/内存刷新永不改变 chip 宽度，灵动岛不抖
 		FontFamily mono = new FontFamily("Consolas");
 		monChipCpu = new TextBlock { Text = "CPU", FontSize = fs, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
@@ -1244,150 +1009,8 @@ private void RunAdaptWidth()
 		return shell;
 	}
 
-	private Grid BuildMonitorPage()
-	{
-		Grid g = new Grid();
-		StackPanel root = new StackPanel { Margin = new Thickness(0, 2, 0, 0) };
-		g.Children.Add(root);
-		root.Children.Add(MonitorRow("CPU", out monCpuText, out monCpuBar));
-		root.Children.Add(MonitorRow("内存", out monMemText, out monMemBar));
-		root.Children.Add(MonitorRow("网络", out monNetText, out monNetBar));
-		Border gpuRow = MonitorRow("GPU", out monGpuText, out monGpuBar);
-		monGpuRow = gpuRow;
-		root.Children.Add(gpuRow);
-		return g;
-	}
-
-	// 监控行：名称 + 数值 + 细进度条（强调色）
-	private Border MonitorRow(string name, out TextBlock valueText, out System.Windows.Controls.ProgressBar bar)
-	{
-		Border row = new Border
-		{
-			CornerRadius = new CornerRadius(12),
-			Background = CardBrush(),
-			Padding = new Thickness(12, 9, 12, 9),
-			Margin = new Thickness(0, 0, 0, 8)
-		};
-		Grid gr = new Grid();
-		gr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-		gr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-		gr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-		TextBlock nameTb = new TextBlock { Text = name, FontSize = 11, Foreground = MutedBrush, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
-		Grid.SetColumn(nameTb, 0);
-		gr.Children.Add(nameTb);
-		bar = new System.Windows.Controls.ProgressBar
-		{
-			Height = 5,
-			Maximum = 100,
-			Value = 0,
-			Foreground = new SolidColorBrush(IconPacks.AccentColor(O.Accent)),
-			Background = ChipBrush(),
-			BorderThickness = new Thickness(0),
-			VerticalAlignment = VerticalAlignment.Center
-		};
-		Grid.SetColumn(bar, 1);
-		gr.Children.Add(bar);
-		valueText = new TextBlock { Text = "--", FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), TextAlignment = TextAlignment.Right };
-		Grid.SetColumn(valueText, 2);
-		gr.Children.Add(valueText);
-		row.Child = gr;
-		return row;
-	}
-
 	// 监控页/芯片数值刷新（由 MonitorService.Updated 每拍驱动）
-	private void MonitorTick()
-	{
-		try
-		{
-			if (monCpuText != null)
-			{
-				monCpuText.Text = MonitorService.Latest ? MonitorService.CpuPercent.ToString("0") + "%" : "--";
-				monCpuBar.Value = MonitorService.CpuPercent;
-			}
-			if (monMemText != null)
-			{
-				monMemText.Text = MonitorService.Latest ? MonitorService.MemPercent.ToString("0") + "%（" + MonitorService.MemUsedGB.ToString("0.0") + "/" + MonitorService.MemTotalGB.ToString("0.0") + " GB）" : "--";
-				monMemBar.Value = MonitorService.MemPercent;
-			}
-			if (monNetText != null)
-			{
-				monNetText.Text = MonitorService.Latest ? "↑ " + MonitorService.FormatRate(MonitorService.UpRate) + "  ↓ " + MonitorService.FormatRate(MonitorService.DownRate) : "--";
-				double peak = Math.Max(MonitorService.UpRate, MonitorService.DownRate);
-				monNetBar.Value = Math.Max(0.0, Math.Min(100.0, peak / (8.0 * 1024.0 * 1024.0) * 100.0)); // 8 MB/s = 满格
-			}
-			if (monGpuRow != null)
-			{
-				monGpuRow.Visibility = MonitorService.GpuAvailable ? Visibility.Visible : Visibility.Collapsed;
-			}
-			if (monGpuText != null)
-			{
-				monGpuText.Text = MonitorService.GpuAvailable ? (MonitorService.Latest ? MonitorService.GpuPercent.ToString("0") + "%" : "--") : "--";
-				monGpuBar.Value = MonitorService.GpuPercent;
-			}
-			if (monChipCpuVal != null)
-			{
-				if (MonitorService.Latest)
-				{
-					monChipCpuVal.Text = string.Format("{0,3:0}%", MonitorService.CpuPercent);
-					monChipMemVal.Text = string.Format("{0,3:0}%", MonitorService.MemPercent);
-				}
-				else
-				{
-					monChipCpuVal.Text = " --%";
-					monChipMemVal.Text = " --%";
-				}
-			}
-		}
-		catch (Exception ex)
-		{
-			Store.Trace("MON ui " + ex.Message);
-		}
-	}
 
-	// 分钟级日历芯片刷新（挂 hudPollTimer 2 秒节拍，内部按分钟节流；换天自动重查）
-	private void CalMinuteTick()
-	{
-		try
-		{
-			if (!O.ShowCalendarChip)
-			{
-				return;
-			}
-			int m = DateTime.Now.Minute;
-			if (m == lastCalMinute)
-			{
-				return;
-			}
-			lastCalMinute = m;
-			DateTime today = DateTime.Today;
-			DateTime month0 = new DateTime(today.Year, today.Month, 1);
-			Action refresh = delegate
-			{
-				if (calChipText == null)
-				{
-					return;
-				}
-				string t = CalendarService.ChipText(DateTime.Now);
-				if (t != null)
-				{
-					calChipText.Text = t;
-					AdaptiveCollapsedWidth();
-				}
-			};
-			if (CalendarService.CacheMonth != month0)
-			{
-				CalendarService.LoadMonthAsync(month0, refresh);
-			}
-			else
-			{
-				refresh();
-			}
-		}
-		catch (Exception ex)
-		{
-			Store.Trace("CAL chip " + ex.Message);
-		}
-	}
 
 	// —— 三段分区芯片构建 ——
 	// 芯片底衬：圆角半透明底 + hover 亮起（纯视觉，不拦截收起态点击展开）
@@ -2420,7 +2043,7 @@ private void RunAdaptWidth()
 			(byte)Math.Min(255, c.B + (255 - c.B) * f));
 	}
 
-	private FrameworkElement BuildEqualizer()
+	private FrameworkElement BuildEqualizer(bool compressed = false)
 	{
 		Color accent = IconPacks.AccentColor(O.Accent);
 		int style = Math.Max(0, Math.Min(4, O.EqualizerStyle));
@@ -2432,7 +2055,7 @@ if (style == 4)
 			Canvas canvas = new Canvas
 			{
 				Width = 96,
-				Height = 18,
+				Height = compressed ? 12 : 18,
 				VerticalAlignment = VerticalAlignment.Center,
 				Margin = new Thickness(10, 0, 0, 0),
 				IsHitTestVisible = false,
@@ -2518,7 +2141,7 @@ default: // 0 霓虹辉光：强调色纵向渐变（由深到浅）+ 强辉�?
 			Border bar = new Border
 			{
 				Width = 4,
-				Height = 18,
+				Height = compressed ? 12 : 18,
 				CornerRadius = new CornerRadius(2),
 				Background = fill,
 				BorderThickness = new Thickness(style == 2 ? 1.5 : 0),
@@ -2539,7 +2162,7 @@ default: // 0 霓虹辉光：强调色纵向渐变（由深到浅）+ 强辉�?
 			Canvas caps = new Canvas
 			{
 				Width = count * 8,
-				Height = 22,
+				Height = compressed ? 15 : 22,
 				VerticalAlignment = VerticalAlignment.Bottom,
 				IsHitTestVisible = false
 			};
@@ -3566,16 +3189,12 @@ private Style BuildProgressSliderStyle()
 		Border hVol = HomeTile("音量", IslandIcons.Speaker(IconBrush(), 16), homeVolumeText = new TextBlock { Text = "--", FontSize = 10, Foreground = MutedBrush }, delegate { SetPage(3); });
 		Border hBri = HomeTile("亮度", IslandIcons.PathIcon("M8 12 a4 4 0 1 1 8 0 a4 4 0 1 1 -8 0 M12 2 v2 M12 20 v2 M4.93 4.93 l1.41 1.41 M17.66 17.66 l1.41 1.41 M2 12 h2 M20 12 h2 M6.34 17.66 l-1.41 1.41 M19.07 4.93 l-1.41 1.41", IconBrush(), 16, fill: false, strokeWidth: 1.6), homeBrightnessText = new TextBlock { Text = "--", FontSize = 10, Foreground = MutedBrush }, delegate { SetPage(3); });
 		Border hOut = HomeTile("输出", IslandIcons.PathIcon("M4 9.5 V14.5 H7.5 L12.5 19 V5 L7.5 9.5 Z M15.5 8.8 A3.8 3.8 0 0 1 15.5 15.2", IconBrush(), 16, fill: false, strokeWidth: 1.6), new TextBlock { Text = "设备", FontSize = 10, Foreground = MutedBrush }, delegate { SetPage(3); });
-		calTile = HomeTile("日历", new TextBlock { Text = "📅", FontSize = 14 }, new TextBlock { Text = "日程", FontSize = 10, Foreground = MutedBrush }, delegate { SetPage(14); });
-		monTile = HomeTile("监控", IslandIcons.PathIcon("M3 13 h2 v8 h-2 z M9 3 h2 v18 h-2 z M15 8 h2 v13 h-2 z M21 11 h2 v10 h-2 z", IconBrush(), 16, fill: true), new TextBlock { Text = "性能", FontSize = 10, Foreground = MutedBrush }, delegate { SetPage(15); });
 		tiles.Children.Add(hWifi);
 		tiles.Children.Add(hBt);
 		tiles.Children.Add(hFocus);
 		tiles.Children.Add(hVol);
 		tiles.Children.Add(hBri);
 		tiles.Children.Add(hOut);
-		tiles.Children.Add(calTile);
-		tiles.Children.Add(monTile);
 		root.Children.Add(tiles);
 
 		// 通知预览卡
@@ -3656,15 +3275,6 @@ private Style BuildProgressSliderStyle()
 			DateTime now = DateTime.Now;
 			string greet = now.Hour < 6 ? "夜深了" : now.Hour < 12 ? "早上好" : now.Hour < 18 ? "下午好" : "晚上好";
 			homeGreeting.Text = now.ToString("M月d日 dddd") + " · " + greet;
-			// 日历/监控入口卡按设置开关显隐
-			if (calTile != null)
-			{
-				calTile.Visibility = O.ShowCalendarPage ? Visibility.Visible : Visibility.Collapsed;
-			}
-			if (monTile != null)
-			{
-				monTile.Visibility = O.ShowMonitorPage ? Visibility.Visible : Visibility.Collapsed;
-			}
 			// 正在播放卡：有媒体会话（音乐程序在运行）或本地播放器才显示，否则整卡隐藏
 			bool musicVisible = M != null && (M.Session.Available || M.Local);
 			homeMusicCard.Visibility = musicVisible ? Visibility.Visible : Visibility.Collapsed;
@@ -5176,8 +4786,20 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		toastCard.Visibility = Visibility.Collapsed;
 		SetChromeVisible(true);
 		expandedRoot.Visibility = Visibility.Visible;
-		RefreshMusicPage();
-		RefreshControlQuick();
+		if (pagesDirty)
+		{
+			pagesDirty = false;
+			RebuildTabs();
+			RefreshMusicPage();
+			RefreshNotificationsPage();
+			RefreshClipboardPage();
+			RefreshControlQuick();
+		}
+		else
+		{
+			RefreshMusicPage();
+			RefreshControlQuick();
+		}
 // 展开高度按当前页面内容自适应（SetPage 已先切换到目标页�?
 
 expandEntrance = true;
@@ -5554,8 +5176,6 @@ private void SetPage(int page, bool syncSize = true)
 			11 => "蓝牙设备",
 			12 => noteHeading,
 			13 => "查看随手记",
-			14 => "日历",
-			15 => "系统监控",
 			_ => ""
 		};
 		Grid target = page switch
@@ -5569,12 +5189,10 @@ private void SetPage(int page, bool syncSize = true)
 			11 => btPage,
 			12 => noteEditPage,
 			13 => noteViewPage,
-			14 => calendarPage,
-			15 => monitorPage,
 			_ => controlPage
 		};
 		// 页切换直接瞬切（用户要求切页不要动画），切换后按新页面内容重测展开高度
-		foreach (Grid p in new[] { homePage, musicPage, notificationsPage, clipboardPage, controlPage, wifiPage, btPage, notesPage, noteEditPage, noteViewPage, calendarPage, monitorPage })
+		foreach (Grid p in new[] { homePage, musicPage, notificationsPage, clipboardPage, controlPage, wifiPage, btPage, notesPage, noteEditPage, noteViewPage })
 		{
 			p.Visibility = Visibility.Collapsed;
 		}
@@ -5597,14 +5215,6 @@ foreach (Border b in tabBar.Children.OfType<Border>())
 		if (page == -1)
 		{
 			RefreshHomePage();
-		}
-		if (page == 14)
-		{
-			RefreshCalendarPage();
-		}
-		if (page == 15)
-		{
-			MonitorTick();
 		}
 		UpdateMonitorActive();
 		if (page == 1)
@@ -7407,6 +7017,10 @@ private void RunWhenIdle(Action work)
 
 	private void PositionAnimated(double width, double height, Action onDone = null, bool allowHandoff = true)
 	{
+		// 进入时的形态快照：三层接力（源内容遮罩/淡出 + 接力层交叉淡入）只允许
+		// 「展开↔收起」跨态过渡运行；同态尺寸变化（收起→收起、toast→toast）只做
+		// 玻璃缩放/直接落位，内容保持可见，绝不淡出重现。
+		Mode fromMode = mode;
 		// 有限性守卫：任何 NaN/Infinity 尺寸直接落位，绝不让无效值进入动画
 		// （WPF 对 Window.Height 动画求值出 NaN 会抛 InvalidOperationException）。
 		if (double.IsNaN(width) || double.IsInfinity(width) || double.IsNaN(height) || double.IsInfinity(height) || width <= 0 || height <= 0)
@@ -7558,7 +7172,7 @@ BeginAnimation(WidthProperty, null);
 		// 收起接力预置：展开面板保持可见（动画期间钉住 + 遮罩收拢 + 淡出），收起条在动画
 		// 开始帧预置为可见（Opacity 0、Scale 1.05、顶部锚点），45%–100% 时间窗内交叉淡入——
 		// 内容切换在动画中完成，Completed 只做清理与状态落位，不再出现"切一下"的 pop。
-		bool preShrinking = !firstShow && allowHandoff && mode != Mode.Toast && (fromW > width + 0.5 || fromH > height + 0.5);
+		bool preShrinking = !firstShow && allowHandoff && mode != Mode.Toast && fromMode != mode && (fromW > width + 0.5 || fromH > height + 0.5);
 		bool fromExpanded = false;
 		if (preShrinking && (expandedRoot.Visibility == Visibility.Visible || collapsedRoot.Visibility != Visibility.Visible))
 		{
@@ -7607,9 +7221,9 @@ Width = width;
 			// ① 玻璃层 Surface：顶部锚点等比缩放，从展开态相对收起态的比例缩回 1.0，0%–100%；
 			// ② 源内容（钉住的展开面板）：Clip 自上而下收拢（宽度同步按宽比）+ Opacity 1→0 + Scale 1→0.96，0%–55%；
 			// ③ 接力层（收起条）：动画开始帧已预置可见（Opacity 0、Scale 1.05），45%–100% 淡入到位。
-			FrameworkElement pinned = fromExpanded && expandedRoot.Visibility == Visibility.Visible
+			FrameworkElement pinned = fromMode != mode && fromExpanded && expandedRoot.Visibility == Visibility.Visible
 				? expandedRoot
-				: (collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null);
+				: (fromMode != mode && collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null);
 			bool crossFade = pinned != null && ReferenceEquals(pinned, expandedRoot);
 Image snapshotImg = null;
 		if (pinned != null && ReferenceEquals(pinned, expandedRoot))
@@ -7819,10 +7433,11 @@ Image snapshotImg = null;
 			EasingFunctionBase glassEase = O.MotionStyle == 1
 				? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 }
 				: bezierEase;
-			FrameworkElement source = allowHandoff && collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null;
-			FrameworkElement target = allowHandoff && expandedRoot.Visibility == Visibility.Visible ? expandedRoot : null;
+			FrameworkElement source = allowHandoff && fromMode != mode && collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null;
+			FrameworkElement target = allowHandoff && fromMode != mode && expandedRoot.Visibility == Visibility.Visible ? expandedRoot : null;
 			bool crossFade = source != null && target != null && !ReferenceEquals(source, target);
-			bool sourceLeaves = source != null && (crossFade || target == null);
+			// 同态尺寸变化（如收起态样式切换加宽）target==null：源内容不许淡出到 0，保持可见。
+			bool sourceLeaves = source != null && crossFade;
 			transitionToken++;
 			int tokGrow = transitionToken;
 			// ① 玻璃层（中途反向接续当前值）
@@ -8776,20 +8391,27 @@ RestyleToast();
 // 收起态按新样式重�?
 
 RebuildCollapsed();
-		RebuildTabs();
-// 展开面板页面按新主题刷新（颜�?数据全部重建�?
-
-RefreshMusicPage();
-		RefreshNotificationsPage();
-		RefreshClipboardPage();
-		RefreshControlQuick();
-		if (currentPage == 10)
+		// 展开面板页面刷新按需执行：展开态即时刷新；收起态只置脏标记，
+		// Expand 时再统一刷新（收起态反复改设置不触发整页重建，杜绝弹跳闪烁）。
+		if (mode == Mode.Expanded)
 		{
-			LoadNetworks(false);
+			RebuildTabs();
+			RefreshMusicPage();
+			RefreshNotificationsPage();
+			RefreshClipboardPage();
+			RefreshControlQuick();
+			if (currentPage == 10)
+			{
+				LoadNetworks(false);
+			}
+			if (currentPage == 11)
+			{
+				LoadBtDevices(false);
+			}
 		}
-		if (currentPage == 11)
+		else
 		{
-			LoadBtDevices(false);
+			pagesDirty = true;
 		}
 		// 三态根节点互斥（防止样式热更新时出现两个根同时可见的重叠）
 		if (mode == Mode.Collapsed)
@@ -8811,10 +8433,17 @@ RefreshMusicPage();
 			collapsedRoot.Visibility = Visibility.Collapsed;
 		}
 		RefreshClip();
-		// 位置重算（显示器/间距可能已变）；展开态宽高按内容自适应
-		double w = mode == Mode.Expanded ? MeasureExpandedWidth() : CollapseTargetWidth();
-		double h = mode == Mode.Expanded ? MeasureExpandedHeight() : O.CollapsedHeight;
-		PositionAnimated(w, h);
+		// 位置重算（显示器/间距可能已变）；展开态宽高按内容自适应。
+		// 收起态样式应用只做内容重建+位置校正，不做尺寸过渡动画：宽度交给
+		// AdaptiveCollapsedWidth 平滑处理，避免同态接力动画把收起内容淡出重现。
+		if (mode == Mode.Expanded)
+		{
+			PositionAnimated(MeasureExpandedWidth(), MeasureExpandedHeight());
+		}
+		else if (mode == Mode.Collapsed)
+		{
+			PositionAnimated(ActualWidth, O.CollapsedHeight);
+		}
 		// 全屏策略即时生效
 		CheckFullscreen();
 	}

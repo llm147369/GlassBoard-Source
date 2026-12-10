@@ -168,9 +168,6 @@ public static class IslandSettingsUi
 			combo(contentPanel, "标题与歌词对齐", new[] { "居中", "靠左" }, d.MusicAlignCenter ? 0 : 1, delegate (int v) { d.MusicAlignCenter = v == 0; Apply(); });
 			slider(contentPanel, "低电量提醒阈值", 10, 50, d.LowBatteryThreshold, 1, "%", delegate (double v) { d.LowBatteryThreshold = (int)Math.Round(v); Apply(); });
 			check(contentPanel, "文件暂存架（把文件拖到岛上暂存，上限 12 个）", d.ShelfEnabled, delegate (bool v) { d.ShelfEnabled = v; Apply(); });
-			check(contentPanel, "“日历”页面（月视图 + 日程列表）", d.ShowCalendarPage, delegate (bool v) { d.ShowCalendarPage = v; Apply(); });
-			check(contentPanel, "日历日程芯片（收起态显示下一个日程）", d.ShowCalendarChip, delegate (bool v) { d.ShowCalendarChip = v; Apply(); });
-			check(contentPanel, "“监控”页面（CPU / 内存 / 网络 / GPU）", d.ShowMonitorPage, delegate (bool v) { d.ShowMonitorPage = v; Apply(); });
 			check(contentPanel, "监控芯片（收起态显示 CPU 与内存占用）", d.ShowMonitorChip, delegate (bool v) { d.ShowMonitorChip = v; Apply(); });
 			p.Children.Add(content);
 
