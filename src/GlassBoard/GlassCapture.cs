@@ -103,6 +103,13 @@ internal static class GlassCapture
 					// 会把自家玻璃上一帧拍进去，逐帧叠加→增亮+饱和度漂移；本帧放弃，
 					// 调用方保留旧底图（冻结）。非 live 低频路径隐藏本窗后允许兜底。
 					crop.Dispose();
+					// 动态壁纸下彻底放弃整屏兜底：屏幕合成结果包含覆盖在壁纸层之上的
+					// 应用窗口画面（应用启动屏/全屏应用与深色壁纸低 diff 时被当壁纸采纳
+					// → Dock 底图瞬间黑/脏）。低频重捕在 best==null 时直接采纳静态渲染参考。
+					if (dynamic)
+					{
+						continue;
+					}
 					if (!allowScreenBlt)
 					{
 						continue;
@@ -144,6 +151,12 @@ internal static class GlassCapture
 			}
 			if (best == null)
 			{
+				if (dynamic && allowScreenBlt && reference != null)
+				{
+					// 低频重捕 + 动态壁纸：所有候选都打印不到帧（D3D 层），用静态渲染
+					// 参考顶替——干净同色系底图，绝不黑、绝不带应用窗口画面。
+					return reference;
+				}
 				reference?.Dispose();
 				try
 				{

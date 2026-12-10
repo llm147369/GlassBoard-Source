@@ -461,7 +461,10 @@ public class GlassWindow : Window
 		{
 			System.Windows.Media.Imaging.BitmapImage baked = null;
 			System.Windows.Visibility prevVis = System.Windows.Visibility.Visible;
-			bool hideForCapture = true;
+			// 动态壁纸（WPE 等）下候选 PrintWindow 恒黑、捕获走静态渲染参考，本窗不会
+			// 被拍进底图（无需隐藏）；只有静态壁纸的整屏兜底路径才需要隐藏本窗。
+			// 隐藏-截屏-恢复会造成可见闪烁，能免则免（不变量7）。
+			bool hideForCapture = !WallpaperSource.DynamicWallpaperActive();
 			try
 			{
 				if (hideForCapture)
