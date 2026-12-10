@@ -149,11 +149,18 @@ public class GlassWindow : Window
 		CurrentMaterial = material.Copy();
 		SetGlassOpacity(GlassPercent);
 		RefreshBackdropStyle();
-		// 模糊程度变化 → 已烘焙的底图需要按新半径重捕重烘（旧实现只刷样式，
-		// 已有底图上调“模糊程度”完全无效）。
+		// 模糊程度变化 → 已烘焙的底图需要按新半径重烘。有干净源图时走防抖重烘焙
+		// （不隐藏窗口、旧底图保持显示直到新图就绪，不变量7）；无源图才触发一次隐藏式捕获。
 		if (IsVisible)
 		{
-			ScheduleBackdropRefresh(LightTheme);
+			if (_lastCapture != null)
+			{
+				ScheduleReBake();
+			}
+			else
+			{
+				ScheduleBackdropRefresh(LightTheme);
+			}
 		}
 		EnsureLiveBlur();
 	}
@@ -207,9 +214,9 @@ public class GlassWindow : Window
 		Surface.BorderThickness = new Thickness(1.0);
 		surfaceShadow = new DropShadowEffect
 		{
-			BlurRadius = 25.0,
-			ShadowDepth = 7.0,
-			Opacity = 0.28,
+			BlurRadius = 16.0,
+			ShadowDepth = 4.0,
+			Opacity = 0.40,
 			Color = Colors.Black
 		};
 		Surface.Effect = surfaceShadow;
@@ -434,6 +441,15 @@ public class GlassWindow : Window
 	// 完成后 Dispatcher 回 UI 线程换底图。与 LiveBlur 管线同款代际作废机制。
 	private int backdropBakeGen;
 
+	// 捕获结果缓存锁（干净源图 _lastCapture 的并发保护）。
+	private readonly object _captureLock = new object();
+
+	// 最后一次成功捕获的干净壁纸源图（不含自家窗口；调参/防抖重烘焙复用）。
+	private Bitmap _lastCapture = null;
+
+	// 调参/材质变化合并底图重烘焙的防抖定时器（停止操作后只烘一次，不变量7）。
+	private System.Windows.Threading.DispatcherTimer rebakeTimer;
+
 	private void CaptureBackdropAsync(Native.RECT rect, int dpi, System.Windows.Thickness margin, bool light, double blur, double saturation, bool live)
 	{
 		int gen = ++backdropBakeGen;
@@ -496,7 +512,7 @@ public class GlassWindow : Window
 					}
 					cachedBackdrop = baked;
 					backdropKey = BackdropKeyOfRect(rect, dpi, light, blur, saturation, live);
-					AddBackdrop(baked);
+					PresentBaked(baked);
 					RefreshBackdropStyle();
 				}));
 			}
@@ -507,8 +523,98 @@ public class GlassWindow : Window
 		});
 	}
 
-	private System.Windows.Media.Imaging.BitmapImage BakeBackdropWorker(Native.RECT rect, int dpi, System.Windows.Thickness margin, double blur, double saturation, bool live)
+	// 底图呈现入口：默认统一底图管线；灵动岛覆写以走 AddIslandBackdrop（不变量4/7）。
+	protected virtual void PresentBaked(System.Windows.Media.Imaging.BitmapImage baked)
 	{
+		AddBackdrop(baked);
+	}
+
+	// 干净源图缓存：捕获成功后存一份不含自家窗口的壁纸源图（隐藏窗口前拿到），
+	// 调参/材质变化重烘焙直接复用，全程不隐藏窗口、旧底图保持显示（不变量7）。
+	protected void CacheCapture(Bitmap bitmap)
+	{
+		try
+		{
+			lock (_captureLock)
+			{
+				Bitmap old = _lastCapture;
+				_lastCapture = (Bitmap)bitmap.Clone();
+				if (old != null)
+				{
+					old.Dispose();
+				}
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	// 调参/材质变化的防抖重烘焙：连续拖动只烘一次，停止操作后才执行。
+	private void ScheduleReBake()
+	{
+		if (rebakeTimer == null)
+		{
+			rebakeTimer = new System.Windows.Threading.DispatcherTimer
+			{
+				Interval = TimeSpan.FromMilliseconds(240.0)
+			};
+			rebakeTimer.Tick += delegate
+			{
+				rebakeTimer.Stop();
+				ReBakeFromCache();
+			};
+		}
+		rebakeTimer.Stop();
+		rebakeTimer.Start();
+	}
+
+	// 用缓存的干净源图按当前材质参数重烘焙（后台线程），完成回 UI 线程交叉淡化换图。
+	private void ReBakeFromCache()
+	{
+		Bitmap src = null;
+		lock (_captureLock)
+		{
+			if (_lastCapture != null)
+			{
+				src = (Bitmap)_lastCapture.Clone();
+			}
+		}
+		if (src == null)
+		{
+			return;
+		}
+		double blur = MaterialBlur;
+		double saturation = CurrentMaterial.Saturation;
+		bool live = CurrentMaterial.LiveBlur;
+		int gen = ++backdropBakeGen;
+		Task.Run(delegate
+		{
+			try
+			{
+				System.Windows.Media.Imaging.BitmapImage baked;
+				using (Bitmap bmp = src)
+				{
+					baked = live ? GlassMaterials.BakeLive(bmp, blur, blur / 4.0, saturation) : GlassMaterials.Bake(bmp, blur, blur / 8.0, saturation);
+				}
+				Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(delegate
+				{
+					if (gen != backdropBakeGen || baked == null)
+					{
+						return;
+					}
+					cachedBackdrop = baked;
+					PresentBaked(baked);
+				}));
+			}
+			catch (Exception ex)
+			{
+				Store.Log(ex);
+			}
+		});
+	}
+
+	private System.Windows.Media.Imaging.BitmapImage BakeBackdropWorker(Native.RECT rect, int dpi, System.Windows.Thickness margin, double blur, double saturation, bool live)	{
 		try
 		{
 			int ml = (int)Math.Round(margin.Left * dpi / 96.0);
@@ -538,6 +644,7 @@ public class GlassWindow : Window
 			}
 			using (bitmap)
 			{
+				CacheCapture(bitmap);
 				return live ? GlassMaterials.BakeLive(bitmap, blur, blur / 4.0, saturation) : GlassMaterials.Bake(bitmap, blur, blur / 8.0, saturation);
 			}
 		}
@@ -1081,9 +1188,9 @@ public class GlassWindow : Window
 		{
 			surfaceShadow = new DropShadowEffect
 			{
-				BlurRadius = 25.0,
-				ShadowDepth = 7.0,
-				Opacity = 0.28,
+				BlurRadius = 16.0,
+				ShadowDepth = 4.0,
+				Opacity = 0.40,
 				Color = Colors.Black
 			};
 		}

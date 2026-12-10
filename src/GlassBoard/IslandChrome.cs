@@ -82,7 +82,8 @@ public static class IslandChrome
 			}
 		}
 		surface.Background = bg ?? SolidFill(o, light);
-		surface.CornerRadius = new CornerRadius(o.CornerRadius);
+		// 圆角唯一来源：由调用方统一计算并下发四层（Surface/backdrop/material/阴影裁切同几何）。
+		// Apply 不再单独写 Surface.CornerRadius（会覆盖 TopGap=0 吸附顶角 0）；设置页预览由 IslandPreview 调用后按 o.CornerRadius 补设。
 		Color bc = ParseColor(o.BorderColor, light ? "#33000000" : "#33FFFFFF");
 		bc.A = (byte)Math.Round(255 * Math.Max(0.0, Math.Min(1.0, o.BorderOpacity)));
 		surface.BorderBrush = new SolidColorBrush(bc);

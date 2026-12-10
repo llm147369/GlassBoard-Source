@@ -7932,6 +7932,7 @@ private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
 				// 不会因"基类缓存空/过期"而反复触发重捕（设置页实时预览会闪窗）。
 				cachedBackdrop = img;
 				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, CurrentMaterial.Saturation);
+				CacheCapture(bitmap);
 				AddIslandBackdrop(img);
 				return true;
 			}
@@ -8679,6 +8680,11 @@ RebuildCollapsed();
 	}
 
 	// 全局材质变化时的轻量刷新：只重套材质/透明度/背景烘焙，不重建收起态与页面。
+	protected override void PresentBaked(System.Windows.Media.Imaging.BitmapImage baked)
+	{
+		AddIslandBackdrop(baked);
+	}
+
 	public void RefreshMaterialOnly()
 	{
 		try
