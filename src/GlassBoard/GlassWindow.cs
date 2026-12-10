@@ -1354,16 +1354,13 @@ public class GlassWindow : Window
 	// 布局系统会自动跟随 Surface 尺寸变化，杜绝"窗口尺寸变了但 Clip 几何过期"的方框残留。
 	protected void BindLayerToSurface(FrameworkElement el)
 	{
-		el.SetBinding(WidthProperty, new System.Windows.Data.Binding("ActualWidth")
-		{
-			Source = Surface,
-			Mode = System.Windows.Data.BindingMode.OneWay
-		});
-		el.SetBinding(HeightProperty, new System.Windows.Data.Binding("ActualHeight")
-		{
-			Source = Surface,
-			Mode = System.Windows.Data.BindingMode.OneWay
-		});
+		// 不绑定 Width/Height 到 Surface.ActualWidth/ActualHeight：Actual* 在 Surface 完成
+		// Arrange 之后才更新，绑定的图层永远慢一个布局节拍——动画途中（收起/展开/宽度自适应）
+		// 会让底图/材质层比玻璃层少 1~N px，落位后也可能残留 1px 短边（LAYERS 日志可见
+		// surface 626 / backdrop 625）。改为同一槽位拉伸：Surface 与各图层都是 Root 的同级
+		// 子元素、共用同一 Margin，同一次 Arrange 得到逐像素相同的矩形（不变量1）。
+		el.ClearValue(WidthProperty);
+		el.ClearValue(HeightProperty);
 		el.SetBinding(MarginProperty, new System.Windows.Data.Binding("Margin")
 		{
 			Source = Surface,
@@ -1376,8 +1373,8 @@ public class GlassWindow : Window
 			Source = Surface,
 			Mode = System.Windows.Data.BindingMode.OneWay
 		});
-		el.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
-		el.VerticalAlignment = System.Windows.VerticalAlignment.Top;
+		el.HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch;
+		el.VerticalAlignment = System.Windows.VerticalAlignment.Stretch;
 	}
 
 	// 三层实际矩形与裁切 bounds 诊断：圆角拖动/展开收起后各打一次，用于对齐验收。
