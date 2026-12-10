@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -24,7 +24,6 @@ public sealed class IslandOptions
 		SizeScale = 1.05;
 		WidthScale = 1.1125;
 		HeightScale = 1.1875;
-		CollapsedWidth = 356.0;
 		CollapsedHeight = 76.0;
 		ExpandedWidth = 422.75;
 		TopGap = 0.0;
@@ -82,7 +81,6 @@ public sealed class IslandOptions
 		ShowMonitorPage = true;
 		ShowMonitorChip = false;
 		NotifyArrivalStyle = 0;
-		EyesEnabled = true;
 		HudEnabled = true;
 		HudDurationSec = 1.5;
 		ToastActions = true;
@@ -123,8 +121,6 @@ public sealed class IslandOptions
 	public double CornerRadius = 20.0;
 
 	// —— 尺寸（逻辑像素） ——
-	[DataMember]
-	public double CollapsedWidth = 356.0;
 
 	[DataMember]
 	public double CollapsedHeight = 76.0;
@@ -390,9 +386,6 @@ public sealed class IslandOptions
 	[DataMember]
 	public int NotifyArrivalStyle = 0;
 
-	// 岛眼睛：收起态显示两只跟随鼠标的眼睛（趣味彩蛋）
-	[DataMember]
-	public bool EyesEnabled = true;
 
 	// —— 灵动岛升级：音量/亮度 HUD ——
 	[DataMember]
@@ -465,7 +458,6 @@ public sealed class IslandOptions
 			Preset = Preset,
 			Shape = Shape,
 			CornerRadius = CornerRadius,
-			CollapsedWidth = CollapsedWidth,
 			CollapsedHeight = CollapsedHeight,
 			ExpandedWidth = ExpandedWidth,
 			TopGap = TopGap,
@@ -534,7 +526,6 @@ public sealed class IslandOptions
 			ShowMonitorPage = ShowMonitorPage,
 			ShowMonitorChip = ShowMonitorChip,
 			NotifyArrivalStyle = NotifyArrivalStyle,
-			EyesEnabled = EyesEnabled,
 			HudEnabled = HudEnabled,
 			HudDurationSec = HudDurationSec,
 			ToastActions = ToastActions,
@@ -684,7 +675,6 @@ public sealed class IslandOptions
 		// 旧配置缺失 Width/HeightScale 字段 → 反序列化为 0 → 取 SizeScale 作为初值
 		WidthScale = LayoutRules.Clamp(WidthScale < 0.99 ? SizeScale : WidthScale, 0.41, 2.0, 1.0);
 		HeightScale = LayoutRules.Clamp(HeightScale < 0.99 ? SizeScale : HeightScale, 0.8, 2.0, 1.0);
-		CollapsedWidth = LayoutRules.Clamp(320.0 * WidthScale, 132.0, 640.0, 320.0);
 		CollapsedHeight = LayoutRules.Clamp(64.0 * HeightScale, 40.0, 128.0, 64.0);
 		ExpandedWidth = LayoutRules.Clamp(380.0 * WidthScale, 240.0, 760.0, 380.0);
 		TopGap = LayoutRules.Clamp(TopGap, 0.0, 200.0, 10.0);

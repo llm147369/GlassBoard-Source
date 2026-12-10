@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -133,7 +133,6 @@ public static class IslandSettingsUi
 			combo(layoutPanel, "收起态布局", new[] { "经典三段（封面·信息·状态）", "极简（封面·信息）", "信息优先（时钟·天气）" }, d.CollapsedLayout, delegate (int v) { d.CollapsedLayout = v; Apply(); });
 			combo(layoutPanel, "形状", new[] { "胶囊", "圆角矩形" }, d.Shape, delegate (int v) { d.Shape = v; Apply(); });
 			slider(layoutPanel, "圆角", 4, 48, d.CornerRadius, 1, "px", delegate (double v) { d.CornerRadius = v; Apply(); });
-			slider(layoutPanel, "宽度", 132, 640, Math.Round(d.CollapsedWidth), 4, "px", delegate (double v) { d.WidthScale = v / 320.0; Apply(); });
 			slider(layoutPanel, "高度", 40, 128, Math.Round(d.CollapsedHeight), 2, "px", delegate (double v) { d.HeightScale = v / 64.0; Apply(); });
 			slider(layoutPanel, "顶部间距", 0, 160, d.TopGap, 2, "px", delegate (double v) { d.TopGap = v; Apply(); });
 			slider(layoutPanel, "水平偏移", -800, 800, d.HorizontalOffset, 4, "px", delegate (double v) { d.HorizontalOffset = v; Apply(); });
@@ -181,7 +180,6 @@ public static class IslandSettingsUi
 			check(motionPanel, "展开动画", d.AnimationEnabled, delegate (bool v) { d.AnimationEnabled = v; Apply(); });
 			slider(motionPanel, "动画速度", 0.5, 3, d.ExpandSpeed, 0.1, "×", delegate (double v) { d.ExpandSpeed = v; Apply(); });
 			combo(motionPanel, "动画风格", new[] { "平滑（默认）", "弹跳（小幅回弹）", "利落（更快）" }, Math.Max(0, Math.Min(2, d.MotionStyle)), delegate (int v) { d.MotionStyle = v; Apply(); });
-			check(motionPanel, "岛眼睛（收起态显示一双跟随鼠标的眼睛）", d.EyesEnabled, delegate (bool v) { d.EyesEnabled = v; Apply(); });
 			combo(motionPanel, "通知到达动画", new[] { "铃铛摇动 + 数字徽标", "仅数字徽标", "不显示" }, d.NotifyArrivalStyle, delegate (int v) { d.NotifyArrivalStyle = v; Apply(); });
 			slider(motionPanel, "事件卡停留时间", 2, 15, d.NotifyDurationSec, 1, "秒", delegate (double v) { d.NotifyDurationSec = v; Apply(); });
 			check(motionPanel, "音量 / 亮度 HUD", d.HudEnabled, delegate (bool v) { d.HudEnabled = v; Apply(); });

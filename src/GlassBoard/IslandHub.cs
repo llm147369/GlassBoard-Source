@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -96,7 +96,7 @@ public sealed class IslandHub : IDisposable
 			IslandTheme.Start();
 		}
 		StartWatchdog();
-		Store.Trace("ISLAND start enabled=" + o.Enabled + " monitor=" + o.MonitorIndex + " size=" + o.CollapsedWidth + "x" + o.CollapsedHeight + " renderTier=" + (RenderCapability.Tier >> 16) + " gpuAnims=" + (RenderCapability.IsPixelShaderVersionSupported(2, 0) ? 1 : 0));
+		Store.Trace("ISLAND start enabled=" + o.Enabled + " monitor=" + o.MonitorIndex + " renderTier=" + (RenderCapability.Tier >> 16) + " gpuAnims=" + (RenderCapability.IsPixelShaderVersionSupported(2, 0) ? 1 : 0));
 		if (o.Enabled)
 		{
 			// 先在窗口不可见时摆好最终位置并读取壁纸背景（原地完成、不移窗不闪烁），

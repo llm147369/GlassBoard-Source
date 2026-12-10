@@ -112,9 +112,6 @@ private Grid collapsedRoot;
 	private TextBlock focusPanelStatus;
 	private FrameworkElement bellShell;
 	private TextBlock focusChipText;
-	private Canvas eyeLeft, eyeRight;
-	private System.Windows.Shapes.Ellipse eyePupilL, eyePupilR;
-	private DispatcherTimer eyeTimer;
 	private System.Windows.Controls.TextBox clipSearchBox;
 	private string clipFilter = "";
 	private HashSet<string> pinnedClips;
@@ -602,8 +599,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		bellDot = null;
 		bellShell = null;
 		focusChipText = null;
-		eyeLeft = null;
-		eyeRight = null;
 		bool light = LightTheme;
 		Brush text = TextBrush;
 		Brush muted = MutedBrush;
@@ -697,12 +692,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				DockPanel.SetDock(timeStack, Dock.Left);
 				collapsedStack.Children.Add(timeStack);
 				// 眼睛紧贴时间右侧
-				if (O.EyesEnabled && !focusing && SafeUnread() <= 0)
-				{
-					FrameworkElement eyes = BuildEyes();
-					DockPanel.SetDock(eyes, Dock.Left);
-					collapsedStack.Children.Add(eyes);
-				}
 
 				StackPanel right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 				bool first = true;
@@ -757,12 +746,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				}
 				DockPanel.SetDock(timeStack, Dock.Left);
 				collapsedStack.Children.Add(timeStack);
-				if (O.EyesEnabled && !focusing && SafeUnread() <= 0)
-				{
-					FrameworkElement eyes = BuildEyes();
-					DockPanel.SetDock(eyes, Dock.Left);
-					collapsedStack.Children.Add(eyes);
-				}
 			}
 			else
 			{
@@ -779,12 +762,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				}
 				DockPanel.SetDock(timeStack, Dock.Left);
 				collapsedStack.Children.Add(timeStack);
-				if (O.EyesEnabled && !focusing && SafeUnread() <= 0)
-				{
-					FrameworkElement eyes = BuildEyes();
-					DockPanel.SetDock(eyes, Dock.Left);
-					collapsedStack.Children.Add(eyes);
-				}
 
 				WeatherSnapshot ws = SafeWeather();
 				if (ws != null && ws.Current != null)
@@ -860,16 +837,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		}
 		collapsedStack.LastChildFill = haveTitle || refreshText != null;
 
-		// 眼睛跟踪：收起态且眼睛在视觉树上才跑；其余状态停表（瞳孔复位）
-		if (mode == Mode.Collapsed && eyeLeft != null)
-		{
-			StartEyeTracking();
-		}
-		else
-		{
-			StopEyeTracking();
-		}
-
+		
 		// 全部内容开关关闭或都没有有效数据：显示最小占位图标，避免出现空白胶囊
 		if (collapsedStack.Children.Count == 0)
 		{
@@ -1462,128 +1430,7 @@ private void RunAdaptWidth()
 		return (focusIsBreak ? "☕ " : "🍅 ") + m.ToString("00") + ":" + s.ToString("00");
 	}
 
-	// —— 岛眼睛：两只卡通眼睛跟随鼠标 ——
-	private FrameworkElement BuildEyes()
-	{
-		StackPanel pair = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
-		Border left = EyeBall();
-		Border right = EyeBall();
-		right.Margin = new Thickness(5, 0, 0, 0);
-		pair.Children.Add(left);
-		pair.Children.Add(right);
-		return pair;
-	}
-
-	private Border EyeBall()
-	{
-		Border host = new Border { VerticalAlignment = VerticalAlignment.Center };
-		Canvas c = new Canvas { Width = 24, Height = 16 };
-		Brush eyeWhite = textLight ? (Brush)new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)) : (Brush)new SolidColorBrush(Color.FromArgb(235, 240, 240, 245));
-		System.Windows.Shapes.Ellipse white = new System.Windows.Shapes.Ellipse
-		{
-			Width = 24,
-			Height = 16,
-			Fill = eyeWhite,
-			Stroke = textLight ? (Brush)new SolidColorBrush(Color.FromArgb(70, 0, 0, 0)) : (Brush)new SolidColorBrush(Color.FromArgb(90, 255, 255, 255)),
-			StrokeThickness = 1.0
-		};
-		c.Children.Add(white);
-		System.Windows.Shapes.Ellipse pupil = new System.Windows.Shapes.Ellipse
-		{
-			Width = 7.5,
-			Height = 7.5,
-			Fill = new SolidColorBrush(textLight ? Color.FromArgb(235, 30, 30, 38) : Color.FromArgb(240, 22, 22, 30))
-		};
-		Canvas.SetLeft(pupil, 8.25);
-		Canvas.SetTop(pupil, 4.25);
-		c.Children.Add(pupil);
-		host.Child = c;
-		if (eyeLeft == null)
-		{
-			eyeLeft = c;
-			eyePupilL = pupil;
-		}
-		else
-		{
-			eyeRight = c;
-			eyePupilR = pupil;
-		}
-		return host;
-	}
-
-	// 30fps 全局光标跟踪：瞳孔朝鼠标方向偏移（±2.6px），只在收起态且眼睛可见时运行
-	private void StartEyeTracking()
-	{
-		if (eyeTimer == null)
-		{
-			eyeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
-			eyeTimer.Tick += delegate
-			{
-				try
-				{
-					if (mode != Mode.Collapsed || eyeLeft == null || !eyeLeft.IsVisible)
-					{
-						StopEyeTracking();
-						return;
-					}
-					System.Drawing.Point p = System.Windows.Forms.Cursor.Position;
-					MovePupil(eyeLeft, eyePupilL, p);
-					MovePupil(eyeRight, eyePupilR, p);
-				}
-				catch
-				{
-				}
-			};
-		}
-		eyeTimer.Start();
-	}
-
-	private void StopEyeTracking()
-	{
-		if (eyeTimer != null)
-		{
-			eyeTimer.Stop();
-		}
-		if (eyePupilL != null)
-		{
-			Canvas.SetLeft(eyePupilL, 8.25);
-			Canvas.SetTop(eyePupilL, 4.25);
-		}
-		if (eyePupilR != null)
-		{
-			Canvas.SetLeft(eyePupilR, 8.25);
-			Canvas.SetTop(eyePupilR, 4.25);
-		}
-	}
-
-	private void MovePupil(Canvas eye, System.Windows.Shapes.Ellipse pupil, System.Drawing.Point cursor)
-	{
-		if (eye == null || pupil == null || !eye.IsVisible)
-		{
-			return;
-		}
-		try
-		{
-			Point center = eye.PointToScreen(new Point(12.0, 8.0));
-			double dx = cursor.X - center.X;
-			double dy = cursor.Y - center.Y;
-			double len = Math.Sqrt(dx * dx + dy * dy);
-			if (len < 30.0)
-			{
-				Canvas.SetLeft(pupil, 8.25);
-				Canvas.SetTop(pupil, 4.25);
-				return;
-			}
-			double off = 2.6;
-			Canvas.SetLeft(pupil, 8.25 + dx / len * off);
-			Canvas.SetTop(pupil, 4.25 + dy / len * off);
-		}
-		catch
-		{
-		}
-	}
-
-	// 段间细分隔线
+		// 段间细分隔线
 	private FrameworkElement SegmentDivider()
 	{
 		Border d = new Border { Width = 1.0, Height = 18.0, Margin = new Thickness(7, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -5312,7 +5159,6 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
 		toastTimer.Stop();
 		StopEqualizer();
-		StopEyeTracking();
 		mode = Mode.Expanded;
 		collapsedContentDirty = true;
 
@@ -7559,7 +7405,7 @@ private void RunWhenIdle(Action work)
 		// （WPF 对 Window.Height 动画求值出 NaN 会抛 InvalidOperationException）。
 		if (double.IsNaN(width) || double.IsInfinity(width) || double.IsNaN(height) || double.IsInfinity(height) || width <= 0 || height <= 0)
 		{
-			width = double.IsNaN(width) || width <= 0 ? O.CollapsedWidth : width;
+			width = double.IsNaN(width) || width <= 0 ? CollapseTargetWidth() : width;
 			height = double.IsNaN(height) || height <= 0 ? O.CollapsedHeight : height;
 			BeginAnimation(WidthProperty, null);
 			BeginAnimation(HeightProperty, null);
@@ -8158,7 +8004,7 @@ public void PrepareStartup()
 		try
 		{
 			Rect wa = MonitorWorkArea();
-			double left = wa.Left + (wa.Width - O.CollapsedWidth) / 2.0 + O.HorizontalOffset;
+			double left = wa.Left + (wa.Width - CollapseTargetWidth()) / 2.0 + O.HorizontalOffset;
 			double top = SnapTop() ? wa.Top : wa.Top + Math.Max(0, O.TopGap);
 			Root.Margin = SnapTop() ? new Thickness(14, 0, 14, 14) : new Thickness(14);
 			// 停止 ctor 阶段可能已启动的入场动画：动画持有期间直接赋值 Width/Height
@@ -8171,7 +8017,7 @@ BeginAnimation(WidthProperty, null);
 			BeginAnimation(OpacityProperty, null);
 			sizeAnimating = false;
 			animTargetW = animTargetH = animTargetL = double.NaN;
-			Width = O.CollapsedWidth;
+			Width = CollapseTargetWidth();
 			Height = SnapTop() ? Math.Max(40.0, O.CollapsedHeight - 14.0) : O.CollapsedHeight;
 			Left = left;
 			Top = top;
@@ -8960,7 +8806,7 @@ RefreshMusicPage();
 		}
 		RefreshClip();
 		// 位置重算（显示器/间距可能已变）；展开态宽高按内容自适应
-		double w = mode == Mode.Expanded ? MeasureExpandedWidth() : O.CollapsedWidth;
+		double w = mode == Mode.Expanded ? MeasureExpandedWidth() : CollapseTargetWidth();
 		double h = mode == Mode.Expanded ? MeasureExpandedHeight() : O.CollapsedHeight;
 		PositionAnimated(w, h);
 		// 全屏策略即时生效
@@ -9475,7 +9321,6 @@ public void RefreshWeather()
 
 	public void DisposeBridge()
 	{
-		StopEyeTracking();
 		if (focusPanel != null)
 		{
 			focusPanel.IsOpen = false;
@@ -9541,7 +9386,7 @@ public void RefreshWeather()
 			{
 				if (mode != Mode.Hidden)
 				{
-					double w = mode == Mode.Expanded ? MeasureExpandedWidth() : O.CollapsedWidth;
+					double w = mode == Mode.Expanded ? MeasureExpandedWidth() : CollapseTargetWidth();
 					double h = mode == Mode.Expanded ? MeasureExpandedHeight() : O.CollapsedHeight;
 					PositionAnimated(w, h);
 					ArmWallpaperRedo();

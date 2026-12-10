@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -60,7 +60,7 @@ public sealed class IslandPreview : Border
 			LastChildFill = true,
 			VerticalAlignment = VerticalAlignment.Center,
 			Height = viewH,
-			MaxWidth = o.CollapsedWidth
+			MaxWidth = LayoutRules.Clamp(320.0 * o.WidthScale, 132.0, 640.0, 320.0)
 		};
 		double iconSize = o.IconSize;
 		double gap = o.ItemGap;
