@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -109,7 +109,7 @@ private Grid collapsedRoot;
 	private System.Windows.Controls.Primitives.Popup focusPanel;
 	private System.Windows.Controls.Slider focusSlider;
 	private TextBlock focusPanelStatus;
-	private Border bellShell;
+	private FrameworkElement bellShell;
 	private TextBlock focusChipText;
 	private Canvas eyeLeft, eyeRight;
 	private System.Windows.Shapes.Ellipse eyePupilL, eyePupilR;
@@ -196,7 +196,7 @@ private Grid expandedRoot;
 	private Grid monitorPage;
 	private Border calTile, monTile;
 	private TextBlock calChipText;
-	private TextBlock monChipText;
+	private TextBlock monChipCpu, monChipCpuVal, monChipMem, monChipMemVal;
 	private DateTime calViewMonth = DateTime.MinValue;
 	private DateTime calSelDate = DateTime.MinValue;
 	private TextBlock calMonthTitle, calDayLabel, calHintText;
@@ -377,7 +377,9 @@ collapsedRoot = new Grid { Background = Brushes.Transparent };
 		// collapsedStack 拉满整条胶囊（封面贴左端、跳动条贴右端，中间留给歌词）。
 		Grid collapsedCenter = new Grid
 		{
-			VerticalAlignment = VerticalAlignment.Center
+			VerticalAlignment = VerticalAlignment.Center,
+			// 内容内边距：收起态内容不再贴到窗口左右边缘（窗口宽度自适应后胶囊观感更协调）
+			Margin = new Thickness(14.0, 0, 14.0, 0)
 		};
 		collapsedStack = new DockPanel
 		{
@@ -539,6 +541,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 };
 		toastCard.Cursor = Cursors.Hand;
 		toastCard.Visibility = Visibility.Collapsed;
+		Surface.Visibility = Visibility.Visible;
 
 		// 音量/亮度 HUD：窗口内底部弹出的小条（HudEnabled 时可用，初始隐藏）
 		hudBar = new Border
@@ -602,7 +605,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		int layout = Math.Max(0, Math.Min(2, O.CollapsedLayout));
 		bool playing = M != null && M.Playing;
 		bool focusing = !playing && focusTimer != null && focusTimer.IsEnabled && focusRemainingSec > 0;
-
 		// 三段分区胶囊（布局 0）：封面 | 主信息 ┊ 时钟/天气/电量芯片（细分隔线 + 独立底衬）；
 		// 布局 1=极简；布局 2=信息优先（旧形态）。
 		if (playing)
@@ -868,27 +870,35 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			collapsedStack.LastChildFill = false;
 		}
 		AdaptiveCollapsedWidth();
-		UpdateMonitorActive();
+			UpdateMonitorActive();
 	}
 
 	// 收起态宽度自适应：以设置宽度为基准，内容（角标数字/天气文本/专注倒计时）变多时
 	// 自动加宽，上限 +160px；内容变少收回。轻量直接落位，不走长缩放动画。
 	// 收起态实际需要的宽度（只算不改窗口）：供收起动画开始前一次算好目标矩形。
+	// 收起态宽度自适应：以内容实际宽度为准（自定义宽度只作加宽上限基准），
+	// 内容（角标数/天气文本/专注倒计时）变多自动加宽，变少自动收回。
+	// 轻量直接落位，不走长缩放动画。
+	// 收起态实际需要的宽度（只算不改窗口）：供收起动画开始前一次算好目标矩形。
 	private double ComputeCollapsedWidth()
 	{
-		// 播放态由音乐卡布局决定宽度，不参与自适应（歌词/曲目长度波动大）
-		if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || (M != null && M.Playing))
+		// 收起态宽度完全自适应内容：播放/非播放都按实际测量
+		if (mode != Mode.Collapsed || collapsedStack == null || _isClosed)
 		{
 			return double.NaN;
 		}
+		return MeasureCollapsedWidth();
+	}
+
+	// 无模式守卫的测量版：ShowCollapsed 收起动画入口直接拿目标宽度
+	private double MeasureCollapsedWidth()
+	{
 		try
 		{
-			double minW = O.CollapsedWidth;
 			Rect wa = MonitorWorkArea();
-			double maxW = Math.Min(Math.Max(minW + 1.0, wa.Width - 24.0), minW + 160.0);
 			collapsedStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
-			double need = collapsedStack.DesiredSize.Width + 28.0; // Root 左右阴影边距
-			return Math.Max(minW, Math.Min(maxW, need));
+			double need = collapsedStack.DesiredSize.Width + 56.0; // Root 阴影边距 28 + 内容左右内边距 28
+			return Math.Min(wa.Width - 24.0, Math.Max(96.0, need)); // 完全按内容，不再有固定宽
 		}
 		catch
 		{
@@ -896,15 +906,24 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		}
 	}
 
+	// 收起动画目标宽度：播放态保持设置宽度（音乐卡布局自己做主，歌词长度波动不参与自适应），
+	// 非播放态走内容自适应（数值类 chip 已固定槽宽，CPU/内存刷新不再引起宽度抖动）
+	// 收起动画目标宽度：完全按内容测量，不再有固定宽
+	private double CollapseTargetWidth()
+	{
+		double w = MeasureCollapsedWidth();
+		return double.IsNaN(w) ? 320.0 : w;
+	}
+
 	private void AdaptiveCollapsedWidth()
 	{
-		// 播放态由音乐卡布局决定宽度，不参与自适应（歌词/曲目长度波动大）
-		if (mode != Mode.Collapsed || sizeAnimating || collapsedStack == null || _isClosed || (M != null && M.Playing))
+		// 收起态宽度完全自适应内容：任何内容变化都会触发重测
+		if (mode != Mode.Collapsed || sizeAnimating || collapsedStack == null || _isClosed)
 		{
 			return;
 		}
 		double target = ComputeCollapsedWidth();
-		if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+		if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 3.0)
 		{
 			return;
 		}
@@ -915,8 +934,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		RefreshClip();
 	}
 
-	// —— 日历页 / 监控页托管与芯片（数据源 CalendarService / MonitorService）——
-
+	// 日历页/监控页托管与芯片（数据源 CalendarService / MonitorService）
 	private void UpdateMonitorActive()
 	{
 		bool need = (mode == Mode.Expanded && currentPage == 15) || (mode == Mode.Collapsed && O.ShowMonitorChip && Visibility == Visibility.Visible);
@@ -1178,8 +1196,19 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 	{
 		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
 		StackPanel row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-		monChipText = new TextBlock { Text = "CPU --% · 内存 --%", FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
-		row.Children.Add(monChipText);
+		double fs = Math.Max(10.0, O.FontSize - 1.5);
+		// 数值用 Consolas 等宽 + %3d 定长格式（"--% 占位同为 4 字符）：CPU/内存刷新永不改变 chip 宽度，灵动岛不抖
+		FontFamily mono = new FontFamily("Consolas");
+		monChipCpu = new TextBlock { Text = "CPU", FontSize = fs, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+		monChipCpuVal = new TextBlock { Text = " --%", FontSize = fs, FontFamily = mono, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+		TextBlock sep = new TextBlock { Text = " · ", FontSize = fs, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+		monChipMem = new TextBlock { Text = "内存", FontSize = fs, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+		monChipMemVal = new TextBlock { Text = " --%", FontSize = fs, FontFamily = mono, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+		row.Children.Add(monChipCpu);
+		row.Children.Add(monChipCpuVal);
+		row.Children.Add(sep);
+		row.Children.Add(monChipMem);
+		row.Children.Add(monChipMemVal);
 		shell.Child = row;
 		return shell;
 	}
@@ -1264,9 +1293,18 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				monGpuText.Text = MonitorService.GpuAvailable ? (MonitorService.Latest ? MonitorService.GpuPercent.ToString("0") + "%" : "--") : "--";
 				monGpuBar.Value = MonitorService.GpuPercent;
 			}
-			if (monChipText != null)
+			if (monChipCpuVal != null)
 			{
-				monChipText.Text = MonitorService.Latest ? "CPU " + MonitorService.CpuPercent.ToString("0") + "% · 内存 " + MonitorService.MemPercent.ToString("0") + "%" : "CPU --% · 内存 --%";
+				if (MonitorService.Latest)
+				{
+					monChipCpuVal.Text = string.Format("{0,3:0}%", MonitorService.CpuPercent);
+					monChipMemVal.Text = string.Format("{0,3:0}%", MonitorService.MemPercent);
+				}
+				else
+				{
+					monChipCpuVal.Text = " --%";
+					monChipMemVal.Text = " --%";
+				}
 			}
 		}
 		catch (Exception ex)
@@ -1561,12 +1599,8 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 
 	private FrameworkElement BellChip(double iconSize, double gap)
 	{
-		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
-		bellShell = shell;
-		Grid g = new Grid();
-		StackPanel row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-		// 通知图标：圆形底衬 + 铃铛居中；未读数字叠在图标右上角（红点已删除，只保留数字）
-		Grid badgeGrid = new Grid { VerticalAlignment = VerticalAlignment.Center };
+		// 通知图标：只保留圆形底（无 ChipShell 长方形圆角外壳），未读时显示铃铛+红点
+		Grid badgeGrid = new Grid { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(gap, 0, 0, 0), Visibility = Visibility.Collapsed };
 		bellBadge = new Border
 		{
 			Width = 28,
@@ -1574,8 +1608,15 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			CornerRadius = new CornerRadius(14),
 			Background = ChipBrush()
 		};
-		badgeGrid.Children.Add(bellBadge);
-		// 未读红点：叠在圆形背景内部右上角（在圆内，不再显示数字）
+		bellShell = badgeGrid; // UpdateBellBadge 通过 bellShell 控制整个 chip（含占位）显隐
+		bellBadge.MouseEnter += delegate
+		{
+			bellBadge.Background = new SolidColorBrush(textLight ? Color.FromArgb(64, 0, 0, 0) : Color.FromArgb(82, 255, 255, 255));
+		};
+		bellBadge.MouseLeave += delegate
+		{
+			bellBadge.Background = ChipBrush();
+		};
 		bellDot = new Ellipse
 		{
 			Width = 7,
@@ -1590,11 +1631,9 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		bellInner.Children.Add(IslandIcons.Bell(IconBrush(), 14.0));
 		bellInner.Children.Add(bellDot);
 		bellBadge.Child = bellInner;
-		row.Children.Add(badgeGrid);
-		g.Children.Add(row);
-		shell.Child = g;
+		badgeGrid.Children.Add(bellBadge);
 		UpdateBellBadge();
-		return shell;
+		return badgeGrid;
 	}
 
 	private void UpdateBellBadge()
@@ -5023,6 +5062,7 @@ if (PresentationSource.FromVisual(this) == null)
 
 expandedRoot.Visibility = Visibility.Collapsed;
 		toastCard.Visibility = Visibility.Collapsed;
+		Surface.Visibility = Visibility.Visible;
 		collapsedRoot.Visibility = Visibility.Visible;
 		EnsureShown();
 		Visibility = Visibility.Visible;
@@ -5044,7 +5084,7 @@ expandedRoot.Visibility = Visibility.Collapsed;
 		progressTimer.Start();
 		fullscreenTimer.Start();
 		RebuildCollapsed();
-		PositionAnimated(O.CollapsedWidth, O.CollapsedHeight);
+		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight);
 		RefreshClip();
 	}
 
@@ -5094,6 +5134,7 @@ expandedRoot.Visibility = Visibility.Collapsed;
 			toastMuteBtn.Visibility = O.ToastActions ? Visibility.Visible : Visibility.Collapsed;
 		}
 		toastCard.Visibility = Visibility.Visible;
+		Surface.Visibility = Visibility.Collapsed; // toast: 隐藏大底，只保留圆形图标底
 		FadeInContent(toastCard);
 		// 事件卡独占显示：收起条与展开面板隐藏，避免半透明卡片下透出文字重叠
 		collapsedRoot.Visibility = Visibility.Collapsed;
@@ -5102,14 +5143,13 @@ expandedRoot.Visibility = Visibility.Collapsed;
 		SetNoActivate(true);
 		// 事件卡尺寸自适应：按三行文本（应用/昵称/内容）的实际高度加高窗口，
 		// 标题过长时适度加宽（上限 +160px）——修复 QQ 类通知内容被截半的问题。
-		double w = O.CollapsedWidth;
+				double w = 240.0;
 		double h = O.CollapsedHeight;
 		try
 		{
 			toastCard.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 			double needW = toastCard.DesiredSize.Width + 28.0;
-			double maxW = Math.Min(MonitorWorkArea().Width - 24.0, w + 160.0);
-			w = Math.Max(w, Math.Min(maxW, needW));
+			w = Math.Min(MonitorWorkArea().Width - 24.0, Math.Max(96.0, needW));
 			double needH = toastCard.DesiredSize.Height + 28.0;
 			h = Math.Max(h, Math.Min(O.CollapsedHeight + 120.0, needH));
 		}
@@ -5176,20 +5216,19 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		toastBody.Text = body;
 		toastBody.Visibility = Visibility.Visible;
 		toastCard.Visibility = Visibility.Visible;
+		Surface.Visibility = Visibility.Collapsed; // toast: 隐藏大底，只保留圆形图标底
 		FadeInContent(toastCard);
 		collapsedRoot.Visibility = Visibility.Collapsed;
 		expandedRoot.Visibility = Visibility.Collapsed;
 		mode = Mode.Toast;
 		SetNoActivate(true);
-		double w = O.CollapsedWidth;
+				double w = 240.0;
 		double h = O.CollapsedHeight;
-		// 事件卡宽度自适应：标题/正文长时适度加宽（上限 +160px），不挤省略号
 		try
 		{
 			toastCard.Measure(new Size(double.PositiveInfinity, h));
 			double need = toastCard.DesiredSize.Width + 28.0;
-			double maxW = Math.Min(MonitorWorkArea().Width - 24.0, w + 160.0);
-			w = Math.Max(w, Math.Min(maxW, need));
+			w = Math.Min(MonitorWorkArea().Width - 24.0, Math.Max(96.0, need));
 		}
 		catch
 		{
@@ -5225,6 +5264,7 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		EnsureShown();
 		collapsedRoot.Visibility = Visibility.Collapsed;
 		toastCard.Visibility = Visibility.Collapsed;
+		Surface.Visibility = Visibility.Visible;
 		expandedRoot.Visibility = Visibility.Visible;
 		RefreshMusicPage();
 		RefreshControlQuick();
@@ -5250,14 +5290,15 @@ expandEntrance = true;
 		Store.Trace("ISLAND anim collapse");
 		SetNoActivate(true);
 		toastCard.Visibility = Visibility.Collapsed;
+		Surface.Visibility = Visibility.Visible;
 		// 收起时保留展开面板可见：窗口向上收缩，当前分页像幕布一样从底部被裁掉，
 		// 收缩完成后再切换成收起条（FinishCollapse）——不再出现“下面一大片空白”。
-		if (Math.Abs(ActualWidth - O.CollapsedWidth) < 1.0 && Math.Abs(ActualHeight - O.CollapsedHeight) < 1.0)
+		if (Math.Abs(ActualWidth - CollapseTargetWidth()) < 1.0 && Math.Abs(ActualHeight - O.CollapsedHeight) < 1.0)
 		{
 			FinishCollapse();
 			return;
 		}
-		PositionAnimated(O.CollapsedWidth, O.CollapsedHeight, FinishCollapse);
+		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight, FinishCollapse);
 	}
 
 	private void FinishCollapse()
@@ -5282,10 +5323,11 @@ expandEntrance = true;
 		mode = Mode.Collapsed;
 		toastTimer.Stop();
 		toastCard.Visibility = Visibility.Collapsed;
+		Surface.Visibility = Visibility.Visible;
 		expandedRoot.Visibility = Visibility.Collapsed;
 		collapsedRoot.Visibility = Visibility.Visible;
 		FadeInContent(collapsedRoot);
-		PositionAnimated(O.CollapsedWidth, O.CollapsedHeight);
+		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight);
 		RebuildCollapsed();
 		RefreshClip();
 	}
@@ -8727,12 +8769,14 @@ RefreshMusicPage();
 		{
 			collapsedRoot.Visibility = Visibility.Visible;
 			toastCard.Visibility = Visibility.Collapsed;
+		Surface.Visibility = Visibility.Visible;
 			expandedRoot.Visibility = Visibility.Collapsed;
 		}
 		else if (mode == Mode.Toast)
 		{
 			collapsedRoot.Visibility = Visibility.Collapsed;
 			toastCard.Visibility = Visibility.Visible;
+		Surface.Visibility = Visibility.Collapsed; // toast: 隐藏大底，只保留圆形图标底
 			expandedRoot.Visibility = Visibility.Collapsed;
 		}
 		else if (mode == Mode.Hidden)
