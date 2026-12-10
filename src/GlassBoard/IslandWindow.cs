@@ -14,6 +14,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
@@ -189,6 +190,12 @@ private Grid expandedRoot;
 	private bool shelfDragActive;
 
 	// —— 封面取色光晕 ——
+private bool chromeShelfGlowState;
+private bool collapsedContentDirty;
+private bool adaptAnimating;
+private double adaptPendingW = double.NaN;
+private long lastAdaptTick;
+private System.Windows.Threading.DispatcherTimer adaptTimer;
 	private Border shelfGlowLayer;
 
 	// —— 日历页 / 系统监控页 ——
@@ -870,7 +877,8 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			collapsedStack.LastChildFill = false;
 		}
 		AdaptiveCollapsedWidth();
-			UpdateMonitorActive();
+		UpdateMonitorActive();
+		collapsedContentDirty = false;
 	}
 
 	// 收起态宽度自适应：以设置宽度为基准，内容（角标数字/天气文本/专注倒计时）变多时
@@ -915,24 +923,79 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		return double.IsNaN(w) ? 320.0 : w;
 	}
 
-	private void AdaptiveCollapsedWidth()
+private void AdaptiveCollapsedWidth()
+{
+	// 收起态宽度完全自适应内容：任何内容变化都会触发重测
+	if (mode != Mode.Collapsed || sizeAnimating || collapsedStack == null || _isClosed)
 	{
-		// 收起态宽度完全自适应内容：任何内容变化都会触发重测
-		if (mode != Mode.Collapsed || sizeAnimating || collapsedStack == null || _isClosed)
-		{
-			return;
-		}
-		double target = ComputeCollapsedWidth();
-		if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 3.0)
-		{
-			return;
-		}
-		BeginAnimation(WidthProperty, null);
-		Width = target;
-		Rect wa = MonitorWorkArea();
-		Left = wa.Left + (wa.Width - target) / 2.0;
-		RefreshClip();
+		return;
 	}
+	double target = ComputeCollapsedWidth();
+	if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 3.0)
+	{
+		return;
+	}
+	long now = Environment.TickCount;
+	if (!adaptAnimating && Math.Abs(target - (double.IsNaN(adaptPendingW) ? ActualWidth : adaptPendingW)) < 8.0)
+	{
+		return;
+	}
+	adaptPendingW = target;
+	if (adaptAnimating)
+	{
+		lastAdaptTick = now;
+		return;
+	}
+	if (now - lastAdaptTick < 300)
+	{
+		if (adaptTimer == null)
+		{
+			adaptTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(260.0) };
+			adaptTimer.Tick += (object s, EventArgs e) =>
+			{
+				adaptTimer.Stop();
+				RunAdaptWidth();
+			};
+		}
+		adaptTimer.Stop();
+		adaptTimer.Start();
+		return;
+	}
+	RunAdaptWidth();
+}
+
+private void RunAdaptWidth()
+{
+	if (mode != Mode.Collapsed || double.IsNaN(adaptPendingW) || _isClosed)
+	{
+		return;
+	}
+	double target = adaptPendingW;
+	adaptPendingW = double.NaN;
+	adaptAnimating = true;
+	lastAdaptTick = Environment.TickCount;
+	BeginAnimation(WidthProperty, null);
+	BeginAnimation(LeftProperty, null);
+	Rect wa = MonitorWorkArea();
+	double fromW = ActualWidth;
+	double fromL = Left;
+	double toL = wa.Left + (wa.Width - target) / 2.0;
+	EasingFunctionBase ease = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
+	DoubleAnimation aW = new DoubleAnimation(fromW, target, TimeSpan.FromMilliseconds(200.0)) { From = fromW, EasingFunction = ease };
+	DoubleAnimation aL = new DoubleAnimation(fromL, toL, TimeSpan.FromMilliseconds(200.0)) { From = fromL, EasingFunction = ease };
+	aW.Completed += (object s, EventArgs e) =>
+	{
+		BeginAnimation(WidthProperty, null);
+		BeginAnimation(LeftProperty, null);
+		Width = target;
+		Left = toL;
+		adaptAnimating = false;
+		RefreshClip();
+	};
+	BeginAnimation(WidthProperty, aW);
+	BeginAnimation(LeftProperty, aL);
+	RefreshClip();
+}
 
 	// 日历页/监控页托管与芯片（数据源 CalendarService / MonitorService）
 	private void UpdateMonitorActive()
@@ -5054,7 +5117,7 @@ if (PresentationSource.FromVisual(this) == null)
 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
 		toastTimer.Stop();
 		mode = Mode.Collapsed;
-		Store.Trace("ISLAND anim showcollapsed");
+
 		SetNoActivate(true);
 // 三态互斥：收起态只显示收起条，事件卡与展开面板必须隐藏�?
 
@@ -5062,7 +5125,7 @@ if (PresentationSource.FromVisual(this) == null)
 
 expandedRoot.Visibility = Visibility.Collapsed;
 		toastCard.Visibility = Visibility.Collapsed;
-		Surface.Visibility = Visibility.Visible;
+		SetChromeVisible(true);
 		collapsedRoot.Visibility = Visibility.Visible;
 		EnsureShown();
 		Visibility = Visibility.Visible;
@@ -5134,7 +5197,7 @@ expandedRoot.Visibility = Visibility.Collapsed;
 			toastMuteBtn.Visibility = O.ToastActions ? Visibility.Visible : Visibility.Collapsed;
 		}
 		toastCard.Visibility = Visibility.Visible;
-		Surface.Visibility = Visibility.Collapsed; // toast: 隐藏大底，只保留圆形图标底
+		SetChromeVisible(false);
 		FadeInContent(toastCard);
 		// 事件卡独占显示：收起条与展开面板隐藏，避免半透明卡片下透出文字重叠
 		collapsedRoot.Visibility = Visibility.Collapsed;
@@ -5156,7 +5219,7 @@ expandedRoot.Visibility = Visibility.Collapsed;
 		catch
 		{
 		}
-		PositionAnimated(w, h);
+		PositionAnimated(w, h, null, false);
 		toastTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, O.NotifyDurationSec));
 		toastTimer.Stop();
 		toastTimer.Start();
@@ -5216,7 +5279,7 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		toastBody.Text = body;
 		toastBody.Visibility = Visibility.Visible;
 		toastCard.Visibility = Visibility.Visible;
-		Surface.Visibility = Visibility.Collapsed; // toast: 隐藏大底，只保留圆形图标底
+		SetChromeVisible(false);
 		FadeInContent(toastCard);
 		collapsedRoot.Visibility = Visibility.Collapsed;
 		expandedRoot.Visibility = Visibility.Collapsed;
@@ -5233,7 +5296,7 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		catch
 		{
 		}
-		PositionAnimated(w, h);
+		PositionAnimated(w, h, null, false);
 		toastTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, O.NotifyDurationSec));
 		toastTimer.Stop();
 		toastTimer.Start();
@@ -5251,7 +5314,8 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		StopEqualizer();
 		StopEyeTracking();
 		mode = Mode.Expanded;
-		Store.Trace("ISLAND anim expand");
+		collapsedContentDirty = true;
+
 		// 先切到目标页再测尺寸：展开区域按目标页面的实际宽高截取，底图与面板 1:1 对应。
 		SetPage(page >= 0 ? page : PickDefaultPage(), false);
 		// 收起期间底图若被基类管线重捕过（窗口关闭/最小化/壁纸广播），展开底图已过期：
@@ -5264,7 +5328,7 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		EnsureShown();
 		collapsedRoot.Visibility = Visibility.Collapsed;
 		toastCard.Visibility = Visibility.Collapsed;
-		Surface.Visibility = Visibility.Visible;
+		SetChromeVisible(true);
 		expandedRoot.Visibility = Visibility.Visible;
 		RefreshMusicPage();
 		RefreshControlQuick();
@@ -5287,18 +5351,19 @@ expandEntrance = true;
 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
 		mode = Mode.Collapsed;
 		EnsureControlSyncTimer(); // 收起即停同步定时器
-		Store.Trace("ISLAND anim collapse");
+
 		SetNoActivate(true);
 		toastCard.Visibility = Visibility.Collapsed;
-		Surface.Visibility = Visibility.Visible;
+		SetChromeVisible(true);
 		// 收起时保留展开面板可见：窗口向上收缩，当前分页像幕布一样从底部被裁掉，
 		// 收缩完成后再切换成收起条（FinishCollapse）——不再出现“下面一大片空白”。
-		if (Math.Abs(ActualWidth - CollapseTargetWidth()) < 1.0 && Math.Abs(ActualHeight - O.CollapsedHeight) < 1.0)
+		double targetW = CollapseTargetWidth();
+		if (Math.Abs(ActualWidth - targetW) < 1.0 && Math.Abs(ActualHeight - O.CollapsedHeight) < 1.0)
 		{
 			FinishCollapse();
 			return;
 		}
-		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight, FinishCollapse);
+		PositionAnimated(targetW, O.CollapsedHeight, FinishCollapse);
 	}
 
 	private void FinishCollapse()
@@ -5307,13 +5372,62 @@ expandEntrance = true;
 		{
 			return;
 		}
+		bool wasVisible = collapsedRoot.Visibility == Visibility.Visible;
 		expandedRoot.Visibility = Visibility.Collapsed;
 		collapsedRoot.Visibility = Visibility.Visible;
-		RebuildCollapsed();
-		FadeInContent(collapsedRoot);
+		if (collapsedContentDirty)
+		{
+			RebuildCollapsed();
+		}
+		if (!wasVisible)
+		{
+			FadeInContent(collapsedRoot);
+		}
+		else if (collapsedRoot.Opacity < 0.95)
+		{
+			collapsedRoot.BeginAnimation(OpacityProperty, null);
+			collapsedRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(collapsedRoot.Opacity, 1.0, TimeSpan.FromMilliseconds(140.0)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+		}
 		RefreshClip();
 	}
 
+	private void RebuildCollapsedIfDirty()
+	{
+		if (!collapsedContentDirty)
+		{
+			return;
+		}
+		RebuildCollapsed();
+	}
+
+	private void SetChromeVisible(bool show)
+	{
+		if (show)
+		{
+			Surface.Visibility = Visibility.Visible;
+			foreach (Border b in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop"))
+			{
+				b.Visibility = Visibility.Visible;
+			}
+			if (shelfGlowLayer != null)
+			{
+				shelfGlowLayer.Visibility = chromeShelfGlowState ? Visibility.Visible : Visibility.Collapsed;
+			}
+		}
+		else
+		{
+			if (shelfGlowLayer != null)
+			{
+				chromeShelfGlowState = shelfGlowLayer.Visibility == Visibility.Visible;
+				shelfGlowLayer.Visibility = Visibility.Collapsed;
+			}
+			Surface.Visibility = Visibility.Collapsed;
+			foreach (Border b in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop"))
+			{
+				b.Visibility = Visibility.Collapsed;
+			}
+		}
+	}
 	private void CollapseFromToast()
 	{
 		if (mode != Mode.Toast)
@@ -5323,11 +5437,11 @@ expandEntrance = true;
 		mode = Mode.Collapsed;
 		toastTimer.Stop();
 		toastCard.Visibility = Visibility.Collapsed;
-		Surface.Visibility = Visibility.Visible;
+		SetChromeVisible(true);
 		expandedRoot.Visibility = Visibility.Collapsed;
 		collapsedRoot.Visibility = Visibility.Visible;
 		FadeInContent(collapsedRoot);
-		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight);
+		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight, null, false);
 		RebuildCollapsed();
 		RefreshClip();
 	}
@@ -7439,7 +7553,7 @@ private void RunWhenIdle(Action work)
 		retry.Start();
 	}
 
-	private void PositionAnimated(double width, double height, Action onDone = null)
+	private void PositionAnimated(double width, double height, Action onDone = null, bool allowHandoff = true)
 	{
 		// 有限性守卫：任何 NaN/Infinity 尺寸直接落位，绝不让无效值进入动画
 		// （WPF 对 Window.Height 动画求值出 NaN 会抛 InvalidOperationException）。
@@ -7471,14 +7585,14 @@ if (SnapTop())
 			height = Math.Max(40.0, height - 14.0);
 		}
 		bool anim = O.AnimationEnabled;
-		double duration = anim ? 460.0 / Math.Max(0.5, O.ExpandSpeed) : 0.0;
-		if (duration < 280.0)
+		double duration = anim ? 340.0 / Math.Max(0.5, O.ExpandSpeed) : 0.0;
+		if (duration < 240.0)
 		{
-			duration = 280.0;
+			duration = 240.0;
 		}
-		if (duration > 600.0)
+		if (duration > 480.0)
 		{
-			duration = 600.0;
+			duration = 480.0;
 		}
 		// 动画风格三档：0 平滑（默认时长）/ 1 弹跳 / 2 利落（0.7× 时长）
 		if (O.MotionStyle == 2)
@@ -7592,15 +7706,14 @@ BeginAnimation(WidthProperty, null);
 		// 收起接力预置：展开面板保持可见（动画期间钉住 + 遮罩收拢 + 淡出），收起条在动画
 		// 开始帧预置为可见（Opacity 0、Scale 1.05、顶部锚点），45%–100% 时间窗内交叉淡入——
 		// 内容切换在动画中完成，Completed 只做清理与状态落位，不再出现"切一下"的 pop。
-		bool preShrinking = !firstShow && (fromW > width + 0.5 || fromH > height + 0.5);
+		bool preShrinking = !firstShow && allowHandoff && mode != Mode.Toast && (fromW > width + 0.5 || fromH > height + 0.5);
 		bool fromExpanded = false;
 		if (preShrinking && (expandedRoot.Visibility == Visibility.Visible || collapsedRoot.Visibility != Visibility.Visible))
 		{
 			fromExpanded = expandedRoot.Visibility == Visibility.Visible;
-			Store.Trace("ISLAND 3L preShrink fromExpanded=" + fromExpanded + " expVis=" + expandedRoot.Visibility + " collVis=" + collapsedRoot.Visibility);
 			collapsedRoot.Visibility = Visibility.Visible;
-			RebuildCollapsed();
-			collapsedRoot.BeginAnimation(OpacityProperty, null);
+RebuildCollapsedIfDirty();
+collapsedRoot.BeginAnimation(OpacityProperty, null);
 			collapsedRoot.Opacity = 0.0;
 			if (collapsedRoot.RenderTransform is ScaleTransform cstPre)
 			{
@@ -7608,14 +7721,7 @@ BeginAnimation(WidthProperty, null);
 				cstPre.BeginAnimation(ScaleTransform.ScaleYProperty, null);
 			}
 			collapsedRoot.RenderTransformOrigin = new Point(0.5, 0.0);
-			collapsedRoot.RenderTransform = new ScaleTransform(1.05, 1.05);
-			RefreshClip();
-			double autoW = ComputeCollapsedWidth();
-			if (!double.IsNaN(autoW) && Math.Abs(autoW - width) >= 2.0)
-			{
-				width = autoW;
-				left = wa.Left + (wa.Width - width) / 2.0;
-			}
+collapsedRoot.RenderTransform = new ScaleTransform(1.05, 1.05);
 		}
 Width = width;
 		Height = height;
@@ -7653,11 +7759,45 @@ Width = width;
 				? expandedRoot
 				: (collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null);
 			bool crossFade = pinned != null && ReferenceEquals(pinned, expandedRoot);
+Image snapshotImg = null;
+		if (pinned != null && ReferenceEquals(pinned, expandedRoot))
+		{
+			try
+			{
+				double cw = pinned.ActualWidth > 0.0 ? pinned.ActualWidth : pinned.DesiredSize.Width;
+				double ch = pinned.ActualHeight > 0.0 ? pinned.ActualHeight : pinned.DesiredSize.Height;
+				if (cw <= 0.0 || ch <= 0.0)
+				{
+					throw new InvalidOperationException("pinned size");
+				}
+				pinned.Measure(new Size(cw, ch));
+				pinned.Arrange(new Rect(0.0, 0.0, cw, ch));
+				double dpiScale = VisualTreeHelper.GetDpi(pinned).PixelsPerDip;
+				RenderTargetBitmap rtb = new RenderTargetBitmap((int)Math.Max(1.0, cw * dpiScale), (int)Math.Max(1.0, ch * dpiScale), 96.0 * dpiScale, 96.0 * dpiScale, PixelFormats.Pbgra32);
+				rtb.Render(pinned);
+				snapshotImg = new Image
+				{
+					Source = rtb,
+					Width = cw,
+					Height = ch,
+					Stretch = Stretch.Fill,
+					SnapsToDevicePixels = true,
+					Margin = pinned.Margin
+				};
+				ContentGrid.Children.Add(snapshotImg);
+				expandedRoot.Visibility = Visibility.Collapsed;
+				pinned = snapshotImg;
+			}
+			catch
+			{
+				snapshotImg = null;
+			}
+		}
 			double contentW = Math.Max(1.0, fromW - 28.0);
 			double contentH = Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0));
 			double collapsedH = Math.Max(1.0, height - (SnapTop() ? 14.0 : 28.0));
 			double wRatio = fromW > 0.0 ? Math.Max(0.2, Math.Min(5.0, width / fromW)) : 1.0;
-			EasingFunctionBase bezierEase = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
+			EasingFunctionBase bezierEase = new SnapBezierEase { EasingMode = EasingMode.EaseOut };
 			EasingFunctionBase glassEase = O.MotionStyle == 1
 				? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 }
 				: bezierEase;
@@ -7675,8 +7815,20 @@ Width = width;
 			DoubleAnimation aGlassX = new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase };
 			DoubleAnimation aGlassY = new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase };
 			srf.BeginAnimation(ScaleTransform.ScaleXProperty, aGlassX);
+			List<FrameworkElement> chromeEls = Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop").Cast<FrameworkElement>().ToList();
+			if (shelfGlowLayer != null && shelfGlowLayer.Visibility == Visibility.Visible)
+			{
+				chromeEls.Add(shelfGlowLayer);
+			}
+			foreach (FrameworkElement ce in chromeEls)
+			{
+				ce.RenderTransformOrigin = new Point(0.5, 0.0);
+				ScaleTransform cst = new ScaleTransform(surfFrom, surfFrom);
+				ce.RenderTransform = cst;
+				cst.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase });
+				cst.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(surfFrom, 1.0, TimeSpan.FromMilliseconds(duration)) { From = surfFrom, EasingFunction = glassEase });
+			}
 			srf.BeginAnimation(ScaleTransform.ScaleYProperty, aGlassY);
-			Store.Trace("ISLAND 3L glass mounted surfFrom=" + surfFrom.ToString("F3"));
 			// ② 源内容：保持原始尺寸，遮罩自上而下收拢 + 淡出 + 微缩（0%–55% 内完成）
 			if (pinned != null)
 			{
@@ -7699,14 +7851,13 @@ Width = width;
 				ScaleTransform pst = new ScaleTransform(scFrom, scFrom);
 				pinned.RenderTransformOrigin = new Point(0.5, 0.0);
 				pinned.RenderTransform = pst;
-				TimeSpan srcLen = TimeSpan.FromMilliseconds(duration * 0.55);
+				TimeSpan srcLen = TimeSpan.FromMilliseconds(duration * 0.70);
 				// 交叉淡化时源内容完全隐去（接力层接档）；无接力（Toast 收起）保持 0.55 半透明收拢。
 				double opTo = crossFade ? 0.0 : 0.55;
 				pinned.BeginAnimation(OpacityProperty, new DoubleAnimation(opFrom, opTo, srcLen) { From = opFrom, EasingFunction = bezierEase });
 				pst.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scFrom, 0.96, srcLen) { From = scFrom, EasingFunction = bezierEase });
 				pst.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scFrom, 0.96, srcLen) { From = scFrom, EasingFunction = bezierEase });
 				rg.BeginAnimation(RectangleGeometry.RectProperty, new RectAnimation(fromRect, toRect, srcLen) { EasingFunction = bezierEase });
-				Store.Trace("ISLAND 3L src mounted opTo=" + opTo);
 			}
 			EventHandler done2 = (object s2, EventArgs e2) =>
 			{
@@ -7732,7 +7883,6 @@ Width = width;
 				// 接力层清理同样无条件：任何路径触发 done2 都必须把收起条复位到终态，防止
 				// 预置的 Opacity 0 / Scale 1.05 残留成"整岛消失"。
 				ClearPinnedVisuals(collapsedRoot);
-				Store.Trace("ISLAND 3L done2 enter tok=" + tokShrink + "/" + transitionToken + " cross=" + crossFade);
 				// 令牌只门控状态推进（内容切换/标志复位/阴影装回），不门控任何清理。
 				if (tokShrink == transitionToken)
 				{
@@ -7746,18 +7896,35 @@ Width = width;
 					{
 						expandedRoot.Visibility = Visibility.Collapsed;
 					}
+					if (snapshotImg != null)
+					{
+						ContentGrid.Children.Remove(snapshotImg);
+						UnpinContent(expandedRoot);
+					}
 					sizeAnimating = false;
 					animTargetW = animTargetH = animTargetL = double.NaN;
 					Surface.Effect = IslandChrome.Shadow(O);
 					// 800ms 后做 Win32 窗口层复查（可见性 / Cloak / Z 序），消失时自愈。
+					foreach (FrameworkElement ce in chromeEls)
+					{
+						if (ce.RenderTransform is ScaleTransform cstNow2)
+						{
+							cstNow2.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+							cstNow2.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+						}
+						ce.RenderTransform = null;
+						ce.RenderTransformOrigin = new Point(0.5, 0.5);
+					}
+					if (mode == Mode.Toast)
+					{
+						collapsedRoot.Visibility = Visibility.Collapsed;
+						expandedRoot.Visibility = Visibility.Collapsed;
+					}
 					SchedulePostCheck();
+					onDone?.Invoke();
 				}
 				RefreshClip();
-				Store.Trace("ISLAND 3L done2 end collOp=" + collapsedRoot.Opacity + " collVis=" + collapsedRoot.Visibility + " expVis=" + expandedRoot.Visibility
-					+ " rootScale=" + (Root.RenderTransform is ScaleTransform rEnd ? rEnd.ScaleX : 1.0).ToString("F3")
-					+ " surfScale=" + (Surface.RenderTransform is ScaleTransform sEnd ? sEnd.ScaleX : 1.0).ToString("F3")
-					+ " clip=" + (ContentGrid.Clip is RectangleGeometry cgEnd ? cgEnd.Rect.Width.ToString("F0") + "x" + cgEnd.Rect.Height.ToString("F0") : (ContentGrid.Clip == null ? "null" : ContentGrid.Clip.GetType().Name))
-					+ " rect=" + Left.ToString("F0") + "," + Top.ToString("F0") + "," + ActualWidth.ToString("F0") + "," + ActualHeight.ToString("F0"));
+
 			};
 			aGlassX.Completed += done2;
 			// 兜底：极端情况下动画 Completed 不触发时，定时器按 duration+150ms 幂等补刀，
@@ -7774,8 +7941,8 @@ Width = width;
 			{
 				double copFrom = collapsedRoot.Opacity > 0.0 && collapsedRoot.Opacity < 1.0 ? collapsedRoot.Opacity : 0.0;
 				double cscFrom = collapsedRoot.RenderTransform is ScaleTransform cstNow && cstNow.ScaleX > 0.05 && cstNow.ScaleX < 1.2 ? cstNow.ScaleX : 1.05;
-				TimeSpan tgtLen = TimeSpan.FromMilliseconds(duration * 0.55);
-				TimeSpan tgtStart = TimeSpan.FromMilliseconds(duration * 0.45);
+				TimeSpan tgtLen = TimeSpan.FromMilliseconds(duration * 0.65);
+				TimeSpan tgtStart = TimeSpan.FromMilliseconds(duration * 0.35);
 				collapsedRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(copFrom, 1.0, tgtLen) { From = copFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
 				ScaleTransform cst = (ScaleTransform)collapsedRoot.RenderTransform;
 				cst.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(cscFrom, 1.0, tgtLen) { From = cscFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
@@ -7784,7 +7951,6 @@ Width = width;
 			// 收回时 Left 与宽高一样在动画开始帧一步落位（与展开完全对称）——全程零横向滑动。
 			Left = left;
 			RefreshClip();
-			Store.Trace("ISLAND 3L shrink branch end");
 			return;
 		}
 		if (growing)
@@ -7797,12 +7963,12 @@ Width = width;
 			double contentH = Math.Max(1.0, height - (SnapTop() ? 14.0 : 28.0));
 			double collapsedH = Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0));
 			double wRatio = fromW > 0.0 ? Math.Max(0.2, Math.Min(5.0, width / fromW)) : 1.0;
-			EasingFunctionBase bezierEase = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
+			EasingFunctionBase bezierEase = new SnapBezierEase { EasingMode = EasingMode.EaseOut };
 			EasingFunctionBase glassEase = O.MotionStyle == 1
 				? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 }
 				: bezierEase;
-			FrameworkElement source = collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null;
-			FrameworkElement target = expandedRoot.Visibility == Visibility.Visible ? expandedRoot : null;
+			FrameworkElement source = allowHandoff && collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null;
+			FrameworkElement target = allowHandoff && expandedRoot.Visibility == Visibility.Visible ? expandedRoot : null;
 			bool crossFade = source != null && target != null && !ReferenceEquals(source, target);
 			bool sourceLeaves = source != null && (crossFade || target == null);
 			transitionToken++;
@@ -7859,12 +8025,15 @@ Width = width;
 					sizeAnimating = false;
 					animTargetW = animTargetH = animTargetL = double.NaN;
 					Surface.Effect = IslandChrome.Shadow(O);
+					if (mode == Mode.Toast)
+					{
+						collapsedRoot.Visibility = Visibility.Collapsed;
+						expandedRoot.Visibility = Visibility.Collapsed;
+					}
+					onDone?.Invoke();
 				}
 				RefreshClip();
-				Store.Trace("ISLAND 3L doneGrow end rootScale=" + (Root.RenderTransform is ScaleTransform rEnd ? rEnd.ScaleX : 1.0).ToString("F3")
-					+ " surfScale=" + (Surface.RenderTransform is ScaleTransform sEnd ? sEnd.ScaleX : 1.0).ToString("F3")
-					+ " clip=" + (ContentGrid.Clip is RectangleGeometry cgEnd ? cgEnd.Rect.Width.ToString("F0") + "x" + cgEnd.Rect.Height.ToString("F0") : (ContentGrid.Clip == null ? "null" : ContentGrid.Clip.GetType().Name))
-					+ " rect=" + Left.ToString("F0") + "," + Top.ToString("F0") + "," + ActualWidth.ToString("F0") + "," + ActualHeight.ToString("F0"));
+
 			};
 			aGlassX.Completed += doneGrow;
 			// 兜底：与 shrinking 分支对称——Completed 不触发时定时器幂等补刀。
@@ -7889,7 +8058,7 @@ Width = width;
 				ScaleTransform cst = new ScaleTransform(scFrom, scFrom);
 				source.RenderTransformOrigin = new Point(0.5, 0.0);
 				source.RenderTransform = cst;
-				TimeSpan srcLen = TimeSpan.FromMilliseconds(duration * 0.45);
+				TimeSpan srcLen = TimeSpan.FromMilliseconds(duration * 0.35);
 				source.BeginAnimation(OpacityProperty, new DoubleAnimation(opFrom, 0.0, srcLen) { From = opFrom, EasingFunction = bezierEase });
 				cst.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scFrom, 1.05, srcLen) { From = scFrom, EasingFunction = bezierEase });
 				cst.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scFrom, 1.05, srcLen) { From = scFrom, EasingFunction = bezierEase });
@@ -7910,8 +8079,8 @@ Width = width;
 				target.RenderTransformOrigin = new Point(0.5, 0.0);
 				ScaleTransform est = new ScaleTransform(scFrom, scFrom);
 				target.RenderTransform = est;
-				TimeSpan tgtLen = TimeSpan.FromMilliseconds(duration * 0.55);
-				TimeSpan tgtStart = TimeSpan.FromMilliseconds(duration * 0.45);
+				TimeSpan tgtLen = TimeSpan.FromMilliseconds(duration * 0.65);
+				TimeSpan tgtStart = TimeSpan.FromMilliseconds(duration * 0.35);
 				target.BeginAnimation(OpacityProperty, new DoubleAnimation(opFrom, 1.0, tgtLen) { From = opFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
 				est.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(scFrom, 1.0, tgtLen) { From = scFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
 				est.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(scFrom, 1.0, tgtLen) { From = scFrom, BeginTime = tgtStart, EasingFunction = bezierEase });
@@ -7947,6 +8116,12 @@ Width = width;
 			animTargetW = animTargetH = animTargetL = double.NaN;
 			Surface.Effect = IslandChrome.Shadow(O);
 			RefreshClip();
+			if (mode == Mode.Toast)
+			{
+				collapsedRoot.Visibility = Visibility.Collapsed;
+				expandedRoot.Visibility = Visibility.Collapsed;
+			}
+			onDone?.Invoke();
 		};
 		DoubleAnimation aSX = new DoubleAnimation(startScale, 1.0, TimeSpan.FromMilliseconds(duration))
 		{
@@ -8769,14 +8944,14 @@ RefreshMusicPage();
 		{
 			collapsedRoot.Visibility = Visibility.Visible;
 			toastCard.Visibility = Visibility.Collapsed;
-		Surface.Visibility = Visibility.Visible;
+		SetChromeVisible(true);
 			expandedRoot.Visibility = Visibility.Collapsed;
 		}
 		else if (mode == Mode.Toast)
 		{
 			collapsedRoot.Visibility = Visibility.Collapsed;
 			toastCard.Visibility = Visibility.Visible;
-		Surface.Visibility = Visibility.Collapsed; // toast: 隐藏大底，只保留圆形图标底
+		SetChromeVisible(false);
 			expandedRoot.Visibility = Visibility.Collapsed;
 		}
 		else if (mode == Mode.Hidden)
@@ -9564,3 +9739,42 @@ public class SoftBezierEase : EasingFunctionBase
 		return t;
 	}
 }
+
+	public class SnapBezierEase : EasingFunctionBase
+	{
+		protected override Freezable CreateInstanceCore()
+		{
+			return new SnapBezierEase();
+		}
+
+		protected override double EaseInCore(double normalizedTime)
+		{
+			// cubic-bezier(0.25, 0.8, 0.35, 1)
+			double t = SolveForT(normalizedTime);
+			double u = 1.0 - t;
+			return 3.0 * u * u * t * 0.8 + 3.0 * u * t * t * 0.35 + t * t * t;
+		}
+
+		private static double SolveForT(double x)
+		{
+			double t = x;
+			for (int i = 0; i < 12; i++)
+			{
+				double u = 1.0 - t;
+				double bx = 3.0 * u * u * t * 0.25 + 3.0 * u * t * t * 0.35 + t * t * t;
+				double dx = 3.0 * u * u * 0.25 + 6.0 * u * t * (0.35 - 0.25) + 3.0 * t * t * (1.0 - 0.35);
+				if (Math.Abs(dx) < 1E-06)
+				{
+					break;
+				}
+				double t2 = t - (bx - x) / dx;
+				if (Math.Abs(t2 - t) < 1E-05)
+				{
+					t = t2;
+					break;
+				}
+				t = t2;
+			}
+			return Math.Max(0.0, Math.Min(1.0, t));
+		}
+	}
