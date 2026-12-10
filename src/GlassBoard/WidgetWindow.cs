@@ -63,6 +63,7 @@ public sealed class WidgetWindow : GlassWindow
 	private StackPanel stack;
 	private bool dragMoved;
 	private bool capturedForDrag;
+	private int dragFrameNo;
 
 	private ScrollViewer viewport;
 
@@ -235,9 +236,12 @@ public sealed class WidgetWindow : GlassWindow
 		// MouseUp 真拖过才做一次 SolvePlacement 落位 + 落盘。
 		Root.PreviewMouseMove += (object a, MouseEventArgs e) =>
 		{
-			// 悬浮跟走防护第一道：左键没按住立刻清拖动态（拖出窗口外松手会漏接 MouseUp）。
-			if (Mouse.LeftButton != MouseButtonState.Pressed)
+			// 悬浮跟走防护第一道：Win32 实时按键状态校验（WPF e.LeftButton/Mouse.LeftButton
+			// 在捕获态偶发误报 Released，会中途掐断拖动）。左键没按住立刻清拖动态；
+			// 若本次真拖过但 MouseUp 事件被吞（捕获被夺/事件路由断裂），这里兜底落位。
+			if ((Native.GetAsyncKeyState(1) & 0x8000) == 0)
 			{
+				FinishDrag();
 				dragActive = false;
 				return;
 			}
@@ -250,8 +254,9 @@ public sealed class WidgetWindow : GlassWindow
 			double dy = current.Y - dragDownPoint.Y;
 			if (!dragMoved)
 			{
-				// 还没产生位移：不算拖动（此时松手 = 普通点击，原样放行给原元素）。
-				if (Math.Abs(dx) < 1.0 && Math.Abs(dy) < 1.0)
+				// 未达位移阈值：不算拖动（此时松手 = 普通点击，原样放行给原元素——
+				// 日历切月/选日期/回今天全靠这条）。阈值 4px（曼哈顿）防手抖误吞点击。
+				if (Math.Abs(dx) + Math.Abs(dy) < 4.0)
 				{
 					return;
 				}
@@ -267,62 +272,43 @@ public sealed class WidgetWindow : GlassWindow
 					{
 					}
 				}
+				Store.Trace("WIDGET DRAG move1 kind=" + Kind + " dx=" + Math.Round(dx) + " dy=" + Math.Round(dy));
+			}
+			else if (++dragFrameNo % 25 == 0)
+			{
+				Store.Trace("WIDGET DRAG moveN kind=" + Kind + " frame=" + dragFrameNo + " dx=" + Math.Round(dx) + " at=" + Math.Round(Left) + "," + Math.Round(Top));
 			}
 			// 热路径就这一行位置计算：鼠标屏幕坐标 − 抓取偏移，仅工作区钳制。
 			// 吸附/冲突解算全部留到 MouseUp 落位时一次执行。
 			Rect wa = DesktopWindowPolicy.WorkArea(this);
 			Left = FeatureRules.Position(current.X - dragOffsetX, wa.Left, wa.Width, Width);
 			Top = FeatureRules.Position(current.Y - dragOffsetY, wa.Top, wa.Height, Height);
+			// 强制整窗重绘：无框透明窗口快速移动时 DWM 会在旧位置留残影（"闪出另一个组件"），
+			// 标脏让 WPF 每帧重合成。
+			Root.InvalidateVisual();
 		};
 		Root.LostMouseCapture += (object a, MouseEventArgs e) =>
 		{
-			// 悬浮跟走防护第二道：捕获被夺/窗口失焦时清拖动态。
+			// 悬浮跟走防护第二道：捕获被夺/窗口失焦时清拖动态（up 丢失时由按键校验兜底落位）。
+			Store.Trace("WIDGET DRAG lost kind=" + Kind + " active=" + dragActive + " moved=" + dragMoved);
+			if (dragActive && dragMoved)
+			{
+				FinishDrag();
+			}
 			dragActive = false;
 		};
 		Root.PreviewMouseLeftButtonUp += (object a, MouseButtonEventArgs e) =>
 		{
+			Store.Trace("WIDGET DRAG up-event kind=" + Kind + " active=" + dragActive + " moved=" + dragMoved + " at=" + Math.Round(Left) + "," + Math.Round(Top));
 			if (!dragActive)
 			{
 				return;
 			}
-			dragActive = false;
-			bool moved = dragMoved;
-			dragMoved = false;
-			try
-			{
-				Root.ReleaseMouseCapture();
-			}
-			catch
-			{
-			}
-			if (!moved)
-			{
-				// 没拖过 = 普通点击：什么都不做，点击自然到达原元素（日历切月/选日期靠这个保持可靠）。
-				return;
-			}
-			double l = Left;
-			double t = Top;
-			// 落位时才跑一次 SolvePlacement：屏幕边吸附 + 邻居吸附 + 冲突解算。
-			ResolveDrag(ref l, ref t, pointer: false);
-			Left = l;
-			Top = t;
-			WidgetKindPosition widgetPanelPosition = M.C.Prefs.Widgets.KindPos(Kind);
-			widgetPanelPosition.Left = Left;
-			widgetPanelPosition.Top = Top;
-			if (Kind == "clock")
-			{
-				M.C.Prefs.Placement.WidgetLeft = Left;
-				M.C.Prefs.Placement.WidgetTop = Top;
-			}
-			M.C.Save();
-			Backdrop(LightTheme);
-			ApplyWidgetGlass();
-			// 拖动结束后把 Dock 提回组件之上（律动/时钟等绝不盖住 Dock）。
-			M.C.Dock.RaiseAboveWidgets();
+			FinishDrag();
 		};
 		Root.PreviewMouseLeftButtonDown += (object a, MouseButtonEventArgs e) =>
 		{
-			if (BareShell && !M.C.Prefs.Widgets.Locked && e.ClickCount == 1 && e.ButtonState == MouseButtonState.Pressed)
+			if (BareShell && !M.C.Prefs.Widgets.Locked && e.ButtonState == MouseButtonState.Pressed)
 			{
 				DependencyObject dependencyObject = e.OriginalSource as DependencyObject;
 				while (dependencyObject != null && dependencyObject != Root)
@@ -340,12 +326,55 @@ public sealed class WidgetWindow : GlassWindow
 					dragActive = true;
 					dragMoved = false;
 					capturedForDrag = false;
+					dragFrameNo = 0;
 					dragDownPoint = p;
 					dragOffsetX = p.X - Left;
 					dragOffsetY = p.Y - Top;
+					Store.Trace("WIDGET DRAG down kind=" + Kind + " src=" + e.OriginalSource.GetType().Name + " off=" + Math.Round(dragOffsetX) + "," + Math.Round(dragOffsetY) + " at=" + Math.Round(Left) + "," + Math.Round(Top));
 				}
 			}
 		};
+	}
+
+	// 拖动落位（幂等）：真拖过才执行一次 SolvePlacement 吸附解算 + 落盘 + 重烘焙。
+	// 调用点：MouseUp 事件、MouseMove 按键校验兜底（up 被吞时）、LostMouseCapture。
+	private void FinishDrag()
+	{
+		if (!dragMoved)
+		{
+			// 没拖过 = 普通点击：什么都不做，点击自然到达原元素（日历切月/选日期靠这个保持可靠）。
+			dragActive = false;
+			return;
+		}
+		dragMoved = false;
+		dragActive = false;
+		try
+		{
+			Root.ReleaseMouseCapture();
+		}
+		catch
+		{
+		}
+		double l = Left;
+		double t = Top;
+		// 落位时才跑一次 SolvePlacement：屏幕边吸附 + 邻居吸附 + 冲突解算。
+		ResolveDrag(ref l, ref t, pointer: false);
+		Store.Trace("WIDGET DRAG solved kind=" + Kind + " raw=" + Math.Round(Left) + "," + Math.Round(Top) + " -> " + Math.Round(l) + "," + Math.Round(t));
+		Left = l;
+		Top = t;
+		WidgetKindPosition widgetPanelPosition = M.C.Prefs.Widgets.KindPos(Kind);
+		widgetPanelPosition.Left = Left;
+		widgetPanelPosition.Top = Top;
+		if (Kind == "clock")
+		{
+			M.C.Prefs.Placement.WidgetLeft = Left;
+			M.C.Prefs.Placement.WidgetTop = Top;
+		}
+		M.C.Save();
+		Backdrop(LightTheme);
+		ApplyWidgetGlass();
+		// 拖动结束后把 Dock 提回组件之上（律动/时钟等绝不盖住 Dock）。
+		M.C.Dock.RaiseAboveWidgets();
 	}
 
 	// 拖动守卫：拖动态期间任何路径的 Backdrop 重烘焙都直接跳过（烘焙结果基于旧位置，会闪）。
@@ -365,6 +394,7 @@ public sealed class WidgetWindow : GlassWindow
 		dragActive = true;
 		dragMoved = false;
 		capturedForDrag = true;
+		dragFrameNo = 0;
 		dragDownPoint = p;
 		dragOffsetX = p.X - Left;
 		dragOffsetY = p.Y - Top;
@@ -2351,16 +2381,20 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				Background = System.Windows.Media.Brushes.Transparent
 			};
+			SolidColorBrush accentBrush = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent));
 			if (isToday)
 			{
-				// 今天标记：正圆 + 强调色填充，数字压其上为白色。
-				Ellipse todayCircle = new Ellipse
+				// 今天标记：细线圆角正方形圈起。无框=纯描边无背景；有框=描边+强调色背景填充，数字反白。
+				Border todayCircle = new Border
 				{
 					Width = 34.0,
 					Height = 34.0,
+					CornerRadius = new CornerRadius(6.0),
+					BorderThickness = new Thickness(1.0),
+					BorderBrush = accentBrush,
+					Background = (BareShell ? System.Windows.Media.Brushes.Transparent : accentBrush),
 					HorizontalAlignment = HorizontalAlignment.Center,
-					VerticalAlignment = VerticalAlignment.Center,
-					Fill = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent))
+					VerticalAlignment = VerticalAlignment.Center
 				};
 				cell.Children.Add(todayCircle);
 			}
@@ -2378,9 +2412,10 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				Text = day.Day.ToString(),
 				FontSize = (BareShell ? 14.0 : 11.0),
+				FontWeight = (isToday ? FontWeights.SemiBold : FontWeights.Normal),
 				HorizontalAlignment = HorizontalAlignment.Center,
 				VerticalAlignment = VerticalAlignment.Top,
-				Foreground = (isToday ? System.Windows.Media.Brushes.White : ((inMonth ? TextBrush : MutedBrush))),
+				Foreground = (isToday ? (BareShell ? accentBrush : System.Windows.Media.Brushes.White) : ((inMonth ? TextBrush : MutedBrush))),
 				Opacity = (isToday || inMonth ? 1.0 : 0.45),
 				Margin = new Thickness(0.0, 2.0, 0.0, 0.0),
 				Background = System.Windows.Media.Brushes.Transparent
@@ -2396,7 +2431,7 @@ public sealed class WidgetWindow : GlassWindow
 					FontSize = (BareShell ? 10.5 : 9.5),
 					HorizontalAlignment = HorizontalAlignment.Center,
 					VerticalAlignment = VerticalAlignment.Bottom,
-					Foreground = (isToday ? System.Windows.Media.Brushes.White : MutedBrush),
+					Foreground = (isToday ? (BareShell ? accentBrush : System.Windows.Media.Brushes.White) : MutedBrush),
 					Opacity = (isToday || inMonth ? (isToday ? 0.9 : 0.75) : 0.45),
 					Margin = new Thickness(0.0, 0.0, 0.0, 3.0),
 					Background = System.Windows.Media.Brushes.Transparent

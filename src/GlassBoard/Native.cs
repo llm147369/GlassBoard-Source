@@ -611,6 +611,9 @@ public static class Native
 	[DllImport("user32.dll", SetLastError = true)]
 	public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
 
+	[DllImport("user32.dll")]
+	public static extern short GetAsyncKeyState(int vKey);
+
 	/// <summary>窗口所在显示器的 DPI（Win10 1607+ 用 GetDpiForWindow，失败回退 GDI）。</summary>
 	public static int DpiOf(IntPtr hwnd)
 	{
