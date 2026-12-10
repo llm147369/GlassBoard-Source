@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -5877,6 +5877,12 @@ foreach (Border b in tabBar.Children.OfType<Border>())
 		DoubleAnimation fadeOut = new DoubleAnimation(0.3, TimeSpan.FromMilliseconds(110.0 / speed));
 		fadeOut.Completed += delegate
 		{
+			// 元素可能在淡出期间被 RebuildCollapsed/RebuildExpanded 摘出可视树
+			// （如关闭建议轮播时 refreshText 被重建）：放弃替换，避免旧回调触碰新内容。
+			if (PresentationSource.FromVisual(el) == null)
+			{
+				return;
+			}
 			apply();
 			DoubleAnimation fadeIn = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(200.0 / speed))
 			{
@@ -6181,7 +6187,7 @@ if (collapsedTime != null && mode == Mode.Collapsed)
 						suggestTraced = true;
 						Store.Trace("ISLAND suggest rotating n=" + suggestionPool.Length + " unread=" + SafeUnread());
 					}
-					AnimateTextSwap(refreshText, () => refreshText.Text = next);
+					AnimateTextSwap(refreshText, () => { if (refreshText != null) { refreshText.Text = next; } });
 				}
 			}
 		}
