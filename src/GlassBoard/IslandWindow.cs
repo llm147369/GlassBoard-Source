@@ -629,7 +629,10 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				}
 				else
 				{
-					coverBox.Child = IslandIcons.MusicPlaceholder(text, ChipBrush(), coverSize, coverRadius);
+					// 封面占位块底色比常规芯片更低调：浅色壁纸上 ChipBrush（白 28α）会形成刺眼白块
+					// （用户反馈"约 1/3 有一层白色"），这里用近透明底衬只留音符轮廓。
+					Brush placeholderBg = (textLight ? new SolidColorBrush(Color.FromArgb(14, 255, 255, 255)) : new SolidColorBrush(Color.FromArgb(22, 0, 0, 0)));
+					coverBox.Child = IslandIcons.MusicPlaceholder(text, placeholderBg, coverSize, coverRadius);
 				}
 				DockPanel.SetDock(coverBox, Dock.Left);
 				collapsedStack.Children.Add(coverBox);
@@ -874,6 +877,13 @@ private void AdaptiveCollapsedWidth()
 	{
 		return;
 	}
+	// 播放态：歌词/标题逐 tick 变化，宽度必须与内容逐帧同步——动画期间窗口宽 < 内容宽
+	// 会把右侧内容裁掉（用户反馈"有时候显示不全"），跳过防抖与动画直接到位。
+	if (M != null && M.Playing)
+	{
+		RunAdaptWidthInstant();
+		return;
+	}
 	double target = ComputeCollapsedWidth();
 	if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
 	{
@@ -904,6 +914,11 @@ private void RunAdaptWidth()
 	{
 		return;
 	}
+	if (M != null && M.Playing)
+	{
+		RunAdaptWidthInstant();
+		return;
+	}
 	BeginAnimation(WidthProperty, null);
 	BeginAnimation(LeftProperty, null);
 	Rect wa = MonitorWorkArea();
@@ -925,6 +940,22 @@ private void RunAdaptWidth()
 	BeginAnimation(LeftProperty, aL);
 	RefreshClip();
 }
+
+	// 播放态专用：宽度无动画直达——内容与窗口边界逐帧同步，右侧跳动条/芯片不被裁切。
+	private void RunAdaptWidthInstant()
+	{
+		double target = ComputeCollapsedWidth();
+		if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+		{
+			return;
+		}
+		BeginAnimation(WidthProperty, null);
+		BeginAnimation(LeftProperty, null);
+		Rect wa = MonitorWorkArea();
+		Width = target;
+		Left = wa.Left + (wa.Width - target) / 2.0;
+		RefreshClip();
+	}
 
 	// 监控芯片托管（数据源 MonitorService）
 	private void UpdateMonitorActive()
