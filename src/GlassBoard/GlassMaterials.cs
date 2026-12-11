@@ -408,9 +408,10 @@ public static class GlassMaterials
 		return System.Drawing.Color.FromArgb((byte)(buf[i00 + 3] * b + buf[i10 + 3] * t + buf[i01 + 3] * l + buf[i11 + 3] * r), (byte)(buf[i00 + 2] * b + buf[i10 + 2] * t + buf[i01 + 2] * l + buf[i11 + 2] * r), (byte)(buf[i00 + 1] * b + buf[i10 + 1] * t + buf[i01 + 1] * l + buf[i11 + 1] * r), (byte)(buf[i00] * b + buf[i10] * t + buf[i01] * l + buf[i11] * r));
 	}
 
-	// 静态透镜折射 + 色散（Apple Liquid Glass 的 refraction + chromatic aberration）：
-	// 凸透镜把背景向中心收缩——中心不动，越靠边位移越大（strength 为最大像素位移）。
-	// R 通道向位移方向 +ca、B 通道 -ca 采样错位，边缘处出现 RGB 分离的色散边。
+	// 透镜折射（Apple Liquid Glass 的 refraction）：凸透镜把背景向中心收缩——中心不动，
+	// 越靠边位移越大（strength 为最大像素位移）。边缘带内折射收敛到 0，窗口轮廓（顶角）
+	// 不被拉动。ca 为色散量：调用处传 0 走纯净模式（三通道同点采样、无任何彩色掺入）；
+	// 保留 ca>0 分支仅为将来可调（R 通道 +ca、B 通道 -ca 错位采样出彩虹边）。
 	private static void Refract(System.Drawing.Bitmap bmp, double strength, double ca)
 	{
 		if (strength <= 0.0 || bmp.Width < 4 || bmp.Height < 4)
@@ -444,16 +445,36 @@ public static class GlassMaterials
 							double dist = Math.Sqrt(dx * dx + dy * dy);
 							double k = dist / Math.Max(1.0, maxR);
 							double pull = strength * k * k;
+							// 边缘收敛：距边越近折射越弱——轮廓不被拉动、顶角保持直角
+							double em = Math.Min(Math.Min(x, w - 1 - x), Math.Min(y, h - 1 - y));
+							double edge = Math.Min(2.5, Math.Min(w, h) / 3.0);
+							if (em < edge)
+							{
+								pull *= em / edge;
+							}
 							double ux = cx + dx * Math.Max(0.0, 1.0 - pull / Math.Max(1.0, dist));
 							double uy = cy + dy * Math.Max(0.0, 1.0 - pull / Math.Max(1.0, dist));
-							System.Drawing.Color cr = Bilinear(srcBuf, stride, w, h, ux + ca, uy);
-							System.Drawing.Color cg = Bilinear(srcBuf, stride, w, h, ux, uy);
-							System.Drawing.Color cb = Bilinear(srcBuf, stride, w, h, ux - ca, uy);
-							int i = y * stride + x * 4;
-							dstBuf[i] = cb.B;
-							dstBuf[i + 1] = cg.G;
-							dstBuf[i + 2] = cr.R;
-							dstBuf[i + 3] = cg.A;
+							if (ca <= 0.0)
+							{
+								// 纯净模式（无色散）：三通道同点单次采样，不掺任何彩色
+								System.Drawing.Color c = Bilinear(srcBuf, stride, w, h, ux, uy);
+								int i = y * stride + x * 4;
+								dstBuf[i] = c.B;
+								dstBuf[i + 1] = c.G;
+								dstBuf[i + 2] = c.R;
+								dstBuf[i + 3] = c.A;
+							}
+							else
+							{
+								System.Drawing.Color cr = Bilinear(srcBuf, stride, w, h, ux + ca, uy);
+								System.Drawing.Color cg = Bilinear(srcBuf, stride, w, h, ux, uy);
+								System.Drawing.Color cb = Bilinear(srcBuf, stride, w, h, ux - ca, uy);
+								int i = y * stride + x * 4;
+								dstBuf[i] = cb.B;
+								dstBuf[i + 1] = cg.G;
+								dstBuf[i + 2] = cr.R;
+								dstBuf[i + 3] = cg.A;
+							}
 						}
 					}
 					System.Runtime.InteropServices.Marshal.Copy(dstBuf, 0, d.Scan0, dstBuf.Length);
@@ -543,7 +564,7 @@ public static class GlassMaterials
 
 	// 实时背景烘焙（Apple 玻璃 LiveBlur 专用）：1/4 分辨率 + 多尺度双半径模糊
 	// （小米玻璃柔光配方思路：小半径保边缘细节 + 大半径铺开雾光，50/50 混合），
-	// 后接液体玻璃三件套：径向折射（含 0.7px 色散错位）→ 冷调（cool glass tint）→
+	// 后接液体玻璃流程：径向折射（边缘收敛、色散关闭不掺彩色）→ 冷调（cool glass tint）→
 	// 轻微饱和度 → 提亮。
 	public static BitmapImage BakeLive(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation)
 	{
@@ -565,7 +586,7 @@ public static class GlassMaterials
 						Blend(small, fine, 0.5);
 					}
 				}
-				Refract(small, Math.Max(0.5, blurPx * 0.35), 0.7);
+				Refract(small, Math.Max(0.5, blurPx * 0.35), 0.0); // 色散关闭：纯净玻璃，无彩色掺入
 				CoolTint(small);
 				Saturate(small, saturation);
 				Brighten(small, 1.05);
