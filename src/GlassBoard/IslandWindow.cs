@@ -262,8 +262,7 @@ private int transitionToken;
 	private double springTarget = -1.0;
 	private bool springActive;
 	private bool springIsExpand;
-	private bool springLanded; // 收回动画段 1 落稳后窗口已一步落位收起尺寸（段 2 只做 Root 缩放放大）
-	private double springSx0 = 1.0, springSy0 = 1.0; // t=0（收起视觉）时的宽/高缩放基准
+	private double springSx0 = 1.0, springSy0 = 1.0; // t=0（收起视觉）时的宽/高缩放基准；收回场景 >1
 	private double springW0, springW1, springH0, springH1, springL0, springL1;
 	private double springTop;
 	private Image springSnap;
@@ -411,11 +410,11 @@ IslandAudio.AudioLevels += OnAudioLevels;
 collapsedRoot = new Grid { Background = Brushes.Transparent };
 		// 内容居中容器：非播放态胶囊内容水平居中；播放态由 RebuildCollapsed 把
 		// collapsedStack 拉满整条胶囊（封面贴左端、跳动条贴右端，中间留给歌词）。
-		// 垂直对齐=Top：收起条始终贴窗口顶部。收回动画期间窗口保持展开高度，若用
-		// Center 收起条会先出现在展开窗口的垂直中间再收回（视觉突兀）。
+		// 垂直保持 Center（收起态 24 高容器内居中）。收回动画期间文字位置由
+		// UpdateSpringVisuals 的反向缩放钉在窗口顶部，不依赖这里的对齐方式。
 		Grid collapsedCenter = new Grid
 		{
-			VerticalAlignment = VerticalAlignment.Top,
+			VerticalAlignment = VerticalAlignment.Center,
 			// 内容内边距：收起态内容不再贴到窗口左右边缘（窗口宽度自适应后胶囊观感更协调）
 			Margin = new Thickness(14.0, 0, 14.0, 0)
 		};
@@ -7147,8 +7146,8 @@ private double MeasureExpandedWidth()
 			{
 				double sxCur = springSx0 + (1.0 - springSx0) * mtCur;
 				double syCur = springSy0 + (1.0 - springSy0) * mtCur;
-				sx0n = Math.Max(0.02, Math.Min(1.0, (sxCur - mtCur) / (1.0 - mtCur)));
-				sy0n = Math.Max(0.02, Math.Min(1.0, (syCur - mtCur) / (1.0 - mtCur)));
+				sx0n = Math.Max(0.02, Math.Min(1.5, (sxCur - mtCur) / (1.0 - mtCur)));
+				sy0n = Math.Max(0.02, Math.Min(16.0, (syCur - mtCur) / (1.0 - mtCur)));
 			}
 			t0 = springT;
 		}
@@ -7156,23 +7155,15 @@ private double MeasureExpandedWidth()
 		{
 			springT = target > 0.5 ? 0.0 : 1.0;
 			springV = 0.0;
-			// 首次启动缩放基准：展开场景窗口已一步落位到 w1，起点视觉应=收起宽 → sx0=w0/w1；
-			// 收回场景窗口保持展开宽 w0 不动，终点视觉应=收起宽 w1 → sx0=w1/w0。
-			if (isExpand)
-			{
-				sx0n = Math.Max(0.02, Math.Min(1.0, w0 / Math.Max(1.0, w1)));
-				sy0n = Math.Max(0.02, Math.Min(1.0, h0 / Math.Max(1.0, h1)));
-			}
-			else
-			{
-				sx0n = Math.Max(0.02, Math.Min(1.0, w1 / Math.Max(1.0, w0)));
-				sy0n = Math.Max(0.02, Math.Min(1.0, h1 / Math.Max(1.0, h0)));
-			}
+			// 首次启动缩放基准：两向动画窗口都在 SpringTo 开头一步落位到目标尺寸，
+			// 起点视觉=源尺寸 → sx0=w0/w1（展开时 <1：从胶囊长到面板；
+			// 收回时 >1：玻璃视觉从展开面板缩到胶囊）。sy0 同理（收回时高差可达 12×）。
+			sx0n = Math.Max(0.02, Math.Min(1.5, w0 / Math.Max(1.0, w1)));
+			sy0n = Math.Max(0.02, Math.Min(16.0, h0 / Math.Max(1.0, h1)));
 		}
 		springActive = true;
 		springTarget = target;
 		springIsExpand = isExpand;
-		springLanded = isExpand; // 展开在 SpringTo 开头已一步落位；收回要等段 1 落稳后才落位
 		springSx0 = sx0n;
 		springSy0 = sy0n;
 		springW0 = w0;
@@ -7203,22 +7194,16 @@ private double MeasureExpandedWidth()
 			// 快照失败：活树留场，动画期位图缓存（窗口尺寸不动 → 缓存不失效、零重栅格化），落位摘除
 			expandedRoot.CacheMode = new BitmapCache(1.0);
 		}
-		if (isExpand)
-		{
-			// 展开：窗口一步落位到展开尺寸（动画期矩形完全不动），随后仅 Root 缩放。
-			// 窗口矩形变化只此一次，SizeChanged/RefreshClip 也只此一次。
-			Width = w1;
-			Height = h1;
-			Left = l1;
-			Top = top;
-			UpdateLayout(); // 强制同步布局，让 ActualWidth/Height 立即=新值，Clip 按目标几何建立
-			RefreshClip();
-		}
-		else
-		{
-			// 收回：窗口保持当前（展开）尺寸，视觉靠 Root 缩放收缩，落稳后一步落位。
-			Top = top;
-		}
+		// 两向动画：窗口都在开头一步落位到目标尺寸（动画期矩形完全不动），随后仅 Root 缩放。
+		// 窗口矩形变化只此一次，SizeChanged/RefreshClip 也只此一次。
+		// 收回时落位瞬间 Root scale=sx0>1，视觉与落位前重合，无跳变；
+		// 收起条布局立即进入最终位置，全程 1:1（反向缩放抵消），不再"最后顿一下才显示"。
+		Width = w1;
+		Height = h1;
+		Left = l1;
+		Top = top;
+		UpdateLayout(); // 强制同步布局，让 ActualWidth/Height 立即=新值，Clip 按目标几何建立
+		RefreshClip();
 		// 顶部中心锚定 + 初始缩放（连续到当前视觉）
 		if (!(Root.RenderTransform is ScaleTransform))
 		{
@@ -7280,42 +7265,10 @@ private double MeasureExpandedWidth()
 		}
 		// 只更新 Root 缩放与内容透明度——窗口矩形不动，无布局/Clip 重建，纯 GPU 合成。
 		UpdateSpringVisuals(false);
-		// 落稳判定：|t-目标|<0.001 且速度<0.01 后精确落位；2200ms 超时兜底
+		// 落稳判定：|t-目标|<0.001 且速度<0.01；2200ms 超时兜底。窗口已在动画开头
+		// 一步落位到目标尺寸，落稳后直接收尾即可（无落位帧、无"顿一下"）。
 		if ((Math.Abs(springT - springTarget) < 0.001 && Math.Abs(springV) < 0.01) || springSw.ElapsedMilliseconds > 2200.0)
 		{
-			if (!springIsExpand && !springLanded)
-			{
-				// —— 收回段 1 落稳：玻璃视觉已=收起尺寸（sx0=收起宽/展开宽），
-				// 窗口一步落位。落位同帧把 Root 缩放复位到 1（窗口宽已=收起宽，
-				// 视觉像素连续、零跳变），随后弹簧收尾。收起条文字由淡入曲线接管，
-				// 不再做段 2 放大——此前段 2 会让落位瞬间出现一次反向缩跳。
-				if (springSnap != null)
-				{
-					ContentGrid.Children.Remove(springSnap);
-					springSnap = null;
-				}
-				Width = springW1;
-				Height = springH1;
-				Left = springL1;
-				Top = springTop;
-				UpdateLayout();
-				RefreshClip();
-				if (Root.RenderTransform is ScaleTransform rtLanded)
-				{
-					rtLanded.ScaleX = 1.0;
-					rtLanded.ScaleY = 1.0;
-				}
-				springLanded = true;
-				springT = 1.0;
-				springV = 0.0;
-				springTarget = 1.0;
-				springSw.Restart();
-				springFrames = 0;
-				springSumMs = 0.0;
-				springMaxMs = 0.0;
-				Store.Trace("ISLAND spring-landed collapse w=" + Width.ToString("0") + " sx0=" + springSx0.ToString("0.00"));
-				return;
-			}
 			FinishSpring();
 		}
 	}
@@ -7337,13 +7290,6 @@ private double MeasureExpandedWidth()
 		{
 			Root.RenderTransformOrigin = new Point(0.5, 0.0);
 			Root.RenderTransform = new ScaleTransform(sx, sy);
-		}
-		if (!springIsExpand && springLanded)
-		{
-			// 收回段 1 已落位、Root 缩放已复位 1.0：收尾前的残余帧只保证收起条全亮，
-			// 不做任何缩放（窗口已=收起宽，缩放只会造成反向缩跳）。
-			collapsedRoot.Opacity = 1.0;
-			return;
 		}
 		FrameworkElement content = springSnap ?? (expandedRoot.Visibility == Visibility.Visible ? (FrameworkElement)expandedRoot : null);
 		if (content != null)
@@ -7374,15 +7320,33 @@ private double MeasureExpandedWidth()
 		}
 		if (springIsExpand)
 		{
-			// 收起条：展开动画前 30% 进度内淡出
+			// 收起条：展开动画前 30% 进度内淡出。反向缩放抵消 Root 缩放，
+			// 淡出期间文字保持 1:1 不随面板放大（视觉不糊不挤）。
 			collapsedRoot.Opacity = Math.Max(0.0, Math.Min(1.0, 1.0 - mt / 0.3));
 		}
 		else
 		{
-			// 收起条：收起进度（1-mt）过 45% 后淡入——文字在玻璃收缩中段贴顶渐显，
-			// 避免先空壳胶囊后文字、以及落位时文字才突然出现。
+			// 收起条：收回动画一开始就快速淡入（前 35% 进度内全亮）。窗口已在动画
+			// 开头落位到收起尺寸，收起条布局=最终位置，反向缩放保持 1:1——
+			// 文字从动画起点就在最终位置渐显，而不是最后"挤出来"。
 			double p = 1.0 - mt;
-			collapsedRoot.Opacity = Math.Max(0.0, Math.Min(1.0, (p - 0.45) / 0.30));
+			collapsedRoot.Opacity = Math.Max(0.0, Math.Min(1.0, p / 0.35));
+		}
+		// 收起条反向缩放（两向动画都应用）：抵消 Root 缩放，文字/芯片保持 1:1。
+		if (sx > 0.02 && sy > 0.02)
+		{
+			double rx = 1.0 / sx;
+			double ry = 1.0 / sy;
+			if (collapsedRoot.RenderTransform is ScaleTransform crt)
+			{
+				crt.ScaleX = rx;
+				crt.ScaleY = ry;
+			}
+			else
+			{
+				collapsedRoot.RenderTransformOrigin = new Point(0.5, 0.0);
+				collapsedRoot.RenderTransform = new ScaleTransform(rx, ry);
+			}
 		}
 	}
 
@@ -7393,10 +7357,10 @@ private double MeasureExpandedWidth()
 		// 精确落位
 		springT = springTarget > 0.5 ? 1.0 : 0.0;
 		springV = 0.0;
-		if (!springIsExpand)
+		// 兜底落位：正常路径下窗口已在动画开头一步落位（SpringTo），此处只在
+		// 被打断/外部改过尺寸时对齐一次，避免结束时再触发一次布局重排。
+		if (!springIsExpand && (Math.Abs(ActualWidth - springW1) > 0.5 || Math.Abs(ActualHeight - springH1) > 0.5 || Math.Abs(Left - springL1) > 0.5 || Math.Abs(Top - springTop) > 0.5))
 		{
-			// 收回落稳：窗口一步落到收起尺寸（动画期窗口保持展开尺寸、Root 缩放模拟
-			// 收缩），同一帧摘除缩放——窗口真实矩形与缩放后的视觉矩形重合，无跳变。
 			Width = springW1;
 			Height = springH1;
 			Left = springL1;
@@ -7421,6 +7385,9 @@ private double MeasureExpandedWidth()
 		expandedRoot.CacheMode = null;
 		collapsedRoot.BeginAnimation(OpacityProperty, null);
 		collapsedRoot.Opacity = 1.0;
+		// 摘除动画期反向缩放（1/sx）：落位后窗口=收起尺寸，文字恢复原生 1:1 布局。
+		collapsedRoot.RenderTransform = null;
+		collapsedRoot.RenderTransformOrigin = new Point(0.5, 0.5);
 		BeginAnimation(WidthProperty, null);
 		BeginAnimation(HeightProperty, null);
 		BeginAnimation(LeftProperty, null);
