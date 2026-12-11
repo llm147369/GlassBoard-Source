@@ -715,27 +715,50 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 				{
 					AddChipTo(right, ref first, FocusChip(gap));
 				}
-				if (O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null)
-				{
-					AddChipTo(right, ref first, CollapsedWeatherChip(gap));
-				}
-				if (O.ShowBatteryChip)
-				{
-					AddChipTo(right, ref first, CollapsedBatteryChip(iconSize, gap, muted));
-				}
-				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
-				{
-					AddChipTo(right, ref first, ShelfChip(gap));
-				}
+				AddChipTo(right, ref first, BellChip(iconSize, gap));
+				// Budget trim: drop lowest-priority first (weather -> shelf -> battery -> monitor).
+				List<FrameworkElement> extras = new List<FrameworkElement>();
 				if (O.ShowMonitorChip)
 				{
 					FrameworkElement mc = MonitorChip(gap);
 					if (mc != null)
 					{
-						AddChipTo(right, ref first, mc);
+						extras.Add(mc);
 					}
 				}
-				AddChipTo(right, ref first, BellChip(iconSize, gap));
+				if (O.ShowBatteryChip)
+				{
+					extras.Add(CollapsedBatteryChip(iconSize, gap, muted));
+				}
+				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
+				{
+					extras.Add(ShelfChip(gap));
+				}
+				if (O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null)
+				{
+					extras.Add(CollapsedWeatherChip(gap));
+				}
+				StackPanel leftStack = collapsedStack.Children[0] as StackPanel;
+				leftStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+				double chipBudget = Math.Min(460.0, MonitorWorkArea().Width - 24.0) - 28.0 - leftStack.DesiredSize.Width - 10.0;
+				for (int k = extras.Count - 1; k >= 0; k--)
+				{
+					AddChipTo(right, ref first, extras[k]);
+					right.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+					if (right.DesiredSize.Width > chipBudget)
+					{
+						right.Children.Remove(extras[k]);
+						if (right.Children.Count > 1)
+						{
+							right.Children.RemoveAt(right.Children.Count - 1);
+						}
+						if (right.Children.Count == 1)
+						{
+							first = true;
+						}
+						break;
+					}
+				}
 				DockPanel.SetDock(right, Dock.Right);
 				collapsedStack.Children.Add(right);
 			}
@@ -792,13 +815,12 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 			{
 				sub = string.IsNullOrEmpty(M.Artist) ? "" : M.Artist;
 			}
-			StackPanel mid = new StackPanel
+			DockPanel mid = new DockPanel
 			{
-				Orientation = Orientation.Horizontal,
 				VerticalAlignment = VerticalAlignment.Center,
 				Margin = new Thickness(8, 0, 6, 0),
-				// Unified capsule middle zone: cover + title/lyrics + equalizer,
-				// bounded so shell width stays stable across tracks/play state.
+				// Unified capsule middle zone: cover docked left, equalizer docked
+				// right, title fills the rest - equalizer keeps its natural width.
 				MaxWidth = 300
 			};
 			double coverSize = Math.Min(96.0, Math.Max(28.0, (SnapTop() ? O.CollapsedHeight - 14.0 : O.CollapsedHeight) - 36.0));
@@ -823,8 +845,9 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 				Brush placeholderBg = Brushes.Transparent;
 				coverBox.Child = IslandIcons.MusicPlaceholder(text, placeholderBg, coverSize, coverRadius);
 			}
+			DockPanel.SetDock(coverBox, Dock.Left);
 			mid.Children.Add(coverBox);
-			StackPanel titleStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, MaxWidth = 210 };
+			StackPanel titleStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
 			collapsedTitle = new TextBlock
 			{
 				Text = M.Title ?? "",
@@ -832,8 +855,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 				FontWeight = FontWeights.Medium,
 				Foreground = text,
 				TextAlignment = O.MusicAlignCenter ? TextAlignment.Center : TextAlignment.Left,
-				TextTrimming = TextTrimming.CharacterEllipsis,
-				MaxWidth = 210
+				TextTrimming = TextTrimming.CharacterEllipsis
 			};
 			titleStack.Children.Add(collapsedTitle);
 			collapsedSub = new TextBlock
@@ -841,7 +863,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 				FontSize = Math.Max(10.0, O.FontSize - 2.5),
 				TextAlignment = O.MusicAlignCenter ? TextAlignment.Center : TextAlignment.Left,
 				TextTrimming = TextTrimming.CharacterEllipsis,
-				MaxWidth = 210,
 				Margin = new Thickness(0, 1, 0, 0)
 			};
 			// Lyric runs: done (accent), mid (accent), todo (muted).
@@ -861,16 +882,18 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 			collapsedSub.Inlines.Add(collapsedMidRun);
 			collapsedSub.Inlines.Add(collapsedTodoRun);
 			titleStack.Children.Add(collapsedSub);
-			mid.Children.Add(titleStack);
 			if (O.EqualizerEnabled)
 			{
 				equalizerBars = BuildEqualizer();
+				equalizerBars.Margin = new Thickness(6, 0, 0, 0);
+				DockPanel.SetDock(equalizerBars, Dock.Right);
 				mid.Children.Add(equalizerBars);
 				if (mode == Mode.Collapsed && !springPendingEq)
 				{
 					StartEqualizer();
 				}
 			}
+			mid.Children.Add(titleStack);
 			collapsedStack.Children.Add(mid);
 			// Right chip stack is built AFTER the middle music zone so chips yield
 			// when space is tight: bell always kept, extras dropped lowest-priority
