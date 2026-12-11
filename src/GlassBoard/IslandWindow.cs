@@ -7180,7 +7180,7 @@ BeginAnimation(WidthProperty, null);
 			Height = height;
 			Left = left;
 			Opacity = 1.0;
-			Surface.Effect = IslandChrome.Shadow(O);
+			Surface.Effect = (SnapTop() ? null : IslandChrome.Shadow(O));
 			UnpinContent(collapsedRoot);
 			UnpinContent(expandedRoot);
 			RefreshClip();
@@ -7393,7 +7393,7 @@ Image snapshotImg = null;
 					}
 					sizeAnimating = false;
 					animTargetW = animTargetH = animTargetL = double.NaN;
-					Surface.Effect = IslandChrome.Shadow(O);
+					Surface.Effect = (SnapTop() ? null : IslandChrome.Shadow(O));
 					// 800ms 后做 Win32 窗口层复查（可见性 / Cloak / Z 序），消失时自愈。
 					foreach (FrameworkElement ce in chromeEls)
 					{
@@ -7530,7 +7530,7 @@ Image snapshotImg = null;
 					}
 					sizeAnimating = false;
 					animTargetW = animTargetH = animTargetL = double.NaN;
-					Surface.Effect = IslandChrome.Shadow(O);
+					Surface.Effect = (SnapTop() ? null : IslandChrome.Shadow(O));
 					foreach (FrameworkElement ce in chromeEls)
 					{
 						if (ce.RenderTransform is ScaleTransform cstNow2)
@@ -7630,7 +7630,7 @@ Image snapshotImg = null;
 			Opacity = 1.0;
 			sizeAnimating = false;
 			animTargetW = animTargetH = animTargetL = double.NaN;
-			Surface.Effect = IslandChrome.Shadow(O);
+			Surface.Effect = (SnapTop() ? null : IslandChrome.Shadow(O));
 			RefreshClip();
 			if (mode == Mode.Toast)
 			{
@@ -8347,10 +8347,10 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 			Geometry clip = IslandChrome.RoundedRect(w, h, tl, tr, br, bl);
 			ContentGrid.Clip = clip;
 			Surface.CornerRadius = new CornerRadius(tl, tr, br, bl);
-			// 吸附模式（TopGap=0）：Surface 顶边贴屏幕顶，阴影向上扩散的部分会被窗口边缘
-			// 截成暗带。裁切顶边齐平、其余三边放宽 48（阴影最大 BlurRadius 32+Depth 8），
-			// 顶部阴影不放行，左右下完整保留。非吸附模式无裁切，四周阴影原样。
-			Surface.Clip = (SnapTop() ? new RectangleGeometry(new Rect(-48.0, 0.0, w + 96.0, h + 48.0)) : null);
+			// 吸附模式（TopGap=0）：Surface 顶边贴屏幕顶。实时模糊（LiveBlur）会在 Surface
+			// 边缘向外渗色 8–12px，顶角处形成“假圆角”——顶边与左右边齐平裁切，只放行
+			// 底部（阴影/模糊向下扩散），贴顶时四个顶角就是硬直角。
+			Surface.Clip = (SnapTop() ? new RectangleGeometry(new Rect(0.0, 0.0, w, h + 48.0)) : null);
 			if (shelfGlowLayer != null)
 			{
 				shelfGlowLayer.CornerRadius = new CornerRadius(tl, tr, br, bl);
