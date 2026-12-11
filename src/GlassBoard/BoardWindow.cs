@@ -576,7 +576,8 @@ public class BoardWindow : GlassWindow
 		iconMenu = null;
 		EndDragPreview();
 		ContentGrid.Children.Clear();
-		ReleaseBackdrop();
+		// 不释放 backdrop：保留旧底图垫底。若清掉，隔 2 秒再打开时 LiveBlur 第一帧
+		// 需要重新捕获（隐藏期间跳帧），打开后几百毫秒内玻璃只有纯色 Fill = 用户看到的"灰底"。
 		Search = null;
 		Tiles = null;
 		tileScroller = null;

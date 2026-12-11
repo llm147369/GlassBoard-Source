@@ -443,6 +443,12 @@ public class GlassWindow : Window
 			AddBackdrop(cachedBackdrop);
 			return;
 		}
+		if (cachedBackdrop != null)
+		{
+			// 键不匹配（位置/DPI/壁纸变化）：先用旧图垫底，异步捕获完成后再换新图——
+			// 消除重开窗口时"纯色 Fill 灰底 → 玻璃图"的过渡闪帧。
+			AddBackdrop(cachedBackdrop);
+		}
 		// 首启（窗口尚未显示）的重捕+烘焙移出 UI 线程：PrintWindow/BoxBlur 都是毫秒级
 		// 重活，同步执行会把开机启动的首个可见画面拖慢 300ms+。参数就地快照，
 		// 烘焙完成后回 UI 线程挂底图（代际校验防止过期结果错贴）。
