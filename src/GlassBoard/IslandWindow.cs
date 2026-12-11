@@ -387,7 +387,9 @@ collapsedRoot = new Grid { Background = Brushes.Transparent };
 		};
 		collapsedCenter.Children.Add(collapsedStack);
 		collapsedRoot.Children.Add(collapsedCenter);
-		collapsedRoot.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) => Expand();
+		// PreviewMouseLeftButtonDown：按下立即展开。收起态宽度自适应（音乐播放）时窗口逐 tick
+		// 移动，MouseLeftButtonUp 依赖"按下与松开在同一位置命中"，窗口一动事件就丢，表现为"点击没反应"。
+		collapsedRoot.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) => Expand();
 		collapsedRoot.Cursor = Cursors.Hand;
 
 		// 展开面板（默认隐藏：收起态下必须不可见，否则会和收起态内容重叠）
