@@ -242,6 +242,9 @@ private int transitionToken;
 	private bool expandedBackdropStale = true;
 	private string expandedBackdropSig = "";
 	private string lastMaterialSig = "";
+	// 三态裁决被动画守卫跳过时的待办登记：动画结束/被打断的 done 回调无条件补跑一次，
+	// 任何路径（快速连点、中途 toast、改设置）最终都收敛到"展开面板后方无收起胶囊"。
+	private bool pendingVisibilityEnforce;
 	// 播放态宽度连续变化时的强制重烘节流：500ms 一次（材质一图到底——防抖只合并
 	// 捕获请求，拉伸态不许成为常态）。
 	private DateTime lastPlayForceBake = DateTime.MinValue;
@@ -634,9 +637,9 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				}
 				else
 				{
-					// 封面占位块底色比常规芯片更低调：浅色壁纸上 ChipBrush（白 28α）会形成刺眼白块
-					// （用户反馈"约 1/3 有一层白色"），这里用近透明底衬只留音符轮廓。
-					Brush placeholderBg = (textLight ? new SolidColorBrush(Color.FromArgb(14, 255, 255, 255)) : new SolidColorBrush(Color.FromArgb(22, 0, 0, 0)));
+					// 封面占位彻底无底衬：任何半透明白/黑块在歌名旁都会被看成"一层白"
+					// （连续切歌时尤其明显），只保留音符轮廓，底色全透明。
+					Brush placeholderBg = Brushes.Transparent;
 					coverBox.Child = IslandIcons.MusicPlaceholder(text, placeholderBg, coverSize, coverRadius);
 				}
 				DockPanel.SetDock(coverBox, Dock.Left);
@@ -769,7 +772,10 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			StackPanel mid = new StackPanel
 			{
 				VerticalAlignment = VerticalAlignment.Center,
-				Margin = new Thickness(8, 0, 6, 0)
+				Margin = new Thickness(8, 0, 6, 0),
+				// 中部信息宽上限：长歌名/长歌词行被省略号截断，胶囊宽度由内容决定但
+				// 不许被整行歌词撑爆（曾撑到 858px，右侧留大片空黑）。
+				MaxWidth = 300
 			};
 			collapsedTitle = new TextBlock
 			{
@@ -778,7 +784,8 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				FontWeight = FontWeights.Medium,
 				Foreground = text,
 				TextAlignment = O.MusicAlignCenter ? TextAlignment.Center : TextAlignment.Left,
-				TextTrimming = TextTrimming.CharacterEllipsis
+				TextTrimming = TextTrimming.CharacterEllipsis,
+				MaxWidth = 300
 			};
 			mid.Children.Add(collapsedTitle);
 			collapsedSub = new TextBlock
@@ -786,6 +793,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				FontSize = Math.Max(10.0, O.FontSize - 2.5),
 				TextAlignment = O.MusicAlignCenter ? TextAlignment.Center : TextAlignment.Left,
 				TextTrimming = TextTrimming.CharacterEllipsis,
+				MaxWidth = 300,
 				Margin = new Thickness(0, 1, 0, 0)
 			};
 			// 逐字卡拉OK高亮：已唱部分 runDone（高亮色）、未唱部分 runTodo（普通色）。
@@ -859,8 +867,14 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		{
 			Rect wa = MonitorWorkArea();
 			collapsedStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
-			double need = collapsedStack.DesiredSize.Width + 56.0; // Root 阴影边距 28 + 内容左右内边距 28
-			return Math.Min(wa.Width - 24.0, Math.Max(96.0, need)); // 完全按内容，不再有固定宽
+			// 精确回收：窗口宽 = 内容实测宽 + Root 阴影边距(14×2) + collapsedStack 自身
+			// 左右 Margin。播放态 Margin=(8,0,8,0)、非播放态 0——此前写死 56 会让播放态
+			// 每边多 6px、非播放态多 14px，胶囊右侧留空段/空黑。
+			double need = collapsedStack.DesiredSize.Width + 28.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right;
+			// 兜底上限：任何异常测量（未约束的 TextBlock/芯片）都不许把胶囊撑满屏幕；
+			// 播放态上限 520、非播放态上限 460（中部信息 MaxWidth=300 正常时不会触顶）。
+			double cap = (M != null && M.Playing) ? 520.0 : 460.0;
+			return Math.Min(Math.Min(wa.Width - 24.0, cap), Math.Max(96.0, need));
 		}
 		catch
 		{
@@ -2199,8 +2213,10 @@ default: // 0 霓虹辉光：强调色纵向渐变（由深到浅）+ 强辉�?
 				BorderThickness = new Thickness(style == 2 ? 1.5 : 0),
 				BorderBrush = borderBrush,
 				Margin = new Thickness(2, 0, 2, 0),
-				VerticalAlignment = VerticalAlignment.Bottom,
-				RenderTransformOrigin = new Point(0.5, 1),
+				// 垂直居中与封面/歌名同一视觉线：柱体从中心上下生长（原点中心），
+				// 不再底部对齐——底部对齐让彩条视觉重心偏下、上沿贴胶囊中线以下。
+				VerticalAlignment = VerticalAlignment.Center,
+				RenderTransformOrigin = new Point(0.5, 0.5),
 				RenderTransform = new ScaleTransform(1.0, 0.35),
 				Effect = glow
 			};
@@ -2215,7 +2231,7 @@ default: // 0 霓虹辉光：强调色纵向渐变（由深到浅）+ 强辉�?
 			{
 				Width = count * 8,
 				Height = compressed ? 15 : 22,
-				VerticalAlignment = VerticalAlignment.Bottom,
+				VerticalAlignment = VerticalAlignment.Center,
 				IsHitTestVisible = false
 			};
 			for (int i = 0; i < count; i++)
@@ -2244,7 +2260,7 @@ default: // 0 霓虹辉光：强调色纵向渐变（由深到浅）+ 强辉�?
 			return root;
 		}
 
-		bars.Margin = new Thickness(10, 0, 0, 0);
+		bars.Margin = new Thickness(10, 0, 2, 0);
 		return bars;
 	}
 
@@ -4869,6 +4885,8 @@ expandEntrance = true;
 		// 收起动画期间 expandedRoot 必须保持可见（幕布式收缩，面板从底部被裁掉），
 		// 因此这里只清事件卡并恢复 chrome，三态唯一裁决延迟到动画完成
 		// （done2 token 区 / FinishCollapse 的 EnforceModeVisibility 归位）。
+		// 被打断路径（token 失效）依赖登记待办 + done 无条件补跑归位。
+		pendingVisibilityEnforce = true;
 		toastCard.Visibility = Visibility.Collapsed;
 		SetChromeVisible(true);
 		// 收起时保留展开面板可见：窗口向上收缩，当前分页像幕布一样从底部被裁掉，
@@ -4957,8 +4975,13 @@ expandEntrance = true;
 	{
 		if (sizeAnimating || expandEntrance)
 		{
+			// 裁决被跳过必须登记待办：当前动画的 done 回调（含被打断路径）无条件补跑，
+			// 禁止出现"Enforce 被跳过后无人补跑、收起胶囊压面板后方"。
+			pendingVisibilityEnforce = true;
+			Store.Trace("ISLAND visibility enforce deferred mode=" + mode + " anim=" + sizeAnimating + " entrance=" + expandEntrance);
 			return; // 过渡动画接管形态层，完成回调负责落位
 		}
+		pendingVisibilityEnforce = false;
 		switch (mode)
 		{
 			case Mode.Collapsed:
@@ -4985,6 +5008,19 @@ expandEntrance = true;
 				expandedRoot.Visibility = Visibility.Collapsed;
 				break;
 		}
+	}
+
+	// 待办补跑：动画守卫已解除且确有登记时立即裁决。由各 done 回调的无条件区调用
+	// （token 失效的被打断路径同样执行——清理与可见性落位无条件，token 只门控状态推进）。
+	private void FlushPendingVisibility()
+	{
+		if (!pendingVisibilityEnforce || _isClosed || sizeAnimating || expandEntrance)
+		{
+			return; // 仍在新动画中：保持待办，等新动画 done 再补跑
+		}
+		pendingVisibilityEnforce = false;
+		Store.Trace("ISLAND visibility enforce (flush) mode=" + mode);
+		EnforceModeVisibility();
 	}
 
 	private void CollapseFromToast()
@@ -5570,6 +5606,10 @@ foreach (Border b in tabBar.Children.OfType<Border>())
 			apply();
 			return;
 		}
+		// 打断自愈：新一次切换开始前无条件清除上一次遗留的透明度动画，并把基值归位到
+		// 1.0——连续切歌时旧 fadeOut/fadeIn 的 HoldEnd 状态绝不残留成"半透明残影/白层"。
+		el.BeginAnimation(OpacityProperty, null);
+		el.Opacity = 1.0;
 		if (!O.AnimationEnabled || !IsVisible || mode == Mode.Hidden)
 		{
 			apply();
@@ -7050,6 +7090,7 @@ private void SyncExpandedSize()
 				// 两重保护，防止把别的过渡动画打断（“快速点外面后小岛卡在中间”的根因）：
 				if (tok != syncToken || mode != Mode.Expanded)
 				{
+					FlushPendingVisibility();
 					return;
 				}
 				sizeAnimating = false; // 本动画确为当前动画：恢复实时模糊重捕
@@ -7067,6 +7108,7 @@ private void SyncExpandedSize()
 					Store.Trace("ISLAND expanded backdrop stale after sync, recapturing");
 					RefreshExpandedBackdrop();
 				}
+				FlushPendingVisibility();
 			};
 			BeginAnimation(HeightProperty, aH);
 		}
@@ -7461,11 +7503,6 @@ Image snapshotImg = null;
 					{
 						expandedRoot.Visibility = Visibility.Collapsed;
 					}
-					if (snapshotImg != null)
-					{
-						ContentGrid.Children.Remove(snapshotImg);
-						UnpinContent(expandedRoot);
-					}
 					sizeAnimating = false;
 					animTargetW = animTargetH = animTargetL = double.NaN;
 					Surface.Effect = (SnapTop() ? null : IslandChrome.Shadow(O));
@@ -7486,6 +7523,15 @@ Image snapshotImg = null;
 					SchedulePostCheck();
 					onDone?.Invoke();
 				}
+				// 快照层无条件清理（被打断路径同样执行）：快照 Image 只在 shrink 专用，
+				// 任何 done2 触发都必须摘除，标题/面板同一时刻只渲染一份。
+				if (snapshotImg != null)
+				{
+					ContentGrid.Children.Remove(snapshotImg);
+					UnpinContent(expandedRoot);
+					snapshotImg = null;
+				}
+				FlushPendingVisibility();
 				RefreshClip();
 
 			};
@@ -7617,6 +7663,13 @@ Image snapshotImg = null;
 					TraceLayerRects("expand-done");
 					onDone?.Invoke();
 				}
+				// 展开落位兜底：无论令牌是否有效，展开动画 done 后收起胶囊必须 Collapsed，
+				// 不依赖改设置触发 ApplyStyle 的间接归位。
+				if (mode == Mode.Expanded)
+				{
+					collapsedRoot.Visibility = Visibility.Collapsed;
+				}
+				FlushPendingVisibility();
 				RefreshClip();
 
 			};
@@ -7709,6 +7762,7 @@ Image snapshotImg = null;
 				TraceLayerRects("steady-done");
 				onDone?.Invoke();
 			}
+			FlushPendingVisibility();
 			RefreshClip();
 		};
 		DoubleAnimation aSX = new DoubleAnimation(startScale, 1.0, TimeSpan.FromMilliseconds(duration))
@@ -8196,7 +8250,10 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 		innerB.Opacity = targetOpacity;
 		innerB.Clip = clip;
 		outer.Clip = clip;
-		outer.Opacity = GlassPercent / 100.0;
+		// LiveBlur（Apple 玻璃）底图必须不透明：烘焙图本身已是完整玻璃外观（模糊+透光），
+		// 与基类 SetGlassOpacity 的 LiveBlur 分支一致（1.0）。用 GlassPercent/100 会把
+		// 底图压到 10% 以下——展开面板"壁纸清晰透出、只剩透明壳"的根因。
+		outer.Opacity = (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0);
 		foreach (Border duplicate in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop" && b != outer).ToList())
 		{
 			Root.Children.Remove(duplicate);
@@ -8219,7 +8276,7 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 				existingInner.CornerRadius = new CornerRadius(tl, tr, br, bl);
 				existingInner.Clip = clip;
 				existingOuter.Clip = clip;
-				existingOuter.Opacity = GlassPercent / 100.0;
+				existingOuter.Opacity = (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0);
 				// 与基类 AddBackdrop 的 LiveBlur 分支对齐：绑定 Surface 矩形与 RenderTransform，
 				// 展开/收起动画期间底图与玻璃层同缩放同平移（不绑会停原位露底）。
 				BindLayerToSurface(existingInner);
@@ -8256,7 +8313,7 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 	{
 		Tag = "backdrop",
 		IsHitTestVisible = false,
-		Opacity = GlassPercent / 100.0,
+		Opacity = (CurrentMaterial.LiveBlur ? 1.0 : GlassPercent / 100.0),
 		Child = inner
 	};
 	Root.Children.Insert(0, outerNew);

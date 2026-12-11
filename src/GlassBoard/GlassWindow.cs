@@ -53,6 +53,32 @@ public class GlassWindow : Window
 		};
 	}
 
+	// Win11 DWM 会给所有顶层窗口强制加 8px 圆角（DWMWA_WINDOW_CORNER_PREFERENCE=33 默认
+	// DWMWCP_ROUND）。玻璃窗口全部自绘圆角（Surface.CornerRadius + 四层裁切），DWM 圆角会
+	// 把 TopGap=0 吸附态的直角顶角重新裁成圆角缺口（透出壁纸）——显式请求 DONOTROUND。
+	// Win10（无此属性）调用失败，忽略即可。
+	[DllImport("dwmapi.dll", PreserveSig = true)]
+	private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+	protected void DisableDwmCornerRounding()
+	{
+		try
+		{
+			IntPtr hwnd = new WindowInteropHelper(this).Handle;
+			if (hwnd == IntPtr.Zero)
+			{
+				return;
+			}
+			int pref = 1; // DWMWCP_DONOTROUND
+			int hr = DwmSetWindowAttribute(hwnd, 33, ref pref, sizeof(int)); // DWMWA_WINDOW_CORNER_PREFERENCE
+			Store.Trace("WINDOW dwm-corner cls=" + GetType().Name + " hr=" + hr);
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
+	}
+
 	protected BitmapImage cachedBackdrop;
 
 	protected string backdropKey = "";
@@ -242,6 +268,9 @@ public class GlassWindow : Window
 		Root.Children.Add(ContentGrid);
 		SourceInitialized += (object s, EventArgs e) =>
 		{
+			// Win11 顶角圆角：透明玻璃窗全部自绘圆角，禁止 DWM 强制圆角裁切
+			//（TopGap=0 吸附态顶角被 DWM 裁圆 = 顶角圆角透出壁纸的根因）。
+			DisableDwmCornerRounding();
 			if (this is DockWindow || this is WidgetWindow || this is BoardWindow || this is ControlCenterWindow)
 			{
 				DesktopWindowPolicy.Apply(this);
@@ -1400,6 +1429,11 @@ public class GlassWindow : Window
 			if (g != null)
 			{
 				line += " clip=" + g.Bounds.X.ToString("0.#") + "," + g.Bounds.Y.ToString("0.#") + " " + g.Bounds.Width.ToString("0.#") + "x" + g.Bounds.Height.ToString("0.#");
+			}
+			// 四角圆角直出：TopGap=0 吸附验收要求 tl/tr=0，日志即可核对四层同几何。
+			if (Surface is Border srfB)
+			{
+				line += " radii=" + srfB.CornerRadius.TopLeft.ToString("0.#") + "," + srfB.CornerRadius.TopRight.ToString("0.#") + "," + srfB.CornerRadius.BottomRight.ToString("0.#") + "," + srfB.CornerRadius.BottomLeft.ToString("0.#");
 			}
 			Store.Trace(line);
 		}
