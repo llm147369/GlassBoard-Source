@@ -2858,6 +2858,10 @@ public class Controller
 					return;
 				}
 				Opacity(100.0 - num3);
+				// 大面板透明度带动 Dock 一起变（用户期望联动；Dock DIY 页的独立滑杆仍可单独覆盖，后调者胜）
+				draft.OpacityPercent = 100.0 - num3;
+				Prefs.Dock = draft.Copy();
+				Dock.SetGlassOpacity(draft.OpacityPercent);
 				Save();
 			});
 			func3(stackPanel2, "启用界面动效", draft.MotionEnabled, (bool motionEnabled) =>
