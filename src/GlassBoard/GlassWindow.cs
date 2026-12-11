@@ -487,7 +487,9 @@ public class GlassWindow : Window
 		double blurSnap = MaterialBlur;
 		double satSnap = GlassMaterials.ClampSaturation(CurrentMaterial.Saturation);
 		bool liveSnap = CurrentMaterial.LiveBlur;
-		CaptureBackdropAsync(rect, dpi, margin, lightSnap, blurSnap, satSnap, liveSnap);
+		int tintSnap = GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb();
+		int kindSnap = CurrentMaterial.Kind;
+		CaptureBackdropAsync(rect, dpi, margin, lightSnap, blurSnap, satSnap, liveSnap, tintSnap, kindSnap);
 	}
 
 	// 首启后台烘焙管线：worker 在线程池执行捕获+烘焙（不碰任何 UI 对象），
@@ -503,7 +505,7 @@ public class GlassWindow : Window
 	// 调参/材质变化合并底图重烘焙的防抖定时器（停止操作后只烘一次，不变量7）。
 	private System.Windows.Threading.DispatcherTimer rebakeTimer;
 
-	private void CaptureBackdropAsync(Native.RECT rect, int dpi, System.Windows.Thickness margin, bool light, double blur, double saturation, bool live)
+	private void CaptureBackdropAsync(Native.RECT rect, int dpi, System.Windows.Thickness margin, bool light, double blur, double saturation, bool live, int tintArgb, int kind)
 	{
 		int gen = ++backdropBakeGen;
 		// 防自家边框鬼影：捕获瞬间隐藏本窗（WDA_EXCLUDEFROMCAPTURE 会让屏幕截图区域纯黑，
@@ -540,7 +542,7 @@ public class GlassWindow : Window
 				{
 					System.Threading.Thread.Sleep(90); // 等合成器把窗口撤出屏幕捕获
 				}
-				baked = BakeBackdropWorker(rect, dpi, margin, blur, saturation, live);
+				baked = BakeBackdropWorker(rect, dpi, margin, blur, saturation, live, tintArgb);
 			}
 			finally
 			{
@@ -567,7 +569,7 @@ public class GlassWindow : Window
 						return;
 					}
 					cachedBackdrop = baked;
-					backdropKey = BackdropKeyOfRect(rect, dpi, light, blur, saturation, live);
+					backdropKey = BackdropKeyOfRect(rect, dpi, light, blur, saturation, live, tintArgb, kind);
 					PresentBaked(baked);
 					RefreshBackdropStyle();
 				}));
@@ -643,6 +645,7 @@ public class GlassWindow : Window
 		double blur = MaterialBlur;
 		double saturation = GlassMaterials.ClampSaturation(CurrentMaterial.Saturation);
 		bool live = CurrentMaterial.LiveBlur;
+		System.Drawing.Color tint = GlassMaterials.TintColor(CurrentMaterial, LightTheme);
 		int gen = ++backdropBakeGen;
 		Task.Run(delegate
 		{
@@ -651,7 +654,7 @@ public class GlassWindow : Window
 				System.Windows.Media.Imaging.BitmapImage baked;
 				using (Bitmap bmp = src)
 				{
-					baked = live ? GlassMaterials.BakeLive(bmp, blur, blur / 4.0, saturation) : GlassMaterials.Bake(bmp, blur, blur / 8.0, saturation);
+					baked = live ? GlassMaterials.BakeLive(bmp, blur, blur / 4.0, saturation, tint) : GlassMaterials.Bake(bmp, blur, blur / 8.0, saturation, tint);
 				}
 				Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(delegate
 				{
@@ -670,7 +673,7 @@ public class GlassWindow : Window
 		});
 	}
 
-	private System.Windows.Media.Imaging.BitmapImage BakeBackdropWorker(Native.RECT rect, int dpi, System.Windows.Thickness margin, double blur, double saturation, bool live)	{
+	private System.Windows.Media.Imaging.BitmapImage BakeBackdropWorker(Native.RECT rect, int dpi, System.Windows.Thickness margin, double blur, double saturation, bool live, int tintArgb)	{
 		try
 		{
 			int ml = (int)Math.Round(margin.Left * dpi / 96.0);
@@ -701,7 +704,9 @@ public class GlassWindow : Window
 			using (bitmap)
 			{
 				CacheCapture(bitmap);
-				return live ? GlassMaterials.BakeLive(bitmap, blur, blur / 4.0, saturation) : GlassMaterials.Bake(bitmap, blur, blur / 8.0, saturation);
+				System.Drawing.Color tint = System.Drawing.Color.FromArgb(tintArgb);
+				Store.Trace("RENDER bake cls=" + GetType().Name + " src=" + (src.Right - src.Left) + "x" + (src.Bottom - src.Top) + " blur=" + blur.ToString("0.#") + " sat=" + saturation.ToString("0.#") + " tint=" + tintArgb.ToString("X8") + " kind=" + CurrentMaterial.Kind + " live=" + live);
+				return live ? GlassMaterials.BakeLive(bitmap, blur, blur / 4.0, saturation, tint) : GlassMaterials.Bake(bitmap, blur, blur / 8.0, saturation, tint);
 			}
 		}
 		catch (Exception ex)
@@ -711,10 +716,11 @@ public class GlassWindow : Window
 		}
 	}
 
-	// 缓存键：物理矩形 + DPI + 主题 + 烘焙模糊半径 + 饱和度 + 实时/静态（模糊度/饱和度/烘焙方式变化必须重烘底图）。
-	protected static string BackdropKeyOfRect(Native.RECT rect, int dpi, bool light, double blur, double saturation, bool live = false)
+	// 缓存键：物理矩形 + DPI + 主题 + 烘焙模糊半径 + 饱和度 + 实时/静态 + tint 基色 + 材质类型
+	// （模糊度/饱和度/烘焙方式/染色/材质变化必须重烘底图）。
+	protected static string BackdropKeyOfRect(Native.RECT rect, int dpi, bool light, double blur, double saturation, bool live = false, int tintArgb = 0, int kind = 0)
 	{
-		return rect.Left + "_" + rect.Top + "_" + rect.Right + "_" + rect.Bottom + "_" + dpi + "_" + (light ? 1 : 0) + "_" + (int)Math.Round(blur) + "_" + (int)Math.Round(saturation * 100.0) + "_" + (live ? 1 : 0);
+		return rect.Left + "_" + rect.Top + "_" + rect.Right + "_" + rect.Bottom + "_" + dpi + "_" + (light ? 1 : 0) + "_" + (int)Math.Round(blur) + "_" + (int)Math.Round(saturation * 100.0) + "_" + (live ? 1 : 0) + "_" + tintArgb.ToString("X8") + "_" + kind;
 	}
 
 	private string BackdropKeyOf(out Native.RECT rect)
@@ -725,7 +731,7 @@ public class GlassWindow : Window
 			rect = default(Native.RECT);
 			return "";
 		}
-		return BackdropKeyOfRect(rect, Native.DpiOf(hwnd), LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur);
+		return BackdropKeyOfRect(rect, Native.DpiOf(hwnd), LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur, GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb(), CurrentMaterial.Kind);
 	}
 
 	private void RemoveBackdropBorders()
@@ -766,8 +772,8 @@ public class GlassWindow : Window
 			}
 			using (bitmap)
 			{
-				cachedBackdrop = (CurrentMaterial.LiveBlur ? GlassMaterials.BakeLive(bitmap, MaterialBlur, MaterialBlur / 4.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation)) : GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 8.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation)));
-				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur);
+				cachedBackdrop = (CurrentMaterial.LiveBlur ? GlassMaterials.BakeLive(bitmap, MaterialBlur, MaterialBlur / 4.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), GlassMaterials.TintColor(CurrentMaterial, LightTheme)) : GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 8.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), GlassMaterials.TintColor(CurrentMaterial, LightTheme)));
+				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur, GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb(), CurrentMaterial.Kind);
 				// 不先移除旧层：AddBackdrop 优先原地替换现有 ImageBrush（去掉先删后加造成的闪帧），
 				// 只有图层缺失时才新建。
 				AddBackdrop(cachedBackdrop);
@@ -891,6 +897,7 @@ public class GlassWindow : Window
 		bool light = LightTheme;
 		double blur = MaterialBlur;
 		double saturation = GlassMaterials.ClampSaturation(CurrentMaterial.Saturation);
+		int tintArgb = GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb();
 		long area = (long)(rect.Right - rect.Left) * (rect.Bottom - rect.Top);
 		// 自动降级：超大表面（≥3MP，如 4K 屏的大面板/跨屏 Dock）或软件渲染 →
 		// 静态式烘焙（Bake 1/8 单模糊、无折射三件套）+ 5fps，CPU 开销降一个数量级。
@@ -905,7 +912,7 @@ public class GlassWindow : Window
 		int gen = ++liveBlurGen;
 		Task.Run(delegate
 		{
-			System.Windows.Media.Imaging.BitmapImage baked = LiveBlurBake(rect, dpi, margin, blur, saturation, degraded);
+			System.Windows.Media.Imaging.BitmapImage baked = LiveBlurBake(rect, dpi, margin, blur, saturation, tintArgb, degraded);
 			try
 			{
 				Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(delegate
@@ -916,7 +923,7 @@ public class GlassWindow : Window
 						return;
 					}
 					cachedBackdrop = baked;
-					backdropKey = BackdropKeyOfRect(rect, dpi, light, blur, saturation, live: true);
+					backdropKey = BackdropKeyOfRect(rect, dpi, light, blur, saturation, live: true, tintArgb, CurrentMaterial.Kind);
 					// 统一走 PresentBaked 虚入口：灵动岛覆写后 LiveBlur 帧与其他管线帧
 					// 共用同一贴图裁决（材质签名/尺寸守卫/交叉淡化），一图到底。
 					PresentBaked(baked);
@@ -931,7 +938,7 @@ public class GlassWindow : Window
 	}
 
 	// 后台烘焙（线程池执行，不碰任何 UI 对象）：捕获 + 烘焙 → 冻结的 BitmapImage。
-	private System.Windows.Media.Imaging.BitmapImage LiveBlurBake(Native.RECT rect, int dpi, System.Windows.Thickness margin, double blur, double saturation, bool degraded)
+	private System.Windows.Media.Imaging.BitmapImage LiveBlurBake(Native.RECT rect, int dpi, System.Windows.Thickness margin, double blur, double saturation, int tintArgb, bool degraded)
 	{
 		long bakeStart = Environment.TickCount;
 		try
@@ -960,10 +967,11 @@ public class GlassWindow : Window
 			}
 			using (bitmap)
 			{
-				System.Windows.Media.Imaging.BitmapImage baked = degraded ? GlassMaterials.Bake(bitmap, blur, blur / 8.0, saturation) : GlassMaterials.BakeLive(bitmap, blur, blur / 4.0, saturation);
-				if (RenderDiagnostics.Verbose)
+				System.Drawing.Color tint = System.Drawing.Color.FromArgb(tintArgb);
+				System.Windows.Media.Imaging.BitmapImage baked = degraded ? GlassMaterials.Bake(bitmap, blur, blur / 8.0, saturation, tint) : GlassMaterials.BakeLive(bitmap, blur, blur / 4.0, saturation, tint);
+				if (RenderDiagnostics.Verbose || (liveFrames > 0 && liveFrames % 100 == 0))
 				{
-					Store.Trace("LIVE bake cls=" + GetType().Name + " " + num + "x" + num2 + " dg=" + degraded + " ms=" + (Environment.TickCount - bakeStart));
+					Store.Trace("LIVE bake cls=" + GetType().Name + " src=" + num + "x" + num2 + " blur=" + blur.ToString("0.#") + " sat=" + saturation.ToString("0.#") + " tint=" + tintArgb.ToString("X8") + " dg=" + degraded + " img=" + (baked != null ? baked.PixelWidth + "x" + baked.PixelHeight : "null") + " ms=" + (Environment.TickCount - bakeStart));
 				}
 				return baked;
 			}
@@ -1032,7 +1040,7 @@ public class GlassWindow : Window
 			// 同步执行会让窗口显示后正在拖动/移动鼠标的操作明显卡顿——
 			// 控制中心打开 240ms 后恰逢本次防抖刷新，用户拖动窗口/移动鼠标会感到冻结。
 			int dpi = Native.DpiOf(hwnd);
-			CaptureBackdropAsync(rect, dpi, Root.Margin, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur);
+			CaptureBackdropAsync(rect, dpi, Root.Margin, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur, GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb(), CurrentMaterial.Kind);
 		}
 		catch (Exception ex)
 		{
@@ -1195,7 +1203,9 @@ public class GlassWindow : Window
 				BindLayerToSurface(border);
 				border.Clip = clip;
 				border.CornerRadius = Surface.CornerRadius;
-				border.Opacity = (LightTheme ? 0.8 : 0.66);
+				// LiveBlur（Apple 玻璃）底图不透明：烘焙图本身已是完整玻璃外观（模糊+染色），
+				// 半透明会让壁纸细节直透——"壁纸原图贴满面板、底图没糊"的观感根源。
+				border.Opacity = (CurrentMaterial.LiveBlur ? 1.0 : (LightTheme ? 0.8 : 0.66));
 			}
 		}
 		// 材质层（gloss/grain）同步裁剪：Border 的 CornerRadius 不会裁剪其背景内容，

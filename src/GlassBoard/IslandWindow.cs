@@ -5023,6 +5023,24 @@ expandEntrance = true;
 		EnforceModeVisibility();
 	}
 
+	// done 回调自证日志：打印三态 Visibility 与 ContentGrid 子元素清单——
+	// 展开落位后 collapsedRoot 必须 Collapsed、快照/占位层必须已摘除（验收证据）。
+	private void DumpLayerState(string tag)
+	{
+		try
+		{
+			System.Text.StringBuilder kids = new System.Text.StringBuilder();
+			foreach (System.Windows.UIElement c in ContentGrid.Children)
+			{
+				kids.Append(((c as System.Windows.FrameworkElement)?.Tag as string ?? c.GetType().Name) + ";");
+			}
+			Store.Trace("ISLAND done-vis tag=" + tag + " mode=" + mode + " collapsed=" + collapsedRoot.Visibility + " expanded=" + expandedRoot.Visibility + " toast=" + toastCard.Visibility + " surface=" + Surface.Visibility + " kids=[" + kids + "]");
+		}
+		catch
+		{
+		}
+	}
+
 	private void CollapseFromToast()
 	{
 		if (mode != Mode.Toast)
@@ -7087,6 +7105,7 @@ private void SyncExpandedSize()
 				expandedRoot.RenderTransformOrigin = new Point(0.5, 0.5);
 				expandedRoot.CacheMode = null;
 				Store.Trace("ISLAND syncexp done w=" + w + " h=" + h + " mode=" + mode + " tokOk=" + (tok == syncToken));
+				DumpLayerState("syncexp-done");
 				// 两重保护，防止把别的过渡动画打断（“快速点外面后小岛卡在中间”的根因）：
 				if (tok != syncToken || mode != Mode.Expanded)
 				{
@@ -7531,6 +7550,7 @@ Image snapshotImg = null;
 					UnpinContent(expandedRoot);
 					snapshotImg = null;
 				}
+				DumpLayerState("collapse-done");
 				FlushPendingVisibility();
 				RefreshClip();
 
@@ -7669,6 +7689,7 @@ Image snapshotImg = null;
 				{
 					collapsedRoot.Visibility = Visibility.Collapsed;
 				}
+				DumpLayerState("expand-done");
 				FlushPendingVisibility();
 				RefreshClip();
 
@@ -7762,6 +7783,7 @@ Image snapshotImg = null;
 				TraceLayerRects("steady-done");
 				onDone?.Invoke();
 			}
+			DumpLayerState("steady-done");
 			FlushPendingVisibility();
 			RefreshClip();
 		};
@@ -7970,7 +7992,7 @@ private bool CaptureExpandedBackdrop(Rect wa, double top)
 			if (ok)
 			{
 				// 记录底图键：区域+材质签名+展开尺寸，展开完成时用 ExpandedBackdropSigNow() 校验。
-				expandedBackdropSig = BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur)
+				expandedBackdropSig = BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur, GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb(), CurrentMaterial.Kind)
 					+ "|" + ew.ToString("0.#") + "x" + eh.ToString("0.#") + "|" + MaterialSig(CurrentMaterial);
 			}
 			return ok;
@@ -8050,15 +8072,19 @@ private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
 				{
 					return false;
 				}
-				// 统一烘焙（与基类完全同配方：LiveBlur 走 BakeLive 双半径、静态走 Bake，
-				// 两者现已共用同一模糊配方与无饱和管线）——三处玻璃色调必须一致
+				// 统一烘焙（与基类完全同配方：LiveBlur 走 BakeLive 双半径、静态走 Bake——
+				// 饱和 1.4-1.7（灰化前）→ 灰化 → 模糊 → tint 染色一次完成），
+				// 展开底图与收起底图共用同一 Bake 函数、同一材质签名，色调一致。
+				double sat = GlassMaterials.ClampSaturation(CurrentMaterial.Saturation);
+				System.Drawing.Color tint = GlassMaterials.TintColor(CurrentMaterial, LightTheme);
 				System.Windows.Media.Imaging.BitmapImage img = CurrentMaterial.LiveBlur
-					? GlassMaterials.BakeLive(bitmap, MaterialBlur, MaterialBlur / 4.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation))
-					: GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 4.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation));
+					? GlassMaterials.BakeLive(bitmap, MaterialBlur, MaterialBlur / 4.0, sat, tint)
+					: GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 4.0, sat, tint);
+				Store.Trace("ISLAND bake ok cls=IslandWindow src=" + w + "x" + h + " blur=" + MaterialBlur.ToString("0.#") + " sat=" + sat.ToString("0.#") + " tint=" + tint.ToArgb().ToString("X8") + " kind=" + CurrentMaterial.Kind + " live=" + CurrentMaterial.LiveBlur + " img=" + img.PixelWidth + "x" + img.PixelHeight);
 				// 同步基类缓存键：展开态下基类 Backdrop 可见分支校验键匹配后只刷样式，
 				// 不会因"基类缓存空/过期"而反复触发重捕（设置页实时预览会闪窗）。
 				cachedBackdrop = img;
-				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur);
+				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, sat, CurrentMaterial.LiveBlur, tint.ToArgb(), CurrentMaterial.Kind);
 				CacheCapture(bitmap);
 				AddIslandBackdrop(img);
 				return true;
@@ -8133,9 +8159,10 @@ public override void RecaptureBackdrop(bool light)
 			return true; // 尚无底图键：放行首贴
 		}
 		string[] parts = backdropKey.Split('_');
-		if (parts.Length != 9)
+		if (parts.Length != 11)
 		{
-			return true; // 异常键不拦截
+			Store.Trace("ISLAND backdrop key-segments=" + parts.Length + " key=[" + backdropKey + "] (legacy key: 放行等重烘)");
+			return true; // 旧格式键不拦截（等管线按新格式重烘）
 		}
 		try
 		{
@@ -8143,15 +8170,20 @@ public override void RecaptureBackdrop(bool light)
 			double kBlur = double.Parse(parts[6], System.Globalization.CultureInfo.InvariantCulture);
 			double kSat = double.Parse(parts[7], System.Globalization.CultureInfo.InvariantCulture);
 			bool kLive = bool.Parse(parts[8]);
+			int kTint = int.Parse(parts[9], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture);
+			int kKind = int.Parse(parts[10], System.Globalization.CultureInfo.InvariantCulture);
+			int wantTint = GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb();
 			bool lightOk = kLight == LightTheme;
 			bool blurOk = Math.Abs(kBlur - MaterialBlur) < 0.01;
 			bool satOk = Math.Abs(kSat - GlassMaterials.ClampSaturation(CurrentMaterial.Saturation)) < 0.5;
 			bool liveOk = kLive == CurrentMaterial.LiveBlur;
-			if (lightOk && blurOk && satOk && liveOk)
+			bool tintOk = kTint == wantTint;
+			bool kindOk = kKind == CurrentMaterial.Kind;
+			if (lightOk && blurOk && satOk && liveOk && tintOk && kindOk)
 			{
 				return true;
 			}
-			Store.Trace("ISLAND backdrop material-mismatch skip key=[" + backdropKey + "] want light=" + LightTheme + " blur=" + MaterialBlur.ToString("0.#") + " sat=" + GlassMaterials.ClampSaturation(CurrentMaterial.Saturation).ToString("0.#") + " live=" + CurrentMaterial.LiveBlur);
+			Store.Trace("ISLAND backdrop material-mismatch skip key=[" + backdropKey + "] want light=" + LightTheme + " blur=" + MaterialBlur.ToString("0.#") + " sat=" + GlassMaterials.ClampSaturation(CurrentMaterial.Saturation).ToString("0.#") + " live=" + CurrentMaterial.LiveBlur + " tint=" + wantTint.ToString("X8") + " kind=" + CurrentMaterial.Kind);
 			return false;
 		}
 		catch
@@ -8173,20 +8205,38 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 	}
 	double w = Math.Max(1, ActualWidth - 28);
 	double h = Math.Max(1, ActualHeight - (SnapTop() ? 14 : 28));
-	// 尺寸守卫：底图必须与目标区域同尺寸（1:1 对应）。明显小于目标的小图
-	// （如收起条区域图）禁止贴到展开面板——小图 Fill 拉伸就是"展开后收起状态
-	// 残留在面板后面"的根源；已有底图时才拦截，首贴宁可留空也不拉伸。
+	// 尺寸守卫：底图烘焙键内的源矩形必须与当前窗口区域同量级（1:1 对应）。
+	// 明显小于窗口的源（如收起条区域图）禁止贴到展开面板——小图 Fill 拉伸就是
+	// "展开后收起状态残留在面板后面"的根源。烘焙图本身是 1/8 缩略图，不能拿
+	// PixelWidth 与窗口尺寸比（否则正常图全被误杀），判据用烘焙键的矩形段。
 	Border probeOuter = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "backdrop" && b.Child is Border);
 	bool hasBackdropImage = probeOuter != null && probeOuter.Child is Border probeInner && probeInner.Background is ImageBrush;
-	if (hasBackdropImage && image is System.Windows.Media.Imaging.BitmapSource bs && bs.PixelHeight > 0)
+	bool rectMatches = true;
+	try
 	{
-		double imgW = bs.PixelWidth * 96.0 / Math.Max(1.0, bs.DpiX);
-		double imgH = bs.PixelHeight * 96.0 / Math.Max(1.0, bs.DpiY);
-		if (imgH < h * 0.6 || imgW < w * 0.6)
+		string[] kp = backdropKey.Split('_');
+		if (kp.Length == 11)
 		{
-			Store.Trace("ISLAND backdrop size-mismatch skip img=" + imgW.ToString("0.#") + "x" + imgH.ToString("0.#") + " target=" + w.ToString("0.#") + "x" + h.ToString("0.#"));
-			return;
+			int kw = int.Parse(kp[2]) - int.Parse(kp[0]);
+			int kh = int.Parse(kp[3]) - int.Parse(kp[1]);
+			rectMatches = kh >= Math.Max(1, ActualHeight) * 0.6 && kw >= Math.Max(1, ActualWidth) * 0.6;
 		}
+	}
+	catch
+	{
+		rectMatches = true;
+	}
+	if (hasBackdropImage && !rectMatches)
+	{
+		Store.Trace("ISLAND backdrop size-mismatch skip key=[" + backdropKey + "] target=" + ActualWidth.ToString("0.#") + "x" + ActualHeight.ToString("0.#"));
+		// 展开态旧小图（收起条底图）锚定在面板顶部=顶部白块/胶囊轮廓：
+		// 拒贴的同时把旧层压到不可见，等新尺寸底图烘好后由 existing 分支恢复。
+		if (mode == Mode.Expanded && probeOuter != null)
+		{
+			probeOuter.Opacity = 0.0;
+			Store.Trace("ISLAND backdrop hide-stale-expanded");
+		}
+		return;
 	}
 	CornerRadii(out double tl, out double tr, out double br, out double bl);
 	Geometry clip = IslandChrome.RoundedRect(w, h, tl, tr, br, bl);
@@ -8194,13 +8244,13 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 	// 保持一致（1.0），否则两条管线互相覆盖时透明度在 0.66/0.8↔1.0 间跳变，
 	// 灵动岛材质时深时浅、与全局玻璃不一致。
 	double targetOpacity = (CurrentMaterial.LiveBlur ? 1.0 : (LightTheme ? 0.8 : 0.66));
-	// 旧图按原尺寸锚定裁切显示（Stretch=None）：宽度自适应/展开动画中间帧的旧图
-	// 与窗口不同尺寸时绝不 Fill 拉伸到新宽，锚定+裁切，新图烘好后交叉淡化替换。
+	// 烘焙图是 1/8 缩略糊图，Fill 拉伸回窗口正是玻璃效果的设计（Dock 同款）；
+	// 旧图与窗口不同尺寸时由尺寸守卫拦截（见上），绝不会出现"小图拉满大面板"。
 	System.Windows.Media.ImageBrush MakeBrush(System.Windows.Media.ImageSource src)
 	{
 		return new System.Windows.Media.ImageBrush(src)
 		{
-			Stretch = Stretch.None,
+			Stretch = Stretch.Fill,
 			AlignmentX = AlignmentX.Center,
 			AlignmentY = AlignmentY.Top
 		};
@@ -8869,7 +8919,7 @@ RebuildCollapsed();
 				Right = (int)Math.Round((exLeft + ew) * dpi / 96.0),
 				Bottom = (int)Math.Round((top + eh) * dpi / 96.0)
 			};
-			return BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur)
+			return BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur, GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb(), CurrentMaterial.Kind)
 				+ "|" + ew.ToString("0.#") + "x" + eh.ToString("0.#") + "|" + MaterialSig(CurrentMaterial);
 		}
 		catch

@@ -265,6 +265,76 @@ public static class GlassMaterials
 		}
 	}
 
+	// tint 染色（烘焙管线专用）：灰糊图向玻璃基色插值靠拢——壁纸明暗层次保留、
+	// 色相统一到玻璃基色（与 Fill 同源），展开/收起/Dock 底图同色系。
+	private static void TintOverlay(System.Drawing.Bitmap bmp, System.Drawing.Color tint, double alpha)
+	{
+		if (tint.IsEmpty || alpha <= 0.0)
+		{
+			return;
+		}
+		try
+		{
+			int w = bmp.Width;
+			int h = bmp.Height;
+			System.Drawing.Imaging.BitmapData data = bmp.LockBits(new System.Drawing.Rectangle(0, 0, w, h), System.Drawing.Imaging.ImageLockMode.ReadWrite, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+			try
+			{
+				int stride = data.Stride;
+				byte[] buf = new byte[stride * h];
+				System.Runtime.InteropServices.Marshal.Copy(data.Scan0, buf, 0, buf.Length);
+				for (int i = 0; i < buf.Length; i += 4)
+				{
+					buf[i + 2] = (byte)(buf[i + 2] + (tint.R - buf[i + 2]) * alpha);
+					buf[i + 1] = (byte)(buf[i + 1] + (tint.G - buf[i + 1]) * alpha);
+					buf[i] = (byte)(buf[i] + (tint.B - buf[i]) * alpha);
+				}
+				System.Runtime.InteropServices.Marshal.Copy(buf, 0, data.Scan0, buf.Length);
+			}
+			finally
+			{
+				bmp.UnlockBits(data);
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	// 玻璃基色（烘焙染色与 Surface 填充共用同一色源）：Tint 唯一标准色——
+	// 深色 rgba(30,30,32) / 浅色 rgba(242,242,244)，TintBlend 时叠加主题自适应色调。
+	public static System.Drawing.Color TintColor(MaterialOptions options, bool light, int accent = -1)
+	{
+		System.Drawing.Color color;
+		if (string.IsNullOrEmpty(options.Tint))
+		{
+			color = (light ? System.Drawing.Color.FromArgb(242, 242, 244) : System.Drawing.Color.FromArgb(30, 30, 32));
+			if (accent >= 0)
+			{
+				System.Windows.Media.Color accentColor = IconPacks.AccentColor(accent);
+				color = System.Drawing.Color.FromArgb((byte)((double)color.R + ((double)accentColor.R - (double)color.R) * 0.12), (byte)((double)color.G + ((double)accentColor.G - (double)color.G) * 0.12), (byte)((double)color.B + ((double)accentColor.B - (double)color.B) * 0.12));
+			}
+		}
+		else
+		{
+			try
+			{
+				color = System.Drawing.ColorTranslator.FromHtml(options.Tint);
+			}
+			catch
+			{
+				color = (light ? System.Drawing.Color.FromArgb(242, 242, 244) : System.Drawing.Color.FromArgb(30, 30, 32));
+			}
+		}
+		if (options.TintBlend && options.TintAlpha > 0.0)
+		{
+			System.Drawing.Color overlay = (light ? System.Drawing.Color.FromArgb(byte.MaxValue, byte.MaxValue, byte.MaxValue) : System.Drawing.Color.FromArgb(20, 20, 22));
+			double a = Math.Min(options.TintAlpha, 0.30);
+			color = System.Drawing.Color.FromArgb((byte)((double)(int)color.R + ((double)(int)overlay.R - (double)color.R) * a), (byte)((double)(int)color.G + ((double)(int)overlay.G - (double)color.G) * a), (byte)((double)(int)color.B + ((double)(int)overlay.B - (double)color.B) * a));
+		}
+		return color;
+	}
+
 	// 饱和度增强（Apple 玻璃的"浓郁感"）：对每个像素按亮度轴缩放饱和度，
 	// 与 CSS saturate() 同公式。只在捕获烘焙时跑一次，运行时不参与。
 	public static void Saturate(System.Drawing.Bitmap bmp, double saturation)
@@ -561,7 +631,7 @@ public static class GlassMaterials
 	// （1/8 高质量缩小 + 双半径模糊 50/50 混合），保证任何窗口、任何烘焙时机
 	// 色调与模糊观感完全一致。不再做饱和度增强：饱和推色是"玻璃上贴了一层
 	// 彩色/浅青"的根因，色调 100% 跟壁纸走（用户指定纯净玻璃）。
-	public static BitmapImage Bake(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation = 1.0)
+	public static BitmapImage Bake(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation = 1.0, System.Drawing.Color tint = default(System.Drawing.Color))
 	{
 		if (blurRadius < 6.0)
 		{
@@ -578,20 +648,27 @@ public static class GlassMaterials
 				return img;
 			}
 		}
-		return BakeLive(bitmap, blurRadius, blurPx, saturation);
+		return BakeLive(bitmap, blurRadius, blurPx, saturation, tint);
 	}
 
 	// 实时背景烘焙（Apple 玻璃 LiveBlur 专用）：1/8 高质量缩小 + 多尺度双半径模糊
 	// （小米玻璃柔光配方思路：小半径保边缘细节 + 大半径铺开雾光，50/50 混合）。
-	// 纯净玻璃（用户指定）：只做模糊 + 微透，不再叠加折射/冷调/饱和度/提亮——
-	// 色调 100% 跟壁纸走，无任何彩色掺入。
-	public static BitmapImage BakeLive(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation)
+	// 烘焙顺序：饱和 1.4-1.7（灰化前）→ 灰化 → 模糊 → tint 染色——色相统一到
+	// 玻璃基色，明暗层次跟壁纸走，展开/收起/Dock 同一配方同色系。
+	public static BitmapImage BakeLive(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation, System.Drawing.Color tint = default(System.Drawing.Color))
 	{
 		using (System.IO.MemoryStream ms = new System.IO.MemoryStream())
 		{
 			using (System.Drawing.Bitmap small = Downsample(bitmap, Math.Max(1, bitmap.Width / 8), Math.Max(1, bitmap.Height / 8)))
 			{
-				// 纯净玻璃：模糊前先把底图纯灰化——壁纸色相不进玻璃，只留明暗层次
+				// 饱和增强（1.4-1.7）在灰化前执行：灰化后无饱和度概念，必须先做。
+				// 材质规范 v1：饱和度烘焙时应用一次，运行时不参与。
+				double sat = Math.Max(1.4, Math.Min(1.7, saturation));
+				if (sat > 1.001)
+				{
+					Saturate(small, sat);
+				}
+				// 灰化：壁纸色相不进玻璃，只留明暗层次（色调统一到 tint，不与壁纸抢色）。
 				Desaturate(small);
 				if (blurPx >= 1.0)
 				{
@@ -606,6 +683,9 @@ public static class GlassMaterials
 						Blend(small, fine, 0.5);
 					}
 				}
+				// tint 染色：灰糊图向玻璃基色靠拢，展开/收起/Dock 底图同色系
+				// （与 Fill 的 TintColor 同源；壁纸明暗层次保留、色相统一）。
+				TintOverlay(small, tint, 0.18);
 				small.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
 			}
 			ms.Position = 0L;
