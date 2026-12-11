@@ -19,11 +19,6 @@ public sealed class MusicEngine : IDisposable
 
 	private readonly MediaSessionBridge bridge = new MediaSessionBridge();
 
-	private readonly MediaSessionBridge nativeBridge = new MediaSessionBridge(native: true)
-	{
-		ArtworkOnly = true
-	};
-
 	private MediaSnapshot nativeCache;
 
 	private DateTime nativeAt = DateTime.MinValue;
@@ -522,7 +517,7 @@ public sealed class MusicEngine : IDisposable
 			try
 			{
 				bool direct = Session.Backend == "NPSMLib direct";
-				MediaSnapshot mediaSnapshot = ((!direct) ? (await bridge.Send(action)) : (await nativeBridge.Send(action, 0.0, Session.Key, Session)));
+			MediaSnapshot mediaSnapshot = (await bridge.Send(action, 0.0, Session.Key, Session));
 				MediaSnapshot mediaSnapshot2 = mediaSnapshot;
 				if (stopped || Local)
 				{
@@ -684,7 +679,7 @@ public sealed class MusicEngine : IDisposable
 		try
 		{
 			bool isolated = Session.Backend == "NPSMLib isolated";
-			MediaSnapshot mediaSnapshot = ((!isolated) ? (await bridge.Send("seek", seconds, key)) : (await nativeBridge.Send("seek", seconds, key, Session)));
+			MediaSnapshot mediaSnapshot = (await bridge.Send("seek", seconds, key, Session));
 			MediaSnapshot mediaSnapshot2 = mediaSnapshot;
 			if (isolated && mediaSnapshot2 != null && mediaSnapshot2.Available)
 			{
@@ -826,7 +821,7 @@ public sealed class MusicEngine : IDisposable
 				if ((DateTime.UtcNow - lastDiscovery).TotalSeconds >= BackgroundWorkRules.MediaPollSeconds(C.MusicVisible, Session.Available, Session.Playing))
 				{
 					lastDiscovery = DateTime.UtcNow;
-					MediaSnapshot mediaSnapshot2 = await nativeBridge.Send("discover");
+				MediaSnapshot mediaSnapshot2 = await bridge.Send("discover");
 					if (stopped || Local)
 					{
 						return;
@@ -875,7 +870,7 @@ public sealed class MusicEngine : IDisposable
 				return;
 			}
 			lastNative = DateTime.UtcNow;
-			MediaSnapshot mediaSnapshot3 = await nativeBridge.Send("cover", 0.0, data.Key, data);
+			MediaSnapshot mediaSnapshot3 = await bridge.Send("cover", 0.0, data.Key, data);
 			if (!stopped && !Local && !(Session.Key != data.Key))
 			{
 				ref string reference = ref nativeStatus;
@@ -1314,7 +1309,6 @@ public sealed class MusicEngine : IDisposable
 		stopped = true;
 		metadataVersion++;
 		timer.Stop();
-		nativeBridge.Dispose();
 		try
 		{
 			if (player != null)

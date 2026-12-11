@@ -40,15 +40,11 @@ public static class GlassMaterials
 			color = Color.FromRgb((byte)((double)(int)color.R + ((double)(int)overlay.R - (double)(int)color.R) * a), (byte)((double)(int)color.G + ((double)(int)overlay.G - (double)(int)color.G) * a), (byte)((double)(int)color.B + ((double)(int)overlay.B - (double)(int)color.B) * a));
 		}
 		color.A = (byte)Math.Round(percent * 255.0 / 100.0);
-		// 实时背景模糊（Apple 玻璃）柔光：底色降到低浓度（顶部 30% / 底部 24%），
-		// 底图保持通透。
+		// 实时背景模糊（Apple 玻璃）微透：底色平铺低浓度（不再叠加顶部深/底部浅的渐变），
+		// 底图保持通透——玻璃只做模糊 + 微透，色调 100% 跟壁纸走。
 		if (options.LiveBlur)
 		{
-			Color top = color;
-			top.A = (byte)Math.Round((double)(int)color.A * 0.30);
-			Color bottom = color;
-			bottom.A = (byte)Math.Round((double)(int)color.A * 0.24);
-			return new LinearGradientBrush(top, bottom, 90.0);
+			return new SolidColorBrush(color);
 		}
 		if (options.Kind != 3 && options.Kind != 1)
 		{
@@ -562,15 +558,14 @@ public static class GlassMaterials
 		}
 	}
 
-	// 实时背景烘焙（Apple 玻璃 LiveBlur 专用）：1/4 分辨率 + 多尺度双半径模糊
-	// （小米玻璃柔光配方思路：小半径保边缘细节 + 大半径铺开雾光，50/50 混合），
-	// 后接液体玻璃流程：径向折射（边缘收敛、色散关闭不掺彩色）→ 冷调（cool glass tint）→
-	// 轻微饱和度 → 提亮。
+	// 实时背景烘焙（Apple 玻璃 LiveBlur 专用）：1/8 高质量缩小 + 多尺度双半径模糊
+	// （小米玻璃柔光配方思路：小半径保边缘细节 + 大半径铺开雾光，50/50 混合）。
+	// 纯净玻璃（用户指定）：只做模糊 + 微透，不再叠加折射/冷调/饱和度/提亮——
+	// 色调 100% 跟壁纸走，无任何彩色掺入。
 	public static BitmapImage BakeLive(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation)
 	{
 		using (System.IO.MemoryStream ms = new System.IO.MemoryStream())
 		{
-			// 材质规范 v1：1/8 高质量缩小（与 Bake 同标准），饱和一次应用。
 			using (System.Drawing.Bitmap small = Downsample(bitmap, Math.Max(1, bitmap.Width / 8), Math.Max(1, bitmap.Height / 8)))
 			{
 				if (blurPx >= 1.0)
@@ -586,10 +581,6 @@ public static class GlassMaterials
 						Blend(small, fine, 0.5);
 					}
 				}
-				Refract(small, Math.Max(0.5, blurPx * 0.35), 0.0); // 色散关闭：纯净玻璃，无彩色掺入
-				CoolTint(small);
-				Saturate(small, saturation);
-				Brighten(small, 1.05);
 				small.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
 			}
 			ms.Position = 0L;

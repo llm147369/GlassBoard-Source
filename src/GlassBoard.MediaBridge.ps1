@@ -107,6 +107,56 @@ while ($null -ne ($line = [Console]::ReadLine())) {
             [Console]::Out.Flush()
             continue
         }
+        # —— NPSMLib 直通分支（原 NativeMediaBridge 合并，同一进程）：discover 或 native| 前缀 key ——
+        $direct = $request.Command -eq 'discover' -or ([string]$request.Key).StartsWith('native|')
+        if ($direct) {
+            if(-not $nativeAttempted){$nativeAttempted=$true;try{Add-Type -Path (Join-Path $bridgeRoot 'lib\NPSMLib.dll');$npsm=New-Object NPSMLib.NowPlayingSessionManager}catch{}}
+            if ($null -eq $npsm) { throw 'NPSMLib unavailable: lib\NPSMLib.dll failed to load' }
+            $selected=$null;$best=-1
+            foreach($candidate in $npsm.GetSessions()) {try{
+                $data=$candidate.ActivateMediaPlaybackDataSource();$info=$data.GetMediaObjectInfo();if(-not $info.Title){continue}
+                $src='';try{$src=[string]$data.GetParentApplicationId()}catch{}
+                if(-not $src){$src='pid:'+([string]$candidate.PID)}
+                $identity='native|'+$src+'|'+[string]$info.Title+'|'+[string]$info.Artist+'|'+[string]$info.AlbumTitle
+                if($request.Command -ne 'discover' -and $identity -ne [string]$request.Key){continue}
+                $state=$data.GetMediaPlaybackInfo();$score=1;if([string]$state.PlaybackState -eq 'Playing'){$score+=100}
+                if($src -match '(?i)cloudmusic|qqmusic|spotify|musicbee|foobar|aimp'){$score+=10}
+                if($score -gt $best){$best=$score;$selected=@{Data=$data;Info=$info;Source=$src;Key=$identity;Playback=$state}}
+            }catch{}}
+            if($null -eq $selected){ throw '未找到可读取的播放器会话；请确认播放器已开始播放并公开媒体信息' }
+            $native=$selected.Data;$info=$selected.Info;$state=$selected.Playback;$status='OK'
+            switch($request.Command){
+                'toggle' {$toggle=[NPSMLib.MediaPlaybackCommands]::PlayPauseToggle;if(([int]$state.PlaybackCaps -band 1024) -eq 0){$toggle=if([string]$state.PlaybackState -eq 'Playing'){[NPSMLib.MediaPlaybackCommands]::Pause}else{[NPSMLib.MediaPlaybackCommands]::Play}};if(-not $native.SendMediaPlaybackCommand($toggle)){$status='Player did not accept this action'}}
+                'previous' {if(-not $native.SendMediaPlaybackCommand([NPSMLib.MediaPlaybackCommands]::Previous)){$status='Player did not accept this action'}}
+                'next' {if(-not $native.SendMediaPlaybackCommand([NPSMLib.MediaPlaybackCommands]::Next)){$status='Player did not accept this action'}}
+            }
+            try{$state=$native.GetMediaPlaybackInfo()}catch{}
+            $duration=0.0;$position=0.0;$minimum=0.0;$maximum=0.0;$age=0.0;$rate=1.0;$canSeek=$false;$timelineStatus='Not supplied'
+            if($request.Command -ne 'discover'){try{
+                $timeline=$native.GetMediaTimelineProperties();$playback=$native.GetMediaPlaybackInfo()
+                $duration=[Math]::Max(0,($timeline.EndTime-$timeline.StartTime).TotalSeconds)
+                $position=[Math]::Max(0,($timeline.Position-$timeline.StartTime).TotalSeconds)
+                $minimum=[Math]::Max(0,($timeline.MinSeekTime-$timeline.StartTime).TotalSeconds)
+                $maximum=[Math]::Min($duration,[Math]::Max(0,($timeline.MaxSeekTime-$timeline.StartTime).TotalSeconds));if($maximum -le $minimum){$maximum=$duration}
+                $canSeek=([int]$playback.PlaybackCaps -band [int][NPSMLib.MediaPlaybackCapabilities]::PlaybackPosition) -ne 0 -and $duration -gt 0
+                if($playback.PlaybackRate -gt 0){$rate=[double]$playback.PlaybackRate}
+                try{if($timeline.PositionSetFileTime.Year -gt 2000){$age=[Math]::Max(0,[Math]::Min(86400,([DateTime]::UtcNow-$timeline.PositionSetFileTime.ToUniversalTime()).TotalSeconds))}}catch{}
+                $timelineStatus=if($duration -gt 0){'OK'}else{'Not supplied'}
+            }catch{$timelineStatus=$_.Exception.GetBaseException().Message}}
+            if($request.Command -eq 'seek'){
+                if(-not $canSeek){$status='Player did not accept this action'}else{
+                    $seconds=[Math]::Max($minimum,[Math]::Min($maximum,[double]$request.Seconds))
+                    if($native.SendPlaybackPositionChangeRequest([TimeSpan]::FromTicks($timeline.StartTime.Ticks+[long]($seconds*10000000)))){$position=$seconds;$age=0.0}else{$status='Player did not accept this action'}
+                }
+            }
+            $cover='';$coverStatus='Not supplied';$stream=$null;$memory=$null
+            if($request.Command -ne 'seek'){
+                try{$stream=$native.GetThumbnailStream();if($stream -and $stream.Length -gt 0 -and $stream.Length -le 8388608){$memory=New-Object IO.MemoryStream;$stream.CopyTo($memory);$cover=[Convert]::ToBase64String($memory.ToArray());$coverStatus='NPSMLib thumbnail'}}catch{$coverStatus=$_.Exception.GetBaseException().Message}finally{Close-Safely $memory;Close-Safely $stream}
+            }
+            $backend=if($request.Command -eq 'discover'){'NPSMLib direct'}else{'NPSMLib isolated'}
+            $reply=@{Available=$true;Status=$status;Key=[string]$request.Key;Source=$selected.Source;Title=[string]$info.Title;Artist=[string]$info.Artist;Album=[string]$info.AlbumTitle;Duration=$duration;Position=$position;MinSeek=$minimum;MaxSeek=$maximum;Age=$age;Rate=$rate;CanSeek=$canSeek;Cover=$cover;CoverStatus=$coverStatus;TimelineStatus=$timelineStatus;Backend=$backend;CanToggle=(([int]$state.PlaybackCaps -band 1027) -ne 0);CanPrevious=(([int]$state.PlaybackCaps -band 128) -ne 0);CanNext=(([int]$state.PlaybackCaps -band 64) -ne 0)}
+            [Console]::WriteLine(($reply|ConvertTo-Json -Compress -Depth 4));[Console]::Out.Flush();continue
+        }
         $session=$null
         try {
             $current = $manager.GetCurrentSession()

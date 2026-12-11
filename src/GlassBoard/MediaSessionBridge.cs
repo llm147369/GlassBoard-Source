@@ -117,7 +117,7 @@ public sealed class MediaSessionBridge : IDisposable
 	private void Start()
 	{
 		Kill();
-		string text = (nativeOnly ? "NativeMediaBridge.ps1" : "MediaBridge.ps1");
+		string text = "MediaBridge.ps1"; // 主桥与原生通道已合并进同一脚本：整个程序只保留一个媒体桥进程
 		string location = Assembly.GetExecutingAssembly().Location;
 		string text2 = "GlassBoard." + text;
 		string script;
