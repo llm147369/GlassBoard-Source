@@ -1,0 +1,40 @@
+﻿2026-12-11T22:44:19 [0.9.22.11] ISLAND visibility enforce deferred mode=Collapsed anim=True entrance=False
+2026-12-11T22:44:20 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=380x132 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=47x16
+2026-12-11T22:44:20 [0.9.22.11] ISLAND done-vis tag=steady-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:30 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=380x626 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=47x78
+2026-12-11T22:44:30 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:30 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:30 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:30 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x626 backdrop=0,0 435x626 material=0,0 435x626 clip=0,0 435x626 radii=0,0,13,13
+2026-12-11T22:44:30 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=54x78
+2026-12-11T22:44:33 [0.9.22.11] ISLAND done-vis tag=collapse-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:33 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=54x78
+2026-12-11T22:44:33 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:34 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Collapsed collapsed=Visible expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:34 [0.9.22.11] ISLAND visibility enforce (flush) mode=Collapsed
+2026-12-11T22:44:35 [0.9.22.11] ISLAND done-vis tag=collapse-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:36 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=54x78
+2026-12-11T22:44:36 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:37 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:37 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:37 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:37 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x306 backdrop=0,0 435x306 material=0,0 435x306 clip=0,0 435x306 radii=0,0,13,13
+2026-12-11T22:44:37 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x306 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=54x38
+2026-12-11T22:44:38 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:38 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T22:44:38 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=620x444 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=77x55
+2026-12-11T22:44:38 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:38 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x306 backdrop=0,0 435x306 material=0,0 435x306 clip=0,0 435x306 radii=0,0,13,13
+2026-12-11T22:44:38 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x306 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=54x38
+2026-12-11T22:44:39 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:39 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:39 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T22:44:39 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=620x444 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=77x55
+2026-12-11T22:44:40 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:40 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x306 backdrop=0,0 435x306 material=0,0 435x306 clip=0,0 435x306 radii=0,0,13,13
+2026-12-11T22:44:40 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x306 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=54x38
+2026-12-11T22:44:40 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:40 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T22:44:40 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=620x444 blur=36 sat=1.4 tint=FF1D1D1F kind=2 live=True img=77x55
+2026-12-11T22:44:41 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T22:44:41 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x306 backdrop=0,0 435x306 material=0,0 435x306 clip=0,0 435x306 radii=0,0,13,13
