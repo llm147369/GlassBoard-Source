@@ -867,10 +867,13 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		{
 			Rect wa = MonitorWorkArea();
 			collapsedStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
-			// 精确回收：窗口宽 = 内容实测宽 + Root 阴影边距(14×2) + collapsedStack 自身
-			// 左右 Margin。播放态 Margin=(8,0,8,0)、非播放态 0——此前写死 56 会让播放态
-			// 每边多 6px、非播放态多 14px，胶囊右侧留空段/空黑。
-			double need = collapsedStack.DesiredSize.Width + 28.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right;
+		// 精确回收：窗口宽 = 内容实测宽 + Root 阴影边距(14×2) + collapsedStack 自身
+		// 左右 Margin。播放态 Margin=(8,0,8,0)、非播放态 0——此前写死 56 会让播放态
+		// 每边多 6px、非播放态多 14px，胶囊右侧留空段/空黑。
+		// 28 是 Root 阴影边距（14×2）；另加 16px 安全余量（每边 8px）：
+		// WPF 测量(Measure 无限宽)与实际渲染(受限宽/字体度量/像素舍入)存在几像素差，
+		// 余量不足时右侧芯片（CPU/内存）边缘会被窗口裁掉——用户反馈"内存右边被裁剪"。
+		double need = collapsedStack.DesiredSize.Width + 28.0 + 16.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right;
 			// 兜底上限：任何异常测量（未约束的 TextBlock/芯片）都不许把胶囊撑满屏幕；
 			// 播放态上限 520、非播放态上限 460（中部信息 MaxWidth=300 正常时不会触顶）。
 			double cap = (M != null && M.Playing) ? 520.0 : 460.0;
@@ -1222,7 +1225,11 @@ private void RunAdaptWidth()
 		{
 			bellDot.Visibility = (O.NotifyArrivalStyle != 2 && unread > 0) ? Visibility.Visible : Visibility.Collapsed;
 		}
-		AdaptiveCollapsedWidth();
+		// 内容重建后宽度立即直达落位：AdaptiveCollapsedWidth 在非播放态走 120ms 防抖
+		// +200ms 动画，期间新内容宽 > 窗口宽会被 ContentGrid.Clip 裁掉右侧（用户反馈
+		// "内存右边被裁剪"正是这个瞬态）。RunAdaptWidthInstant 自带 mode 守卫与
+		// 播放态 500ms 强制重烘节流，直接调用即安全。
+		RunAdaptWidthInstant();
 	}
 
 	// —— 音量/亮度 HUD ——
