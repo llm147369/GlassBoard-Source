@@ -788,7 +788,11 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			collapsedDoneRun = new Run("");
 			collapsedMidRun = new Run("");
 			collapsedTodoRun = new Run("");
-			Brush lyricBrush = string.IsNullOrEmpty(O.LyricColor) ? muted : new SolidColorBrush(IslandChrome.ParseColor(O.LyricColor, ""));
+			// 未唱部分默认从 muted(160α) 降到 110α：浅色壁纸上整行白色字连片会被看成
+			// "一层白色"（用户反馈），低调色让已唱高亮色成为唯一视觉焦点。
+			Brush lyricBrush = string.IsNullOrEmpty(O.LyricColor)
+				? (textLight ? new SolidColorBrush(Color.FromArgb(110, 60, 60, 70)) : new SolidColorBrush(Color.FromArgb(110, 190, 195, 210)))
+				: new SolidColorBrush(IslandChrome.ParseColor(O.LyricColor, ""));
 			Brush lyricActiveBrush = string.IsNullOrEmpty(O.LyricActiveColor)
 				? new SolidColorBrush(IconPacks.AccentColor(O.Accent))
 				: new SolidColorBrush(IslandChrome.ParseColor(O.LyricActiveColor, ""));
@@ -5298,7 +5302,9 @@ foreach (Border b in tabBar.Children.OfType<Border>())
 			}
 			if (bigCover != null)
 			{
-				bigCover.Child = IslandIcons.MusicPlaceholder(TextBrush, ChipBrush(), 96, 16);
+				// 同收起态：占位底衬近透明，浅色壁纸上不出现白色大块
+				Brush placeholderBg = (textLight ? new SolidColorBrush(Color.FromArgb(14, 255, 255, 255)) : new SolidColorBrush(Color.FromArgb(22, 0, 0, 0)));
+				bigCover.Child = IslandIcons.MusicPlaceholder(TextBrush, placeholderBg, 96, 16);
 			}
 			if (musicProgressRow != null)
 			{
@@ -5336,8 +5342,9 @@ foreach (Border b in tabBar.Children.OfType<Border>())
 		musicStatus.Text = has ? (M.Playing ? "播放中" : "已暂停") + SourceSuffix(s) : "";
 		musicStatus.Foreground = MutedBrush;
 		// 封面
+		Brush coverPlaceholderBg = (textLight ? new SolidColorBrush(Color.FromArgb(14, 255, 255, 255)) : new SolidColorBrush(Color.FromArgb(22, 0, 0, 0)));
 		FrameworkElement newCover = M.Artwork == null
-			? IslandIcons.MusicPlaceholder(TextBrush, ChipBrush(), 96, 16)
+			? IslandIcons.MusicPlaceholder(TextBrush, coverPlaceholderBg, 96, 16)
 			: (FrameworkElement)new Image { Source = M.Artwork, Stretch = Stretch.UniformToFill, Width = 96, Height = 96 };
 		if (animate && bigCover.Child != newCover)
 		{
