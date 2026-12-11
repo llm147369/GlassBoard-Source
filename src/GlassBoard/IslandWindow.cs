@@ -635,49 +635,16 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 				collapsedStack.Children.Add(coverBox);
 			}
 
-		// 播放模式右端：跳动条（布局 0/1）+ 暂存架芯片；监控芯片叠放在跳动条上方（右对齐，压缩字号）
+		// 播放模式右端：仅跳动条（布局 0/1）。CPU/暂存架等芯片只在非播放态显示，
+		// 播放时音乐信息独占胶囊（m08821：播放态不再叠监控/暂存芯片）
 		StackPanel rightChips = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
-		bool eqOn = layout != 2 && O.EqualizerEnabled;
-		if (eqOn && O.ShowMonitorChip)
+		if (layout != 2 && O.EqualizerEnabled)
 		{
-			// 叠放：监控芯片在上、跳动条在下，总高不超收起高度（芯片 10px、跳动条压缩）
-			StackPanel stackRight = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-			FrameworkElement mc = MonitorChip(0, 10.0);
-			if (mc != null)
-			{
-				stackRight.Children.Add(mc);
-			}
-			FrameworkElement shelf = null;
-			if (layout == 0 && O.ShelfEnabled && O.ShelfPaths.Count > 0)
-			{
-				shelf = ShelfChip(0);
-				stackRight.Children.Add(shelf);
-			}
-			equalizerBars = BuildEqualizer(true);
-			stackRight.Children.Add(equalizerBars);
-			rightChips.Children.Add(stackRight);
+			equalizerBars = BuildEqualizer();
+			rightChips.Children.Add(equalizerBars);
 			if (mode == Mode.Collapsed)
 			{
 				StartEqualizer();
-			}
-		}
-		else
-		{
-			if (eqOn)
-			{
-				equalizerBars = BuildEqualizer();
-				rightChips.Children.Add(equalizerBars);
-				if (mode == Mode.Collapsed)
-				{
-					StartEqualizer();
-				}
-			}
-			if (layout == 0)
-			{
-				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
-				{
-					rightChips.Children.Add(ShelfChip(0));
-				}
 			}
 		}
 		if (rightChips.Children.Count > 0)
