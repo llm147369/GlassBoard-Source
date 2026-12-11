@@ -7197,10 +7197,13 @@ private double MeasureExpandedWidth()
 		{
 			springT = 0.0;
 		}
-		// 单值映射窗口几何（顶部中心锚定：Top 不动、Left 与宽联动，中心点全程不动）
-		double w = springW0 + (springW1 - springW0) * springT;
-		double h = springH0 + (springH1 - springH0) * springT;
-		double l = springL0 + (springL1 - springL0) * springT;
+		// 单值映射窗口几何（顶部中心锚定：Top 不动、Left 与宽联动，中心点全程不动）。
+		// 映射前过 smoothstep：起步一阶导为 0，消除弹簧首帧大加速度造成的“起步抖一下”；
+		// 过冲段（t>1）只取 30% 幅度延续，保留轻微果冻但落稳不带回弹感。
+		double mt = springT <= 0.0 ? 0.0 : (springT < 1.0 ? springT * springT * (3.0 - 2.0 * springT) : 1.0 + (springT - 1.0) * 0.3);
+		double w = springW0 + (springW1 - springW0) * mt;
+		double h = springH0 + (springH1 - springH0) * mt;
+		double l = springL0 + (springL1 - springL0) * mt;
 		Width = w;
 		Height = h;
 		Left = l;
@@ -9056,11 +9059,9 @@ private bool SnapTop()
 
 	private void CornerRadii(out double tl, out double tr, out double br, out double bl)
 	{
-		// 圆角恒定不动画：半径取 CollapsedHeight/2 与展开半径的较大者，恒定下发，
-		// 形变靠窗口高度钳制自然呈现；任何动画帧都不改变半径。
-		// 顶部间距=0 吸附时顶角恒 0 不变，任何路径（ApplyStyle/IslandChrome/RefreshClip/
-		// 动画落位）都不许覆写为四角等圆。
-		double r = Math.Max(O.CornerRadius, Math.Min(O.CollapsedHeight / 2.0, 48.0));
+		// 圆角半径完全由用户开关（Shape/CornerRadius 设置）决定，动画不参与：
+		// 动画期四层半径恒定取该值（不随帧变化）；顶部间距=0 吸附时顶角恒 0。
+		double r = ModeCorner();
 		if (SnapTop())
 		{
 			tl = 0.0;
