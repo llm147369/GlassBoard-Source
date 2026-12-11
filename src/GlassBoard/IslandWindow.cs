@@ -262,6 +262,9 @@ private int transitionToken;
 	private double springTarget = -1.0;
 	private bool springActive;
 	private bool springIsExpand;
+	// 窗口布局脉冲计数：SizeChanged 触发一次 +1。FinishSpring 收尾段用它证明
+	// "落位后布局次数=0"（落位在动画第一帧完成，收尾段不应再有任何尺寸重排）。
+	private int _sizeChangedPulse = 0;
 	private double springSx0 = 1.0, springSy0 = 1.0; // t=0（收起视觉）时的宽/高缩放基准；收回场景 >1
 	private double springW0, springW1, springH0, springH1, springL0, springL1;
 	private double springTop;
@@ -315,6 +318,7 @@ toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 		{
 			// 收回/展开布局动画期间每帧触发 SizeChanged；逐帧重建四层 Clip 几何是卡顿源。
 			// 动画期跳过，done 回调（done2/doneGrow/steady done/aH.Completed）落位后统一补。
+			_sizeChangedPulse++;
 			if (!sizeAnimating)
 			{
 				RefreshClip();
@@ -621,7 +625,9 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 	}
 
 	// —�?收起态内�?—�?
-	private void RebuildCollapsed()
+	// skipResize：收起动画开始前预重建内容用 true（只建内容不落位，窗口仍保持
+	// 展开几何，新内容直接参与收缩动画）；常规路径 false（重建后按内容落位宽度）。
+	private void RebuildCollapsed(bool skipResize = false)
 	{
 		collapsedStack.Children.Clear();
 		collapsedTime = null;
@@ -871,7 +877,10 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			collapsedStack.Children.Add(IslandIcons.Gear(muted, iconSize));
 			collapsedStack.LastChildFill = false;
 		}
-		ResizeCollapsedToContent();
+		if (!skipResize)
+		{
+			ResizeCollapsedToContent();
+		}
 		UpdateMonitorActive();
 		collapsedContentDirty = false;
 	}
@@ -4958,6 +4967,12 @@ expandEntrance = true;
 		pendingVisibilityEnforce = true;
 		toastCard.Visibility = Visibility.Collapsed;
 		SetChromeVisible(true);
+		// 收起动画开始前重建收起内容（只建内容不落位，窗口保持展开几何）：
+		// 新内容直接参与收缩动画，落位后无需重建，FinishCollapse 零重排。
+		if (collapsedContentDirty)
+		{
+			RebuildCollapsed(true);
+		}
 		// 收起时保留展开面板可见：窗口向上收缩，当前分页像幕布一样从底部被裁掉，
 		// 收缩完成后再切换成收起条（FinishCollapse）——不再出现“下面一大片空白”。
 		double targetW = CollapseTargetWidth();
@@ -4976,28 +4991,49 @@ expandEntrance = true;
 			return;
 		}
 		bool wasVisible = collapsedRoot.Visibility == Visibility.Visible;
+		bool contentDirty = collapsedContentDirty;
 		// 收起完成：三态唯一裁决（隐藏展开面板、显示收起胶囊、恢复 chrome）。
 		EnforceModeVisibility();
-		if (collapsedContentDirty)
+		// 落位后零重排：收起胶囊已可见且内容未脏时，禁止 RebuildCollapsed、
+		// 禁止再启动透明度动画、禁止重复 RefreshClip——落位几何已在动画第一帧
+		// 确定（FinishSpring 里 RefreshClip 已按收起几何重建过），此处任何重建/
+		// 刷新都会在落位瞬间再触发一次布局（"抖一下"的来源之一）。
+		if (contentDirty)
 		{
-			RebuildCollapsed();
+			// 内容重建移到下一空闲帧：动画期间新数据到达时内容已旧，
+			// 空闲帧重建 + 底图刷新，重建触发的宽度变化由自适应动画接管，不闪。
+			Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+			{
+				if (mode == Mode.Collapsed && !sizeAnimating && collapsedContentDirty)
+				{
+					RebuildCollapsed();
+					if (!CurrentMaterial.LiveBlur)
+					{
+						ScheduleBackdropRefresh(LightTheme, 200);
+					}
+				}
+			}));
 		}
 		if (!wasVisible)
 		{
 			FadeInContent(collapsedRoot);
 		}
-		else if (collapsedRoot.Opacity < 0.95)
+		if (!wasVisible || contentDirty)
 		{
-			collapsedRoot.BeginAnimation(OpacityProperty, null);
-			collapsedRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(collapsedRoot.Opacity, 1.0, TimeSpan.FromMilliseconds(140.0)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+			RefreshClip();
 		}
-		RefreshClip();
 		// 收起收尾底图策略：LiveBlur（Apple 玻璃）由 100ms 循环持续贴胶囊区域底图，
 		// 低频重捕只会隐藏窗口（Sleep 90ms）造成"收回完成闪一下"——跳过；
-		// 其他材质保留一次隐藏式重捕（交叉淡化贴图），底图从展开大图过渡到收起区域图。
-		if (!CurrentMaterial.LiveBlur)
+		// 其他材质保留一次隐藏式重捕（交叉淡化贴图），同样移到下一空闲帧且不改几何。
+		if (!contentDirty && !CurrentMaterial.LiveBlur)
 		{
-			ScheduleBackdropRefresh(LightTheme, 200);
+			Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+			{
+				if (mode == Mode.Collapsed && !sizeAnimating)
+				{
+					ScheduleBackdropRefresh(LightTheme, 200);
+				}
+			}));
 		}
 	}
 
@@ -7378,43 +7414,78 @@ private double MeasureExpandedWidth()
 		// 精确落位
 		springT = springTarget > 0.5 ? 1.0 : 0.0;
 		springV = 0.0;
-		// 兜底落位：正常路径下窗口已在动画开头一步落位（SpringTo），此处只在
-		// 被打断/外部改过尺寸时对齐一次，避免结束时再触发一次布局重排。
-		if (!springIsExpand && (Math.Abs(ActualWidth - springW1) > 0.5 || Math.Abs(ActualHeight - springH1) > 0.5 || Math.Abs(Left - springL1) > 0.5 || Math.Abs(Top - springTop) > 0.5))
+		int pulseBefore = _sizeChangedPulse;
+		Store.Trace("ISLAND finishspring begin dir=" + (springIsExpand ? "expand" : "collapse") + " w=" + ActualWidth.ToString("0") + " h=" + ActualHeight.ToString("0"));
+		if (!springIsExpand)
 		{
-			Width = springW1;
-			Height = springH1;
-			Left = springL1;
-			Top = springTop;
-			UpdateLayout(); // 同步布局后再重建 Clip，确保按收起几何裁切
+			// 收回方向收尾顺序固定（原子收尾）：
+			// 步骤 1 —— 摘快照 + 隐藏展开层，最前执行。绝不在展开层仍可见时
+			// 清 Root 缩放或把展开层 Opacity 拉回 1.0（会产生一帧展开内容残留）。
+			if (springSnap != null)
+			{
+				ContentGrid.Children.Remove(springSnap);
+				springSnap = null;
+			}
+			expandedRoot.Visibility = Visibility.Collapsed;
+			Store.Trace("ISLAND finishspring step1 expanded-hidden");
+			// 步骤 2 —— 兜底落位：正常路径窗口已在动画第一帧一步落位（SpringTo），
+			// 此处只在被打断/外部改过尺寸时对齐一次，避免结束时再触发一次布局重排。
+			if (Math.Abs(ActualWidth - springW1) > 0.5 || Math.Abs(ActualHeight - springH1) > 0.5 || Math.Abs(Left - springL1) > 0.5 || Math.Abs(Top - springTop) > 0.5)
+			{
+				Width = springW1;
+				Height = springH1;
+				Left = springL1;
+				Top = springTop;
+				UpdateLayout(); // 同步布局后再重建 Clip，确保按收起几何裁切
+			}
+			Store.Trace("ISLAND finishspring step2 landed");
+			// 步骤 3 —— 摘 Root 缩放：展开层已隐藏、窗口已落位收起几何，同帧摘除零视觉跳。
+			Root.RenderTransform = null;
+			Store.Trace("ISLAND finishspring step3 root-transform-cleared");
+			// 步骤 4 —— 复位展开层视觉属性（已隐藏，纯状态复位不产生帧）。
+			expandedRoot.BeginAnimation(OpacityProperty, null);
+			expandedRoot.Opacity = 1.0;
+			expandedRoot.RenderTransform = null;
+			expandedRoot.RenderTransformOrigin = new Point(0.5, 0.5);
+			expandedRoot.CacheMode = null;
+			Store.Trace("ISLAND finishspring step4 expanded-reset");
+			// 步骤 5 —— 复位收起层（摘反向缩放；原点统一 0.5,0 与动画期一致，落位不改原点）。
+			collapsedRoot.BeginAnimation(OpacityProperty, null);
+			collapsedRoot.Opacity = 1.0;
+			collapsedRoot.RenderTransform = null;
+			collapsedRoot.RenderTransformOrigin = new Point(0.5, 0.0);
+			Store.Trace("ISLAND finishspring step5 collapsed-reset");
 		}
-		Root.RenderTransform = null;
-		// 摘快照/位图缓存，恢复活树
-		if (springSnap != null)
+		else
 		{
-			ContentGrid.Children.Remove(springSnap);
-			springSnap = null;
-		}
-		if (springIsExpand)
-		{
+			// 展开方向收尾顺序固定：窗口已在动画第一帧落位展开几何、映射终点 scale=1，
+			// 先落位变换（摘 Root 缩放/快照、复位属性），最后一步才显示展开层——
+			// 展开层出现时所有变换已清，零闪。
+			Root.RenderTransform = null;
+			if (springSnap != null)
+			{
+				ContentGrid.Children.Remove(springSnap);
+				springSnap = null;
+			}
+			Store.Trace("ISLAND finishspring expand step1 transform-cleared");
+			expandedRoot.BeginAnimation(OpacityProperty, null);
+			expandedRoot.Opacity = 1.0;
+			expandedRoot.RenderTransform = null;
+			expandedRoot.RenderTransformOrigin = new Point(0.5, 0.5);
+			expandedRoot.CacheMode = null;
+			collapsedRoot.BeginAnimation(OpacityProperty, null);
+			collapsedRoot.Opacity = 1.0;
+			collapsedRoot.RenderTransform = null;
+			collapsedRoot.RenderTransformOrigin = new Point(0.5, 0.0);
+			Store.Trace("ISLAND finishspring expand step2 visuals-reset");
 			expandedRoot.Visibility = Visibility.Visible;
+			Store.Trace("ISLAND finishspring expand step3 expanded-revealed");
 		}
-		expandedRoot.BeginAnimation(OpacityProperty, null);
-		expandedRoot.Opacity = 1.0;
-		expandedRoot.RenderTransform = null;
-		expandedRoot.RenderTransformOrigin = new Point(0.5, 0.5);
-		expandedRoot.CacheMode = null;
-		collapsedRoot.BeginAnimation(OpacityProperty, null);
-		collapsedRoot.Opacity = 1.0;
-		// 摘除动画期反向缩放（1/sx）：落位后窗口=收起尺寸，文字恢复原生 1:1 布局。
-		collapsedRoot.RenderTransform = null;
-		collapsedRoot.RenderTransformOrigin = new Point(0.5, 0.5);
 		BeginAnimation(WidthProperty, null);
 		BeginAnimation(HeightProperty, null);
 		BeginAnimation(LeftProperty, null);
 		BeginAnimation(OpacityProperty, null);
 		Opacity = 1.0;
-		Root.RenderTransform = null;
 		Surface.BeginAnimation(OpacityProperty, null);
 		Surface.Opacity = 1.0;
 		Surface.Effect = (SnapTop() ? null : IslandChrome.Shadow(O));
@@ -7424,7 +7495,10 @@ private double MeasureExpandedWidth()
 		}
 		sizeAnimating = false;
 		animTargetW = animTargetH = animTargetL = double.NaN;
+		// 最后一步：三态唯一裁决归位（expandedRoot/collapsedRoot/Surface 的最终可见性
+		// 全部收敛到 EnforceModeVisibility，前面每步只做摘除与复位，不反向显示任何层）。
 		EnforceModeVisibility();
+		Store.Trace("ISLAND finishspring step-final enforce");
 		TraceLayerRects(springIsExpand ? "expand-done" : "collapse-done");
 		RefreshClip();
 		FlushPendingVisibility();
@@ -7435,6 +7509,8 @@ private double MeasureExpandedWidth()
 			Store.Trace("ISLAND expanded backdrop stale after sync, recapturing");
 			RefreshExpandedBackdrop();
 		}
+		int layouts = _sizeChangedPulse - pulseBefore;
+		Store.Trace("ISLAND finishspring end layouts=" + layouts);
 		Action cb = springOnDone;
 		springOnDone = null;
 		cb?.Invoke();
@@ -9756,7 +9832,7 @@ private void RestyleToast()
 			// 清掉残留的收起条音乐区/展开音乐页，避免显示旧状态。
 			if (mode == Mode.Collapsed)
 			{
-				RunWhenIdle(RebuildCollapsed);
+				RunWhenIdle(delegate { RebuildCollapsed(); });
 			}
 			else if (mode == Mode.Expanded)
 			{
@@ -9968,7 +10044,7 @@ public void RefreshWeather()
 		if (mode == Mode.Collapsed && collapsedTime != null)
 		{
 			suggestionPool = new string[0];
-			RunWhenIdle(RebuildCollapsed);
+			RunWhenIdle(delegate { RebuildCollapsed(); });
 		}
 	}
 
