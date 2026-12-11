@@ -2678,6 +2678,9 @@ public class Controller
 				// 统一透明度实时下发到大面板玻璃：SetMaterial 用的是大面板自己缓存的 GlassPercent 字段，
 				// 统一滑杆改动后该字段是旧值，必须按新的 Prefs.OpacityPercent 重绘一次
 				Board.SetGlassOpacity(Prefs.OpacityPercent ?? 72.0);
+				// Dock 同理：Refresh 走防抖 Tick，滑杆最后一次拖动后若没等到 Tick，Dock 停留在旧透明度——
+				// 显式按新 Prefs.Dock.OpacityPercent 重绘一次，保证统一透明度实时同步到 Dock
+				Dock.SetGlassOpacity(Prefs.Dock.OpacityPercent);
 				// 统一圆角同步到大面板表面（材质层/底图裁剪跟着 Surface.CornerRadius 走）
 				Board.SetSurfaceRadius(Prefs.Dock.Radius);
 				Board.Render();
