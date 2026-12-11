@@ -16,10 +16,11 @@ public static class GlassMaterials
 		}
 		// 材质规范 v1：Tint 唯一标准色——深色 rgba(28,30,38) / 浅色 rgba(240,242,248)，
 		// 浓度由 GlassPercent 统一控制（0 = 零玻璃层）。
+		// 纯净玻璃：基础底色改中性灰（不带蓝相），色相 100% 由底图/壁纸决定。
 		Color color;
 		if (string.IsNullOrEmpty(options.Tint))
 		{
-			color = (light ? Color.FromRgb(240, 242, 248) : Color.FromRgb(28, 30, 38));
+			color = (light ? Color.FromRgb(242, 242, 244) : Color.FromRgb(30, 30, 32));
 			// 强调色 12% 掺入玻璃底色：仅大面板等保留区域使用；Dock / 组件背景传 -1 不掺色
 			if (accent >= 0)
 			{
@@ -31,11 +32,11 @@ public static class GlassMaterials
 		{
 			color = (Color)ColorConverter.ConvertFromString(options.Tint);
 		}
-		// Apple 玻璃色调叠加：在底色上按 TintAlpha 叠一层主题自适应色调（浅色叠白、深色叠深蓝灰），
-		// 旧材质 TintBlend=false 保持"Tint 整体替换底色"的原行为不变。
+		// Apple 玻璃色调叠加：在底色上按 TintAlpha 叠一层主题自适应色调（浅色叠白、深色叠中性灰），
+		// 中性灰叠色：tint 不再引入任何色相（旧深蓝灰会让玻璃整体偏蓝）。
 		if (options.TintBlend && options.TintAlpha > 0.0)
 		{
-			Color overlay = (light ? Color.FromRgb(byte.MaxValue, byte.MaxValue, byte.MaxValue) : Color.FromRgb(16, 19, 26));
+			Color overlay = (light ? Color.FromRgb(byte.MaxValue, byte.MaxValue, byte.MaxValue) : Color.FromRgb(20, 20, 22));
 			double a = Math.Min(options.TintAlpha, 0.30);
 			color = Color.FromRgb((byte)((double)(int)color.R + ((double)(int)overlay.R - (double)(int)color.R) * a), (byte)((double)(int)color.G + ((double)(int)overlay.G - (double)(int)color.G) * a), (byte)((double)(int)color.B + ((double)(int)overlay.B - (double)(int)color.B) * a));
 		}
@@ -374,6 +375,40 @@ public static class GlassMaterials
 		}
 	}
 
+	// 纯灰化：亮度保持、色度清零。纯净玻璃用——无论壁纸是什么颜色（蓝花/极光/暖色），
+	// 烘焙底图都是中性灰阶，玻璃不再带任何色相（用户指定"只做模糊和微透"的极致）。
+	private static void Desaturate(System.Drawing.Bitmap bmp)
+	{
+		try
+		{
+			int w = bmp.Width;
+			int h = bmp.Height;
+			System.Drawing.Imaging.BitmapData data = bmp.LockBits(new System.Drawing.Rectangle(0, 0, w, h), System.Drawing.Imaging.ImageLockMode.ReadWrite, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+			try
+			{
+				int stride = data.Stride;
+				byte[] buf = new byte[stride * h];
+				System.Runtime.InteropServices.Marshal.Copy(data.Scan0, buf, 0, buf.Length);
+				for (int i = 0; i < buf.Length; i += 4)
+				{
+					// Rec.601 亮度系数，灰度保持与原图同等明暗
+					byte l = (byte)((buf[i + 2] * 77 + buf[i + 1] * 150 + buf[i] * 29) >> 8);
+					buf[i] = l;
+					buf[i + 1] = l;
+					buf[i + 2] = l;
+				}
+				System.Runtime.InteropServices.Marshal.Copy(buf, 0, data.Scan0, buf.Length);
+			}
+			finally
+			{
+				bmp.UnlockBits(data);
+			}
+		}
+		catch
+		{
+		}
+	}
+
 	// 双线性采样（RGBA 独立插值），折射重采样用。
 	private static System.Drawing.Color Bilinear(byte[] buf, int stride, int w, int h, double x, double y)
 	{
@@ -556,6 +591,8 @@ public static class GlassMaterials
 		{
 			using (System.Drawing.Bitmap small = Downsample(bitmap, Math.Max(1, bitmap.Width / 8), Math.Max(1, bitmap.Height / 8)))
 			{
+				// 纯净玻璃：模糊前先把底图纯灰化——壁纸色相不进玻璃，只留明暗层次
+				Desaturate(small);
 				if (blurPx >= 1.0)
 				{
 					int rWide = Math.Min(64, Math.Max(2, (int)Math.Round(blurPx * 2.0)));
