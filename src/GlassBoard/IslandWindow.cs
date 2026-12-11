@@ -242,6 +242,9 @@ private int transitionToken;
 	private bool expandedBackdropStale = true;
 	private string expandedBackdropSig = "";
 	private string lastMaterialSig = "";
+	// 播放态宽度连续变化时的强制重烘节流：500ms 一次（材质一图到底——防抖只合并
+	// 捕获请求，拉伸态不许成为常态）。
+	private DateTime lastPlayForceBake = DateTime.MinValue;
 	public bool Expanded => mode == Mode.Expanded;
 // 自愈看护用：窗口已被关闭（无法再 Show�?
 public bool IsClosedWindow => _isClosed;
@@ -941,6 +944,7 @@ private void RunAdaptWidth()
 		Width = target;
 		Left = toL;
 		RefreshClip();
+		TraceLayerRects("adapt");
 	};
 	BeginAnimation(WidthProperty, aW);
 	BeginAnimation(LeftProperty, aL);
@@ -961,8 +965,27 @@ private void RunAdaptWidth()
 		Width = target;
 		Left = wa.Left + (wa.Width - target) / 2.0;
 		RefreshClip();
-		// 宽度变化后旧烘焙图被 Stretch=Fill 拉伸，新区域材质与旧区域不一致（"只渲染一部分"）。
-		// 防抖重捕：播放态每 tick 变宽只重定时，宽度稳定 160ms 后按新宽重烘一图到底。
+		if (CurrentMaterial.LiveBlur)
+		{
+			// LiveBlur 100ms 循环按当前窗口矩形重烘，宽度连续变化时自带跟随重捕；
+			// 此处不重复触发（否则与循环帧叠加成双份烘焙负载）。
+			return;
+		}
+		// 宽度变化后旧烘焙图与窗口不同尺寸（已改为原尺寸锚定裁切显示，不再 Fill 拉伸）。
+		// 防抖只合并捕获请求：宽度稳定 160ms 后按新宽重烘；
+		// 播放态宽度连续变化时拉伸态不许成为常态——至少每 500ms 强制重烘一次，一图到底。
+		if (M != null && M.Playing)
+		{
+			DateTime now = DateTime.UtcNow;
+			if ((now - lastPlayForceBake).TotalMilliseconds >= 500.0)
+			{
+				lastPlayForceBake = now;
+				Store.Trace("ISLAND play-force-bake w=" + target.ToString("0.#"));
+				CaptureBackdropAllowDark();
+				TraceLayerRects("play-bake");
+				return; // 强制重烘已执行，本轮不再排防抖
+			}
+		}
 		ScheduleBackdropRefresh(LightTheme, 160);
 	}
 
@@ -4682,13 +4705,10 @@ expandedRoot.Visibility = Visibility.Collapsed;
 		{
 			toastMuteBtn.Visibility = O.ToastActions ? Visibility.Visible : Visibility.Collapsed;
 		}
-		toastCard.Visibility = Visibility.Visible;
-		SetChromeVisible(false);
-		FadeInContent(toastCard);
-		// 事件卡独占显示：收起条与展开面板隐藏，避免半透明卡片下透出文字重叠
-		collapsedRoot.Visibility = Visibility.Collapsed;
-		expandedRoot.Visibility = Visibility.Collapsed;
 		mode = Mode.Toast;
+		// 事件卡独占显示：收起条与展开面板隐藏，chrome 关闭——唯一裁决见 EnforceModeVisibility。
+		EnforceModeVisibility();
+		FadeInContent(toastCard);
 		SetNoActivate(true);
 		// 事件卡尺寸自适应：按三行文本（应用/昵称/内容）的实际高度加高窗口，
 		// 标题过长时适度加宽（上限 +160px）——修复 QQ 类通知内容被截半的问题。
@@ -4764,12 +4784,9 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		toastTitle.FontWeight = FontWeights.SemiBold;
 		toastBody.Text = body;
 		toastBody.Visibility = Visibility.Visible;
-		toastCard.Visibility = Visibility.Visible;
-		SetChromeVisible(false);
-		FadeInContent(toastCard);
-		collapsedRoot.Visibility = Visibility.Collapsed;
-		expandedRoot.Visibility = Visibility.Collapsed;
 		mode = Mode.Toast;
+		EnforceModeVisibility();
+		FadeInContent(toastCard);
 		SetNoActivate(true);
 				double w = 240.0;
 		double h = O.CollapsedHeight;
@@ -4805,17 +4822,15 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”�
 		SetPage(page >= 0 ? page : PickDefaultPage(), false);
 		// 收起期间底图若被基类管线重捕过（窗口关闭/最小化/壁纸广播），展开底图已过期：
 		// 面板显示前把展开区域重新截一遍，避免"过期残留/收起条小图拉伸"形成的脏层随展开放大。
+		// 成功与否由 CaptureExpandedBackdrop 记录 stale 标记：失败保持过期，展开完成后兜底重捕。
 		if (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow())
 		{
-			expandedBackdropStale = false;
 			RefreshExpandedBackdrop();
 		}
 		SetNoActivate(false);
 		EnsureShown();
-		collapsedRoot.Visibility = Visibility.Collapsed;
-		toastCard.Visibility = Visibility.Collapsed;
-		SetChromeVisible(true);
-		expandedRoot.Visibility = Visibility.Visible;
+		// 三态互斥唯一裁决：展开态只显示展开面板（收起胶囊/事件卡一律隐藏）。
+		EnforceModeVisibility();
 		if (pagesDirty)
 		{
 			pagesDirty = false;
@@ -4851,6 +4866,9 @@ expandEntrance = true;
 		EnsureControlSyncTimer(); // 收起即停同步定时器
 
 		SetNoActivate(true);
+		// 收起动画期间 expandedRoot 必须保持可见（幕布式收缩，面板从底部被裁掉），
+		// 因此这里只清事件卡并恢复 chrome，三态唯一裁决延迟到动画完成
+		// （done2 token 区 / FinishCollapse 的 EnforceModeVisibility 归位）。
 		toastCard.Visibility = Visibility.Collapsed;
 		SetChromeVisible(true);
 		// 收起时保留展开面板可见：窗口向上收缩，当前分页像幕布一样从底部被裁掉，
@@ -4871,8 +4889,8 @@ expandEntrance = true;
 			return;
 		}
 		bool wasVisible = collapsedRoot.Visibility == Visibility.Visible;
-		expandedRoot.Visibility = Visibility.Collapsed;
-		collapsedRoot.Visibility = Visibility.Visible;
+		// 收起完成：三态唯一裁决（隐藏展开面板、显示收起胶囊、恢复 chrome）。
+		EnforceModeVisibility();
 		if (collapsedContentDirty)
 		{
 			RebuildCollapsed();
@@ -4929,18 +4947,56 @@ expandEntrance = true;
 			}
 		}
 	}
+
+	// 三态互斥唯一裁决：按 mode 一次性落位全部形态层可见性，任何时刻只显示一套
+	// （收起胶囊 / 事件卡 / 展开面板）+ chrome（Surface 与底图层）。形态动画
+	// （PositionAnimated 接力）接管期间跳过——动画自己的 preShrinking/snapshot/
+	// crossFade 维护中间态；所有 done 回调在动画对象完成、sizeAnimating 清位后调用
+	// 本函数归位（含 token 失效的被打断路径由新动画的 done 回调归位）。
+	private void EnforceModeVisibility()
+	{
+		if (sizeAnimating || expandEntrance)
+		{
+			return; // 过渡动画接管形态层，完成回调负责落位
+		}
+		switch (mode)
+		{
+			case Mode.Collapsed:
+				toastCard.Visibility = Visibility.Collapsed;
+				expandedRoot.Visibility = Visibility.Collapsed;
+				collapsedRoot.Visibility = Visibility.Visible;
+				SetChromeVisible(true);
+				break;
+			case Mode.Toast:
+				collapsedRoot.Visibility = Visibility.Collapsed;
+				expandedRoot.Visibility = Visibility.Collapsed;
+				toastCard.Visibility = Visibility.Visible;
+				SetChromeVisible(false);
+				break;
+			case Mode.Expanded:
+				collapsedRoot.Visibility = Visibility.Collapsed;
+				toastCard.Visibility = Visibility.Collapsed;
+				expandedRoot.Visibility = Visibility.Visible;
+				SetChromeVisible(true);
+				break;
+			default: // Hidden：全屏隐藏时不显示任何形态
+				collapsedRoot.Visibility = Visibility.Collapsed;
+				toastCard.Visibility = Visibility.Collapsed;
+				expandedRoot.Visibility = Visibility.Collapsed;
+				break;
+		}
+	}
+
 	private void CollapseFromToast()
 	{
 		if (mode != Mode.Toast)
 		{
 			return;
 		}
+		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
 		mode = Mode.Collapsed;
 		toastTimer.Stop();
-		toastCard.Visibility = Visibility.Collapsed;
-		SetChromeVisible(true);
-		expandedRoot.Visibility = Visibility.Collapsed;
-		collapsedRoot.Visibility = Visibility.Visible;
+		EnforceModeVisibility();
 		FadeInContent(collapsedRoot);
 		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight, null, false);
 		RebuildCollapsed();
@@ -6954,6 +7010,7 @@ private void SyncExpandedSize()
 			// 只动画高度（矩形底边伸缩）；宽度与水平位置一步到位。
 			// 分层窗口同时逐帧改 宽+高+位置 三路会产生明显抖动；高度-only 与
 			// “分页切换高度调节”是同一类动画（已验证丝滑），内容钉住不重排。
+			sizeAnimating = true; // 高度动画期间暂停实时模糊重捕，防止中间高度帧被 Fill 拉伸
 			Width = w;
 			Left = left;
 			Height = ch;
@@ -6995,16 +7052,27 @@ private void SyncExpandedSize()
 				{
 					return;
 				}
+				sizeAnimating = false; // 本动画确为当前动画：恢复实时模糊重捕
 				BeginAnimation(HeightProperty, null);
 				Height = h;
 				Width = w;
 				Left = left;
 				UnpinContent(expandedRoot);
+				RefreshClip();
+				TraceLayerRects("expand-done");
+				// 兜底：展开完成时底图若仍不匹配（预捕失败/期间壁纸变化），重捕展开区域，
+				// 防止展开面板后面残留收起条小图拉伸的"收起状态"。
+				if (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow())
+				{
+					Store.Trace("ISLAND expanded backdrop stale after sync, recapturing");
+					RefreshExpandedBackdrop();
+				}
 			};
 			BeginAnimation(HeightProperty, aH);
 		}
 		else
 		{
+			sizeAnimating = false;
 			Width = w;
 			Height = h;
 			expandedRoot.BeginAnimation(OpacityProperty, null);
@@ -7361,16 +7429,13 @@ Image snapshotImg = null;
 			}
 			EventHandler done2 = (object s2, EventArgs e2) =>
 			{
-				// —— 无条件窗口树复位（令牌不门控任何清理）：Root / Surface 变换、Surface 透明度
-				//    一律复位；ContentGrid.Clip 只能由 RefreshClip() 按当前窗口尺寸重建，不许残留动画 Rect。 ——
+				// —— 无条件窗口树复位（令牌不门控任何清理）：只清本动画自己安装的变换实例；
+				//    若已被新动画替换（快速连点打断），跳过 Surface/Root 的复位交给新动画 done。——
 				Root.RenderTransform = null;
-				if (Surface.RenderTransform != null)
+				srf.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+				srf.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+				if (ReferenceEquals(Surface.RenderTransform, srf))
 				{
-					if (Surface.RenderTransform is ScaleTransform srfNow)
-					{
-						srfNow.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-						srfNow.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-					}
 					Surface.RenderTransform = null;
 					Surface.RenderTransformOrigin = new Point(0.5, 0.5);
 				}
@@ -7415,11 +7480,9 @@ Image snapshotImg = null;
 						ce.RenderTransform = null;
 						ce.RenderTransformOrigin = new Point(0.5, 0.5);
 					}
-					if (mode == Mode.Toast)
-					{
-						collapsedRoot.Visibility = Visibility.Collapsed;
-						expandedRoot.Visibility = Visibility.Collapsed;
-					}
+					// 动画结束：三态互斥唯一裁决落位（含 Toast 双隐藏）。
+					EnforceModeVisibility();
+					TraceLayerRects("collapse-done");
 					SchedulePostCheck();
 					onDone?.Invoke();
 				}
@@ -7504,15 +7567,13 @@ Image snapshotImg = null;
 			}
 			EventHandler doneGrow = (object s, EventArgs e) =>
 			{
-				// —— 与 done2 对称：无条件窗口树复位（令牌不门控任何清理）。 ——
+				// —— 与 done2 对称：无条件窗口树复位（令牌不门控任何清理），但只清本动画
+				//    自己安装的变换实例——若已被新动画替换（快速连点打断），跳过交给新动画 done。——
 				Root.RenderTransform = null;
-				if (Surface.RenderTransform != null)
+				srf.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+				srf.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+				if (ReferenceEquals(Surface.RenderTransform, srf))
 				{
-					if (Surface.RenderTransform is ScaleTransform srfNow)
-					{
-						srfNow.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-						srfNow.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-					}
 					Surface.RenderTransform = null;
 					Surface.RenderTransformOrigin = new Point(0.5, 0.5);
 				}
@@ -7551,11 +7612,9 @@ Image snapshotImg = null;
 						ce.RenderTransform = null;
 						ce.RenderTransformOrigin = new Point(0.5, 0.5);
 					}
-					if (mode == Mode.Toast)
-					{
-						collapsedRoot.Visibility = Visibility.Collapsed;
-						expandedRoot.Visibility = Visibility.Collapsed;
-					}
+					// 动画结束：三态互斥唯一裁决落位（含 Toast 双隐藏）。
+					EnforceModeVisibility();
+					TraceLayerRects("expand-done");
 					onDone?.Invoke();
 				}
 				RefreshClip();
@@ -7629,25 +7688,28 @@ Image snapshotImg = null;
 		int tok = transitionToken;
 		EventHandler done = (object s, EventArgs e) =>
 		{
-			if (tok != transitionToken)
-			{
-				return;
-			}
+			// —— 无条件复位：只清本动画自己安装的变换实例。若已被新动画替换（快速连点
+			//    打断），跳过 Root 复位交给新动画 done——被打断路径不再残留 Root 缩放/窗口
+			//    透明，收起胶囊永不叠在展开面板后方。令牌只门控状态推进。——
 			st.BeginAnimation(ScaleTransform.ScaleXProperty, null);
 			st.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-			Root.RenderTransform = null;
+			if (ReferenceEquals(Root.RenderTransform, st))
+			{
+				Root.RenderTransform = null;
+			}
 			BeginAnimation(OpacityProperty, null);
 			Opacity = 1.0;
-			sizeAnimating = false;
-			animTargetW = animTargetH = animTargetL = double.NaN;
-			Surface.Effect = (SnapTop() ? null : IslandChrome.Shadow(O));
-			RefreshClip();
-			if (mode == Mode.Toast)
+			if (tok == transitionToken)
 			{
-				collapsedRoot.Visibility = Visibility.Collapsed;
-				expandedRoot.Visibility = Visibility.Collapsed;
+				sizeAnimating = false;
+				animTargetW = animTargetH = animTargetL = double.NaN;
+				Surface.Effect = (SnapTop() ? null : IslandChrome.Shadow(O));
+				// 动画结束：三态互斥唯一裁决落位（含 Toast 双隐藏）。
+				EnforceModeVisibility();
+				TraceLayerRects("steady-done");
+				onDone?.Invoke();
 			}
-			onDone?.Invoke();
+			RefreshClip();
 		};
 		DoubleAnimation aSX = new DoubleAnimation(startScale, 1.0, TimeSpan.FromMilliseconds(duration))
 		{
@@ -7942,7 +8004,7 @@ private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
 				// 同步基类缓存键：展开态下基类 Backdrop 可见分支校验键匹配后只刷样式，
 				// 不会因"基类缓存空/过期"而反复触发重捕（设置页实时预览会闪窗）。
 				cachedBackdrop = img;
-				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation));
+				backdropKey = BackdropKeyOfRect(rect, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur);
 				CacheCapture(bitmap);
 				AddIslandBackdrop(img);
 				return true;
@@ -8004,38 +8066,99 @@ public override void RecaptureBackdrop(bool light)
 	}
 }
 // 与基�?AddBackdrop 相同的两层结构（内层模糊�?+ 外层透明度），供深色壁纸回退使用�?
+	// 底图材质签名一致性校验：backdropKey 由基类 BackdropKeyOfRect 生成，
+	// 格式 L_T_R_B_dpi_light_blur_sat_live（9 段，'_' 分隔）；尾 4 段为材质段
+	// （主题/模糊半径/饱和/实时）。材质变化（切主题/调模糊/换玻璃）后签名不一致的
+	// 旧图不许垫底显示——直接拒贴，交给捕获管线按新签名重烘。展开与收起共用同一
+	// 捕获管线与材质签名：任何入口（展开预捕/低频重捕/LiveBlur 帧/壁纸广播）的
+	// 底图都过同一校验，一图到底。
+	private bool BackdropKeyMatchesMaterial()
+	{
+		if (string.IsNullOrEmpty(backdropKey))
+		{
+			return true; // 尚无底图键：放行首贴
+		}
+		string[] parts = backdropKey.Split('_');
+		if (parts.Length != 9)
+		{
+			return true; // 异常键不拦截
+		}
+		try
+		{
+			bool kLight = bool.Parse(parts[5]);
+			double kBlur = double.Parse(parts[6], System.Globalization.CultureInfo.InvariantCulture);
+			double kSat = double.Parse(parts[7], System.Globalization.CultureInfo.InvariantCulture);
+			bool kLive = bool.Parse(parts[8]);
+			bool lightOk = kLight == LightTheme;
+			bool blurOk = Math.Abs(kBlur - MaterialBlur) < 0.01;
+			bool satOk = Math.Abs(kSat - GlassMaterials.ClampSaturation(CurrentMaterial.Saturation)) < 0.5;
+			bool liveOk = kLive == CurrentMaterial.LiveBlur;
+			if (lightOk && blurOk && satOk && liveOk)
+			{
+				return true;
+			}
+			Store.Trace("ISLAND backdrop material-mismatch skip key=[" + backdropKey + "] want light=" + LightTheme + " blur=" + MaterialBlur.ToString("0.#") + " sat=" + GlassMaterials.ClampSaturation(CurrentMaterial.Saturation).ToString("0.#") + " live=" + CurrentMaterial.LiveBlur);
+			return false;
+		}
+		catch
+		{
+			return true; // 解析失败不拦截
+		}
+	}
+
 private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 {
+	if (mode == Mode.Toast)
+	{
+		return; // 事件卡独占显示：chrome 已隐藏，不贴底图
+	}
+	// 材质一图到底：材质签名不一致的旧图不许垫底显示（拒贴，等待管线重烘）。
+	if (!BackdropKeyMatchesMaterial())
+	{
+		return;
+	}
 	double w = Math.Max(1, ActualWidth - 28);
 	double h = Math.Max(1, ActualHeight - (SnapTop() ? 14 : 28));
-	CornerRadii(out double tl, out double tr, out double br, out double bl);
-	Geometry clip = IslandChrome.RoundedRect(w, h, tl, tr, br, bl);
-	double targetOpacity = LightTheme ? 0.8 : 0.66;
-	Border existingOuter = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "backdrop" && b.Child is Border);
-	if (existingOuter != null && existingOuter.Child is Border existingInner)
+	// 尺寸守卫：底图必须与目标区域同尺寸（1:1 对应）。明显小于目标的小图
+	// （如收起条区域图）禁止贴到展开面板——小图 Fill 拉伸就是"展开后收起状态
+	// 残留在面板后面"的根源；已有底图时才拦截，首贴宁可留空也不拉伸。
+	Border probeOuter = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "backdrop" && b.Child is Border);
+	bool hasBackdropImage = probeOuter != null && probeOuter.Child is Border probeInner && probeInner.Background is ImageBrush;
+	if (hasBackdropImage && image is System.Windows.Media.Imaging.BitmapSource bs && bs.PixelHeight > 0)
 	{
-		ImageBrush nb = new ImageBrush(image) { Stretch = Stretch.Fill };
-		if (CurrentMaterial.LiveBlur)
+		double imgW = bs.PixelWidth * 96.0 / Math.Max(1.0, bs.DpiX);
+		double imgH = bs.PixelHeight * 96.0 / Math.Max(1.0, bs.DpiY);
+		if (imgH < h * 0.6 || imgW < w * 0.6)
 		{
-			// live 高频帧直接换图：交叉淡化会把 10fps 帧叠成拖影。
-			existingInner.Background = nb;
-			existingInner.Opacity = targetOpacity;
-			existingInner.CornerRadius = new CornerRadius(tl, tr, br, bl);
-			existingInner.Clip = clip;
-			existingOuter.Clip = clip;
-			existingOuter.Opacity = GlassPercent / 100.0;
-			foreach (Border duplicate in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop" && b != existingOuter).ToList())
-			{
-				Root.Children.Remove(duplicate);
-			}
+			Store.Trace("ISLAND backdrop size-mismatch skip img=" + imgW.ToString("0.#") + "x" + imgH.ToString("0.#") + " target=" + w.ToString("0.#") + "x" + h.ToString("0.#"));
 			return;
 		}
-		// 交叉淡化：新底图以 overlay 淡入（300ms），完成后替换主层并移除 overlay——
-		// 展开/收起/区域变化的硬切贴层是"先旧后新"闪层的根源。
+	}
+	CornerRadii(out double tl, out double tr, out double br, out double bl);
+	Geometry clip = IslandChrome.RoundedRect(w, h, tl, tr, br, bl);
+	// 实时模糊（Apple 玻璃）时底图不透明：与基类 AddBackdrop 的 LiveBlur 分支
+	// 保持一致（1.0），否则两条管线互相覆盖时透明度在 0.66/0.8↔1.0 间跳变，
+	// 灵动岛材质时深时浅、与全局玻璃不一致。
+	double targetOpacity = (CurrentMaterial.LiveBlur ? 1.0 : (LightTheme ? 0.8 : 0.66));
+	// 旧图按原尺寸锚定裁切显示（Stretch=None）：宽度自适应/展开动画中间帧的旧图
+	// 与窗口不同尺寸时绝不 Fill 拉伸到新宽，锚定+裁切，新图烘好后交叉淡化替换。
+	System.Windows.Media.ImageBrush MakeBrush(System.Windows.Media.ImageSource src)
+	{
+		return new System.Windows.Media.ImageBrush(src)
+		{
+			Stretch = Stretch.None,
+			AlignmentX = AlignmentX.Center,
+			AlignmentY = AlignmentY.Top
+		};
+	}
+	// 交叉淡化替换：新底图以 overlay 淡入，完成后替换主层并移除 overlay——
+	// 硬切贴层是"先旧后新"闪层的根源。LiveBlur 高频帧同尺寸时走直换不走本路径。
+	void CrossFadeReplace(Border outer, Border innerB, System.Windows.Media.ImageBrush newBg, double ms)
+	{
 		Border ov = new Border
 		{
 			CornerRadius = new CornerRadius(tl, tr, br, bl),
-			Background = nb,
+			Background = newBg,
 			Opacity = 0.0,
 			Clip = clip,
 			IsHitTestVisible = false,
@@ -8045,10 +8168,10 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 		{
 			Root.Children.Remove(stale);
 		}
-		int outerIdx = Root.Children.IndexOf(existingOuter);
+		int outerIdx = Root.Children.IndexOf(outer);
 		Root.Children.Insert(outerIdx < 0 ? 0 : outerIdx + 1, ov);
 		BindLayerToSurface(ov);
-		System.Windows.Media.Animation.DoubleAnimation fadeIn = new System.Windows.Media.Animation.DoubleAnimation(0.0, targetOpacity, TimeSpan.FromMilliseconds(300.0))
+		System.Windows.Media.Animation.DoubleAnimation fadeIn = new System.Windows.Media.Animation.DoubleAnimation(0.0, targetOpacity, TimeSpan.FromMilliseconds(ms))
 		{
 			EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut }
 		};
@@ -8056,11 +8179,11 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 		{
 			try
 			{
-				if (!Root.Children.Contains(existingOuter))
+				if (!Root.Children.Contains(outer))
 				{
 					return;
 				}
-				existingInner.Background = nb;
+				innerB.Background = newBg;
 				Root.Children.Remove(ov);
 			}
 			catch
@@ -8068,16 +8191,51 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 			}
 		};
 		ov.BeginAnimation(OpacityProperty, fadeIn);
-		existingInner.CornerRadius = new CornerRadius(tl, tr, br, bl);
-		existingInner.IsHitTestVisible = false;
-		existingInner.Opacity = targetOpacity;
-		existingInner.Clip = clip;
-		existingOuter.Clip = clip;
-		existingOuter.Opacity = GlassPercent / 100.0;
-		foreach (Border duplicate in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop" && b != existingOuter).ToList())
+		innerB.CornerRadius = new CornerRadius(tl, tr, br, bl);
+		innerB.IsHitTestVisible = false;
+		innerB.Opacity = targetOpacity;
+		innerB.Clip = clip;
+		outer.Clip = clip;
+		outer.Opacity = GlassPercent / 100.0;
+		foreach (Border duplicate in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop" && b != outer).ToList())
 		{
 			Root.Children.Remove(duplicate);
 		}
+	}
+	Border existingOuter = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "backdrop" && b.Child is Border);
+	if (existingOuter != null && existingOuter.Child is Border existingInner)
+	{
+		System.Windows.Media.ImageBrush nb = MakeBrush(image);
+		if (CurrentMaterial.LiveBlur)
+		{
+			// 同尺寸高频帧直接换图：交叉淡化会把 10fps 帧叠成拖影。
+			bool sameSize = existingInner.Background is System.Windows.Media.ImageBrush oldB && oldB.ImageSource is System.Windows.Media.Imaging.BitmapSource oldBs
+				&& image is System.Windows.Media.Imaging.BitmapSource newBs
+				&& Math.Abs(oldBs.PixelWidth - newBs.PixelWidth) < 3 && Math.Abs(oldBs.PixelHeight - newBs.PixelHeight) < 3;
+			if (sameSize)
+			{
+				existingInner.Background = nb;
+				existingInner.Opacity = targetOpacity;
+				existingInner.CornerRadius = new CornerRadius(tl, tr, br, bl);
+				existingInner.Clip = clip;
+				existingOuter.Clip = clip;
+				existingOuter.Opacity = GlassPercent / 100.0;
+				// 与基类 AddBackdrop 的 LiveBlur 分支对齐：绑定 Surface 矩形与 RenderTransform，
+				// 展开/收起动画期间底图与玻璃层同缩放同平移（不绑会停原位露底）。
+				BindLayerToSurface(existingInner);
+				BindLayerToSurface(existingOuter);
+				foreach (Border duplicate in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop" && b != existingOuter).ToList())
+				{
+					Root.Children.Remove(duplicate);
+				}
+				return;
+			}
+			// 尺寸变化帧（展开/收起过渡、宽度自适应）：交叉淡化 150ms——快于 100ms
+			// 帧间隔，新帧到来即接管，不叠拖影，且旧图不再被拉伸到新尺寸。
+			CrossFadeReplace(existingOuter, existingInner, nb, 150.0);
+			return;
+		}
+		CrossFadeReplace(existingOuter, existingInner, nb, 300.0);
 		return;
 	}
 	foreach (Border b in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop").ToList())
@@ -8089,19 +8247,19 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 		Tag = "backdrop",
 		CornerRadius = new CornerRadius(tl, tr, br, bl),
 		IsHitTestVisible = false,
-		Background = new ImageBrush(image) { Stretch = Stretch.Fill },
+		Background = MakeBrush(image),
 		Opacity = 0.0,
 		Clip = clip,
 		Effect = null
 	};
-	Border outer = new Border
+	Border outerNew = new Border
 	{
 		Tag = "backdrop",
 		IsHitTestVisible = false,
 		Opacity = GlassPercent / 100.0,
 		Child = inner
 	};
-	Root.Children.Insert(0, outer);
+	Root.Children.Insert(0, outerNew);
 	// 首贴淡入（纯填充→底图的硬切同样会闪层）。
 	inner.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0.0, targetOpacity, TimeSpan.FromMilliseconds(300.0))
 	{
@@ -8597,33 +8755,8 @@ RebuildCollapsed();
 		{
 			pagesDirty = true;
 		}
-		// 三态根节点互斥（防止样式热更新时出现两个根同时可见的重叠）
-		if (mode == Mode.Collapsed)
-		{
-			collapsedRoot.Visibility = Visibility.Visible;
-			toastCard.Visibility = Visibility.Collapsed;
-		SetChromeVisible(true);
-			expandedRoot.Visibility = Visibility.Collapsed;
-		}
-		else if (mode == Mode.Toast)
-		{
-			collapsedRoot.Visibility = Visibility.Collapsed;
-			toastCard.Visibility = Visibility.Visible;
-		SetChromeVisible(false);
-			expandedRoot.Visibility = Visibility.Collapsed;
-		}
-		else if (mode == Mode.Expanded)
-		{
-			// 三态互斥兜底：展开态只显示展开面板（收起胶囊叠在面板下方=状态错乱）
-			collapsedRoot.Visibility = Visibility.Collapsed;
-			toastCard.Visibility = Visibility.Collapsed;
-			SetChromeVisible(true);
-			expandedRoot.Visibility = Visibility.Visible;
-		}
-		else if (mode == Mode.Hidden)
-		{
-			collapsedRoot.Visibility = Visibility.Collapsed;
-		}
+		// 三态根节点互斥：收敛到唯一裁决 EnforceModeVisibility（样式热更新时防止两个根同时可见）。
+		EnforceModeVisibility();
 		RefreshClip();
 		// 位置重算（显示器/间距可能已变）；展开态宽高按内容自适应。
 		// 收起态样式应用只做内容重建+位置校正，不做尺寸过渡动画：宽度交给
@@ -8687,6 +8820,13 @@ RebuildCollapsed();
 			return "";
 		}
 	}
+
+	// 形态过渡（展开/收起/尺寸自适应/Toast）动画期间暂停实时模糊重捕：
+	// 动画中间帧的窗口区域不是最终形态，烘进去再 Fill 拉伸就是"残留/脏层"。
+	// 过渡动画期间暂停实时模糊重捕（防中间尺寸帧/收起条小图贴大窗口）；
+	// 播放态收起宽度连续变化时保持 100ms 重烘跟随（宽度自适应要求），
+	// 事件卡独占期窗口内容全换、chrome 隐藏，同样暂停。
+	protected override bool PauseLiveBlur => mode == Mode.Toast || expandEntrance || (sizeAnimating && !(M != null && M.Playing && mode == Mode.Collapsed));
 
 	// “跟随主题”时材质也跟随全局玻璃材质（面板与主题页所选，含 Apple 玻璃的
 	// 模糊半径/饱和度/实时循环）；固定浅色/深色时用灵动岛自己的材质。

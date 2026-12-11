@@ -776,6 +776,10 @@ public class GlassWindow : Window
 	// 自动降级状态（诊断用）：大表面（≥3MP）或软件渲染时切静态式烘焙 + 5fps。
 	private bool liveDegraded;
 
+	// 实时模糊暂停钩子：形态过渡（展开/收起/尺寸自适应动画）期间子类可暂停高频重捕，
+	// 避免把中间尺寸的窗口区域烘进底图再 Fill 拉伸（展开面板后面残留收起条画面的根源）。
+	protected virtual bool PauseLiveBlur => false;
+
 	private void EnsureLiveBlur()
 	{
 		if (CurrentMaterial.LiveBlur)
@@ -788,7 +792,7 @@ public class GlassWindow : Window
 				};
 				liveBlurTimer.Tick += delegate
 				{
-					if (!IsVisible || GlassPercent == 0.0 || Width < 40.0 || Height < 40.0)
+					if (!IsVisible || GlassPercent == 0.0 || Width < 40.0 || Height < 40.0 || PauseLiveBlur)
 					{
 						return;
 					}
@@ -878,13 +882,15 @@ public class GlassWindow : Window
 				Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(delegate
 				{
 					liveBlurBusy = false;
-					if (gen != liveBlurGen || baked == null || !CurrentMaterial.LiveBlur || !IsVisible)
+					if (gen != liveBlurGen || baked == null || !CurrentMaterial.LiveBlur || !IsVisible || PauseLiveBlur)
 					{
 						return;
 					}
 					cachedBackdrop = baked;
 					backdropKey = BackdropKeyOfRect(rect, dpi, light, blur, saturation, live: true);
-					AddBackdrop(baked);
+					// 统一走 PresentBaked 虚入口：灵动岛覆写后 LiveBlur 帧与其他管线帧
+					// 共用同一贴图裁决（材质签名/尺寸守卫/交叉淡化），一图到底。
+					PresentBaked(baked);
 				}));
 			}
 			catch (InvalidOperationException)
