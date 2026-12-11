@@ -7929,10 +7929,11 @@ private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
 				{
 					return false;
 				}
-				// 统一烘焙（与基类同管线）：模糊关闭/很小时保留原分辨率；否则 1/8 高质量
-				// 缩小 + 盒式模糊烘进小图。运行时图层不挂 BlurEffect：展开/收起动画每帧
-				// 改变图层尺寸时高斯模糊整层重渲染，动画被拖僵且产生 banding。
-				System.Windows.Media.Imaging.BitmapImage img = GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 8.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation));
+				// 统一烘焙（与基类完全同配方：LiveBlur 走 BakeLive 双半径、静态走 Bake，
+				// 两者现已共用同一模糊配方与无饱和管线）——三处玻璃色调必须一致
+				System.Windows.Media.Imaging.BitmapImage img = CurrentMaterial.LiveBlur
+					? GlassMaterials.BakeLive(bitmap, MaterialBlur, MaterialBlur / 4.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation))
+					: GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 4.0, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation));
 				// 同步基类缓存键：展开态下基类 Backdrop 可见分支校验键匹配后只刷样式，
 				// 不会因"基类缓存空/过期"而反复触发重捕（设置页实时预览会闪窗）。
 				cachedBackdrop = img;

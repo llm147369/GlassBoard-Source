@@ -522,40 +522,28 @@ public static class GlassMaterials
 		}
 	}
 
-	// 统一背景烘焙：模糊关闭/很小时保留原分辨率；否则 1/8 高质量缩小 + 盒式模糊，
-	// PNG 往返产出可冻结的 BitmapImage。运行时图层不再挂 BlurEffect（透明窗上的 GPU
-	// 高斯模糊整层重渲染：既拖动画又产生 banding 伪影）。基类与灵动岛共用，保证
-	// 任意窗口“设置的样式”与实际显示完全一致。saturation>1 时先做饱和度增强。
+	// 统一背景烘焙：模糊关闭/很小时保留原分辨率；否则与 BakeLive 同一配方
+	// （1/8 高质量缩小 + 双半径模糊 50/50 混合），保证任何窗口、任何烘焙时机
+	// 色调与模糊观感完全一致。不再做饱和度增强：饱和推色是"玻璃上贴了一层
+	// 彩色/浅青"的根因，色调 100% 跟壁纸走（用户指定纯净玻璃）。
 	public static BitmapImage Bake(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation = 1.0)
 	{
-		using (System.IO.MemoryStream ms = new System.IO.MemoryStream())
+		if (blurRadius < 6.0)
 		{
-			if (blurRadius < 6.0)
+			using (System.IO.MemoryStream ms = new System.IO.MemoryStream())
 			{
-				Saturate(bitmap, saturation);
 				bitmap.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+				ms.Position = 0L;
+				BitmapImage img = new BitmapImage();
+				img.BeginInit();
+				img.CacheOption = BitmapCacheOption.OnLoad;
+				img.StreamSource = ms;
+				img.EndInit();
+				img.Freeze();
+				return img;
 			}
-			else
-			{
-				using (System.Drawing.Bitmap small = Downsample(bitmap, Math.Max(1, bitmap.Width / 8), Math.Max(1, bitmap.Height / 8)))
-				{
-					Saturate(small, saturation);
-					if (blurPx >= 1.0)
-					{
-						BoxBlur(small, Math.Min(8, Math.Max(1, (int)Math.Round(blurPx))));
-					}
-					small.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-				}
-			}
-			ms.Position = 0L;
-			BitmapImage img = new BitmapImage();
-			img.BeginInit();
-			img.CacheOption = BitmapCacheOption.OnLoad;
-			img.StreamSource = ms;
-			img.EndInit();
-			img.Freeze();
-			return img;
 		}
+		return BakeLive(bitmap, blurRadius, blurPx, saturation);
 	}
 
 	// 实时背景烘焙（Apple 玻璃 LiveBlur 专用）：1/8 高质量缩小 + 多尺度双半径模糊

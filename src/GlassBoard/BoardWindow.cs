@@ -1556,10 +1556,12 @@ public class BoardWindow : GlassWindow
 				{
 					graphics.CopyFromScreen(px, py, 0, 0, new System.Drawing.Size(pw, ph), System.Drawing.CopyPixelOperation.SourceCopy);
 				}
-				blurBackdrop.Source = GlassMaterials.Bake(bitmap, 32.0, 4.0);
+				// 与基类/灵动岛同一烘焙管线与同一模糊值：三处玻璃色调与模糊观感必须一致
+				blurBackdrop.Source = GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 4.0, GlassMaterials.ClampSaturation(C.Prefs.BoardMaterial.Saturation));
 			}
-			// 底图就绪：tint 降到 75%，透出模糊层；深色材质下再加一层暗化保证白字对比
-			tintLayer.Background = GlassMaterials.Fill(C.Prefs.BoardMaterial, C.Prefs.Light, 75.0);
+			// 底图就绪：tint 统一用材质自己的 GlassPercent（不再硬编码 75%——
+			// 三处玻璃必须同一浓度，否则大面板颜色与 Dock/灵动岛对不上）
+			tintLayer.Background = GlassMaterials.Fill(C.Prefs.BoardMaterial, C.Prefs.Light, GlassPercent);
 		}
 		catch
 		{
