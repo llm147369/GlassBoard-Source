@@ -676,63 +676,46 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 		// 布局 1=极简；布局 2=信息优先（旧形态）。
 		if (playing)
 		{
-			// 播放态内容铺满整条胶囊：封面贴最左、跳动条贴最右、歌词占中间。
-			// 非播放态保持居中（RebuildCollapsed 的 else 分支切回 Center）。
-			collapsedStack.HorizontalAlignment = HorizontalAlignment.Stretch;
-			collapsedStack.Margin = new Thickness(8, 0, 8, 0);
-			if (layout != 2)
+			// Unified capsule shell: playing & idle share one dock layout
+			// (same alignment, same margin, same width rule).
+			collapsedStack.HorizontalAlignment = HorizontalAlignment.Center;
+			collapsedStack.Margin = new Thickness(0);
+			StackPanel timeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+			collapsedTime = new TextBlock { Text = DateTime.Now.ToString("HH:mm"), FontSize = O.FontSize + 1.0, FontWeight = FontWeights.SemiBold, Foreground = text };
+			collapsedDate = new TextBlock { Text = DateTime.Now.ToString("M\u6708d\u65e5 ddd"), FontSize = Math.Max(10.0, O.FontSize - 3.0), Foreground = muted, Margin = new Thickness(0, 1, 0, 0) };
+			timeStack.Children.Add(collapsedTime);
+			timeStack.Children.Add(collapsedDate);
+			DockPanel.SetDock(timeStack, Dock.Left);
+			collapsedStack.Children.Add(timeStack);
+			// Right chip stack: same set as idle layout 0 (focus chip is idle-only).
+			StackPanel right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+			bool first = true;
+			if (O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null)
 			{
-				double coverBase = SnapTop() ? O.CollapsedHeight - 14.0 : O.CollapsedHeight;
-				double coverSize = Math.Min(96.0, Math.Max(28.0, coverBase - 36.0));
-				double coverRadius = Math.Min(O.CornerRadius, coverSize / 2.0);
-				coverBox = new Border
-				{
-					Width = coverSize,
-					Height = coverSize,
-					CornerRadius = new CornerRadius(coverRadius),
-					Margin = new Thickness(0, 0, 2, 0),
-					VerticalAlignment = VerticalAlignment.Center,
-					ClipToBounds = true
-				};
-				if (M.Artwork != null)
-				{
-					Image img = new Image { Source = M.Artwork, Stretch = Stretch.UniformToFill, Width = coverSize, Height = coverSize };
-					img.Clip = new RectangleGeometry(new Rect(0, 0, coverSize, coverSize), coverRadius, coverRadius);
-					coverBox.Child = img;
-				}
-				else
-				{
-					// 封面占位彻底无底衬：任何半透明白/黑块在歌名旁都会被看成"一层白"
-					// （连续切歌时尤其明显），只保留音符轮廓，底色全透明。
-					Brush placeholderBg = Brushes.Transparent;
-					coverBox.Child = IslandIcons.MusicPlaceholder(text, placeholderBg, coverSize, coverRadius);
-				}
-				DockPanel.SetDock(coverBox, Dock.Left);
-				collapsedStack.Children.Add(coverBox);
+				AddChipTo(right, ref first, CollapsedWeatherChip(gap));
 			}
-
-		// 播放模式右端：仅跳动条（布局 0/1）。CPU/暂存架等芯片只在非播放态显示，
-		// 播放时音乐信息独占胶囊（m08821：播放态不再叠监控/暂存芯片）
-		StackPanel rightChips = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };
-		if (layout != 2 && O.EqualizerEnabled)
-		{
-			equalizerBars = BuildEqualizer();
-			rightChips.Children.Add(equalizerBars);
-			if (mode == Mode.Collapsed && !springPendingEq)
+			if (O.ShowBatteryChip)
 			{
-				StartEqualizer();
+				AddChipTo(right, ref first, CollapsedBatteryChip(iconSize, gap, muted));
 			}
-		}
-		if (rightChips.Children.Count > 0)
-		{
-			DockPanel.SetDock(rightChips, Dock.Right);
-			collapsedStack.Children.Add(rightChips);
-		}
+			if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
+			{
+				AddChipTo(right, ref first, ShelfChip(gap));
+			}
+			if (O.ShowMonitorChip)
+			{
+				FrameworkElement mc = MonitorChip(gap);
+				if (mc != null)
+				{
+					AddChipTo(right, ref first, mc);
+				}
+			}
+			AddChipTo(right, ref first, BellChip(iconSize, gap));
+			DockPanel.SetDock(right, Dock.Right);
+			collapsedStack.Children.Add(right);
 		}
 		else
 		{
-			collapsedStack.HorizontalAlignment = HorizontalAlignment.Center;
-			collapsedStack.Margin = new Thickness(0);
 			StopEqualizer();
 			if (layout == 0)
 			{
@@ -836,12 +819,37 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 			}
 			StackPanel mid = new StackPanel
 			{
+				Orientation = Orientation.Horizontal,
 				VerticalAlignment = VerticalAlignment.Center,
 				Margin = new Thickness(8, 0, 6, 0),
-				// 中部信息宽上限：长歌名/长歌词行被省略号截断，胶囊宽度由内容决定但
-				// 不许被整行歌词撑爆（曾撑到 858px，右侧留大片空黑）。
+				// Unified capsule middle zone: cover + title/lyrics + equalizer,
+				// bounded so shell width stays stable across tracks/play state.
 				MaxWidth = 300
 			};
+			double coverSize = Math.Min(96.0, Math.Max(28.0, (SnapTop() ? O.CollapsedHeight - 14.0 : O.CollapsedHeight) - 36.0));
+			double coverRadius = Math.Min(O.CornerRadius, coverSize / 2.0);
+			coverBox = new Border
+			{
+				Width = coverSize,
+				Height = coverSize,
+				CornerRadius = new CornerRadius(coverRadius),
+				Margin = new Thickness(0, 0, 8, 0),
+				VerticalAlignment = VerticalAlignment.Center,
+				ClipToBounds = true
+			};
+			if (M.Artwork != null)
+			{
+				Image img = new Image { Source = M.Artwork, Stretch = Stretch.UniformToFill, Width = coverSize, Height = coverSize };
+				img.Clip = new RectangleGeometry(new Rect(0, 0, coverSize, coverSize), coverRadius, coverRadius);
+				coverBox.Child = img;
+			}
+			else
+			{
+				Brush placeholderBg = Brushes.Transparent;
+				coverBox.Child = IslandIcons.MusicPlaceholder(text, placeholderBg, coverSize, coverRadius);
+			}
+			mid.Children.Add(coverBox);
+			StackPanel titleStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, MaxWidth = 210 };
 			collapsedTitle = new TextBlock
 			{
 				Text = M.Title ?? "",
@@ -850,24 +858,21 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 				Foreground = text,
 				TextAlignment = O.MusicAlignCenter ? TextAlignment.Center : TextAlignment.Left,
 				TextTrimming = TextTrimming.CharacterEllipsis,
-				MaxWidth = 300
+				MaxWidth = 210
 			};
-			mid.Children.Add(collapsedTitle);
+			titleStack.Children.Add(collapsedTitle);
 			collapsedSub = new TextBlock
 			{
 				FontSize = Math.Max(10.0, O.FontSize - 2.5),
 				TextAlignment = O.MusicAlignCenter ? TextAlignment.Center : TextAlignment.Left,
 				TextTrimming = TextTrimming.CharacterEllipsis,
-				MaxWidth = 300,
+				MaxWidth = 210,
 				Margin = new Thickness(0, 1, 0, 0)
 			};
-			// 逐字卡拉OK高亮：已唱部分 runDone（高亮色）、未唱部分 runTodo（普通色）。
-			// 颜色每次重建时按配置解析，进度推进只改两个 Run 的文本（零布局重排）。
+			// Lyric runs: done (accent), mid (accent), todo (muted).
 			collapsedDoneRun = new Run("");
 			collapsedMidRun = new Run("");
 			collapsedTodoRun = new Run("");
-			// 未唱部分默认从 muted(160α) 降到 110α：浅色壁纸上整行白色字连片会被看成
-			// "一层白色"（用户反馈），低调色让已唱高亮色成为唯一视觉焦点。
 			Brush lyricBrush = string.IsNullOrEmpty(O.LyricColor)
 				? (textLight ? new SolidColorBrush(Color.FromArgb(110, 60, 60, 70)) : new SolidColorBrush(Color.FromArgb(110, 190, 195, 210)))
 				: new SolidColorBrush(IslandChrome.ParseColor(O.LyricColor, ""));
@@ -880,7 +885,17 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 			collapsedSub.Inlines.Add(collapsedDoneRun);
 			collapsedSub.Inlines.Add(collapsedMidRun);
 			collapsedSub.Inlines.Add(collapsedTodoRun);
-			mid.Children.Add(collapsedSub);
+			titleStack.Children.Add(collapsedSub);
+			mid.Children.Add(titleStack);
+			if (O.EqualizerEnabled)
+			{
+				equalizerBars = BuildEqualizer();
+				mid.Children.Add(equalizerBars);
+				if (mode == Mode.Collapsed && !springPendingEq)
+				{
+					StartEqualizer();
+				}
+			}
 			collapsedStack.Children.Add(mid);
 		}
 		else if (O.SuggestionEnabled)
@@ -891,7 +906,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 			lastSuggestionAt = DateTime.Now;
 			suggestionIdx = 0;
 			string firstSuggestion = (suggestionPool.Length == 0) ? "" : suggestionPool[0];
-			refreshText = new TextBlock { Text = firstSuggestion, FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = muted, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+			refreshText = new TextBlock { Text = firstSuggestion, FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = muted, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 300 };
 			collapsedStack.Children.Add(refreshText);
 		}
 		collapsedStack.LastChildFill = haveTitle || refreshText != null;
@@ -934,10 +949,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 		// R1 尺寸预设化：播放态胶囊固定预设宽 340（与展开面板 380 差 ≤40px），
 		// 不参与内容测量自适应——歌词/歌名超长由中部信息 MaxWidth=300 +
 		// TextTrimming 省略号内部裁剪，任何数据变化都不许触发窗口宽变化。
-		if (M != null && M.Playing)
-		{
-			return 340.0;
-		}
 		try
 		{
 			Rect wa = MonitorWorkArea();
@@ -974,17 +985,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 		{
 			return;
 		}
-		double need = MeasureCollapsedWidth();
-		if (double.IsNaN(need))
-		{
-			return;
-		}
-		BeginAnimation(WidthProperty, null);
-		BeginAnimation(LeftProperty, null);
-		Rect wa = MonitorWorkArea();
-		Width = need;
-		Left = wa.Left + (wa.Width - need) / 2.0;
-		RefreshClip();
+		RunAdaptWidth();
 	}
 
 	// 收起动画目标宽度：播放态保持设置宽度（音乐卡布局自己做主，歌词长度波动不参与自适应），
@@ -1007,11 +1008,7 @@ private void AdaptiveCollapsedWidth()
 	}
 	// 播放态：歌词/标题逐 tick 变化，宽度必须与内容逐帧同步——动画期间窗口宽 < 内容宽
 	// 会把右侧内容裁掉（用户反馈"有时候显示不全"），跳过防抖与动画直接到位。
-	if (M != null && M.Playing)
-	{
-		RunAdaptWidthInstant();
-		return;
-	}
+
 	double target = ComputeCollapsedWidth();
 	if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
 	{
@@ -1032,7 +1029,7 @@ private void AdaptiveCollapsedWidth()
 
 private void RunAdaptWidth()
 {
-	if (mode != Mode.Collapsed || collapsedStack == null || _isClosed)
+	if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || springActive || sizeAnimating)
 	{
 		return;
 	}
@@ -1042,11 +1039,7 @@ private void RunAdaptWidth()
 	{
 		return;
 	}
-	if (M != null && M.Playing)
-	{
-		RunAdaptWidthInstant();
-		return;
-	}
+
 	BeginAnimation(WidthProperty, null);
 	BeginAnimation(LeftProperty, null);
 	Rect wa = MonitorWorkArea();
@@ -1337,7 +1330,7 @@ private void RunAdaptWidth()
 		// +200ms 动画，期间新内容宽 > 窗口宽会被 ContentGrid.Clip 裁掉右侧（用户反馈
 		// "内存右边被裁剪"正是这个瞬态）。RunAdaptWidthInstant 自带 mode 守卫与
 		// 播放态 500ms 强制重烘节流，直接调用即安全。
-		RunAdaptWidthInstant();
+		AdaptiveCollapsedWidth();
 	}
 
 	// —— 音量/亮度 HUD ——
