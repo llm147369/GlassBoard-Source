@@ -4992,9 +4992,13 @@ expandEntrance = true;
 			collapsedRoot.BeginAnimation(OpacityProperty, new DoubleAnimation(collapsedRoot.Opacity, 1.0, TimeSpan.FromMilliseconds(140.0)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
 		}
 		RefreshClip();
-		// 收起收尾：窗口已缩回收起条尺寸，安排一次隐藏式重捕（交叉淡化贴图），
-		// 底图从展开大图过渡到收起区域图——禁止硬切（用户验收：收起全程材质一致无闪层）。
-		ScheduleBackdropRefresh(LightTheme, 200);
+		// 收起收尾底图策略：LiveBlur（Apple 玻璃）由 100ms 循环持续贴胶囊区域底图，
+		// 低频重捕只会隐藏窗口（Sleep 90ms）造成"收回完成闪一下"——跳过；
+		// 其他材质保留一次隐藏式重捕（交叉淡化贴图），底图从展开大图过渡到收起区域图。
+		if (!CurrentMaterial.LiveBlur)
+		{
+			ScheduleBackdropRefresh(LightTheme, 200);
+		}
 	}
 
 	private void RebuildCollapsedIfDirty()
@@ -7144,10 +7148,15 @@ private double MeasureExpandedWidth()
 			double mtCur = SmoothT(springT);
 			if (mtCur < 0.98)
 			{
-				double sxCur = springSx0 + (1.0 - springSx0) * mtCur;
-				double syCur = springSy0 + (1.0 - springSy0) * mtCur;
-				sx0n = Math.Max(0.02, Math.Min(1.5, (sxCur - mtCur) / (1.0 - mtCur)));
-				sy0n = Math.Max(0.02, Math.Min(16.0, (syCur - mtCur) / (1.0 - mtCur)));
+				double sxCur = springSx0 + (1.0 - springSx0) * (springIsExpand ? mtCur : (1.0 - mtCur));
+				double syCur = springSy0 + (1.0 - springSy0) * (springIsExpand ? mtCur : (1.0 - mtCur));
+				// 反推新场景的 sx0：新动画一律窗口落位目标尺寸、sx(mt)=sx0+(1-sx0)*mt 走向 1，
+				// 需在新映射 mtCur 处与当前视觉 sxCur 连续。
+				if (mtCur > 0.02)
+				{
+					sx0n = Math.Max(0.02, Math.Min(1.5, (sxCur - mtCur) / (1.0 - mtCur)));
+					sy0n = Math.Max(0.02, Math.Min(16.0, (syCur - mtCur) / (1.0 - mtCur)));
+				}
 			}
 			t0 = springT;
 		}
@@ -7278,9 +7287,21 @@ private double MeasureExpandedWidth()
 		// 弹簧进度 → smoothstep 映射值 mt（0=收起视觉、1=展开视觉）
 		double mt = SmoothT(springT);
 		// Root 缩放：动画期唯一的几何变化（窗口矩形不动，纯 GPU 合成）。
-		// sx/sy 从收起视觉比例弹到 1（顶部中心锚定），四层随 Root 同几何跟随。
-		double sx = springSx0 + (1.0 - springSx0) * mt;
-		double sy = springSy0 + (1.0 - springSy0) * mt;
+		// 展开：窗口已落位展开尺寸，sx 从 sx0(<1，胶囊视觉) 弹到 1（面板）；
+		// 收回：窗口已落位收起尺寸，sx 从 sx0(>1，展开视觉) 缩到 1（胶囊）。
+		// 两向都是"sx(mt=0)=1（窗口自身尺寸）、sx(mt=1)=sx0（源尺寸视觉）"，
+		// 方向仅由 springT 的走向决定。
+		double sx, sy;
+		if (springIsExpand)
+		{
+			sx = springSx0 + (1.0 - springSx0) * mt;
+			sy = springSy0 + (1.0 - springSy0) * mt;
+		}
+		else
+		{
+			sx = springSx0 + (1.0 - springSx0) * (1.0 - mt);
+			sy = springSy0 + (1.0 - springSy0) * (1.0 - mt);
+		}
 		if (Root.RenderTransform is ScaleTransform rt)
 		{
 			rt.ScaleX = sx;
@@ -8402,6 +8423,12 @@ private void RefreshExpandedBackdrop()
 // 任何基类底图重捕后一律标记展开底图过期，由 Expand 在面板显示前重捕展开区域。
 public override void Backdrop(bool light)
 {
+	// 动画期不触发基类低频重捕：LiveBlur 循环由 PauseLiveBlur 门控，而低频路径
+	// 会隐藏窗口 Sleep(90ms) 抓壁纸——动画中段窗口消失=用户看到的"闪一下"。
+	if (sizeAnimating || expandEntrance)
+	{
+		return;
+	}
 	base.Backdrop(light);
 	if (mode != Mode.Expanded)
 	{
