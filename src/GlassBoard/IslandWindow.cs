@@ -961,6 +961,9 @@ private void RunAdaptWidth()
 		Width = target;
 		Left = wa.Left + (wa.Width - target) / 2.0;
 		RefreshClip();
+		// 宽度变化后旧烘焙图被 Stretch=Fill 拉伸，新区域材质与旧区域不一致（"只渲染一部分"）。
+		// 防抖重捕：播放态每 tick 变宽只重定时，宽度稳定 160ms 后按新宽重烘一图到底。
+		ScheduleBackdropRefresh(LightTheme, 160);
 	}
 
 	// 监控芯片托管（数据源 MonitorService）
@@ -8608,6 +8611,14 @@ RebuildCollapsed();
 			toastCard.Visibility = Visibility.Visible;
 		SetChromeVisible(false);
 			expandedRoot.Visibility = Visibility.Collapsed;
+		}
+		else if (mode == Mode.Expanded)
+		{
+			// 三态互斥兜底：展开态只显示展开面板（收起胶囊叠在面板下方=状态错乱）
+			collapsedRoot.Visibility = Visibility.Collapsed;
+			toastCard.Visibility = Visibility.Collapsed;
+			SetChromeVisible(true);
+			expandedRoot.Visibility = Visibility.Visible;
 		}
 		else if (mode == Mode.Hidden)
 		{
