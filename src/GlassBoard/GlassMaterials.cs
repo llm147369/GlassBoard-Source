@@ -685,7 +685,9 @@ public static class GlassMaterials
 				}
 				// tint 染色：灰糊图向玻璃基色靠拢，展开/收起/Dock 底图同色系
 				// （与 Fill 的 TintColor 同源；壁纸明暗层次保留、色相统一）。
-				TintOverlay(small, tint, 0.18);
+				// 强度 0.45：深色主题下玻璃呈深灰玻璃而非白雾——半透明灰图叠亮壁纸
+				// 就是用户看到的白色雾罩；染色不足时壁纸细节直透、染过头则丢失层次。
+				TintOverlay(small, tint, 0.45);
 				small.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
 			}
 			ms.Position = 0L;

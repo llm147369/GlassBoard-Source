@@ -1315,9 +1315,9 @@ public class GlassWindow : Window
 				VerticalAlignment = VerticalAlignment.Top,
 				Background = new LinearGradientBrush(new GradientStopCollection
 				{
-					new GradientStop(System.Windows.Media.Color.FromArgb((byte)(CurrentMaterial.LiveBlur ? 96 : 56), byte.MaxValue, byte.MaxValue, byte.MaxValue), 0.0),
-					new GradientStop(System.Windows.Media.Color.FromArgb((byte)(CurrentMaterial.LiveBlur ? 45 : 28), byte.MaxValue, byte.MaxValue, byte.MaxValue), 0.55),
-					new GradientStop(System.Windows.Media.Color.FromArgb((byte)(CurrentMaterial.LiveBlur ? 18 : 15), byte.MaxValue, byte.MaxValue, byte.MaxValue), 1.0)
+				new GradientStop(System.Windows.Media.Color.FromArgb((byte)(CurrentMaterial.LiveBlur ? 56 : 40), byte.MaxValue, byte.MaxValue, byte.MaxValue), 0.0),
+				new GradientStop(System.Windows.Media.Color.FromArgb((byte)(CurrentMaterial.LiveBlur ? 26 : 20), byte.MaxValue, byte.MaxValue, byte.MaxValue), 0.55),
+				new GradientStop(System.Windows.Media.Color.FromArgb((byte)(CurrentMaterial.LiveBlur ? 10 : 8), byte.MaxValue, byte.MaxValue, byte.MaxValue), 1.0)
 				}, 90.0)
 			});
 			grid.Children.Add(new Border

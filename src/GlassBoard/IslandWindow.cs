@@ -7378,6 +7378,9 @@ Width = width;
 		// DropShadowEffect rasterizes the subtree into an intermediate buffer every frame - the
 		// classic WPF animation jank source: remove it for the transition, restore on completion.
 		Surface.Effect = null;
+		// Snapshot layer (collapse transition) - method scope so done2/doneGrow can both
+		// remove it unconditionally on ANY completion path (interrupted tokens included).
+		Image snapshotImg = null;
 		if (shrinking)
 		{
 			// COLLAPSE 三层接力形变（窗口矩形已一步落位，全程零重排）：
@@ -7388,8 +7391,7 @@ Width = width;
 				? expandedRoot
 				: (allowHandoff && collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null);
 			bool crossFade = pinned != null && ReferenceEquals(pinned, expandedRoot);
-Image snapshotImg = null;
-		if (pinned != null && ReferenceEquals(pinned, expandedRoot))
+			if (pinned != null && ReferenceEquals(pinned, expandedRoot))
 		{
 			try
 			{
@@ -7685,11 +7687,18 @@ Image snapshotImg = null;
 				}
 				// 展开落位兜底：无论令牌是否有效，展开动画 done 后收起胶囊必须 Collapsed，
 				// 不依赖改设置触发 ApplyStyle 的间接归位。
-				if (mode == Mode.Expanded)
-				{
-					collapsedRoot.Visibility = Visibility.Collapsed;
-				}
-				DumpLayerState("expand-done");
+			if (mode == Mode.Expanded)
+			{
+				collapsedRoot.Visibility = Visibility.Collapsed;
+			}
+			// snapshot cleanup on expand-done (unconditional, covers interrupted collapse)
+			if (snapshotImg != null)
+			{
+				ContentGrid.Children.Remove(snapshotImg);
+				UnpinContent(expandedRoot);
+				snapshotImg = null;
+			}
+			DumpLayerState("expand-done");
 				FlushPendingVisibility();
 				RefreshClip();
 
@@ -8072,6 +8081,23 @@ private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
 				{
 					return false;
 				}
+				// 诊断 dump：把烘焙前的捕获源原样落盘（覆盖写），用于排查"白雾/残留布局"
+				// 是否来自捕获源本身（窗口隐藏失效 → 拍进自家玻璃）。
+				try
+				{
+					string dbgDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "_diag");
+					if (System.IO.Directory.Exists(dbgDir))
+					{
+						using (System.Drawing.Bitmap dump = new System.Drawing.Bitmap(bitmap))
+						{
+							dump.Save(System.IO.Path.Combine(dbgDir, "dbg_cap_last.png"), System.Drawing.Imaging.ImageFormat.Png);
+						}
+						Store.Trace("ISLAND dump-cap w=" + w + " h=" + h + " fromFile=" + fromFile);
+					}
+				}
+				catch
+				{
+				}
 				// 统一烘焙（与基类完全同配方：LiveBlur 走 BakeLive 双半径、静态走 Bake——
 				// 饱和 1.4-1.7（灰化前）→ 灰化 → 模糊 → tint 染色一次完成），
 				// 展开底图与收起底图共用同一 Bake 函数、同一材质签名，色调一致。
@@ -8197,6 +8223,24 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 	if (mode == Mode.Toast)
 	{
 		return; // 事件卡独占显示：chrome 已隐藏，不贴底图
+	}
+	// 诊断 dump：把本管线实际贴入的图落盘，排查"贴的图本身含残留布局/白雾"。
+	try
+	{
+		string dbgDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "_diag");
+		if (System.IO.Directory.Exists(dbgDir) && image is System.Windows.Media.Imaging.BitmapSource bsd)
+		{
+			System.Windows.Media.Imaging.PngBitmapEncoder enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+			enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bsd));
+			using (System.IO.FileStream fs = System.IO.File.Create(System.IO.Path.Combine(dbgDir, "dbg_brush_last.png")))
+			{
+				enc.Save(fs);
+			}
+			Store.Trace("ISLAND dump-brush img=" + bsd.PixelWidth + "x" + bsd.PixelHeight);
+		}
+	}
+	catch
+	{
 	}
 	// 材质一图到底：材质签名不一致的旧图不许垫底显示（拒贴，等待管线重烘）。
 	if (!BackdropKeyMatchesMaterial())
@@ -8643,7 +8687,21 @@ private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
 					inner.CornerRadius = new CornerRadius(tl, tr, br, bl);
 				}
 			}
-			// 展开/收起落位后打一次三层对齐诊断（与圆角拖动共用同一输出格式）。
+			// material layer must share the same corner geometry: its white gloss/specular
+			// layers are the "white mist + rounded top corners" seen when TopGap=0.
+			Border matLayer = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "material");
+			if (matLayer != null)
+			{
+				matLayer.CornerRadius = new CornerRadius(tl, tr, br, bl);
+				matLayer.Clip = clip;
+				if (matLayer.Child is Grid matGrid)
+				{
+					foreach (Border mb in matGrid.Children.OfType<Border>())
+					{
+						mb.CornerRadius = new CornerRadius(tl, tr, br, bl);
+					}
+				}
+			}
 			TraceLayerRects("clip");
 		}
 		catch
