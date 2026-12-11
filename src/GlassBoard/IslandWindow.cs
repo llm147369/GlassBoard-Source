@@ -288,7 +288,15 @@ toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 		BatteryCore.Changed += OnDataChipRefresh;
 		BuildUi();
 		SourceInitialized += OnSourceInitialized;
-		SizeChanged += (object s, SizeChangedEventArgs e) => RefreshClip();
+		SizeChanged += (object s, SizeChangedEventArgs e) =>
+		{
+			// 收回/展开布局动画期间每帧触发 SizeChanged；逐帧重建四层 Clip 几何是卡顿源。
+			// 动画期跳过，done 回调（done2/doneGrow/steady done/aH.Completed）落位后统一补。
+			if (!sizeAnimating)
+			{
+				RefreshClip();
+			}
+		};
 		// 文件暂存架拖放：窗口级接收，收起/展开/Toast 三种形态均可拖入
 		AllowDrop = true;
 		DragEnter += OnShelfDragOver;
@@ -838,7 +846,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 			collapsedStack.Children.Add(IslandIcons.Gear(muted, iconSize));
 			collapsedStack.LastChildFill = false;
 		}
-		AdaptiveCollapsedWidth();
+		ResizeCollapsedToContent();
 		UpdateMonitorActive();
 		collapsedContentDirty = false;
 	}
@@ -867,13 +875,12 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		{
 			Rect wa = MonitorWorkArea();
 			collapsedStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
-		// 精确回收：窗口宽 = 内容实测宽 + Root 阴影边距(14×2) + collapsedStack 自身
-		// 左右 Margin。播放态 Margin=(8,0,8,0)、非播放态 0——此前写死 56 会让播放态
-		// 每边多 6px、非播放态多 14px，胶囊右侧留空段/空黑。
-		// 28 是 Root 阴影边距（14×2）；另加 16px 安全余量（每边 8px）：
-		// WPF 测量(Measure 无限宽)与实际渲染(受限宽/字体度量/像素舍入)存在几像素差，
-		// 余量不足时右侧芯片（CPU/内存）边缘会被窗口裁掉——用户反馈"内存右边被裁剪"。
-		double need = collapsedStack.DesiredSize.Width + 28.0 + 16.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right;
+		// 精确回收：窗口宽 = 内容实测宽(DesiredSize 已含全部子元素 Margin 与边框) +
+		// Root 阴影边距(14×2) + collapsedStack 自身左右 Margin。播放态 Margin=(8,0,8,0)、
+		// 非播放态 0。不写死任何余量——写死 56 会让播放态每边多 6px、非播放态多 14px
+		// 留空段；写死 16px 是用猜的像素数掩盖测量漏算。只做 DIP 像素向上取整，
+		// 吸收 WPF Layout 舍入造成的 0-1px 误差。
+		double need = Math.Ceiling(collapsedStack.DesiredSize.Width + 28.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right);
 			// 兜底上限：任何异常测量（未约束的 TextBlock/芯片）都不许把胶囊撑满屏幕；
 			// 播放态上限 520、非播放态上限 460（中部信息 MaxWidth=300 正常时不会触顶）。
 			double cap = (M != null && M.Playing) ? 520.0 : 460.0;
@@ -883,6 +890,34 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知�?
 		{
 			return double.NaN;
 		}
+	}
+
+	// 数据到达直达落位（无模式守卫）：RebuildCollapsed 尾部调用。冷启动（mode=Hidden）或
+	// 收起态下天气/监控/通知数据异步到达时，内容已重建但窗口宽度必须同步落位——此前
+	// AdaptiveCollapsedWidth 的 mode!=Collapsed 守卫在冷启动期把重测全丢弃，胶囊一直停在
+	// "只有时间"的窄宽，直到用户手动展开收回一次才"长出"内容。展开/Toast 态跳过：
+	// 面板在屏时不许把窗口拉成收起宽。
+	private void ResizeCollapsedToContent()
+	{
+		if (_isClosed || collapsedStack == null)
+		{
+			return;
+		}
+		if (mode == Mode.Expanded || mode == Mode.Toast)
+		{
+			return;
+		}
+		double need = MeasureCollapsedWidth();
+		if (double.IsNaN(need))
+		{
+			return;
+		}
+		BeginAnimation(WidthProperty, null);
+		BeginAnimation(LeftProperty, null);
+		Rect wa = MonitorWorkArea();
+		Width = need;
+		Left = wa.Left + (wa.Width - need) / 2.0;
+		RefreshClip();
 	}
 
 	// 收起动画目标宽度：播放态保持设置宽度（音乐卡布局自己做主，歌词长度波动不参与自适应），
@@ -2034,13 +2069,15 @@ private void RunAdaptWidth()
 		{
 			Dispatcher.BeginInvoke(new Action(delegate
 			{
-				if (_isClosed || mode != Mode.Collapsed)
+				// 冷启动/全屏隐藏期（mode=Hidden）数据到达同样重建并落位——收起条内容
+				// 必须先长好，首次显示就是完整胶囊，不许依赖"展开收回一次"当修复手段。
+				if (_isClosed || (mode != Mode.Collapsed && mode != Mode.Hidden))
 				{
 					return;
 				}
 				if (O.ShowWeatherChip || O.ShowBatteryChip)
 				{
-					RebuildCollapsed(); // 尾部自带 AdaptiveCollapsedWidth 平滑变宽
+					RebuildCollapsed(); // 尾部 ResizeCollapsedToContent 直达落位
 				}
 			}), DispatcherPriority.ApplicationIdle);
 		}
@@ -7343,25 +7380,10 @@ BeginAnimation(WidthProperty, null);
 		// 开始帧预置为可见（Opacity 0、Scale 1.05、顶部锚点），45%–100% 时间窗内交叉淡入——
 		// 内容切换在动画中完成，Completed 只做清理与状态落位，不再出现"切一下"的 pop。
 		bool preShrinking = !firstShow && allowHandoff && mode != Mode.Toast && (fromW > width + 0.5 || fromH > height + 0.5);
-		bool fromExpanded = false;
-		if (preShrinking && (expandedRoot.Visibility == Visibility.Visible || collapsedRoot.Visibility != Visibility.Visible))
-		{
-			fromExpanded = expandedRoot.Visibility == Visibility.Visible;
-			collapsedRoot.Visibility = Visibility.Visible;
-RebuildCollapsedIfDirty();
-collapsedRoot.BeginAnimation(OpacityProperty, null);
-			collapsedRoot.Opacity = 0.0;
-			if (collapsedRoot.RenderTransform is ScaleTransform cstPre)
-			{
-				cstPre.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-				cstPre.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-			}
-			collapsedRoot.RenderTransformOrigin = new Point(0.5, 0.0);
-collapsedRoot.RenderTransform = new ScaleTransform(1.05, 1.05);
-		}
-Width = width;
-		Height = height;
-		Left = left;
+		// 收回重构后 collapsedRoot 不再预置可见：展开→收回走快照路径（动画期收起条保持
+		// 隐藏，done 时 EnforceModeVisibility 一次落位，无交叉淡入两段感）；旧路径
+		// （非展开收回的 shrinking）自己在分支内做接力预置。
+		bool fromExpanded = preShrinking && expandedRoot.Visibility == Visibility.Visible;
 		UnpinContent(collapsedRoot);
 		UnpinContent(expandedRoot);
 		animTargetW = width;
@@ -7388,6 +7410,152 @@ Width = width;
 		// Snapshot layer (collapse transition) - method scope so done2/doneGrow can both
 		// remove it unconditionally on ANY completion path (interrupted tokens included).
 		Image snapshotImg = null;
+		// —— 收回丝滑重构（展开→收回专用路径）：窗口宽高同一曲线同步动画，锚点顶部中心 ——
+		// 内容先渲染成快照位图、展开树随即摘出可视树：动画期布局只剩快照 Image +
+		// Surface/backdrop 玻璃层，每帧重排成本极低；四层随窗口同一变换（无 RenderTransform
+		// 缩放、无 Clip 几何逐帧重建）。快照全程可见不淡出，单段到底无两段感。
+		// 时长 380–460ms SoftBezierEase；帧时间统计动画结束汇总打日志。
+		if (shrinking && fromExpanded)
+		{
+			transitionToken++;
+			int tokShrink = transitionToken;
+			Image snap = null;
+			try
+			{
+				double cw = expandedRoot.ActualWidth > 0.0 ? expandedRoot.ActualWidth : expandedRoot.DesiredSize.Width;
+				double ch = expandedRoot.ActualHeight > 0.0 ? expandedRoot.ActualHeight : expandedRoot.DesiredSize.Height;
+				if (cw <= 0.0 || ch <= 0.0)
+				{
+					throw new InvalidOperationException("expanded size");
+				}
+				expandedRoot.Measure(new Size(cw, ch));
+				expandedRoot.Arrange(new Rect(0.0, 0.0, cw, ch));
+				double dpi = VisualTreeHelper.GetDpi(expandedRoot).PixelsPerDip;
+				RenderTargetBitmap rtb = new RenderTargetBitmap((int)Math.Max(1.0, cw * dpi), (int)Math.Max(1.0, ch * dpi), 96.0 * dpi, 96.0 * dpi, PixelFormats.Pbgra32);
+				rtb.Render(expandedRoot);
+				snap = new Image
+				{
+					Source = rtb,
+					Stretch = Stretch.Fill,
+					SnapsToDevicePixels = true,
+					Margin = expandedRoot.Margin,
+					HorizontalAlignment = HorizontalAlignment.Stretch,
+					VerticalAlignment = VerticalAlignment.Stretch
+				};
+				ContentGrid.Children.Add(snap);
+				expandedRoot.Visibility = Visibility.Collapsed;
+			}
+			catch
+			{
+				// 快照失败（极罕见）：不摘展开树，动画期活树随窗口重排（几帧偏重但形态正确）。
+				if (snap != null)
+				{
+					ContentGrid.Children.Remove(snap);
+					snap = null;
+				}
+			}
+			System.Diagnostics.Stopwatch swFrames = System.Diagnostics.Stopwatch.StartNew();
+			int frameCount = 0;
+			TimeSpan lastFrame = TimeSpan.Zero;
+			double frameSumMs = 0.0;
+			double frameMaxMs = 0.0;
+			EventHandler frameTick = (object s, EventArgs e) =>
+			{
+				TimeSpan rt = ((RenderingEventArgs)e).RenderingTime;
+				if (lastFrame != TimeSpan.Zero)
+				{
+					double ms = (rt - lastFrame).TotalMilliseconds;
+					frameSumMs += ms;
+					if (ms > frameMaxMs)
+					{
+						frameMaxMs = ms;
+					}
+					frameCount++;
+				}
+				lastFrame = rt;
+			};
+			CompositionTarget.Rendering += frameTick;
+			double collapseDur = Math.Max(380.0, Math.Min(460.0, duration));
+			EasingFunctionBase collapseEase = new SnapBezierEase { EasingMode = EasingMode.EaseOut };
+			EventHandler doneCollapse = null;
+			bool collapseDoneFired = false;
+			doneCollapse = (object s, EventArgs e) =>
+			{
+				// 幂等：宽度动画 Completed 与 Root 缩放动画 Completed 同帧双触发，backstop 也会补刀。
+				if (collapseDoneFired)
+				{
+					return;
+				}
+				collapseDoneFired = true;
+				CompositionTarget.Rendering -= frameTick;
+				swFrames.Stop();
+				if (frameCount > 0)
+				{
+					Store.Trace("ISLAND collapse-frames ms=" + swFrames.ElapsedMilliseconds + " frames=" + frameCount + " avgMs=" + (frameSumMs / frameCount).ToString("0.0") + " maxMs=" + frameMaxMs.ToString("0.0"));
+				}
+				// —— 无条件窗口树复位（令牌不门控任何清理）——
+				Root.RenderTransform = null;
+				Surface.BeginAnimation(OpacityProperty, null);
+				Surface.Opacity = 1.0;
+				BeginAnimation(OpacityProperty, null);
+				Opacity = 1.0;
+				if (snap != null)
+				{
+					ContentGrid.Children.Remove(snap);
+					snap = null;
+				}
+				// 令牌只门控状态推进，不门控任何清理。
+				if (tokShrink == transitionToken)
+				{
+					expandedRoot.Visibility = Visibility.Collapsed;
+					sizeAnimating = false;
+					animTargetW = animTargetH = animTargetL = double.NaN;
+					Surface.Effect = (SnapTop() ? null : IslandChrome.Shadow(O));
+					EnforceModeVisibility();
+					TraceLayerRects("collapse-done");
+					SchedulePostCheck();
+					onDone?.Invoke();
+				}
+				DumpLayerState("collapse-done");
+				FlushPendingVisibility();
+				RefreshClip();
+			};
+			DoubleAnimation wAnim = new DoubleAnimation(fromW, width, TimeSpan.FromMilliseconds(collapseDur)) { From = fromW, EasingFunction = collapseEase };
+			DoubleAnimation lAnim = new DoubleAnimation(fromL, left, TimeSpan.FromMilliseconds(collapseDur)) { From = fromL, EasingFunction = collapseEase };
+			// 宽度/左缘用窗口级动画（Top 不动、Left 与宽度同步，新旧中心同为工作区中心，
+			// 中心点全程不动）。高度不走 Window.Height 动画——实测该动画会被窗口
+			// WM_WINDOWPOSCHANGED 同步器中途打断并冻结在展开高（窗口物理高卡 371）：
+			// 改为窗口高度一步落位 + Root 顶部中心锚点等比缩放（ScaleY 从 fromH/surfTargetH
+			// 缩到 1.0），Root 是四层公共父级，Surface/backdrop/material/快照内容随同一
+			// 变换同步收缩；ScaleTransform 走 GPU 合成，不触发布局与 Clip 重建。
+			double surfTargetH = Math.Max(20.0, height + (SnapTop() ? 14.0 : 0.0));
+			double scaleYFrom = Math.Max(0.05, Math.Min(20.0, fromH / surfTargetH));
+			Root.RenderTransformOrigin = new Point(0.5, 0.0);
+			Root.RenderTransform = new ScaleTransform(1.0, scaleYFrom);
+			Height = height; // 一步到位；视觉高度由 Root 缩放维持，无闪烁
+			ScaleTransform rootScale = (ScaleTransform)Root.RenderTransform;
+			DoubleAnimation sAnim = new DoubleAnimation(scaleYFrom, 1.0, TimeSpan.FromMilliseconds(collapseDur)) { From = scaleYFrom, EasingFunction = collapseEase };
+			// 完成回调挂在两个动画上（幂等守卫拦重复），三动画同时开始。
+			wAnim.Completed += doneCollapse;
+			sAnim.Completed += doneCollapse;
+			BeginAnimation(WidthProperty, wAnim);
+			BeginAnimation(LeftProperty, lAnim);
+			rootScale.BeginAnimation(ScaleTransform.ScaleYProperty, sAnim);
+			// 兜底：Completed 不触发时按 collapseDur+150ms 幂等补刀。
+			DispatcherTimer doneBackstop = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(collapseDur + 150.0) };
+			doneBackstop.Tick += (object s, EventArgs e) =>
+			{
+				((DispatcherTimer)s).Stop();
+				doneCollapse(s, e);
+			};
+			doneBackstop.Start();
+			return;
+		}
+		// 旧路径（非展开收回的 shrinking / growing / steady）：窗口矩形先一步落位，
+		// 视觉过渡由 Surface RenderTransform 缩放接力完成（零重排）。
+		Width = width;
+		Height = height;
+		Left = left;
 		if (shrinking)
 		{
 			// COLLAPSE 三层接力形变（窗口矩形已一步落位，全程零重排）：
