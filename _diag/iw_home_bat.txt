@@ -1,0 +1,111 @@
+﻿=== RefreshHomePage 3438-3518 ===
+3438: 	public void RefreshHomePage()
+3439: 	{
+3440: 		try
+3441: 		{
+3442: 			if (homeGreeting == null)
+3443: 			{
+3444: 				return;
+3445: 			}
+3446: 			DateTime now = DateTime.Now;
+3447: 			string greet = now.Hour < 6 ? "夜深了" : now.Hour < 12 ? "早上好" : now.Hour < 18 ? "下午好" : "晚上好";
+3448: 			homeGreeting.Text = now.ToString("M月d日 dddd") + " · " + greet;
+3449: 			// 正在播放卡：有媒体会话（音乐程序在运行）或本地播放器才显示，否则整卡隐藏
+3450: 			bool musicVisible = M != null && (M.Session.Available || M.Local);
+3451: 			homeMusicCard.Visibility = musicVisible ? Visibility.Visible : Visibility.Collapsed;
+3452: 			if (musicVisible)
+3453: 			{
+3454: 				bool hasTrack = !string.IsNullOrEmpty(M.Title);
+3455: 				homeMusicTitle.Text = hasTrack ? M.Title : "未在播放";
+3456: 				homeMusicArtist.Text = hasTrack && !string.IsNullOrEmpty(M.Artist) ? M.Artist : "开始播放后这里会显示曲目";
+3457: 				homePlayBtn.Child = M.Playing ? IslandIcons.Pause(PlayIconBrush(), 18) : IslandIcons.Play(PlayIconBrush(), 18);
+3458: 				homeMusicCover.Source = M.Artwork;
+3459: 			}
+3460: 			// 音量/亮度
+3461: 			try
+3462: 			{
+3463: 				AudioCore.TryGetVolume(out float vol, out bool muted);
+3464: 				homeVolumeText.Text = muted ? "静音" : ((int)Math.Round(vol * 100.0)).ToString();
+3465: 			}
+3466: 			catch
+3467: 			{
+3468: 				homeVolumeText.Text = "--";
+3469: 			}
+3470: 			try
+3471: 			{
+3472: 				int? b = BrightnessCore.TryGet();
+3473: 				homeBrightnessText.Text = b.HasValue ? b.Value.ToString() : "--";
+3474: 			}
+3475: 			catch
+3476: 			{
+3477: 				homeBrightnessText.Text = "--";
+3478: 			}
+3479: 			// 专注
+3480: 			if (focusTimer != null && focusTimer.IsEnabled)
+3481: 			{
+3482: 				int m = (int)(focusRemainingSec / 60.0);
+3483: 				int s = (int)(focusRemainingSec % 60.0);
+3484: 				homeFocusText.Text = m.ToString("00") + ":" + s.ToString("00");
+3485: 			}
+3486: 			else
+3487: 			{
+3488: 				homeFocusText.Text = "点击开始";
+3489: 			}
+3490: 			// WiFi/蓝牙（异步）
+3491: 			Task.Run(delegate
+3492: 			{
+3493: 				try
+3494: 				{
+3495: 					CcReply reply = Bridge.State();
+3496: 					bool wifi = false, bt = false;
+3497: 					string v = reply.Value ?? "";
+3498: 					foreach (string part in v.Split('|'))
+3499: 					{
+3500: 						if (part.StartsWith("wifi:", StringComparison.OrdinalIgnoreCase))
+3501: 						{
+3502: 							wifi = part.EndsWith("on", StringComparison.OrdinalIgnoreCase);
+3503: 						}
+3504: 						else if (part.StartsWith("bt:", StringComparison.OrdinalIgnoreCase))
+3505: 						{
+3506: 							bt = part.EndsWith("on", StringComparison.OrdinalIgnoreCase);
+3507: 						}
+3508: 					}
+3509: 					Dispatcher.BeginInvoke(new Action(delegate
+3510: 					{
+3511: 						homeWifiStatus.Text = wifi ? "已开启" : "已关闭";
+3512: 						homeBtStatus.Text = bt ? "已开启" : "已关闭";
+3513: 					}));
+3514: 				}
+3515: 				catch (Exception ex)
+3516: 				{
+3517: 					Store.LogError("IslandWindow.RefreshHomePage.WifiBt", ex);
+3518: 				}
+=== CollapsedBatteryChip 1240-1266 ===
+1240: 	private FrameworkElement CollapsedBatteryChip(double iconSize, double gap, Brush muted)
+1241: 	{
+1242: 		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
+1243: 		StackPanel row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+1244: 		BatteryCore.BatteryState s = BatteryCore.Current;
+1245: 		double level = s.PcLevel.HasValue ? s.PcLevel.Value : -1.0;
+1246: 		bool charging = s.PcCharging == true;
+1247: 		bool low = level >= 0 && !charging && level <= O.LowBatteryThreshold;
+1248: 		// 充电：外壳/填充绿色、闪电用对比色；低电量：橙色。常态跟随主题前景色。
+1249: 		Brush batteryBrush = charging ? new SolidColorBrush(Color.FromRgb(64, 200, 120)) : (low ? new SolidColorBrush(Color.FromRgb(255, 150, 60)) : IconBrush());
+1250: 		Brush boltBrush = charging ? (textLight ? (Brush)new SolidColorBrush(Color.FromArgb(220, 30, 40, 34)) : (Brush)new SolidColorBrush(Color.FromArgb(235, 255, 255, 255))) : muted;
+1251: 		row.Children.Add(IslandIcons.Battery(level >= 0 ? level : (double?)null, charging, batteryBrush, boltBrush, Math.Max(12.0, O.FontSize + 1)));
+1252: 		TextBlock t = new TextBlock { Text = level >= 0 ? ((int)Math.Round(level) + "%") : "", FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = batteryBrush, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+1253: 		row.Children.Add(t);
+1254: 		shell.Child = row;
+1255: 		// 电源动效（ChargeAnim）：仅电池图标柔和呼吸，不闪烁整个芯片底衬
+1256: 		if (O.ChargeAnim && charging)
+1257: 		{
+1258: 			FrameworkElement iconEl = row.Children[0] as FrameworkElement;
+1259: 			if (iconEl != null)
+1260: 			{
+1261: 				DoubleAnimation pulse = new DoubleAnimation(0.72, 1.0, TimeSpan.FromMilliseconds(1300)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };
+1262: 				iconEl.BeginAnimation(OpacityProperty, pulse);
+1263: 			}
+1264: 		}
+1265: 		return shell;
+1266: 	}
+1267: 

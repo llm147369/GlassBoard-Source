@@ -2385,12 +2385,13 @@ public class BoardWindow : GlassWindow
 			CheckBox element = new CheckBox
 			{
 				IsChecked = isSelected,
-				IsHitTestVisible = false,
+								IsHitTestVisible = false,
 				Focusable = false,
 				HorizontalAlignment = HorizontalAlignment.Right,
 				VerticalAlignment = VerticalAlignment.Top,
 				Margin = new Thickness(2.0)
-			};
+				};
+				element.Style = Polish.CheckStyle();
 			grid.Children.Add(element);
 		}
 		ScaleTransform scale = new ScaleTransform(1.0, 1.0);

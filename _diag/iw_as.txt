@@ -1,0 +1,18 @@
+﻿270: // 收回动画期间跳动条延后启动：Collapse() 里 RebuildCollapsed(true) 会触发
+656: private void RebuildCollapsed(bool skipResize = false)
+1604: RebuildCollapsed();
+2136: RebuildCollapsed(); // 尾部 ResizeCollapsedToContent 直达落位
+2435: RebuildCollapsed();
+4605: RebuildCollapsed();
+4780: RebuildCollapsed();
+5005: RebuildCollapsed(true);
+5024: // 跳动条补启动：Collapse() 里 RebuildCollapsed(true) 的 StartEqualizer 被
+5050: RebuildCollapsed();
+5087: RebuildCollapsed();
+5213: RebuildCollapsed();
+9465: public void ApplyStyle(IslandOptions o)
+9554: RebuildCollapsed();
+9701: RebuildCollapsed();
+9960: RunWhenIdle(delegate { RebuildCollapsed(); });
+10063: RebuildCollapsed();
+10172: RunWhenIdle(delegate { RebuildCollapsed(); });

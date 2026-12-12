@@ -1,0 +1,221 @@
+﻿=== 1-80 ===
+1: using System;
+2: using System.Collections.Generic;
+3: using System.Linq;
+4: using System.Windows;
+5: using System.Windows.Controls;
+6: using System.Windows.Forms;
+7: using System.Windows.Media;
+8: using System.Windows.Threading;
+9: 
+10: namespace GlassBoard;
+11: 
+12: // “个性化 → 灵动岛”设置页。全部改动立即写入 Prefs.Island 并应用到灵动岛，
+13: // 同时刷新收起/展开两个实时预览；保存/重置/恢复默认均有独立操作。
+14: // 只作用于灵动岛：不触碰 Dock、Board、桌面组件等其它配置。
+15: // 分组顺序（9 组）：①总开关与位置 ②外观尺寸 ③材质皮肤 ④收起态内容 ⑤事件与动效
+16: // ⑥通知 ⑦剪贴板历史 ⑧音乐 ⑨专注与快捷入口 + 诊断/电量/保存与重置。
+17: public static class IslandSettingsUi
+18: {
+19: 	// 与 Controller.Settings() 内 func2/func3/func4 类型完全一致
+20: 	public static void Build(StackPanel p, Controller C, bool light,
+21: 		Func<StackPanel, string, double, double, double, double, string, Action<double>, Slider> slider,
+22: 		Func<StackPanel, string, bool, Action<bool>, System.Windows.Controls.CheckBox> check,
+23: 		Func<StackPanel, string, string[], int, Action<int>, System.Windows.Controls.ComboBox> combo,
+24: 		Action islandApply)
+25: 	{
+26: 		IslandOptions draft = (C.Prefs.Island ?? new IslandOptions()).Copy();
+27: 		draft.Normalize();
+28: 		// 预览控件每次 Render 都新建（旧的随页面重建丢弃），避免把同一控件重复挂到新控件树
+29: 		IslandPreview collapsedPreview = null;
+30: 		IslandPreview expandedPreview = null;
+31: 		bool enableSuppress = false;
+32: 
+33: 		void RenderPreviews()
+34: 		{
+35: 			if (collapsedPreview == null || expandedPreview == null)
+36: 			{
+37: 				return;
+38: 			}
+39: 			IslandOptions copy = draft.Copy();
+40: 			copy.Normalize();
+41: 			collapsedPreview.Render(copy);
+42: 			expandedPreview.Render(copy);
+43: 		}
+44: 
+45: 		// 改动即应用：写回 Prefs、保存、实时刷新灵动岛与预览
+46: 		bool applyQueued = false;
+47: 		void Apply()
+48: 		{
+49: 			draft.Normalize();
+50: 			C.Prefs.Island = draft;
+51: 			RenderPreviews();
+52: 			// 写盘与灵动岛窗口重建/样式应用移到空闲优先级执行：复选框点击路径（MouseUp 处理器）
+53: 			// 立即返回，避免点击瞬间 UI 冻结诱发重复点击（“闪一下然后消失”）。连续改动合并为一次。
+54: 			if (applyQueued)
+55: 			{
+56: 				return;
+57: 			}
+58: 			applyQueued = true;
+59: 			p.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
+60: 			{
+61: 				applyQueued = false;
+62: 				C.Save();
+63: 				islandApply?.Invoke();
+64: 			}));
+65: 		}
+66: 
+67: 		void Rebuild()
+68: 		{
+69: 			try
+70: 			{
+71: 				p.Children.Clear();
+72: 				Render(draft);
+73: 			}
+74: 			catch (Exception ex)
+75: 			{
+76: 				// 设置页重建失败不能静默：记录完整异常，恢复顶部开关与错误提示
+77: 				Store.Trace("ISLAND settings rebuild failed: " + ex.GetType().FullName + " " + ex.Message + "\n" + ex.StackTrace);
+78: 				RenderFailure(p, light, ex);
+79: 			}
+80: 		}
+=== 150-200 ===
+150: 				d.FollowSystemTheme = v == 0;
+151: 				d.Light = v != 2;
+152: 				Apply();
+153: 			});
+154: 			slider(matPanel, "不透明度", 10, 100, d.OpacityPercent, 1, "%", delegate (double v) { d.OpacityPercent = v; Apply(); });
+155: 			slider(matPanel, "模糊程度", 0, 40, d.BlurRadius, 1, "px", delegate (double v) { d.BlurRadius = v; Apply(); });
+156: 			p.Children.Add(mat);
+157: 
+158: 			// —— ④ 收起态内容 ——
+159: 			Border content = Polish.Section("收起态内容", "收起条上的信息芯片与提示开关；有数据才显示对应芯片。", light);
+160: 			StackPanel contentPanel = (StackPanel)content.Child;
+161: 			check(contentPanel, "显示时间", d.ShowTimeChip, delegate (bool v) { d.ShowTimeChip = v; Apply(); });
+162: 			check(contentPanel, "显示天气", d.ShowWeatherChip, delegate (bool v) { d.ShowWeatherChip = v; Apply(); });
+163: 			check(contentPanel, "显示电量", d.ShowBatteryChip, delegate (bool v) { d.ShowBatteryChip = v; Apply(); });
+164: 			check(contentPanel, "充电动效（充电绿脉冲 / 低电橙呼吸）", d.ChargeAnim, delegate (bool v) { d.ChargeAnim = v; Apply(); });
+165: 			check(contentPanel, "建议语轮播", d.SuggestionEnabled, delegate (bool v) { d.SuggestionEnabled = v; Apply(); });
+166: 			check(contentPanel, "显示音乐跳动条", d.EqualizerEnabled, delegate (bool v) { d.EqualizerEnabled = v; Apply(); });
+167: 			combo(contentPanel, "跳动条样式", new string[] { "霓虹辉光", "彩虹", "极光描边（峰值帽）", "玻璃弹簧", "频谱曲线" }, Math.Max(0, Math.Min(4, d.EqualizerStyle)), delegate (int v) { d.EqualizerStyle = v; Apply(); });
+168: 			combo(contentPanel, "标题与歌词对齐", new[] { "居中", "靠左" }, d.MusicAlignCenter ? 0 : 1, delegate (int v) { d.MusicAlignCenter = v == 0; Apply(); });
+169: 			slider(contentPanel, "低电量提醒阈值", 10, 50, d.LowBatteryThreshold, 1, "%", delegate (double v) { d.LowBatteryThreshold = (int)Math.Round(v); Apply(); });
+170: 			check(contentPanel, "文件暂存架（把文件拖到岛上暂存，上限 12 个）", d.ShelfEnabled, delegate (bool v) { d.ShelfEnabled = v; Apply(); });
+171: 			check(contentPanel, "监控芯片（收起态显示 CPU 与内存占用）", d.ShowMonitorChip, delegate (bool v) { d.ShowMonitorChip = v; Apply(); });
+172: 			p.Children.Add(content);
+173: 
+174: 			// —— ⑤ 事件与动效 ——
+175: 			Border motion = Polish.Section("事件与动效", "展开/收起动画、通知到达动画与音量亮度 HUD。", light);
+176: 			StackPanel motionPanel = (StackPanel)motion.Child;
+177: 			check(motionPanel, "展开动画", d.AnimationEnabled, delegate (bool v) { d.AnimationEnabled = v; Apply(); });
+178: 			slider(motionPanel, "动画速度", 0.5, 3, d.ExpandSpeed, 0.1, "×", delegate (double v) { d.ExpandSpeed = v; Apply(); });
+179: 			combo(motionPanel, "动画风格", new[] { "平滑（默认）", "弹跳（小幅回弹）", "利落（更快）" }, Math.Max(0, Math.Min(2, d.MotionStyle)), delegate (int v) { d.MotionStyle = v; Apply(); });
+180: 			combo(motionPanel, "通知到达动画", new[] { "铃铛摇动 + 数字徽标", "仅数字徽标", "不显示" }, d.NotifyArrivalStyle, delegate (int v) { d.NotifyArrivalStyle = v; Apply(); });
+181: 			slider(motionPanel, "事件卡停留时间", 2, 15, d.NotifyDurationSec, 1, "秒", delegate (double v) { d.NotifyDurationSec = v; Apply(); });
+182: 			check(motionPanel, "音量 / 亮度 HUD", d.HudEnabled, delegate (bool v) { d.HudEnabled = v; Apply(); });
+183: 			slider(motionPanel, "HUD 停留时间", 0.8, 3, d.HudDurationSec, 0.1, "秒", delegate (double v) { d.HudDurationSec = v; Apply(); });
+184: 			p.Children.Add(motion);
+185: 
+186: 			// —— ⑥ 通知 ——
+187: 			Border notify = Polish.Section("通知", "事件卡快捷操作、列表分组与按应用屏蔽。", light);
+188: 			StackPanel notifyPanel = (StackPanel)notify.Child;
+189: 			check(notifyPanel, "“通知”页面", d.ShowNotificationsPage, delegate (bool v) { d.ShowNotificationsPage = v; Apply(); });
+190: 			check(notifyPanel, "事件卡快捷操作（已读 / 静默该应用）", d.ToastActions, delegate (bool v) { d.ToastActions = v; Apply(); });
+191: 			check(notifyPanel, "通知列表按应用分组", d.NotifyGrouping, delegate (bool v) { d.NotifyGrouping = v; Apply(); });
+192: 			check(notifyPanel, "隐藏通知正文", d.HideNotifyBody, delegate (bool v) { d.HideNotifyBody = v; Apply(); });
+193: 			Dictionary<string, string> known = IslandNotifications.Recent()
+194: 				.GroupBy((IslandNotification n) => string.IsNullOrEmpty(n.Aumid) ? n.AppName : n.Aumid)
+195: 				.Select((IGrouping<string, IslandNotification> g) => g.First())
+196: 				.Take(12)
+197: 				.ToDictionary((IslandNotification n) => n.AppName + "\n" + (n.Aumid ?? ""), (IslandNotification n) => n.Aumid);
+198: 			foreach (KeyValuePair<string, string> kv in known)
+199: 			{
+200: 				string key = kv.Value ?? kv.Key.Split('\n')[0];
+=== 380-466 ===
+380: 
+381: 	private static int LyricColorIndex(string hex)
+382: 	{
+383: 		for (int i = 0; i < LyricColors.Length; i++)
+384: 		{
+385: 			if (string.Equals(LyricColors[i], hex ?? "", StringComparison.OrdinalIgnoreCase))
+386: 			{
+387: 				return i;
+388: 			}
+389: 		}
+390: 		return 0;
+391: 	}
+392: 
+393: 	private static string LyricColorHex(int index)
+394: 	{
+395: 		return index >= 0 && index < LyricColors.Length ? LyricColors[index] : "";
+396: 	}
+397: 
+398: 	private static int LyricActiveColorIndex(string hex)
+399: 	{
+400: 		for (int i = 0; i < LyricActiveColors.Length; i++)
+401: 		{
+402: 			if (string.Equals(LyricActiveColors[i], hex ?? "", StringComparison.OrdinalIgnoreCase))
+403: 			{
+404: 				return i;
+405: 			}
+406: 		}
+407: 		return 0;
+408: 	}
+409: 
+410: 	private static string LyricActiveColorHex(int index)
+411: 	{
+412: 		return index >= 0 && index < LyricActiveColors.Length ? LyricActiveColors[index] : "";
+413: 	}
+414: 
+415: 	// 设置页重建失败时显示可读的错误信息（完整异常已写日志），保证设置页不会整体不可用。
+416: 	private static void RenderFailure(StackPanel p, bool light, Exception ex)
+417: 	{
+418: 		try
+419: 		{
+420: 			Border fail = Polish.Section("灵动岛", "设置页重建失败。可尝试“恢复默认”，或关闭后重新打开设置页。", light);
+421: 			StackPanel failPanel = (StackPanel)fail.Child;
+422: 			failPanel.Children.Add(new TextBlock
+423: 			{
+424: 				Text = ex.GetType().FullName + ": " + ex.Message,
+425: 				FontSize = 11,
+426: 				Foreground = Polish.Muted(light),
+427: 				TextWrapping = TextWrapping.Wrap
+428: 			});
+429: 			p.Children.Add(fail);
+430: 		}
+431: 		catch
+432: 		{
+433: 		}
+434: 	}
+435: 
+436: 	private static Border PreviewButton(string label, bool light, Action click)
+437: 	{
+438: 		Border b = new Border
+439: 		{
+440: 			CornerRadius = new CornerRadius(12),
+441: 			Background = Polish.Card(light),
+442: 			Padding = new Thickness(12, 6, 12, 6),
+443: 			Margin = new Thickness(4, 0, 4, 0),
+444: 			Cursor = System.Windows.Input.Cursors.Hand
+445: 		};
+446: 		b.Child = new TextBlock { Text = label, FontSize = 12, Foreground = Polish.Ink(light) };
+447: 		b.MouseLeftButtonUp += (object s, System.Windows.Input.MouseButtonEventArgs e) => click();
+448: 		return b;
+449: 	}
+450: 
+451: 	private static string[] MonitorChoices()
+452: 	{
+453: 		Screen[] screens = Screen.AllScreens;
+454: 		if (screens.Length == 0)
+455: 		{
+456: 			return new[] { "主显示器" };
+457: 		}
+458: 		string[] result = new string[screens.Length];
+459: 		for (int i = 0; i < screens.Length; i++)
+460: 		{
+461: 			result[i] = "显示器 " + (i + 1) + (screens[i].Primary ? "（主）" : "") + " " + screens[i].Bounds.Width + "×" + screens[i].Bounds.Height;
+462: 		}
+463: 		return result;
+464: 	}
+465: }
+466: 

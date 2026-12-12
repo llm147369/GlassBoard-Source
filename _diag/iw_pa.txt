@@ -1,0 +1,365 @@
+﻿def at 7754
+=== 7880-8060 ===
+7880: 				return;
+7881: 			}
+7882: 			// 收回动画中且非收起场景：不打断，等落稳
+7883: 			return;
+7884: 		}
+7885: 		bool sameTarget = sizeAnimating
+7886: 			&& Math.Abs(animTargetW - width) < 0.5 && Math.Abs(animTargetH - height) < 0.5 && Math.Abs(animTargetL - left) < 0.5;
+7887: 		if (!firstShow && (sameTarget || (!sizeAnimating && !double.IsNaN(fromW) && Math.Abs(fromW - width) < 0.5 && Math.Abs(fromH - height) < 0.5 && !double.IsNaN(fromL) && Math.Abs(fromL - left) < 0.5 && Math.Abs(Top - top) < 0.5)))
+7888: 		{
+7889: 			RefreshClip();
+7890: 			return;
+7891: 		}
+7892: 		// —— 弹簧收回分支：展开→收起（fromExpanded）与收回动画中再收（更新目标）——
+7893: 		// 展开动画中反向（springTarget=1）也走这里：SpringTo 保留 springT/springV
+7894: 		// 继承当前速度与相位（绝不从零重启），形变连续。
+7895: 		bool springCollapse = mode == Mode.Collapsed && (expandedRoot.Visibility == Visibility.Visible || toastCard.Visibility == Visibility.Visible || (springActive && springTarget > 0.5));
+7896: 		if (allowHandoff && springCollapse)
+7897: 		{
+7898: 			if (springActive && springTarget < 0.5)
+7899: 			{
+7900: 				// 收回动画中再收：只更新目标几何，弹簧追新目标
+7901: 				SpringTo(0.0, width, height, left, fromW, fromH, fromL, top, false, onDone);
+7902: 				return;
+7903: 			}
+7904: 			// 收回：展开内容保持可见随窗口缩小（同一块形状在收，内容被圆角裁切），
+7905: 			// 不拍快照、不预置胶囊——胶囊内容保持隐藏直到 FinishSpring 落位同帧出现，
+7906: 			// 任何时刻最多一种内容可见。
+7907: 			sizeAnimating = true;
+7908: 			Surface.Effect = null;
+7909: 			SpringTo(0.0, width, height, left, fromW, fromH, fromL, top, false, onDone);
+7910: 			return;
+7911: 		}
+7912: 
+7913: // 先把上一个动画持有值固化为基值，再清除动画——否则清除后窗口会瞬间跳??
+7914: 
+7915: // 基值（旧尺寸），收??退场动画就变成“先瞬移再放空动画”??
+7916: 
+7917: BeginAnimation(WidthProperty, null);
+7918: 		BeginAnimation(HeightProperty, null);
+7919: 		BeginAnimation(LeftProperty, null);
+7920: 		BeginAnimation(OpacityProperty, null);
+7921: 		if (Root.RenderTransform is ScaleTransform oldSt)
+7922: 		{
+7923: 			oldSt.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+7924: 			oldSt.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+7925: 		}
+7926: 		Root.RenderTransform = null;
+7927: 		ClearPinnedVisuals(expandedRoot);
+7928: 		ClearPinnedVisuals(collapsedRoot);
+7929: 		if (!double.IsNaN(fromW) && fromW > 0)
+7930: 		{
+7931: 			Width = fromW;
+7932: 		}
+7933: 		if (!double.IsNaN(fromH) && fromH > 0)
+7934: 		{
+7935: 			Height = fromH;
+7936: 		}
+7937: 		if (!double.IsNaN(fromL))
+7938: 		{
+7939: 			Left = fromL;
+7940: 		}
+7941: 		Top = top;
+7942: 
+7943: 		if (!anim || duration <= 1)
+7944: 		{
+7945: 			sizeAnimating = false;
+7946: 			animTargetW = animTargetH = animTargetL = double.NaN;
+7947: 			Width = width;
+7948: 			Height = height;
+7949: 			Left = left;
+7950: 			Opacity = 1.0;
+7951: 			Surface.Effect = null; // v4：阴影由 ShapeHost 内 shadowBorder 预渲染承载
+7952: 			UnpinContent(collapsedRoot);
+7953: 			UnpinContent(expandedRoot);
+7954: 			RefreshClip();
+7955: 			onDone?.Invoke();
+7956: 			return;
+7957: 		}
+7958: 		// 丝滑动效（参??WPF 官方“animate the size of a FrameworkElement”的推荐做法）：
+7959: 		// 窗口矩形直接落到目标尺寸——逐帧??Width/Height 会让整棵可视树每帧重排，
+7960: // 这正是旧版动画卡顿的根源。视觉过渡完全交??GPU 合成??RenderTransform 缩放??
+7961: 
+7962: // 内容只排版一次；配合内容层自身的淡入（FadeInContent），观感平滑不重排??
+7963: 
+7964: 		// 收起接力预置：展开面板保持可见（动画期间钉住 + 遮罩收拢 + 淡出），收起条在动画
+7965: 		// 开始帧预置为可见（Opacity 0、Scale 1.05、顶部锚点），45%–100% 时间窗内交叉淡入——
+7966: 		// 内容切换在动画中完成，Completed 只做清理与状态落位，不再出现"切一下"的 pop。
+7967: 		bool preShrinking = !firstShow && allowHandoff && mode != Mode.Toast && (fromW > width + 0.5 || fromH > height + 0.5);
+7968: 		// 收回重构后 collapsedRoot 不再预置可见：展开→收回走快照路径（动画期收起条保持
+7969: 		// 隐藏，done 时 EnforceModeVisibility 一次落位，无交叉淡入两段感）；旧路径
+7970: 		// （非展开收回的 shrinking）自己在分支内做接力预置。
+7971: 		bool fromExpanded = preShrinking && expandedRoot.Visibility == Visibility.Visible;
+7972: 		UnpinContent(collapsedRoot);
+7973: 		UnpinContent(expandedRoot);
+7974: 		animTargetW = width;
+7975: 		animTargetH = height;
+7976: 		animTargetL = left;
+7977: 		sizeAnimStart = Environment.TickCount;
+7978: 		sizeAnimating = true;
+7979: 		// 缩放起点 = 上一尺寸/目标尺寸。统一为等比缩放（fx == fy）：
+7980: // 非等比缩放会把文??图标压扁再复原，视觉上就是“抖??水波纹”??
+7981: 
+7982: // 展开→从统一比例放大到位；收起→从统一比例压缩回来；首显→??70% 放大入场??
+7983: 
+7984: 		double fx = (fromW > 0.0 && width > 0.0) ? Math.Max(0.35, Math.Min(1.6, fromW / width)) : 0.7;
+7985: 		double fy = (fromH > 0.0 && height > 0.0) ? Math.Max(0.35, Math.Min(1.6, fromH / height)) : 0.7;
+7986: 		bool growing = width > fromW + 0.5 || height > fromH + 0.5;
+7987: 		bool shrinking = preShrinking;
+7988: 		// 三层接力形变：玻璃（Surface 顶部锚点等比缩放，全程 0%–100%）+
+7989: 		// 源内容（Clip 遮罩收拢 + 淡出 + 微缩，0%–55%）+ 接力内容（45%–100% 交叉淡入）。
+7990: 		// 三层共用 SoftBezierEase（cubic-bezier(0.22,1.0,0.36,1.0)）；MotionStyle==1 时仅玻璃层
+7991: 		// 改用 BackEase(Amplitude 0.35)——内容层永不回弹。窗口矩形属性仍一步落位、不用 BackEase。
+7992: 		// DropShadowEffect rasterizes the subtree into an intermediate buffer every frame - the
+7993: 		// classic WPF animation jank source: remove it for the transition, restore on completion.
+7994: 		Surface.Effect = null;
+7995: 		// Snapshot layer (collapse transition) - method scope so done2/doneGrow can both
+7996: 		// remove it unconditionally on ANY completion path (interrupted tokens included).
+7997: 		Image snapshotImg = null;
+7998: 		// 旧路径（非展开收回的 shrinking / growing / steady）：窗口矩形先一步落位，
+7999: 		// 视觉过渡由 Surface RenderTransform 缩放接力完成（零重排）。
+8000: 		Width = width;
+8001: 		Height = height;
+8002: 		Left = left;
+8003: 		if (shrinking)
+8004: 		{
+8005: 			// COLLAPSE 三层接力形变（窗口矩形已一步落位，全程零重排）：
+8006: 			// ① 玻璃层 Surface：顶部锚点等比缩放，从展开态相对收起态的比例缩回 1.0，0%–100%；
+8007: 			// ② 源内容（钉住的展开面板）：Clip 自上而下收拢（宽度同步按宽比）+ Opacity 1→0 + Scale 1→0.96，0%–55%；
+8008: 			// ③ 接力层（收起条）：动画开始帧已预置可见（Opacity 0、Scale 1.05），45%–100% 淡入到位。
+8009: 			FrameworkElement pinned = allowHandoff && fromExpanded && expandedRoot.Visibility == Visibility.Visible
+8010: 				? expandedRoot
+8011: 				: (allowHandoff && collapsedRoot.Visibility == Visibility.Visible ? collapsedRoot : null);
+8012: 			bool crossFade = pinned != null && ReferenceEquals(pinned, expandedRoot);
+8013: 			if (pinned != null && ReferenceEquals(pinned, expandedRoot))
+8014: 		{
+8015: 			try
+8016: 			{
+8017: 				double cw = pinned.ActualWidth > 0.0 ? pinned.ActualWidth : pinned.DesiredSize.Width;
+8018: 				double ch = pinned.ActualHeight > 0.0 ? pinned.ActualHeight : pinned.DesiredSize.Height;
+8019: 				if (cw <= 0.0 || ch <= 0.0)
+8020: 				{
+8021: 					throw new InvalidOperationException("pinned size");
+8022: 				}
+8023: 				pinned.Measure(new Size(cw, ch));
+8024: 				pinned.Arrange(new Rect(0.0, 0.0, cw, ch));
+8025: 				double dpiScale = VisualTreeHelper.GetDpi(pinned).PixelsPerDip;
+8026: 				RenderTargetBitmap rtb = new RenderTargetBitmap((int)Math.Max(1.0, cw * dpiScale), (int)Math.Max(1.0, ch * dpiScale), 96.0 * dpiScale, 96.0 * dpiScale, PixelFormats.Pbgra32);
+8027: 				rtb.Render(pinned);
+8028: 				snapshotImg = new Image
+8029: 				{
+8030: 					Source = rtb,
+8031: 					Width = cw,
+8032: 					Height = ch,
+8033: 					Stretch = Stretch.Fill,
+8034: 					SnapsToDevicePixels = true,
+8035: 					Margin = pinned.Margin
+8036: 				};
+8037: 				ContentGrid.Children.Add(snapshotImg);
+8038: 				expandedRoot.Visibility = Visibility.Collapsed;
+8039: 				pinned = snapshotImg;
+8040: 			}
+8041: 			catch
+8042: 			{
+8043: 				snapshotImg = null;
+8044: 			}
+8045: 		}
+8046: 			double contentW = Math.Max(1.0, fromW - 28.0);
+8047: 			double contentH = Math.Max(1.0, fromH - (SnapTop() ? 14.0 : 28.0));
+8048: 			double collapsedH = Math.Max(1.0, height - (SnapTop() ? 14.0 : 28.0));
+8049: 			double wRatio = fromW > 0.0 ? Math.Max(0.2, Math.Min(5.0, width / fromW)) : 1.0;
+8050: 			EasingFunctionBase bezierEase = new SnapBezierEase { EasingMode = EasingMode.EaseOut };
+8051: 			EasingFunctionBase glassEase = O.MotionStyle == 1
+8052: 				? (EasingFunctionBase)new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.35 }
+8053: 				: bezierEase;
+8054: 			transitionToken++;
+8055: 			int tokShrink = transitionToken;
+8056: 			// ① 玻璃层：与内容同曲线，从展开态相对比例缩回 1.0（中途反向时接续当前值）
+8057: 			double surfFrom = Math.Max(0.35, Math.Min(1.6, 1.0 / wRatio));
+8058: 			if (!firstShow && Surface.RenderTransform is ScaleTransform sst && sst.ScaleX > 0.05 && sst.ScaleX < 1.7 && Math.Abs(sst.ScaleX - 1.0) > 0.002)
+8059: 			{
+8060: 				surfFrom = sst.ScaleX;
+=== 9300-9480 ===
+9300: 			// 底部（阴影/模糊向下扩散），贴顶时四个顶角就是硬直角。
+9301: 			Surface.Clip = (SnapTop() ? new RectangleGeometry(new Rect(0.0, 0.0, w, h + 48.0)) : null);
+9302: 			if (shelfGlowLayer != null)
+9303: 			{
+9304: 				shelfGlowLayer.CornerRadius = new CornerRadius(tl, tr, br, bl);
+9305: 			}
+9306: 			foreach (Border b in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop"))
+9307: 			{
+9308: 				// 岛底图由 AddIslandBackdrop 自建：兜底绑定 Surface 矩形。
+9309: 				// 裁切由 ShapeHost 统一完成，层自身不再挂 Clip（重复裁切几何对象共享
+9310: 				// 会让同一 Geometry 出现在多层的 Clip 上，动画帧替换 ShapeHost.Clip 时
+9311: 				// 旧几何仍被别处引用，触发额外重栅格化）。
+9312: 				BindLayerToSurface(b);
+9313: 				if (b.Child is Border inner)
+9314: 				{
+9315: 					inner.CornerRadius = new CornerRadius(tl, tr, br, bl);
+9316: 				}
+9317: 			}
+9318: 			// material layer must share the same corner geometry: its white gloss/specular
+9319: 			// layers are the "white mist + rounded top corners" seen when TopGap=0.
+9320: 			Border matLayer = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "material");
+9321: 			if (matLayer != null)
+9322: 			{
+9323: 				matLayer.CornerRadius = new CornerRadius(tl, tr, br, bl);
+9324: 				if (matLayer.Child is Grid matGrid)
+9325: 				{
+9326: 					foreach (Border mb in matGrid.Children.OfType<Border>())
+9327: 					{
+9328: 						mb.CornerRadius = new CornerRadius(tl, tr, br, bl);
+9329: 					}
+9330: 				}
+9331: 			}
+9332: 			// 动画帧内不打 LAYERS 日志（每帧一行会刷爆 session.log），只在落位/
+9333: 			// 收尾等关键点留痕。
+9334: 			if (trace)
+9335: 			{
+9336: 				TraceLayerRects("clip");
+9337: 			}
+9338: 		}
+9339: 		catch
+9340: 		{
+9341: 		}
+9342: 	}
+9343: 
+9344: 	private Border FindMaterialLayer()
+9345: 	{
+9346: 		foreach (object child in BackdropPanel.Children)
+9347: 		{
+9348: 			if (child is Border b && ReferenceEquals(b.Tag, "material"))
+9349: 			{
+9350: 				return b;
+9351: 			}
+9352: 		}
+9353: 		return null;
+9354: 	}
+9355: 
+9356: 	private double ModeCorner()
+9357: 	{
+9358: 		// Dynamic Island 无感形变：圆角恒定 = 收起高度/2（胶囊半径），展开/收回动画
+9359: 		// 与展开态都用该值——靠窗口高度钳制自然形成"胶囊?圆角矩形"的形变
+9360: 		// （高度小=胶囊，高度大=圆角矩形），不单独动画圆角。
+9361: 		return O.Shape == 0 ? Math.Min(O.CollapsedHeight / 2.0, 48.0) : O.CornerRadius;
+9362: 	}
+9363: 
+9364: 	// 顶部间距??0 时吸附到屏幕顶边：窗口顶缘与屏幕边缘齐平（顶部圆??0），
+9365: // 两侧保留大圆角向下弧出，呈现“波浪滑下、连接底部”的悬挂状态??
+9366: private bool SnapTop()
+9367: 	{
+9368: 		return O.TopGap <= 0.5;
+9369: 	}
+9370: 
+9371: 	private void CornerRadii(out double tl, out double tr, out double br, out double bl)
+9372: 	{
+9373: 		// 圆角半径完全由用户开关（Shape/CornerRadius 设置）决定，动画不参与：
+9374: 		// 动画期四层半径恒定取该值（不随帧变化）；顶部间距=0 吸附时顶角恒 0。
+9375: 		double r = ModeCorner();
+9376: 		if (SnapTop())
+9377: 		{
+9378: 			tl = 0.0;
+9379: 			tr = 0.0;
+9380: 			br = r;
+9381: 			bl = r;
+9382: 		}
+9383: 		else
+9384: 		{
+9385: 			tl = tr = br = bl = r;
+9386: 		}
+9387: 	}
+9388: 
+9389: 	public void CheckFullscreen()
+9390: 	{
+9391: // 全屏判定要排除“最大化”窗口：任务栏隐??自动隐藏时，最大化窗口的矩形等于整??
+9392: 
+9393: // 显示器边界，会被 FullscreenState 误判为全屏，导致灵动岛一直隐藏（用户最常见现象）??
+9394: 
+9395: // 真正的全屏（F11、无边框全屏游戏）通常没有 WS_MAXIMIZE 样式??
+9396: 
+9397: bool full = FullscreenState.Active() && !ForegroundIsMaximized();
+9398: 		// 游戏模式：手动开启或自动模式检测到全屏游戏时，岛同样避让（用户反馈：
+9399: 		// 进入游戏模式后灵动岛还留在上面）。游戏模式下无视“全屏应用时显示”开关。
+9400: 		bool game = C.Prefs.GameMode || (C.Prefs.AutoGameMode && FullscreenState.Active());
+9401: 		if (full || game)
+9402: 		{
+9403: // 用户主动展开的面板不因全屏策略强制隐藏（规格：展开面板打开时不被事件强行关闭）??
+9404: 
+9405: 
+9406: // 只有被动状态（收起??事件卡）在“全屏时隐藏”开启时避让??
+9407: 
+9408: 
+9409: if ((game || !O.ShowOnFullscreen) && mode != Mode.Hidden && (game || mode != Mode.Expanded) && mode != Mode.Toast)
+9410: 			{
+9411: 				HideForFullscreen();
+9412: 			}
+9413: 		}
+9414: 		else if (mode == Mode.Hidden && modeBeforeHide != Mode.Hidden && O.Enabled)
+9415: 		{
+9416: 			RestoreFromFullscreen();
+9417: 		}
+9418: 	}
+9419: 
+9420: 	private static bool ForegroundIsMaximized()
+9421: 	{
+9422: 		try
+9423: 		{
+9424: 			IntPtr h = GetForegroundWindow();
+9425: 			if (h == IntPtr.Zero)
+9426: 			{
+9427: 				return false;
+9428: 			}
+9429: 			return (GetWindowLongW(h, GWL_STYLE) & WS_MAXIMIZE) != 0;
+9430: 		}
+9431: 		catch
+9432: 		{
+9433: 			return false;
+9434: 		}
+9435: 	}
+9436: 
+9437: 	// —??外观应用（Hub / 设置页调用） —??
+9438: 	// 置顶策略：显示桌面守护临时置顶优先；否则跟随"保持在窗口最上方"设置（默认关闭）。
+9439: 	private void ApplyTopmost()
+9440: 	{
+9441: 		bool on = desktopRaised || (O != null && O.AlwaysOnTop);
+9442: 		// 读 Win32 实际置顶位做同步：曾有代码绕过 WPF 直接 SetWindowPos(HWND_TOPMOST)
+9443: 		// 改位（SetNoActivate 旧实现），WPF 属性不知道、永远不同步。这里以属性与
+9444: 		// 实际位双重对比，任何不一致都强制拉回。
+9445: 		bool actual = false;
+9446: 		try
+9447: 		{
+9448: 			IntPtr hwnd = new WindowInteropHelper(this).Handle;
+9449: 			actual = (GetWindowLongW(hwnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+9450: 		}
+9451: 		catch (Exception ex)
+9452: 		{
+9453: 			Store.LogError("IslandWindow.ApplyTopmost", ex);
+9454: 		}
+9455: 		if (Topmost != on || actual != on)
+9456: 		{
+9457: 			Store.Trace("ISLAND topmost on=" + on + " raised=" + desktopRaised + " setting=" + (O != null && O.AlwaysOnTop));
+9458: 			Topmost = on;
+9459: 		}
+9460: 	}
+9461: 
+9462: 	public void ApplyStyle(IslandOptions o)
+9463: 	{
+9464: 		if (o == null)
+9465: 		{
+9466: 			o = new IslandOptions();
+9467: 		}
+9468: 		bool light = IslandChrome.EffectiveLight(o, C.Prefs.Light);
+9469: 		LightTheme = light;
+9470: 		ApplyTopmost();
+9471: 		AccentIndex = o.Accent;
+9472: 		BlurRadius = o.BlurRadius;
+9473: 		EdgeStrength = 1.0;
+9474: // 顶部吸附模式：Root 顶边距为 0，窗口顶缘与屏幕边缘齐平??
+9475: 
+9476: // 其余模式保持基类 14px 边距（背景快??裁切都按它对齐）??
+9477: 
+9478: Root.Margin = SnapTop() ? new Thickness(14, 0, 14, 14) : new Thickness(14);
+9479: // 灵动岛只用单层扁平底色：强制 Kind=0（纯色，无渐变）并去??
+9480: 

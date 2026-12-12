@@ -1,0 +1,18 @@
+﻿1049: [T][T]BeginAnimation(WidthProperty, null);
+1050: [T][T]BeginAnimation(LeftProperty, null);
+1051: [T][T]Rect wa = MonitorWorkArea();
+1052: [T][T]Width = target;
+1053: [T][T]Left = wa.Left + (wa.Width - target) / 2.0;
+1054: [T][T]RefreshClip();
+1055: [T][T]if (CurrentMaterial.LiveBlur)
+1056: [T][T]{
+1057: [T][T][T]// LiveBlur 100ms 循环按当前窗口矩形重烘，宽度连续变化时自带跟随重捕；
+1058: [T][T][T]// 此处不重复触发（否则与循环帧叠加成双份烘焙负载）。
+1059: [T][T][T]return;
+1060: [T][T]}
+1061: [T][T]// 宽度变化后旧烘焙图与窗口不同尺寸（已改为原尺寸锚定裁切显示，不再 Fill 拉伸）。
+1062: [T][T]// 防抖只合并捕获请求：宽度稳定 160ms 后按新宽重烘；
+1063: [T][T]// 播放态宽度连续变化时拉伸态不许成为常态——至少每 500ms 强制重烘一次，一图到底。
+1064: [T][T]if (M != null && M.Playing)
+1065: [T][T]{
+1066: [T][T][T]DateTime now = DateTime.UtcNow;

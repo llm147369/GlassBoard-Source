@@ -1,0 +1,25 @@
+﻿1041: 		// 播放态宽度连续变化时拉伸态不许成为常态——至少每 500ms 强制重烘一次，一图到底。
+1042: 		if (M != null && M.Playing)
+1043: 		{
+1044: 			DateTime now = DateTime.UtcNow;
+1045: 			if ((now - lastPlayForceBake).TotalMilliseconds >= 500.0)
+1046: 			{
+1047: 				lastPlayForceBake = now;
+1048: 				Store.Trace("ISLAND play-force-bake w=" + target.ToString("0.#"));
+1049: 				CaptureBackdropAllowDark();
+1050: 				TraceLayerRects("play-bake");
+1051: 				return; // 强制重烘已执行，本轮不再排防抖
+1052: 			}
+1053: 		}
+1054: 		ScheduleBackdropRefresh(LightTheme, 160);
+1055: 	}
+1056: 
+1057: 	// 监控芯片托管（数据源 MonitorService）
+1058: 	private void UpdateMonitorActive()
+1059: 	{
+1060: 		bool need = mode == Mode.Collapsed && O.ShowMonitorChip && Visibility == Visibility.Visible;
+1061: 		MonitorService.SetActive("island", need);
+1062: 	}
+1063: 
+1064: 
+1065: 	// 监控芯片数值刷新（由 MonitorService.Updated 每拍驱动）

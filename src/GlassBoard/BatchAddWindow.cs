@@ -116,6 +116,7 @@ public class BatchAddWindow : Window
 		}));
 		recursive = new System.Windows.Controls.CheckBox
 		{
+			Style = Polish.CheckStyle(),
 			Content = "扫描文件夹时包含子文件夹",
 			IsChecked = true,
 			Foreground = Brushes.White,
@@ -124,6 +125,7 @@ public class BatchAddWindow : Window
 		stackPanel.Children.Add(recursive);
 		launchOnly = new System.Windows.Controls.CheckBox
 		{
+			Style = Polish.CheckStyle(),
 			Content = "只扫描启动入口（过滤卸载、更新、辅助进程和网页书签）",
 			IsChecked = true,
 			Foreground = Brushes.White,

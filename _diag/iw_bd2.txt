@@ -1,0 +1,299 @@
+﻿=== 8560-8670 ===
+8560: 			Store.Log(ex);
+8561: 		}
+8562: 	}
+8563: 
+8564: // 基类 CaptureRegion 把“近黑帧”当作黑屏异常拒收（防开始菜单过渡期涂黑）；
+8565: // 但用户壁纸顶部本身可能是深色长条（实测亮度≈6），灵动岛允许深色底图，
+8566: // 只拒绝 64 采样均值 < 4 的纯黑帧（显示器关闭/锁屏等真正异常）。
+8567: // 展开面板的背景预取：启动时（窗口尚未显示）把“未来展开后覆盖的区域”一次性
+8568: // 读成全尺寸壁纸底图。收起态是同一区域的下采样（清晰），展开态 1:1 对应，
+8569: // 避免用收起条的小图拉伸放大成“脏”背景。
+8570: // 展开前同步重读展开区域底图：壁纸文件直读/壁纸层渲染全程窗口原地不动，
+8571: // 无闪烁、无停顿，也不会把收起条自身烘进底图。
+8572: // 展开面板必须等到底图就绪才显示，避免小图拉伸的脏层闪现。
+8573: private void RefreshExpandedBackdrop()
+8574: {
+8575: 	try
+8576: 	{
+8577: 		Rect wa = MonitorWorkArea();
+8578: 		double top = SnapTop() ? wa.Top : wa.Top + Math.Max(0, O.TopGap);
+8579: 		if (CaptureExpandedBackdrop(wa, top))
+8580: 		{
+8581: 			expandedBackdropStale = false;
+8582: 		}
+8583: 	}
+8584: 	catch (Exception ex)
+8585: 	{
+8586: 		Store.Log(ex);
+8587: 	}
+8588: }
+8589: 
+8590: // 基类管线重捕会把展开区底图替换成收起条小图（展开时小图拉伸=脏层）：
+8591: // 任何基类底图重捕后一律标记展开底图过期，由 Expand 在面板显示前重捕展开区域。
+8592: public override void Backdrop(bool light)
+8593: {
+8594: 	// 动画期不触发基类低频重捕：LiveBlur 循环由 PauseLiveBlur 门控，而低频路径
+8595: 	// 会隐藏窗口 Sleep(90ms) 抓壁纸——动画中段窗口消失=用户看到的"闪一下"。
+8596: 	if (sizeAnimating || expandEntrance)
+8597: 	{
+8598: 		return;
+8599: 	}
+8600: 	base.Backdrop(light);
+8601: 	if (mode != Mode.Expanded)
+8602: 	{
+8603: 		expandedBackdropStale = true;
+8604: 	}
+8605: }
+8606: 
+8607: private bool CaptureExpandedBackdrop(Rect wa, double top)
+8608: 	{
+8609: 		try
+8610: 		{
+8611: 			double ew = MeasureExpandedWidth();
+8612: 			double eh = MeasureExpandedHeight();
+8613: 			if (ew < 40.0 || eh < 40.0)
+8614: 			{
+8615: 				return false;
+8616: 			}
+8617: 			IntPtr hwnd = new WindowInteropHelper(this).Handle;
+8618: 			int dpi = Native.DpiOf(hwnd);
+8619: 			double exLeft = wa.Left + (wa.Width - ew) / 2.0;
+8620: 			Native.RECT er = new Native.RECT
+8621: 			{
+8622: 				Left = (int)Math.Round(exLeft * dpi / 96.0),
+8623: 				Top = (int)Math.Round(top * dpi / 96.0),
+8624: 				Right = (int)Math.Round((exLeft + ew) * dpi / 96.0),
+8625: 				Bottom = (int)Math.Round((top + eh) * dpi / 96.0)
+8626: 			};
+8627: 			bool ok = CaptureBackdropAllowDark(er);
+8628: 			if (ok)
+8629: 			{
+8630: 				// 记录底图键：区域+材质签名+展开尺寸，展开完成时用 ExpandedBackdropSigNow() 校验。
+8631: 				expandedBackdropSig = BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur, GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb(), CurrentMaterial.Kind)
+8632: 					+ "|" + ew.ToString("0.#") + "x" + eh.ToString("0.#") + "|" + MaterialSig(CurrentMaterial);
+8633: 			}
+8634: 			return ok;
+8635: 		}
+8636: 		catch (Exception ex)
+8637: 		{
+8638: 			Store.LogError("IslandWindow.CaptureExpandedBackdrop", ex);
+8639: 			return false;
+8640: 		}
+8641: 	}
+8642: 
+8643: private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
+8644: {
+8645: 	try
+8646: 	{
+8647: 		if (Width < 40.0 || Height < 40.0 || GlassPercent == 0.0)
+8648: 		{
+8649: 			return false;
+8650: 		}
+8651: 		IntPtr hwnd = new WindowInteropHelper(this).Handle;
+8652: 		Native.RECT rect = originalRect ?? default(Native.RECT);
+8653: 		if (!originalRect.HasValue && (!Native.GetWindowRect(hwnd, out rect) || rect.Right - rect.Left < 56 || rect.Bottom - rect.Top < 56))
+8654: 		{
+8655: 			return false;
+8656: 		}
+8657: 		int dpi = Native.DpiOf(hwnd);
+8658: 		int margin = (int)Math.Round(14.0 * dpi / 96.0);
+8659: 		// 吸附模式窗口顶边贴屏：顶部无内缩（壁纸顶行就是窗口顶行），其余三边保持 14px。
+8660: 		int marginTop = SnapTop() ? 0 : margin;
+8661: 		int w = Math.Max(1, rect.Right - rect.Left - 2 * margin);
+8662: 		int h = Math.Max(1, rect.Bottom - rect.Top - marginTop - margin);
+8663: 		Native.RECT src = new Native.RECT
+8664: 		{
+8665: 			Left = rect.Left + margin,
+8666: 			Top = rect.Top + marginTop,
+8667: 			Right = rect.Right - margin,
+8668: 			Bottom = rect.Bottom - margin
+8669: 		};
+8670: 		// 捕获瞬间隐藏本窗，等合成器撤出后截屏：屏幕兜底路径不会把自家玻璃拍进去
+=== 8830-8930 ===
+8830: 			bool blurOk = Math.Abs(kBlur - MaterialBlur) < 0.01;
+8831: 			bool satOk = Math.Abs(kSat - GlassMaterials.ClampSaturation(CurrentMaterial.Saturation)) < 0.5;
+8832: 			bool liveOk = kLive == CurrentMaterial.LiveBlur;
+8833: 			bool tintOk = kTint == wantTint;
+8834: 			bool kindOk = kKind == CurrentMaterial.Kind;
+8835: 			if (lightOk && blurOk && satOk && liveOk && tintOk && kindOk)
+8836: 			{
+8837: 				return true;
+8838: 			}
+8839: 			Store.Trace("ISLAND backdrop material-mismatch skip key=[" + backdropKey + "] want light=" + LightTheme + " blur=" + MaterialBlur.ToString("0.#") + " sat=" + GlassMaterials.ClampSaturation(CurrentMaterial.Saturation).ToString("0.#") + " live=" + CurrentMaterial.LiveBlur + " tint=" + wantTint.ToString("X8") + " kind=" + CurrentMaterial.Kind);
+8840: 			return false;
+8841: 		}
+8842: 		catch
+8843: 		{
+8844: 			return true; // 解析失败不拦截
+8845: 		}
+8846: 	}
+8847: 
+8848: private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
+8849: {
+8850: 	if (mode == Mode.Toast)
+8851: 	{
+8852: 		return; // 事件卡独占显示：chrome 已隐藏，不贴底图
+8853: 	}
+8854: 	// 诊断 dump：把本管线实际贴入的图落盘，排查"贴的图本身含残留布局/白雾"。
+8855: 	try
+8856: 	{
+8857: 		string dbgDir = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "_diag");
+8858: 		if (System.IO.Directory.Exists(dbgDir) && image is System.Windows.Media.Imaging.BitmapSource bsd)
+8859: 		{
+8860: 			System.Windows.Media.Imaging.PngBitmapEncoder enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+8861: 			enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bsd));
+8862: 			using (System.IO.FileStream fs = System.IO.File.Create(System.IO.Path.Combine(dbgDir, "dbg_brush_last.png")))
+8863: 			{
+8864: 				enc.Save(fs);
+8865: 			}
+8866: 			Store.Trace("ISLAND dump-brush img=" + bsd.PixelWidth + "x" + bsd.PixelHeight);
+8867: 		}
+8868: 	}
+8869: 	catch
+8870: 	{
+8871: 	}
+8872: 	// 材质一图到底：材质签名不一致的旧图不许垫底显示（拒贴，等待管线重烘）。
+8873: 	if (!BackdropKeyMatchesMaterial())
+8874: 	{
+8875: 		return;
+8876: 	}
+8877: 	double w = Math.Max(1, ActualWidth - 28);
+8878: 	double h = Math.Max(1, ActualHeight - (SnapTop() ? 14 : 28));
+8879: 	// 尺寸守卫：底图烘焙键内的源矩形必须与当前窗口区域同量级（1:1 对应）。
+8880: 	// 明显小于窗口的源（如收起条区域图）禁止贴到展开面板——小图 Fill 拉伸就是
+8881: 	// "展开后收起状态残留在面板后面"的根源。烘焙图本身是 1/8 缩略图，不能拿
+8882: 	// PixelWidth 与窗口尺寸比（否则正常图全被误杀），判据用烘焙键的矩形段。
+8883: 	Border probeOuter = Root.Children.OfType<Border>().FirstOrDefault((Border b) => b.Tag as string == "backdrop" && b.Child is Border);
+8884: 	bool hasBackdropImage = probeOuter != null && probeOuter.Child is Border probeInner && probeInner.Background is ImageBrush;
+8885: 	bool rectMatches = true;
+8886: 	try
+8887: 	{
+8888: 		string[] kp = backdropKey.Split('_');
+8889: 		if (kp.Length == 11)
+8890: 		{
+8891: 			int kw = int.Parse(kp[2]) - int.Parse(kp[0]);
+8892: 			int kh = int.Parse(kp[3]) - int.Parse(kp[1]);
+8893: 			rectMatches = kh >= Math.Max(1, ActualHeight) * 0.6 && kw >= Math.Max(1, ActualWidth) * 0.6;
+8894: 		}
+8895: 	}
+8896: 	catch
+8897: 	{
+8898: 		rectMatches = true;
+8899: 	}
+8900: 	if (hasBackdropImage && !rectMatches)
+8901: 	{
+8902: 		Store.Trace("ISLAND backdrop size-mismatch skip key=[" + backdropKey + "] target=" + ActualWidth.ToString("0.#") + "x" + ActualHeight.ToString("0.#"));
+8903: 		// 展开态旧小图（收起条底图）锚定在面板顶部=顶部白块/胶囊轮廓：
+8904: 		// 拒贴的同时把旧层压到不可见，等新尺寸底图烘好后由 existing 分支恢复。
+8905: 		if (mode == Mode.Expanded && probeOuter != null)
+8906: 		{
+8907: 			probeOuter.Opacity = 0.0;
+8908: 			Store.Trace("ISLAND backdrop hide-stale-expanded");
+8909: 		}
+8910: 		return;
+8911: 	}
+8912: 	CornerRadii(out double tl, out double tr, out double br, out double bl);
+8913: 	Geometry clip = IslandChrome.RoundedRect(w, h, tl, tr, br, bl);
+8914: 	// 实时模糊（Apple 玻璃）时底图不透明：与基类 AddBackdrop 的 LiveBlur 分支
+8915: 	// 保持一致（1.0），否则两条管线互相覆盖时透明度在 0.66/0.8?1.0 间跳变，
+8916: 	// 灵动岛材质时深时浅、与全局玻璃不一致。
+8917: 	double targetOpacity = (CurrentMaterial.LiveBlur ? 1.0 : (LightTheme ? 0.8 : 0.66));
+8918: 	// 烘焙图是 1/8 缩略糊图，Fill 拉伸回窗口正是玻璃效果的设计（Dock 同款）；
+8919: 	// 旧图与窗口不同尺寸时由尺寸守卫拦截（见上），绝不会出现"小图拉满大面板"。
+8920: 	System.Windows.Media.ImageBrush MakeBrush(System.Windows.Media.ImageSource src)
+8921: 	{
+8922: 		return new System.Windows.Media.ImageBrush(src)
+8923: 		{
+8924: 			Stretch = Stretch.Fill,
+8925: 			AlignmentX = AlignmentX.Center,
+8926: 			AlignmentY = AlignmentY.Top
+8927: 		};
+8928: 	}
+8929: 	// 交叉淡化替换：新底图以 overlay 淡入，完成后替换主层并移除 overlay——
+8930: 	// 硬切贴层是"先旧后新"闪层的根源。LiveBlur 高频帧同尺寸时走直换不走本路径。
+=== 4977-5060 ===
+4977: 	}
+4978: 
+4979: 	public void Collapse()
+4980: 	{
+4981: 		if (mode != Mode.Expanded)
+4982: 		{
+4983: 			return;
+4984: 		}
+4985: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4986: 		mode = Mode.Collapsed;
+4987: 		EnsureControlSyncTimer(); // 收起即停同步定时器
+4988: 
+4989: 		SetNoActivate(true);
+4990: 		// 收起动画期间 expandedRoot 必须保持可见（幕布式收缩，面板从底部被裁掉），
+4991: 		// 因此这里只清事件卡并恢复 chrome，三态唯一裁决延迟到动画完成
+4992: 		// （done2 token 区 / FinishCollapse 的 EnforceModeVisibility 归位）。
+4993: 		// 被打断路径（token 失效）依赖登记待办 + done 无条件补跑归位。
+4994: 		pendingVisibilityEnforce = true;
+4995: 		toastCard.Visibility = Visibility.Collapsed;
+4996: 		SetChromeVisible(true);
+4997: 		// 收起动画开始前重建收起内容（只建内容不落位，窗口保持展开几何）：
+4998: 		// 新内容直接参与收缩动画，落位后无需重建，FinishCollapse 零重排。
+4999: 		// 重建若触发 StartEqualizer 则延后：跳动条在动画期每帧跑音频回调纯浪费，
+5000: 		// 落位帧（FinishSpring/FinishCollapse）再补启动。
+5001: 		if (collapsedContentDirty)
+5002: 		{
+5003: 			springPendingEq = true;
+5004: 			RebuildCollapsed(true);
+5005: 		}
+5006: 		// 收起时保留展开面板可见：窗口向上收缩，当前分页像幕布一样从底部被裁掉，
+5007: 		// 收缩完成后再切换成收起条（FinishCollapse）——不再出现“下面一大片空白”。
+5008: 		double targetW = CollapseTargetWidth();
+5009: 		if (Math.Abs(ActualWidth - targetW) < 1.0 && Math.Abs(ActualHeight - O.CollapsedHeight) < 1.0)
+5010: 		{
+5011: 			FinishCollapse();
+5012: 			return;
+5013: 		}
+5014: 		PositionAnimated(targetW, O.CollapsedHeight, FinishCollapse);
+5015: 	}
+5016: 
+5017: 	private void FinishCollapse()
+5018: 	{
+5019: 		if (mode != Mode.Collapsed)
+5020: 		{
+5021: 			return;
+5022: 		}
+5023: 		// 跳动条补启动：Collapse() 里 RebuildCollapsed(true) 的 StartEqualizer 被
+5024: 		// springPendingEq 抑制（动画期零音频回调），同尺寸直达/动画收尾都在此补上。
+5025: 		if (springPendingEq)
+5026: 		{
+5027: 			springPendingEq = false;
+5028: 			if (O.EqualizerEnabled)
+5029: 			{
+5030: 				StartEqualizer();
+5031: 			}
+5032: 		}
+5033: 		bool wasVisible = collapsedRoot.Visibility == Visibility.Visible;
+5034: 		bool contentDirty = collapsedContentDirty;
+5035: 		// 收起完成：三态唯一裁决（隐藏展开面板、显示收起胶囊、恢复 chrome）。
+5036: 		EnforceModeVisibility();
+5037: 		// 落位后零重排：收起胶囊已可见且内容未脏时，禁止 RebuildCollapsed、
+5038: 		// 禁止再启动透明度动画、禁止重复 RefreshClip——落位几何已在动画第一帧
+5039: 		// 确定（FinishSpring 里 RefreshClip 已按收起几何重建过），此处任何重建/
+5040: 		// 刷新都会在落位瞬间再触发一次布局（"抖一下"的来源之一）。
+5041: 		if (contentDirty)
+5042: 		{
+5043: 			// 内容重建移到下一空闲帧：动画期间新数据到达时内容已旧，
+5044: 			// 空闲帧重建 + 底图刷新，重建触发的宽度变化由自适应动画接管，不闪。
+5045: 			Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+5046: 			{
+5047: 				if (mode == Mode.Collapsed && !sizeAnimating && collapsedContentDirty)
+5048: 				{
+5049: 					RebuildCollapsed();
+5050: 					if (!CurrentMaterial.LiveBlur)
+5051: 					{
+5052: 						ScheduleBackdropRefresh(LightTheme, 200);
+5053: 					}
+5054: 				}
+5055: 			}));
+5056: 		}
+5057: 		if (!wasVisible)
+5058: 		{
+5059: 			FadeInContent(collapsedRoot);
+5060: 		}

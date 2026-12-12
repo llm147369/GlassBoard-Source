@@ -1,0 +1,14 @@
+﻿total lines: 466
+   26: IslandOptions draft = (C.Prefs.Island ?? new IslandOptions()).Copy();
+   63: islandApply?.Invoke();
+  148: combo(matPanel, "黑白配色", new[] { "跟随主题", "浅色", "深色" }, d.FollowSystemTheme ? 0 : (d.Light ? 1 : 2), delegate (int v)
+  168: combo(contentPanel, "标题与歌词对齐", new[] { "居中", "靠左" }, d.MusicAlignCenter ? 0 : 1, delegate (int v) { d.MusicAlignCenter = v == 0; Apply(); });
+  194: .GroupBy((IslandNotification n) => string.IsNullOrEmpty(n.Aumid) ? n.AppName : n.Aumid)
+  197: .ToDictionary((IslandNotification n) => n.AppName + "\n" + (n.Aumid ?? ""), (IslandNotification n) => n.Aumid);
+  200: string key = kv.Value ?? kv.Key.Split('\n')[0];
+  385: if (string.Equals(LyricColors[i], hex ?? "", StringComparison.OrdinalIgnoreCase))
+  395: return index >= 0 && index < LyricColors.Length ? LyricColors[index] : "";
+  402: if (string.Equals(LyricActiveColors[i], hex ?? "", StringComparison.OrdinalIgnoreCase))
+  412: return index >= 0 && index < LyricActiveColors.Length ? LyricActiveColors[index] : "";
+  461: result[i] = "显示器 " + (i + 1) + (screens[i].Primary ? "（主）" : "") + " " + screens[i].Bounds.Width + "×" + screens[i].Bounds.Height;
+suspect: 12

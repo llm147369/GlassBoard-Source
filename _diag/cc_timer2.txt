@@ -1,0 +1,124 @@
+﻿121: 	{
+122: 		C = c;
+123: 		Width = 384.0;
+124: 		Height = 600.0;
+125: 		ShowInTaskbar = false;
+126: 		BuildUi();
+127: 		refreshTimer = new DispatcherTimer
+128: 		{
+129: 			Interval = TimeSpan.FromSeconds(3.5)
+130: 		};
+131: 		refreshTimer.Tick += (object s, EventArgs e) =>
+132: 		{
+133: 			if (IsVisible)
+134: 			{
+135: 				RefreshDynamic();
+136: 			}
+137: 		};
+138: 		// 点击外部收起改为鼠标钩子驱动（不再依赖失焦）：Win+D 无鼠标点击，永不误收。
+139: 		PanelDismissGuard.Track(this, () =>
+140: 		{
+141: 			if (!suppressHide && !ShellContextMenu.Active)
+142: 			{
+143: 				ClosePanel();
+144: 			}
+145: 		});
+146: 	}
+147: 
+148: 	public void RefreshAccent()
+149: 	{
+150: 		Polish.ResetTheme();
+151: 		Polish.Apply(this, LightTheme);
+152: 	}
+153: 
+154: 	private Brush LineBrush()
+155: 	{
+156: 		return new SolidColorBrush(LightTheme ? System.Windows.Media.Color.FromArgb(36, 25, 28, 34) : System.Windows.Media.Color.FromArgb(40, byte.MaxValue, byte.MaxValue, byte.MaxValue));
+157: 	}
+158: 
+159: 	private void RefreshStyle()
+160: 	{
+161: 		LightTheme = C.Prefs.Light;
+162: 		DockOptions dock = C.Prefs.Dock;
+163: 		MotionEnabled = dock.MotionEnabled;
+164: 		MotionLevel = dock.MotionLevel;
+165: 		ConfigureGlass(dock);
+=====630-660=====
+629: 		body.Children.Add(brightnessSection);
+630: 
+631: 		// 系统快捷行：电源 / 设置 / 锁屏（收纳 Dock 上的电源与设置入口）
+632: 		sysRow = SectionCard();
+633: 		Grid sysGrid = new Grid();
+634: 		sysGrid.ColumnDefinitions.Add(new ColumnDefinition());
+635: 		sysGrid.ColumnDefinitions.Add(new ColumnDefinition());
+636: 		sysGrid.ColumnDefinitions.Add(new ColumnDefinition());
+637: 		sysRow.Child = sysGrid;
+638: 		powerCard = SysButton("power", "电源", OpenPowerMenu);
+639: 		Grid.SetColumn(powerCard, 0);
+640: 		sysGrid.Children.Add(powerCard);
+641: 		Border settingsCard = SysButton("settings", "设置", delegate
+642: 		{
+643: 			ClosePanel();
+644: 			C.Settings();
+645: 		});
+646: 		Grid.SetColumn(settingsCard, 1);
+647: 		sysGrid.Children.Add(settingsCard);
+648: 		Border lockCard = SysButton("lock", "锁屏", delegate
+649: 		{
+650: 			ClosePanel();
+651: 			Native.Lock();
+652: 		});
+653: 		Grid.SetColumn(lockCard, 2);
+654: 		sysGrid.Children.Add(lockCard);
+655: 		body.Children.Add(sysRow);
+656: 		return body;
+657: 	}
+658: 
+659: 	// Wi-Fi 二级页：开关行 + 网络列表 + 底部入口
+660: 	private StackPanel BuildWifiPage()
+=====855-895 AnimateOpen=====
+856: 
+857: 	// ==================== 显示与状态 ====================
+858: 
+859: 	// 控制中心在 Dock 上方展开：从正下方（Dock 方向）升入归位 + 淡入，
+860: 	// 语义贴合"从 Dock 弹出"，与启动台的对角遮罩揭示、基类左上滑入区分开。
+861: 	protected override void AnimateOpen()
+862: 	{
+863: 		BeginAnimation(UIElement.OpacityProperty, null);
+864: 		Root.RenderTransform = Transform.Identity;
+865: 		if (!MotionEnabled)
+866: 		{
+867: 			Opacity = 1.0;
+868: 			return;
+869: 		}
+870: 		double level = Math.Max(0.15, MotionLevel);
+871: 		TranslateTransform translateTransform = new TranslateTransform(0.0, 24.0 * level);
+872: 		Root.RenderTransform = translateTransform;
+873: 		TimeSpan duration = TimeSpan.FromMilliseconds(240.0);
+874: 		CubicEase easing = new CubicEase
+875: 		{
+876: 			EasingMode = EasingMode.EaseOut
+877: 		};
+878: 		Opacity = 0.0;
+879: 		BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.0, 1.0, duration)
+880: 		{
+881: 			EasingFunction = easing
+882: 		});
+883: 		translateTransform.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0.0, duration)
+884: 		{
+885: 			EasingFunction = easing
+886: 		});
+887: 	}
+888: 
+889: 	public void Toggle()
+890: 	{
+891: 		if (IsVisible)
+892: 		{
+893: 			ClosePanel();
+894: 			return;
+895: 		}
+896: 		ShowPanel();
+897: 	}
+898: 
+899: 	private void ClosePanel()
+900: 	{

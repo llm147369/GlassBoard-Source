@@ -1,0 +1,150 @@
+﻿881: 			handled = true;
+882: 			return (IntPtr)3;
+883: 		case 32815:
+884: 			// 重复实例唤起消息：静默忽略（旧实现会触发"恢复任务栏与桌面图标"，
+885: 			// 开机双启动/重复启动时把用户的隐藏设置复位——去掉该副作用）。
+886: 			handled = true;
+887: 			Store.Trace("HOTKEY duplicate-instance restore ignored");
+888: 			return IntPtr.Zero;
+889: 		case 786:
+890: 		{
+891: 			int id = w.ToInt32();
+892: 			handled = true;
+893: 			Store.Trace("HOTKEY press id=" + id);
+894: 			Dispatcher.BeginInvoke((Action)(() =>
+895: 			{
+896: 				if (id == 1)
+897: 				{
+898: 					C.Toggle();
+899: 				}
+900: 				else if (id == 2)
+901: 				{
+902: 					C.ShellAction(1);
+903: 				}
+904: 				else if (id == 3)
+905: 				{
+906: 					C.ShellAction(2);
+907: 				}
+908: 				else if (id == 4)
+909: 				{
+910: 					C.AddFromAnywhere();
+911: 				}
+912: 				else if (id == 5)
+913: 				{
+914: 					C.Settings();
+915: 				}
+916: 				else if (id == 6)
+917: 				{
+918: 					C.ShellAction(3);
+919: 				}
+920: 				else if (id == 7)
+921: 				{
+922: 					C.ToggleTaskbarAutoHide();
+923: 				}
+924: 			}));
+925: 			break;
+926: 		}
+927: 		}
+928: 		return IntPtr.Zero;
+929: 	}
+930: 
+931: 	protected override void OnMouseEnter(System.Windows.Input.MouseEventArgs e)
+932: 	{
+933: 		Store.Trace("WINMOUSE enter over=" + ((System.Windows.Input.Mouse.DirectlyOver == null) ? "null" : System.Windows.Input.Mouse.DirectlyOver.GetType().Name));
+934: 		base.OnMouseEnter(e);
+935: 	}
+936: 
+937: 	protected override void OnPreviewMouseDown(System.Windows.Input.MouseButtonEventArgs e)
+938: 	{
+939: 		System.Windows.Point point = e.GetPosition(this);
+940: 		System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+941: 		DependencyObject dependencyObject = e.OriginalSource as DependencyObject;
+942: 		int num = 0;
+943: 		while (dependencyObject != null && num < 14)
+944: 		{
+945: 			string text = "";
+946: 			if (dependencyObject is FrameworkElement frameworkElement && frameworkElement.Tag != null)
+947: 			{
+948: 				text = "[tag=" + frameworkElement.Tag + "]";
+949: 			}
+950: 			stringBuilder.Append(" ").Append(dependencyObject.GetType().Name).Append(text);
+951: 			if (dependencyObject == this)
+952: 			{
+953: 				break;
+954: 			}
+955: 			dependencyObject = ((dependencyObject is System.Windows.Media.Visual || dependencyObject is System.Windows.Media.Media3D.Visual3D) ? System.Windows.Media.VisualTreeHelper.GetParent(dependencyObject) : System.Windows.LogicalTreeHelper.GetParent(dependencyObject));
+956: 			num++;
+957: 		}
+958: 		Store.Trace("WINMOUSE previewdown right=" + (e.ChangedButton == System.Windows.Input.MouseButton.Right) + " pos=" + (int)point.X + "," + (int)point.Y + " chain:" + stringBuilder);
+959: 		base.OnPreviewMouseDown(e);
+960: 	}
+961: 
+962: 	public void Refresh(bool capture = true, bool animate = true, HashSet<string> popKeys = null)
+963: 	{
+964: 		if (DockInputBusy)
+965: 		{
+966: 			return;
+967: 		}
+968: 		double left = Left;
+969: 		StopDockLayoutMotion();
+970: 		DockOptions dock = C.Prefs.Dock;
+971: 		dock.Normalize();
+972: 		LightTheme = C.Prefs.Light;
+973: 		MenuTheme.Apply(ContextMenu, C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
+974: 		MotionEnabled = dock.MotionEnabled;
+975: 		MotionLevel = dock.MotionLevel;
+976: 		ConfigureGlass(dock);
+977: 		ApplyTopmost();
+978: 		revealSerial++;
+979: 		BeginAnimation(Window.TopProperty, null);
+980: 		renderedHidden = false;
+981: 		hidePolicy = new AutoHidePolicy();
+982: 		moveGrip.Visibility = (C.Prefs.Placement.DockLocked ? Visibility.Collapsed : Visibility.Visible);
+983: 		moveGrip.Cursor = (C.Prefs.Placement.DockLocked ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.SizeAll);
+984: 		moveGrip.ToolTip = DockTip(C.Prefs.Placement.DockLocked ? "右键 Dock → 允许自由拖动 Dock" : "拖动把手或空白区域移动 Dock，松手保存");
+985: 		StopRunMarkerAnimations();
+986: 		Items.Children.Clear();
+987: 		// 重建图标的同时清空徽标注册表：DockButton 会重新注册并恢复通知状态
+988: 		notifyBadges.Clear();
+989: 		notifyIcons.Clear();
+990: 		// 按钮重建后缩放注册表同样重新注册（苹果式邻近放大）；
+991: 		// ArrangeDockItems 会按用户布局重排视觉顺序，注册顺序失效，
+992: 		// 帧循环捕获 BaseCenter 后按视觉 X 重排一次（见 OnZoomFrameTick）。
+993: 		zoomNodes.Clear();
+994: 		zoomReorderPending = true;
+995: 		// 光斑颜色跟随强调色（第 5 档）：重建只改 GradientStop 颜色，元素/画刷实例复用。
+996: 		if (spotBrush != null)
+997: 		{
+998: 			System.Windows.Media.Color sc2 = Accent(C.Prefs.Dock.Accent);
+999: 			spotBrush.GradientStops[0].Color = System.Windows.Media.Color.FromArgb(96, sc2.R, sc2.G, sc2.B);
+1000: 			spotBrush.GradientStops[1].Color = System.Windows.Media.Color.FromArgb(0, sc2.R, sc2.G, sc2.B);
+1001: 		}
+1002: 		Items.Margin = new Thickness(dock.HoverPadding());
+1003: 		SetSurfaceRadius(dock.Radius);
+1004: 		Rect rect = (dockWorkingArea = DesktopWindowPolicy.WorkArea(this));
+1005: 		dockScreenArea = DesktopWindowPolicy.WorkArea(this, pointer: false, fullScreen: true);
+1006: 		// hExtra（悬停放大水平延展）也占用窗口宽度：VisiblePinned 的可用宽度必须扣掉它，
+1007: 		// 否则按满宽预算的应用+系统按钮总数超出窗口，右端内置图标（此电脑/电源等）被裁出窗口。
+1008: 		double zoomS0 = Math.Min(2.0, 1.0 + (dock.Zoom - 1.0) * MotionLevel);
+1009: 		double hExtra0 = Math.Max(0.0, Math.Min(40.0, Math.Ceiling((zoomS0 - 1.0) * (dock.IconSize + 16.0) * 0.9)));
+1010: 		List<Entry> list = DockOrderRules.Ordered(C.Prefs);
+1011: 		int num = (taskWheel.Running ? taskGroups.Count : list.Count);
+1012: 		int num2 = dock.VisiblePinned(rect.Width - 20.0 - hExtra0, num);
+1013: 		int num3 = ((num > num2) ? Math.Max(0, num2 - 1) : num2);
+1014: 		AddSystemButton("glassboard://dock/apps", DockButton("\u2699", null, () =>
+1015: 		{
+1016: 			C.Toggle();
+1017: 		}, "应用面板"), () =>
+1018: 		{
+1019: 			C.Toggle();
+1020: 		});
+1021: 		if (dock.ShowComputer && !dock.Consolidate)
+1022: 		{
+1023: 			// 此电脑：直接打开系统官方「此电脑」（explorer shell:MyComputerFolder），
+1024: 			// 不做激活/最小化切换，行为与任务栏固定图标一致。
+1025: 			AddSystemButton("glassboard://dock/computer", DockButton("computer", null, () =>
+1026: 			{
+1027: 				C.Board?.HideWithConsent();
+1028: 				Native.Computer();
+1029: 			}, "此电脑"), () =>
+1030: 			{

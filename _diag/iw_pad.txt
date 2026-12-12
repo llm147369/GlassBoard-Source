@@ -1,0 +1,26 @@
+﻿431: Grid collapsedCenter = new Grid
+604: Padding = new Thickness(12, 6, 12, 6),
+1158: Padding = new Thickness(9, 3, 9, 3),
+1619: Padding = new Thickness(12, 8, 12, 8),
+1654: Padding = new Thickness(7, 4, 7, 4),
+1816: Padding = new Thickness(16, 14, 16, 12),
+1874: Padding = new Thickness(4, 2, 4, 2),
+2685: Padding = new Thickness(10, 0, 10, 0),
+3006: Padding = new Thickness(8, 3, 8, 3),
+3030: Padding = new Thickness(10, 3, 10, 3),
+3127: Padding = new Thickness(10, 8, 8, 8),
+3241: homeMusicCard = new Border { CornerRadius = new CornerRadius(14), Background = CardBrush(), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 10), Visibility = Visibility.Collapsed };
+3372: Border notifCard = new Border { CornerRadius = new CornerRadius(14), Background = CardBrush(), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 10), Cursor = Cursors.Hand };
+3390: Border clipCard = new Border { CornerRadius = new CornerRadius(14), Background = CardBrush(), Padding = new Thickness(12, 8, 12, 8), Cursor = Cursors.Hand };
+3417: Padding = new Thickness(10, 8, 10, 8),
+3688: Padding = new Thickness(10, 8, 10, 8),
+4047: Padding = new Thickness(8, 4, 8, 4),
+4319: Padding = new Thickness(10, 7, 12, 7),
+4385: Border b = new Border { CornerRadius = new CornerRadius(14), Background = CardBrush(), Cursor = Cursors.Hand, Padding = new Thickness(12, 10, 12, 10) };
+4711: Border b = new Border { CornerRadius = new CornerRadius(8), Cursor = Cursors.Hand, Padding = new Thickness(8, 5, 10, 5), Margin = new Thickness(0, 0, 1, 0), Tag = page };
+6258: Padding = new Thickness(8, 3, 8, 3),
+6288: Border card = new Border { CornerRadius = new CornerRadius(12), Background = CardBrush(), Padding = new Thickness(10, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6) };
+6400: Border card = new Border { CornerRadius = new CornerRadius(12), Background = CardBrush(), Padding = new Thickness(10, 6, 6, 6), Margin = new Thickness(0, 0, 0, 6), Cursor = Cursors.Hand };
+6920: Border card = new Border { CornerRadius = new CornerRadius(12), Background = CardBrush(), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6), Cursor = Cursors.Hand };
+7067: Border card = new Border { CornerRadius = new CornerRadius(12), Background = CardBrush(), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6), Cursor = Cursors.Hand };
+9855: toastCard.Padding = new Thickness(0);

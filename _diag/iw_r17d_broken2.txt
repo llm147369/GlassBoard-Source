@@ -1,0 +1,42 @@
+﻿1009: [T][T][T]return;
+1010: [T][T]}
+1011: 
+1012: [T][T]BeginAnimation(WidthProperty, null);
+1013: [T][T]BeginAnimation(LeftProperty, null);
+1014: [T][T]Rect wa = MonitorWorkArea();
+1015: [T][T]double fromW = ActualWidth;
+1016: [T][T]double fromL = Left;
+1017: [T][T]double toL = wa.Left + (wa.Width - target) / 2.0;
+1018: [T][T]EasingFunctionBase ease = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
+1019: [T][T]DoubleAnimation aW = new DoubleAnimation(fromW, target, TimeSpan.FromMilliseconds(200.0)) { From = fromW, EasingFunction = ease };
+1020: [T][T]DoubleAnimation aL = new DoubleAnimation(fromL, toL, TimeSpan.FromMilliseconds(200.0)) { From = fromL, EasingFunction = ease };
+1021: [T][T]aW.Completed += (object s, EventArgs e) =>
+1022: [T][T]{
+1023: [T][T][T]BeginAnimation(WidthProperty, null);
+1024: [T][T][T]BeginAnimation(LeftProperty, null);
+1025: [T][T][T]Width = target;
+1026: [T][T][T]Left = toL;
+1027: [T][T][T]try
+1028: [T][T][T]RefreshClip();
+1029: [T][T][T]TraceLayerRects("adapt");
+1030: [T][T]};
+1031: [T][T]BeginAnimation(WidthProperty, aW);
+1032: [T][T]BeginAnimation(LeftProperty, aL);
+1033: [T][T]RefreshClip();
+1034: [T]}
+1035: 
+1036: [T]private void RunAdaptWidthInstant()
+1037: [T]{
+1038: [T][T]// R1 双守卫：弹簧动画期窗口锚定几何、普通过渡期 Width/Left 由动画持有——
+1039: [T][T]// 任何宽度直达都会撕开形变，两者任一进行中都不响应。
+1040: [T][T]if (springActive || sizeAnimating)
+1041: [T][T]{
+1042: [T][T][T]return;
+1043: [T][T]}
+1044: [T][T]double target = ComputeCollapsedWidth();
+1045: [T][T]if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+1046: [T][T]{
+1047: [T][T][T]return;
+1048: [T][T]}
+1049: [T][T]BeginAnimation(WidthProperty, null);
+1050: [T][T]BeginAnimation(LeftProperty, null);

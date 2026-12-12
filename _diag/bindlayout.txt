@@ -1,0 +1,100 @@
+﻿4181: 			_ => "apps"
+4182: 		};
+4183: 	}
+4184: 
+4185: 	private void BindLayoutButton(System.Windows.Controls.Button button, string key, string name, Action action)
+4186: 	{
+4187: 		button.SetValue(LayoutKey, key);
+4188: 		BindPointerItem(button, key, name, action);
+4189: 		AddInsertMarker(button);
+4190: 	}
+4191: 
+4192: 	private void AddInsertMarker(System.Windows.Controls.Button button)
+4193: 	{
+4194: 		if (button.Content is Grid grid && !grid.Children.OfType<Border>().Any((Border b) => b.Tag as string == "dockInsert"))
+4195: 		{
+4196: 			grid.Children.Add(new Border
+4197: 			{
+4198: 				Tag = "dockInsert",
+4199: 				Width = 3.0,
+4200: 				Height = C.Prefs.Dock.IconSize + 8.0,
+4201: 				CornerRadius = new CornerRadius(2.0),
+4202: 				Background = new System.Windows.Media.SolidColorBrush(IconPacks.AccentColor(C.Prefs.Dock.Accent)),
+4203: 				VerticalAlignment = VerticalAlignment.Center,
+4204: 				Visibility = Visibility.Collapsed,
+4205: 				IsHitTestVisible = false
+4206: 			});
+4207: 		}
+4208: 	}
+4209: 
+4210: 	private void ArrangeDockItems()
+4211: 	{
+4212: 		List<System.Windows.Controls.Button> list = Items.Children.OfType<System.Windows.Controls.Button>().ToList();
+4213: 		List<string> layoutKeys = LayoutKeys;
+4214: 		List<System.Windows.Controls.Button> list2 = new List<System.Windows.Controls.Button>();
+4215: 		foreach (string key in layoutKeys)
+4216: 		{
+4217: 			System.Windows.Controls.Button button = list.FirstOrDefault((System.Windows.Controls.Button x) => string.Equals(ItemKey(x), key, StringComparison.OrdinalIgnoreCase));
+4218: 			if (button != null)
+4219: 			{
+4220: 				list2.Add(button);
+4221: 			}
+4222: 		}
+4223: 		List<System.Windows.Controls.Button> collection = list.Where((System.Windows.Controls.Button b) => ItemKey(b) == null).ToList();
+4224: 		// 文件夹聚合按钮固定排在 Dock 最右（用户语义：整合打开的文件夹窗口，跟随运行列表按钮之后）
+4225: 		List<System.Windows.Controls.Button> tail = list.Where((System.Windows.Controls.Button b) => string.Equals(ItemKey(b), "glassboard://dock/folder", StringComparison.OrdinalIgnoreCase)).ToList();
+4226: 		int num = list2.FindLastIndex((System.Windows.Controls.Button b) => !DockLayoutRules.SystemItem(ItemKey(b)));
+4227: 		list2.InsertRange((num < 0) ? Math.Min(2, list2.Count) : (num + 1), collection);
+4228: 		list2.AddRange(tail);
+4229: 		Items.Children.Clear();
+4230: 		foreach (System.Windows.Controls.Button item in list2)
+4231: 		{
+4232: 			Items.Children.Add(item);
+4233: 			if (C.Prefs.Dock.ShowSeparator && ItemKey(item) == "glassboard://dock/apps")
+4234: 			{
+4235: 				Items.Children.Add(new Border
+4236: 				{
+4237: 					Width = 1.0,
+4238: 					Height = C.Prefs.Dock.IconSize * 0.7,
+4239: 					Margin = new Thickness(8.0, 0.0, 8.0, 0.0),
+4240: 					Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(65, 220, 220, 230))
+4241: 				});
+4242: 			}
+4243: 		}
+4244: 	}
+4245: 
+4246: 	internal void CheckMixedPointerReorder()
+4247: 	{
+4248: 		C.Prefs.Dock.MotionEnabled = false;
+4249: 		C.Prefs.Dock.ShowPower = (C.Prefs.Dock.ShowNetwork = (C.Prefs.Dock.ShowComputer = (C.Prefs.Dock.ShowSettings = (C.Prefs.Dock.ShowControlCenter = true))));
+4250: 		taskWheel.Set(running: false);
+4251: 		Refresh(capture: false);
+4252: 		UpdateLayout();
+4253: 		string[] systemKeys = DockLayoutRules.SystemKeys;
+4254: 		foreach (string key in systemKeys)
+4255: 		{
+4256: 			for (int j = 0; j < 2; j++)
+4257: 			{
+4258: 				System.Windows.Controls.Button button = Items.Children.OfType<System.Windows.Controls.Button>().First((System.Windows.Controls.Button b) => ItemKey(b) == key);
+4259: 				List<System.Windows.Controls.Button> list = (from b in Items.Children.OfType<System.Windows.Controls.Button>()
+4260: 					where b.Tag is Entry
+4261: 					select b).ToList();
+4262: 				System.Windows.Controls.Button button2 = ((j == 0) ? list.First() : list.Last());
+4263: 				string text = ItemKey(button2);
+4264: 				DockDropTarget dockDropTarget = DockLayoutRules.OnIcon(C.Prefs, key, text);
+4265: 				if (dockDropTarget == null)
+4266: 				{
+4267: 					throw new Exception("混排目标无效");
+4268: 				}
+4269: 				List<string> list2 = LayoutKeys.ToList();
+4270: 				list2.Remove(key);
+4271: 				list2.Insert(list2.IndexOf(text) + ((!dockDropTarget.Before) ? 1 : 0), key);
+4272: 				bool clicked = false;
+4273: 				System.Windows.Point point = button.TranslatePoint(new System.Windows.Point(button.ActualWidth / 2.0, button.ActualHeight / 2.0), this);
+4274: 				System.Windows.Point point2 = button2.TranslatePoint(new System.Windows.Point(button2.ActualWidth / 2.0, button2.ActualHeight / 2.0), this);
+4275: 				if (!StartPointerItem(button, key, key, () =>
+4276: 				{
+4277: 					clicked = true;
+4278: 				}, point, null))
+4279: 				{
+4280: 					throw new Exception("系统入口无法捕获拖动");

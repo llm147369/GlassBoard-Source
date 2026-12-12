@@ -1,0 +1,77 @@
+﻿690: 				StackPanel timeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+691: 				collapsedTime = new TextBlock { Text = DateTime.Now.ToString("HH:mm"), FontSize = O.FontSize + 1.0, FontWeight = FontWeights.SemiBold, Foreground = text };
+692: 				collapsedDate = new TextBlock { Text = DateTime.Now.ToString("M月d日 ddd"), FontSize = Math.Max(10.0, O.FontSize - 3.0), Foreground = muted, Margin = new Thickness(0, 1, 0, 0) };
+693: 				timeStack.Children.Add(collapsedTime);
+694: 				timeStack.Children.Add(collapsedDate);
+695: 				if (focusing && layout != 0)
+696: 				{
+697: 					focusChipText = new TextBlock { Text = FormatFocusRemain(), FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = text, Margin = new Thickness(0, 1, 0, 0) };
+698: 					timeStack.Children.Add(focusChipText);
+699: 				}
+700: 				DockPanel.SetDock(timeStack, Dock.Left);
+701: 				collapsedStack.Children.Add(timeStack);
+702: 				// 眼睛紧贴时间右侧
+703: 
+704: 				StackPanel right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+705: 				bool first = true;
+706: 				if (focusing)
+707: 				{
+708: 					AddChipTo(right, ref first, FocusChip(gap));
+709: 				}
+710: 				AddChipTo(right, ref first, BellChip(iconSize, gap));
+711: 				// Budget trim: drop lowest-priority first (weather -> shelf -> battery -> monitor).
+712: 				List<FrameworkElement> extras = new List<FrameworkElement>();
+713: 				if (O.ShowMonitorChip)
+714: 				{
+715: 					FrameworkElement mc = MonitorChip(gap);
+716: 					if (mc != null)
+717: 					{
+718: 						extras.Add(mc);
+719: 					}
+720: 				}
+721: 				if (O.ShowBatteryChip)
+722: 				{
+723: 					extras.Add(CollapsedBatteryChip(iconSize, gap, muted));
+724: 				}
+725: 				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
+726: 				{
+727: 					extras.Add(ShelfChip(gap));
+728: 				}
+729: 				if (O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null)
+730: 				{
+731: 					extras.Add(CollapsedWeatherChip(gap));
+732: 				}
+733: 				StackPanel leftStack = collapsedStack.Children[0] as StackPanel;
+734: 				leftStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+735: 				double chipBudget = Math.Min(900.0, MonitorWorkArea().Width - 24.0) - 28.0 - leftStack.DesiredSize.Width - 28.0;
+736: 				for (int k = 0; k < extras.Count; k++)
+737: 				{
+738: 					AddChipTo(right, ref first, extras[k]);
+739: 					right.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+				Store.Trace("ISLAND budget right=" + right.DesiredSize.Width + " budget=" + chipBudget + " left=" + leftStack.DesiredSize.Width);
+740: 				}
+741: 				DockPanel.SetDock(right, Dock.Right);
+742: 				collapsedStack.Children.Add(right);
+743: 			}
+744: 			else if (layout == 1)
+745: 			{
+746: 				// 极简：仅时间+日期（眼睛在时间右侧）
+747: 				StackPanel timeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+748: 				collapsedTime = new TextBlock { Text = DateTime.Now.ToString("HH:mm"), FontSize = O.FontSize + 1.0, FontWeight = FontWeights.SemiBold, Foreground = text };
+749: 				collapsedDate = new TextBlock { Text = DateTime.Now.ToString("M月d日 ddd"), FontSize = Math.Max(10.0, O.FontSize - 3.0), Foreground = muted, Margin = new Thickness(0, 1, 0, 0) };
+750: 				timeStack.Children.Add(collapsedTime);
+751: 				timeStack.Children.Add(collapsedDate);
+752: 				if (focusing && layout != 0)
+753: 				{
+754: 					focusChipText = new TextBlock { Text = FormatFocusRemain(), FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = text, Margin = new Thickness(0, 1, 0, 0) };
+755: 					timeStack.Children.Add(focusChipText);
+756: 				}
+757: 				DockPanel.SetDock(timeStack, Dock.Left);
+758: 				collapsedStack.Children.Add(timeStack);
+759: 			}
+760: 			else
+761: 			{
+762: 				// 信息优先（旧形态）：时间块 + 天气文本（眼睛在时间右侧）
+763: 				StackPanel timeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+764: 				collapsedTime = new TextBlock { Text = DateTime.Now.ToString("HH:mm"), FontSize = O.FontSize + 1.0, FontWeight = FontWeights.SemiBold, Foreground = text };
+765: 				collapsedDate = new TextBlock { Text = DateTime.Now.ToString("M月d日 ddd"), FontSize = Math.Max(10.0, O.FontSize - 3.0), Foreground = muted, Margin = new Thickness(0, 1, 0, 0) };

@@ -1,0 +1,117 @@
+﻿BatchAddWindow.cs:38: private System.Windows.Controls.CheckBox recursive;
+BatchAddWindow.cs:40: private System.Windows.Controls.CheckBox launchOnly;
+BatchAddWindow.cs:117: recursive = new System.Windows.Controls.CheckBox
+BatchAddWindow.cs:125: launchOnly = new System.Windows.Controls.CheckBox
+BatchAddWindow.cs:163: FrameworkElementFactory frameworkElementFactory = new FrameworkElementFactory(typeof(System.Windows.Controls.CheckBox));
+BatchAddWindow.cs:164: frameworkElementFactory.SetBinding(ToggleButton.IsCheckedProperty, new System.Windows.Data.Binding("Selected")
+BoardWindow.cs:2385: CheckBox element = new CheckBox
+Controller.cs:1296: System.Windows.Controls.CheckBox checkBox = new System.Windows.Controls.CheckBox
+Controller.cs:1303: checkBox.Checked += (object ss, RoutedEventArgs ee) =>
+Controller.cs:1307: checkBox.Unchecked += (object ss, RoutedEventArgs ee) =>
+Controller.cs:1311: list.Items.Add(checkBox);
+Controller.cs:2209: internal static ToggleButton VisibilitySwitch()
+Controller.cs:2211: ToggleButton toggleButton = new ToggleButton
+Controller.cs:2231: ControlTemplate controlTemplate = new ControlTemplate(typeof(ToggleButton))
+Controller.cs:2237: Property = ToggleButton.IsCheckedProperty,
+Controller.cs:2243: toggleButton.Template = controlTemplate;
+Controller.cs:2244: return toggleButton;
+Controller.cs:2560: Func<StackPanel, string, bool, Action<bool>, System.Windows.Controls.CheckBox> func3 = (StackPanel panel, string label, bool value3, Action<bool> change) =>
+Controller.cs:2562: System.Windows.Controls.CheckBox checkBox = new System.Windows.Controls.CheckBox
+Controller.cs:2569: panel.Children.Add(checkBox);
+Controller.cs:2570: checkBox.Checked += (object s, RoutedEventArgs e) =>
+Controller.cs:2574: checkBox.Unchecked += (object s, RoutedEventArgs e) =>
+Controller.cs:2578: return checkBox;
+Controller.cs:2694: System.Windows.Controls.CheckBox unifyBox = func3(stackPanel2, "统一 Dock / 大面板 / 组件 / 灵动岛外观（开启后下方全局样式同时作用于四处）", g.Unify, (bool unify) =>
+Controller.cs:2720: System.Windows.Controls.CheckBox appleSpecular = null;
+Controller.cs:2721: System.Windows.Controls.CheckBox appleHairline = null;
+Controller.cs:3037: System.Windows.Controls.CheckBox labels = func3(stackPanel3, "显示图标名称", draft.ShowLabels, (bool showLabels) =>
+Controller.cs:3042: System.Windows.Controls.CheckBox cbComputer = null;
+Controller.cs:3043: System.Windows.Controls.CheckBox cbRecycle = null;
+Controller.cs:3044: System.Windows.Controls.CheckBox cbSettings = null;
+Controller.cs:3045: System.Windows.Controls.CheckBox cbPower = null;
+Controller.cs:3046: System.Windows.Controls.CheckBox cbNetwork = null;
+Controller.cs:3265: Dictionary<int, Tuple<System.Windows.Controls.CheckBox, System.Windows.Controls.ComboBox, System.Windows.Controls.ComboBox>> controls = new Dictionary<int, Tuple<System.Windows.Controls.CheckBox, System.Windows.Controls.ComboBox, System.Windows.Controls.ComboBox>>();
+Controller.cs:3266: Dictionary<int, ToggleButton> switches = new Dictionary<int, ToggleButton>();
+Controller.cs:3291: System.Windows.Controls.CheckBox enabled = new System.Windows.Controls.CheckBox
+Controller.cs:3371: ToggleButton toggleButton = VisibilitySwitch();
+Controller.cs:3376: toggleButton.IsChecked = Prefs.AutoHideTaskbar && !Prefs.HideTaskbar;
+Controller.cs:3382: toggleButton.IsChecked = Prefs.HideTaskbar;
+Controller.cs:3386: toggleButton.IsChecked = DesktopVisibility.DesiredHidden(taskbar: false);
+Controller.cs:3388: toggleButton.ToolTip = ((id == 7) ? "开启 Windows 任务栏自动隐藏" : "开启隐藏，关闭显示");
+Controller.cs:3389: stackPanel8.Children.Add(toggleButton);
+Controller.cs:3397: switches[id] = toggleButton;
+Controller.cs:3398: toggleButton.Checked += (object s, RoutedEventArgs e) =>
+Controller.cs:3414: if (switches.TryGetValue((id == 7) ? 2 : 7, out ToggleButton other))
+Controller.cs:3425: toggleButton.Unchecked += (object s, RoutedEventArgs e) =>
+Controller.cs:3456: if (controls.TryGetValue(hotkey.ActionId, out Tuple<System.Windows.Controls.CheckBox, System.Windows.Controls.ComboBox, System.Windows.Controls.ComboBox> row) && row.Item1.IsChecked == true)
+Controller.cs:3527: Tuple<System.Windows.Controls.CheckBox, System.Windows.Controls.ComboBox, System.Windows.Controls.ComboBox> tuple = controls[k.ActionId];
+Controller.cs:3573: Dictionary<string, ToggleButton> widgetChecks = new Dictionary<string, ToggleButton>();
+Controller.cs:3596: ToggleButton enable = VisibilitySwitch();
+Controller.cs:3672: foreach (KeyValuePair<string, ToggleButton> item2 in widgetChecks)
+Controller.cs:3752: System.Windows.Controls.CheckBox startupCheck = new System.Windows.Controls.CheckBox
+Controller.cs:3961: System.Windows.Controls.CheckBox delData = new System.Windows.Controls.CheckBox
+Controller.cs:3967: System.Windows.Controls.CheckBox delInstall = new System.Windows.Controls.CheckBox
+Controller.cs:4239: Dictionary<Entry, System.Windows.Controls.CheckBox> choices = new Dictionary<Entry, System.Windows.Controls.CheckBox>();
+Controller.cs:4243: System.Windows.Controls.CheckBox checkBox = new System.Windows.Controls.CheckBox();
+Controller.cs:4244: checkBox.Content = new TextBlock
+Controller.cs:4249: checkBox.IsChecked = !flag;
+Controller.cs:4250: checkBox.Margin = new Thickness(0.0, 6.0, 0.0, 10.0);
+Controller.cs:4251: System.Windows.Controls.CheckBox checkBox2 = checkBox;
+Controller.cs:4252: choices.Add(item, checkBox2);
+Controller.cs:4253: stackPanel.Children.Add(checkBox2);
+Controller.cs:4257: foreach (System.Windows.Controls.CheckBox value in choices.Values)
+Controller.cs:4264: foreach (System.Windows.Controls.CheckBox value2 in choices.Values)
+Controller.cs:4358: System.Windows.Controls.CheckBox b = new System.Windows.Controls.CheckBox
+Controller.cs:5075: System.Windows.Controls.CheckBox checkBox = new System.Windows.Controls.CheckBox
+Controller.cs:5081: panel.Children.Add(checkBox);
+Controller.cs:5082: checkBox.Checked += (object s, RoutedEventArgs e) =>
+Controller.cs:5086: checkBox.Unchecked += (object s, RoutedEventArgs e) =>
+Controller.cs:5090: System.Windows.Controls.CheckBox checkBox2 = new System.Windows.Controls.CheckBox
+Controller.cs:5096: panel.Children.Add(checkBox2);
+Controller.cs:5097: checkBox2.Checked += (object s, RoutedEventArgs e) =>
+Controller.cs:5103: checkBox2.Unchecked += (object s, RoutedEventArgs e) =>
+Controller.cs:5260: System.Windows.Controls.CheckBox checkBox = new System.Windows.Controls.CheckBox
+Controller.cs:5266: panel.Children.Add(checkBox);
+Controller.cs:5267: checkBox.Checked += (object s, RoutedEventArgs e) =>
+Controller.cs:5272: checkBox.Unchecked += (object s, RoutedEventArgs e) =>
+Controller.cs:5918: Dictionary<string, System.Windows.Controls.CheckBox> picked = new Dictionary<string, System.Windows.Controls.CheckBox>(StringComparer.OrdinalIgnoreCase);
+Controller.cs:5933: System.Windows.Controls.CheckBox checkBox = new System.Windows.Controls.CheckBox
+Controller.cs:5940: picked[item.Path] = checkBox;
+Controller.cs:5941: choices.Items.Add(checkBox);
+Controller.cs:5972: foreach (System.Windows.Controls.CheckBox value in picked.Values)
+Controller.cs:5979: foreach (System.Windows.Controls.CheckBox value2 in picked.Values)
+IslandSettingsUi.cs:22: Func<StackPanel, string, bool, Action<bool>, System.Windows.Controls.CheckBox> check,
+IslandSettingsUi.cs:87: System.Windows.Controls.CheckBox enableBox = null;
+IslandWindow.cs:2885: "<ToggleButton Focusable=\"False\" IsChecked=\"{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}\">" +
+IslandWindow.cs:2886: "<ToggleButton.Template><ControlTemplate TargetType=\"ToggleButton\"><Border Background=\"" + card + "\" BorderBrush=\"" + line + "\" BorderThickness=\"1\" CornerRadius=\"7\"/></ControlTemplate></ToggleButton.Template>" +
+IslandWindow.cs:2887: "</ToggleButton>" +
+Polish.cs:214: FrameworkElementFactory frameworkElementFactory4 = new FrameworkElementFactory(typeof(ToggleButton));
+Polish.cs:216: frameworkElementFactory4.SetBinding(ToggleButton.IsCheckedProperty, new Binding("IsDropDownOpen")
+Polish.cs:225: ControlTemplate value2 = new ControlTemplate(typeof(ToggleButton))
+Polish.cs:344: string xamlText2 = "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='{x:Type CheckBox}'><StackPanel Orientation='Horizontal' Background='Transparent'><Border Background='Transparent' x:Name='Box' Width='18' Height='18' CornerRadius='5' BorderBrush='#8091AA' BorderThickness='1' VerticalAlignment='Center'><TextBlock x:Name='Mark' IsHitTestVisible='False' Text='?' Foreground='White' FontSize='13' HorizontalAlignment='Center' VerticalAlignment='Center' Visibility='Collapsed'/></Border><ContentPresenter Margin='10,0,0,0' VerticalAlignment='Center' RecognizesAccessKey='True' IsHitTestVisible='False'/></StackPanel><ControlTemplate.Triggers><Trigger Property='IsChecked' Value='True'><Setter TargetName='Box' Property='Background' Value='" + accentHex + "'/><Setter TargetName='Box' Property='BorderBrush' Value='" + accentHex + "'/><Setter TargetName='Mark' Property='Visibility' Value='Visible'/></Trigger><Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.4'/></Trigger></ControlTemplate.Triggers></ControlTemplate>";
+Polish.cs:345: Style style8 = new Style(typeof(CheckBox));
+Polish.cs:348: w.Resources[typeof(CheckBox)] = style8;
+SelfTest.cs:87: ToggleButton toggleButton = Controller.VisibilitySwitch();
+SelfTest.cs:88: toggleButton.ApplyTemplate();
+SelfTest.cs:89: Border border = (Border)toggleButton.Template.FindName("Thumb", toggleButton);
+SelfTest.cs:90: toggleButton.IsChecked = true;
+SelfTest.cs:95: toggleButton.IsChecked = false;
+SelfTest.cs:101: toggleButton.Click += (object s, RoutedEventArgs e) =>
+SelfTest.cs:105: toggleButton.IsChecked = true;
+SelfTest.cs:106: toggleButton.IsChecked = false;
+SelfTest.cs:111: toggleButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+SelfTest.cs:166: CheckBox checkBox = new CheckBox
+SelfTest.cs:180: stackPanel.Children.Add(checkBox);
+SelfTest.cs:186: Control[] array2 = new Control[5] { button, comboBox2, textBox, checkBox, slider };
+SelfTest.cs:234: Border border = (Border)checkBox.Template.FindName("Box", checkBox);
+SelfTest.cs:243: checkBox.IsChecked = value;
+SelfTest.cs:245: Point point = border.TranslatePoint(new Point(border.ActualWidth / 2.0, border.ActualHeight / 2.0), checkBox);
+SelfTest.cs:246: if (checkBox.InputHitTest(point) == null)
+SelfTest.cs:250: FrameworkElement frameworkElement = (FrameworkElement)VisualTreeHelper.GetChild(checkBox, 0);
+SelfTest.cs:251: Point point2 = frameworkElement.TranslatePoint(new Point(23.0, frameworkElement.ActualHeight / 2.0), checkBox);
+SelfTest.cs:252: if (checkBox.InputHitTest(point2) == null)
+SelfTest.cs:304: File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "self-test-result.txt"), "PASS: transparent material bounds and widget recovery menu; Dock rendering/order/mouse-capture release and native process path/reuse; light/dark nested menus, submenu open/close, checkmarks, disabled items, header sliders, shortcut overlay cache and legacy configuration; shared theme styles, bounded thumbnails and stream-independent pixels, hidden board release/reopen; recordable glass window affinity before/after backdrop/show/hide; WPF light/dark button/combo/text/check/slider templates, value bindings, button handlers, visibility switch, configuration, removed entries, opacity bounds, pages and search\r\n", Encoding.UTF8);
+SelfTest.cs:331: typeof(CheckBox)
+WallpaperSettingsUi.cs:24: Func<StackPanel, string, bool, Action<bool>, System.Windows.Controls.CheckBox> check,
+WidgetWindow.cs:1979: CheckBox daily = new CheckBox
+WidgetWindow.cs:3824: CheckBox check = new CheckBox

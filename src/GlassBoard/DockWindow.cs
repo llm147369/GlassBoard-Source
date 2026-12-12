@@ -1011,7 +1011,7 @@ public class DockWindow : GlassWindow
 		int num = (taskWheel.Running ? taskGroups.Count : list.Count);
 		int num2 = dock.VisiblePinned(rect.Width - 20.0 - hExtra0, num);
 		int num3 = ((num > num2) ? Math.Max(0, num2 - 1) : num2);
-		AddSystemButton("glassboard://dock/apps", DockButton("\u2699", null, () =>
+		AddSystemButton("glassboard://dock/apps", DockButton("\u25A6", null, () =>
 		{
 			C.Toggle();
 		}, "应用面板"), () =>
@@ -1091,7 +1091,7 @@ public class DockWindow : GlassWindow
 			}
 			if (list.Count > num3 && num2 > 0)
 			{
-				System.Windows.Controls.Button more = DockButton("路路路", null, () =>
+				System.Windows.Controls.Button more = DockButton("···", null, () =>
 				{
 				}, "更多固定应用");
 				System.Windows.Controls.ContextMenu menu = MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
@@ -3369,7 +3369,7 @@ public class DockWindow : GlassWindow
 		}
 		if (taskGroups.Count > shown && slots > 0)
 		{
-			System.Windows.Controls.Button more = DockButton("路路路", null, () =>
+			System.Windows.Controls.Button more = DockButton("···", null, () =>
 			{
 			}, "更多正在运行的软件");
 			System.Windows.Controls.ContextMenu menu = MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);

@@ -1,0 +1,151 @@
+﻿5939: 
+5940: 	private void FinishDockPointer(System.Windows.Point point)
+5941: 	{
+5942: 		if (dockPointer != null)
+5943: 		{
+5944: 			MoveDockPointer(point);
+5945: 			DockPointerGesture dockPointerGesture = dockPointer;
+5946: 			bool flag = InsideDock(point);
+5947: 			DockPointerResult dockPointerResult = dockPointerGesture.Release(point.X, point.Y, flag, flag ? ResolveDockDrop(dockPointerGesture.Source, TranslatePoint(point, Items).X) : null, dockPointerFromMenu | flag);
+5948: 			Action action = dockPointerClick;
+5949: 			ClearDockPointer();
+5950: 			bool flag2 = false;
+5951: 			if (dockPointerResult.Target != null)
+5952: 			{
+5953: 				flag2 = C.ReorderDock(dockPointerGesture.Source, dockPointerResult.Target.Path, dockPointerResult.Target.Before);
+5954: 			}
+5955: 			if (!flag2 && !dockPointerResult.Click)
+5956: 			{
+5957: 				Refresh(capture: false);
+5958: 			}
+5959: 			Store.Trace("DOCK pointer release dragged=" + dockPointerResult.Dragged + " inside=" + flag + " candidate=" + (dockPointerResult.Target != null) + " click=" + dockPointerResult.Click + " changed=" + flag2);
+5960: 			if (dockPointerResult.Click)
+5961: 			{
+5962: 				action?.Invoke();
+5963: 			}
+5964: 		}
+5965: 	}
+5966: 
+5967: 	private void ClearDockPointer()
+5968: 	{
+5969: 		FrameworkElement owner = dockPointerOwner;
+5970: 		dockPointer = null;
+5971: 		dockPointerClick = null;
+5972: 		dockPointerOwner = null;
+5973: 		dockIconDragging = false;
+5974: 		dockPressActive = false;
+5975: 		dockPointerWatch.Stop();
+5976: 		if (C.Board != null) { C.Board.ModalBusy = dockPointerPreviousBusy; }
+5977: 		try
+5978: 		{
+5979: 			ClearDockMarkers();
+5980: 			dockPointerPreview.Visibility = Visibility.Collapsed;
+5981: 			dockPointerLabel.Text = "";
+5982: 			if (owner == null)
+5983: 			{
+5984: 				return;
+5985: 			}
+5986: 			owner.BeginAnimation(UIElement.OpacityProperty, null);
+5987: 			owner.Opacity = 1.0;
+5988: 			if (!Dispatcher.HasShutdownStarted)
+5989: 			{
+5990: 				Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, (Action)(() =>
+=====InitDockPointer/Tick=====
+6123: 	private void InitDockPointer()
+6124: 	{
+6125: 		Items.Background = System.Windows.Media.Brushes.Transparent;
+6126: 		dockPointerLabel = new TextBlock
+6127: 		{
+6128: 			Foreground = System.Windows.Media.Brushes.White,
+6129: 			MaxWidth = 180.0,
+6130: 			TextTrimming = TextTrimming.CharacterEllipsis
+6131: 		};
+6132: 		dockPointerPreview = new Border
+6133: 		{
+6134: 			Child = dockPointerLabel,
+6135: 			Padding = new Thickness(12.0, 8.0, 12.0, 8.0),
+6136: 			CornerRadius = new CornerRadius(12.0),
+6137: 			Background = Polish.Color("#E52A3447"),
+6138: 			HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
+6139: 			VerticalAlignment = VerticalAlignment.Top,
+6140: 			IsHitTestVisible = false,
+6141: 			Visibility = Visibility.Collapsed
+6142: 		};
+6143: 		Root.Children.Add(dockPointerPreview);
+6144: 		AddHandler(Mouse.PreviewMouseMoveEvent, (System.Windows.Input.MouseEventHandler)((object s, System.Windows.Input.MouseEventArgs e) =>
+6145: 		{
+6146: 			if (dockPointer != null)
+6147: 			{
+6148: 				e.Handled = true;
+6149: 				RouteDockPointer(() =>
+6150: 				{
+6151: 					MoveDockPointer(e.GetPosition(this));
+6152: 				});
+6153: 			}
+6154: 		}), handledEventsToo: true);
+6155: 		AddHandler(Mouse.PreviewMouseUpEvent, (MouseButtonEventHandler)((object s, MouseButtonEventArgs e) =>
+6156: 		{
+6157: 			if (dockPointer != null && e.ChangedButton == MouseButton.Left)
+6158: 			{
+6159: 				e.Handled = true;
+6160: 				RouteDockPointer(() =>
+6161: 				{
+6162: 					FinishDockPointer(e.GetPosition(this));
+6163: 				});
+6164: 			}
+6165: 		}), handledEventsToo: true);
+6166: 		AddHandler(Mouse.LostMouseCaptureEvent, (System.Windows.Input.MouseEventHandler)((object s, System.Windows.Input.MouseEventArgs e) =>
+6167: 		{
+6168: 			if (dockPointer != null && Mouse.Captured != this)
+6169: 			{
+6170: 				CancelDockPointer();
+6171: 			}
+6172: 		}), handledEventsToo: true);
+6173: 		PreviewKeyDown += (object s, System.Windows.Input.KeyEventArgs e) =>
+6174: 		{
+6175: 			if (dockPointer != null && e.Key == Key.Escape)
+6176: 			{
+6177: 				e.Handled = true;
+6178: 				CancelDockPointer();
+6179: 			}
+6180: 		};
+6181: 		dockPointerWatch.Tick += (object s, EventArgs e) =>
+6182: 		{
+6183: 			if (dockPointer == null)
+6184: 			{
+6185: 				dockPointerWatch.Stop();
+6186: 			}
+6187: 			else if ((GetAsyncKeyState(27) & 0x8000) != 0)
+6188: 			{
+6189: 				CancelDockPointer();
+6190: 			}
+6191: 			else if (Mouse.Captured != this)
+6192: 			{
+6193: 				CancelDockPointer();
+6194: 			}
+6195: 			else if ((GetAsyncKeyState((!SystemInformation.MouseButtonsSwapped) ? 1 : 2) & 0x8000) == 0)
+6196: 			{
+6197: 				RouteDockPointer(() =>
+6198: 				{
+6199: 					FinishDockPointer(Mouse.GetPosition(this));
+6200: 				});
+6201: 			}
+6202: 		};
+6203: 		IsVisibleChanged += (object s, DependencyPropertyChangedEventArgs e) =>
+6204: 		{
+6205: 			if (!IsVisible)
+6206: 			{
+6207: 				CancelDockPointer(refresh: false);
+6208: 			}
+6209: 		};
+6210: 		Closed += (object s, EventArgs e) =>
+6211: 		{
+6212: 			CancelDockPointer(refresh: false);
+6213: 			dockPointerWatch.Stop();
+6214: 		};
+6215: 	}
+6216: 
+6217: 	internal void CheckPointerReorder()
+6218: 	{
+6219: 		List<System.Windows.Controls.Button> list = (from b in Items.Children.OfType<System.Windows.Controls.Button>()
+6220: 			where b.Tag is Entry

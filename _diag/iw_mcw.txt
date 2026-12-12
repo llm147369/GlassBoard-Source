@@ -1,0 +1,80 @@
+﻿921: 	}
+922: 
+923: 	// 无模式守卫的测量版：ShowCollapsed 收起动画入口直接拿目标宽度
+924: 	private double MeasureCollapsedWidth()
+925: 	{
+926: 		// R1 尺寸预设化：播放态胶囊固定预设宽 340（与展开面板 380 差 ≤40px），
+927: 		// 不参与内容测量自适应——歌词/歌名超长由中部信息 MaxWidth=300 +
+928: 		// TextTrimming 省略号内部裁剪，任何数据变化都不许触发窗口宽变化。
+929: 		try
+930: 		{
+931: 			Rect wa = MonitorWorkArea();
+932: 			collapsedStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+933: 		// 精确回收：窗口宽 = 内容实测宽(DesiredSize 已含全部子元素 Margin 与边框) +
+934: 		// Root 阴影边距(14×2) + collapsedStack 自身左右 Margin。播放态 Margin=(8,0,8,0)、
+935: 		// 非播放态 0。不写死任何余量——写死 56 会让播放态每边多 6px、非播放态多 14px
+936: 		// 留空段；写死 16px 是用猜的像素数掩盖测量漏算。只做 DIP 像素向上取整，
+937: 		// 吸收 WPF Layout 舍入造成的 0-1px 误差。
+938: 		double need = Math.Ceiling(collapsedStack.DesiredSize.Width + 28.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right);
+939: 			// 兜底上限：任何异常测量（未约束的 TextBlock/芯片）都不许把胶囊撑满屏幕；
+940: 			// 非播放态上限 460（中部信息 MaxWidth=300 正常时不会触顶）。
+941: 			double cap = 900.0;
+942: 			return Math.Min(Math.Min(wa.Width - 24.0, cap), Math.Max(96.0, need));
+943: 		}
+944: 		catch
+945: 		{
+946: 			return double.NaN;
+947: 		}
+948: 	}
+949: 
+950: 	// 数据到达直达落位（无模式守卫）：RebuildCollapsed 尾部调用。冷启动（mode=Hidden）或
+951: 	// 收起态下天气/监控/通知数据异步到达时，内容已重建但窗口宽度必须同步落位——此前
+952: 	// AdaptiveCollapsedWidth 的 mode!=Collapsed 守卫在冷启动期把重测全丢弃，胶囊一直停在
+953: 	// "只有时间"的窄宽，直到用户手动展开收回一次才"长出"内容。展开/Toast 态跳过：
+954: 	// 面板在屏时不许把窗口拉成收起宽。
+955: 	private void ResizeCollapsedToContent()
+956: 	{
+957: 		if (_isClosed || collapsedStack == null)
+958: 		{
+959: 			return;
+960: 		}
+961: 		if (mode == Mode.Expanded || mode == Mode.Toast)
+962: 		{
+963: 			return;
+964: 		}
+965: 		RunAdaptWidth();
+966: 	}
+967: 
+968: 	// 收起动画目标宽度：播放态保持设置宽度（音乐卡布局自己做主，歌词长度波动不参与自适应），
+969: 	// 非播放态走内容自适应（数值类 chip 已固定槽宽，CPU/内存刷新不再引起宽度抖动）
+970: 	// 收起动画目标宽度：完全按内容测量，不再有固定宽
+971: 	private double CollapseTargetWidth()
+972: 	{
+973: 		double w = MeasureCollapsedWidth();
+974: 		return double.IsNaN(w) ? 320.0 : w;
+975: 	}
+976: 
+977: private void AdaptiveCollapsedWidth()
+978: {
+979: 	// 收起态宽度完全自适应内容：无状态实现——每次调用现测目标宽度，
+980: 	// 变化 <2px 直接返回；否则 120ms 防抖合并连续调用，到时从当前值平滑动画到最新目标。
+981: 	// 无任何状态标志：动画被外部掐掉不会卡死，下次内容变化自然重新触发。
+982: 	if (mode != Mode.Collapsed || sizeAnimating || springActive || collapsedStack == null || _isClosed)
+983: 	{
+984: 		return;
+985: 	}
+986: 	// 播放态：歌词/标题逐 tick 变化，宽度必须与内容逐帧同步——动画期间窗口宽 < 内容宽
+987: 	// 会把右侧内容裁掉（用户反馈"有时候显示不全"），跳过防抖与动画直接到位。
+988: 
+989: 	double target = ComputeCollapsedWidth();
+990: 	if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+991: 	{
+992: 		return;
+993: 	}
+994: 	if (adaptTimer == null)
+995: 	{
+996: 		adaptTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120.0) };
+997: 		adaptTimer.Tick += (object s, EventArgs e) =>
+998: 		{
+999: 			adaptTimer.Stop();
+1000: 			RunAdaptWidth();

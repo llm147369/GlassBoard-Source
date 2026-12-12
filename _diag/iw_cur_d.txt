@@ -1,0 +1,85 @@
+﻿949: [T]private void ResizeCollapsedToContent()
+950: [T]{
+951: [T][T]if (_isClosed || collapsedStack == null)
+952: [T][T]{
+953: [T][T][T]return;
+954: [T][T]}
+955: [T][T]if (mode == Mode.Expanded || mode == Mode.Toast)
+956: [T][T]{
+957: [T][T][T]return;
+958: [T][T]}
+959: [T][T]double target = MeasureCollapsedWidth();
+960: [T][T]if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+961: [T][T]{
+962: [T][T][T]return;
+963: [T][T]}
+964: [T][T]BeginAnimation(WidthProperty, null);
+965: [T][T]BeginAnimation(LeftProperty, null);
+966: [T][T]Rect wa = MonitorWorkArea();
+967: [T][T]Width = target;
+968: [T][T]Left = wa.Left + (wa.Width - target) / 2.0;
+969: [T][T]RefreshClip();
+970: [T]}
+971: 
+972: [T]// 收起动画目标宽度：播放态保持设置宽度（音乐卡布局自己做主，歌词长度波动不参与自适应），
+973: [T]// 非播放态走内容自适应（数值类 chip 已固定槽宽，CPU/内存刷新不再引起宽度抖动）
+974: [T]// 收起动画目标宽度：完全按内容测量，不再有固定宽
+975: [T]private double CollapseTargetWidth()
+976: [T]{
+977: [T][T]double w = MeasureCollapsedWidth();
+978: [T][T]return double.IsNaN(w) ? 320.0 : w;
+979: [T]}
+980: 
+981: private void AdaptiveCollapsedWidth()
+982: {
+983: [T]// 收起态宽度完全自适应内容：无状态实现——每次调用现测目标宽度，
+984: [T]// 变化 <2px 直接返回；否则 120ms 防抖合并连续调用，到时从当前值平滑动画到最新目标。
+985: [T]// 无任何状态标志：动画被外部掐掉不会卡死，下次内容变化自然重新触发。
+986: [T]if (mode != Mode.Collapsed || sizeAnimating || springActive || collapsedStack == null || _isClosed)
+987: [T]{
+988: [T][T]return;
+989: [T]}
+990: [T]// 播放态：歌词/标题逐 tick 变化，宽度必须与内容逐帧同步——动画期间窗口宽 < 内容宽
+991: [T]// 会把右侧内容裁掉（用户反馈"有时候显示不全"），跳过防抖与动画直接到位。
+992: 
+993: [T]double target = ComputeCollapsedWidth();
+994: [T]if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+995: [T]{
+996: [T][T]return;
+997: [T]}
+998: [T]if (adaptTimer == null)
+999: [T]{
+1000: [T][T]adaptTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120.0) };
+1001: [T][T]adaptTimer.Tick += (object s, EventArgs e) =>
+1002: [T][T]{
+1003: [T][T][T]adaptTimer.Stop();
+1004: [T][T][T]RunAdaptWidth();
+1005: [T][T]};
+1006: [T]}
+1007: [T]adaptTimer.Stop();
+1008: [T]adaptTimer.Start();
+1009: }
+1010: 
+1011: private void RunAdaptWidth()
+[T]{
+[T][T]if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || springActive || sizeAnimating)
+[T][T]{
+[T][T][T]return;
+[T][T]}
+[T][T]double target = ComputeCollapsedWidth();
+[T][T]if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+[T][T]{
+[T][T][T]return;
+[T][T]}
+[T][T]BeginAnimation(WidthProperty, null);
+[T][T]BeginAnimation(LeftProperty, null);
+[T][T]Rect wa = MonitorWorkArea();
+[T][T]Width = target;
+[T][T]Left = wa.Left + (wa.Width - target) / 2.0;
+[T][T]RefreshClip();
+[T][T]TraceLayerRects("adapt");
+[T]}
+1012: 
+1013: [T]// 播放态专用：宽度无动画直达——内容与窗口边界逐帧同步，右侧跳动条/芯片不被裁切。
+1014: [T]private void RunAdaptWidthInstant()
+1015: [T]{

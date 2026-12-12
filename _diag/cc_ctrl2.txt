@@ -1,0 +1,26 @@
+﻿831: 		}
+832: 	}
+833: 
+834: 	public void ToggleControlCenter()
+835: 	{
+836: 		if (!GlassSuppressed)
+837: 		{
+838: 			if (ControlCenter == null)
+839: 			{
+840: 				ControlCenter = new ControlCenterWindow(this);
+841: 			}
+842: 			ControlCenter.Toggle();
+843: 		}
+844: 	}
+845: 
+846: 	// 灵动岛开关（托盘菜单/快捷键入口）
+847: 	public void ToggleIsland()
+848: 	{
+849: 		try
+850: 		{
+851: 			if (islandHub == null)
+852: 			{
+853: 				islandHub = new IslandHub(this);
+854: 			}
+855: 			Prefs.Island = Prefs.Island ?? new IslandOptions();
+856: 			Prefs.Island.Normalize();

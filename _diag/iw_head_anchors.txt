@@ -1,0 +1,9 @@
+﻿854: ResizeCollapsedToContent();
+893: // 闈㈡澘鍦ㄥ睆鏃朵笉璁告妸绐楀彛鎷夋垚鏀惰捣瀹姐€?
+	private void ResizeCollapsedToContent()
+903: RunAdaptWidth();
+932: RunAdaptWidth();
+939: private void RunAdaptWidth()
+974: // 鎾斁鎬佷笓鐢細瀹藉害鏃犲姩鐢荤洿杈锯€斺€斿唴瀹逛笌绐楀彛杈圭晫閫愬抚鍚屾锛屽彸渚ц烦鍔ㄦ潯/鑺墖涓嶈瑁佸垏銆?
+	private void RunAdaptWidthInstant()
+2005: RebuildCollapsed(); // 灏鹃儴 ResizeCollapsedToContent 鐩磋揪钀戒綅

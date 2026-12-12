@@ -1,0 +1,33 @@
+﻿886 tabs=2 : 		});
+887 tabs=1 : 	}
+888 tabs=0 : 
+889 tabs=1 : 	public void Toggle()
+890 tabs=1 : 	{
+891 tabs=2 : 		if (IsVisible)
+892 tabs=2 : 		{
+893 tabs=3 : 			ClosePanel();
+894 tabs=3 : 			return;
+895 tabs=2 : 		}
+896 tabs=2 : 		ShowPanel();
+897 tabs=1 : 	}
+898 tabs=0 : 
+899 tabs=1 : 	private void ClosePanel()
+900 tabs=1 : 	{
+901 tabs=2 : 		if (closing || !IsVisible)
+902 tabs=2 : 		{
+903 tabs=3 : 			return;
+904 tabs=2 : 		}
+905 tabs=2 : 		closing = true;
+906 tabs=2 : 		refreshTimer.Stop();
+907 tabs=2 : 		closing = false;
+908 tabs=2 : 		HideWithConsent();
+909 tabs=2 : 		Close();
+910 tabs=1 : 	}
+911 tabs=0 : 
+912 tabs=1 : 	private void ShowPanel()
+913 tabs=1 : 	{
+914 tabs=2 : 		RefreshStyle();
+915 tabs=2 : 		ShowPage(0);
+916 tabs=2 : 		ApplyPageHeight();
+917 tabs=2 : 		PositionPanel();
+918 tabs=2 : 		closing = false;

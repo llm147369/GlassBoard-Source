@@ -1,0 +1,30 @@
+﻿1121: 			Store.Trace("MON ui " + ex.Message);
+1122: 		}
+1123: 	}
+1124: 
+1125: 
+1126: 	private FrameworkElement MonitorChip(double gap, double fsOverride = -1.0)
+1127: 	{
+1128: 		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
+1129: 		StackPanel row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+1130: 		double fs = fsOverride > 0 ? fsOverride : Math.Max(10.0, O.FontSize - 1.5);
+1131: 		// 数值用 Consolas 等宽 + %3d 定长格式（"--% 占位同为 4 字符）：CPU/内存刷新永不改变 chip 宽度，灵动岛不抖
+1132: 		FontFamily mono = new FontFamily("Consolas");
+1133: 		monChipCpu = new TextBlock { Text = "CPU", FontSize = fs, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+1134: 		monChipCpuVal = new TextBlock { Text = " --%", FontSize = fs, FontFamily = mono, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+1135: 		TextBlock sep = new TextBlock { Text = " · ", FontSize = fs, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+1136: 		monChipMem = new TextBlock { Text = "内存", FontSize = fs, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+1137: 		monChipMemVal = new TextBlock { Text = " --%", FontSize = fs, FontFamily = mono, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+1138: 		row.Children.Add(monChipCpu);
+1139: 		row.Children.Add(monChipCpuVal);
+1140: 		row.Children.Add(sep);
+1141: 		row.Children.Add(monChipMem);
+1142: 		row.Children.Add(monChipMemVal);
+1143: 		shell.Child = row;
+1144: 		return shell;
+1145: 	}
+1146: 
+1147: 	// 监控页/芯片数值刷新（由 MonitorService.Updated 每拍驱动）
+1148: 
+1149: 
+1150: 	// —— 三段分区芯片构建 ——

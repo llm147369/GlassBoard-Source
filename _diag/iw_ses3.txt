@@ -1,0 +1,101 @@
+﻿def@7638: private void SyncExpandedSize()
+7638: 	private void SyncExpandedSize()
+7639: 	{
+7640: 		if (mode != Mode.Expanded)
+7641: 		{
+7642: 			return;
+7643: 		}
+7644: 		double w = MeasureExpandedWidth();
+7645: 		double h = MeasureExpandedHeight();
+7646: 		double cw = ActualWidth;
+7647: 		double ch = ActualHeight;
+7648: 		// 同尺寸直接返回——但弹簧动画进行中必须接管（例如收回动画中再点展开：尺寸
+7649: 		// 相同也不能 return，否则收回落稳会把窗口落回收起尺寸而面板已展开）。
+7650: 		if (!springActive && Math.Abs(cw - w) < 0.5 && Math.Abs(ch - h) < 0.5)
+7651: 		{
+7652: 			return;
+7653: 		}
+7654: 		// 展开态同态尺寸变化（切标题页/设置面板变化）：窗口一步落位新几何，零形变零动画。
+7655: 		// 弹簧从旧内径向新内径插值=“向四个方位向外扩散”，展开态切页绝不走弹簧。
+7656: 		if (!springActive && expandedRoot.Visibility == Visibility.Visible)
+7657: 		{
+7658: 			Rect wa2 = MonitorWorkArea();
+7659: 			Width = w;
+7660: 			Height = h;
+7661: 			Left = wa2.Left + (wa2.Width - w) / 2.0 + O.HorizontalOffset;
+7662: 			Top = SnapTop() ? wa2.Top : wa2.Top + Math.Max(0, O.TopGap);
+7663: 			UpdateLayout();
+7664: 			RefreshClip();
+7665: 			return;
+7666: 		}
+7667: 		// R2：动画开关关闭不再跳过弹簧——SpringFrameTick 按 O.AnimationEnabled 选
+7668: 		// dismiss 参数（k=202/c=28 无过冲 0.2s 缓动），reduced-motion 语义：形状照变、
+7669: 		// 去掉过冲、全程 0.2s。只有窗口不可见（冷启动直达）才走 else。
+7670: 		if (IsVisible)
+7671: 		{
+7672: 			Rect wa = MonitorWorkArea();
+7673: 			double left = wa.Left + (wa.Width - w) / 2.0 + O.HorizontalOffset;
+7674: 			double top = SnapTop() ? wa.Top : wa.Top + Math.Max(0, O.TopGap);
+7675: 			if (springActive)
+7676: 			{
+7677: 				// 动画中（收回中反向展开 / 展开中页面切换）：只更新目标几何，
+7678: 				// 弹簧追新目标、继承当前速度与相位——形变连续不断。
+7679: 				double w0 = ActualWidth > 0.0 ? ActualWidth : w;
+7680: 				double h0 = ActualHeight > 0.0 ? ActualHeight : h;
+7681: 				double l0 = double.IsNaN(Left) ? left : Left;
+7682: 				SpringTo(1.0, w0, h0, l0, w, h, left, top, true, null);
+7683: 				return;
+7684: 			}
+7685: 			// 展开：不拍快照、不预置收起条——收起内容第一帧即 Collapsed（Enforce
+7686: 			// 已做），展开内容立即显示（SpringTo 里钉住展开内径+BitmapCache），
+7687: 			// 窗口逐帧长大时内容 1:1 被形状圆角裁切自然露出，无淡入无叠影。
+7688: 			if (expandedRoot.Visibility != Visibility.Visible)
+7689: 			{
+7690: 				expandedRoot.Visibility = Visibility.Visible;
+7691: 			}
+7692: 			sizeAnimating = true;
+7693: 			Surface.Effect = null;
+7694: 			double w0a = ActualWidth > 0.0 ? ActualWidth : w;
+7695: 			double h0a = ActualHeight > 0.0 ? ActualHeight : h;
+7696: 			double l0a = double.IsNaN(Left) ? left : Left;
+7697: 			SpringTo(1.0, w0a, h0a, l0a, w, h, left, top, true, null);
+7698: 		}
+7699: 		else
+7700: 		{
+7701: 			// 窗口不可见的直达路径：若弹簧动画还在跑，先落位收尾
+7702: 			// 摘除 Root 缩放，否则窗口落到展开尺寸但视觉仍被缩小。
+7703: 			if (springActive)
+7704: 			{
+7705: 				FinishSpring();
+7706: 			}
+7707: 			sizeAnimating = false;
+7708: 			Width = w;
+7709: 			Height = h;
+7710: 			expandedRoot.BeginAnimation(OpacityProperty, null);
+7711: 			expandedRoot.Opacity = 1.0;
+7712: 			expandedRoot.RenderTransform = null;
+7713: 			expandedRoot.RenderTransformOrigin = new Point(0.5, 0.5);
+7714: 			expandedRoot.CacheMode = null;
+7715: 			UnpinContent(expandedRoot);
+7716: 			RefreshClip();
+7717: 		}
+7718: 	}
+7719: 
+7720: 	// 过渡动画期间把重活（列表填充/整树重建）推迟到动画结束后执行：
+7721: 	// AllowsTransparency 窗口每帧都要整窗脏区拷贝，动画期间任何布局/文本重排都会吃掉
+7722: // 帧预算，直接??60fps 动画拖成“一帧一帧抽出来”??
+7723: private void RunWhenIdle(Action work)
+7724: 	{
+7725: 		if (!sizeAnimating)
+7726: 		{
+7727: 			try
+7728: 			{
+7729: 				work();
+7730: 			}
+7731: 			catch
+7732: 			{
+7733: 			}
+7734: 			return;
+7735: 		}
+7736: 		DispatcherTimer retry = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+7737: 		retry.Tick += delegate

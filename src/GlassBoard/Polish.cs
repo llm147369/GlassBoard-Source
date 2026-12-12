@@ -440,4 +440,48 @@ public static class Polish
 			Stretch = Stretch.Uniform
 		};
 	}
-}
+
+
+	// Custom checkbox style: self-drawn box + check path, immune to system theme glyph issues.
+	public static Style CheckStyle()
+	{
+		Style style = new Style(typeof(CheckBox));
+		FrameworkElementFactory gridF = new FrameworkElementFactory(typeof(Grid));
+		FrameworkElementFactory box = new FrameworkElementFactory(typeof(Border));
+		box.Name = "box";
+		box.SetValue(Border.WidthProperty, 18.0);
+		box.SetValue(Border.HeightProperty, 18.0);
+		box.SetValue(Border.CornerRadiusProperty, new CornerRadius(5.0));
+		box.SetValue(Border.BorderBrushProperty, new SolidColorBrush(System.Windows.Media.Color.FromRgb(150, 155, 170)));
+		box.SetValue(Border.BorderThicknessProperty, new Thickness(1.5));
+		box.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+		box.SetValue(Border.HorizontalAlignmentProperty, HorizontalAlignment.Left);
+		box.SetValue(Border.VerticalAlignmentProperty, VerticalAlignment.Center);
+		FrameworkElementFactory check = new FrameworkElementFactory(typeof(Path));
+		check.Name = "check";
+		check.SetValue(Path.DataProperty, Geometry.Parse("M2,9 L7,14 L16,4"));
+		check.SetValue(Path.StrokeProperty, Brushes.White);
+		check.SetValue(Path.StrokeThicknessProperty, 2.0);
+		check.SetValue(Path.StrokeStartLineCapProperty, PenLineCap.Round);
+		check.SetValue(Path.StrokeEndLineCapProperty, PenLineCap.Round);
+		check.SetValue(Path.StretchProperty, Stretch.Fill);
+		check.SetValue(FrameworkElement.WidthProperty, 18.0);
+		check.SetValue(FrameworkElement.HeightProperty, 18.0);
+		check.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
+		check.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+		check.SetValue(Path.VisibilityProperty, Visibility.Collapsed);
+		FrameworkElementFactory content = new FrameworkElementFactory(typeof(ContentPresenter));
+		content.SetValue(FrameworkElement.MarginProperty, new Thickness(26.0, 0.0, 0.0, 0.0));
+		content.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+		gridF.AppendChild(box);
+		gridF.AppendChild(check);
+		gridF.AppendChild(content);
+		ControlTemplate template = new ControlTemplate(typeof(CheckBox)) { VisualTree = gridF };
+		style.Setters.Add(new Setter(Control.TemplateProperty, template));
+		Trigger on = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = true };
+		on.Setters.Add(new Setter(Path.VisibilityProperty, Visibility.Visible, "check"));
+		on.Setters.Add(new Setter(Border.BackgroundProperty, new SolidColorBrush(System.Windows.Media.Color.FromRgb(100, 162, 238)), "box"));
+		on.Setters.Add(new Setter(Border.BorderBrushProperty, new SolidColorBrush(System.Windows.Media.Color.FromRgb(100, 162, 238)), "box"));
+		template.Triggers.Add(on);
+		return style;
+	}}

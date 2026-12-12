@@ -1,0 +1,6 @@
+﻿DockWindow.cs:5115: appIcon = FeatureUi.Icon(entry2, false, true);
+IconPipeline.cs:12: // 全部移出 UI 线程。UI 线程只做内存缓存命中检查（FeatureUi.Cached，纯字典查询）；
+IconPipeline.cs:22: public bool Tile;                  // true：磁贴管线 MediaThumb.TileIcon；false：Dock 管线 FeatureUi.Icon
+IconPipeline.cs:55: ImageSource hit = FeatureUi.Cached(entry, overlays, sharper);
+IconPipeline.cs:115: result = (req.Tile ? MediaThumb.TileIcon(req.Entry, req.Overlays) : FeatureUi.Icon(req.Entry, req.Overlays, true));
+ShellThumbnail.cs:278: return IconNormalizer.Normalize(FeatureUi.Icon(entry, showShortcutOverlays, true));

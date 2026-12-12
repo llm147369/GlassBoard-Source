@@ -1,0 +1,62 @@
+﻿899: 			Margin = new Thickness(0.0, 4.0, 0.0, 0.0),
+900: 			Visibility = (C.Prefs.BoardHideGroups ? Visibility.Collapsed : Visibility.Visible)
+901: 		};
+902: 		Grid.SetRow(groupBar, 1);
+903: 		layout.Children.Add(groupBar);
+904: 		groupChips = new WrapPanel
+905: 		{
+906: 			VerticalAlignment = VerticalAlignment.Center
+907: 		};
+908: 		groupBar.Children.Add(groupChips);
+909: 		// 「操作」芯片：样式与分组芯片一致（无背景 + 细边框 + 同色文字），点开大面板主题菜单
+910: 		groupMore = new Border
+911: 		{
+912: 			CornerRadius = new CornerRadius(11.0),
+913: 			Padding = new Thickness(11.0, 4.0, 11.0, 4.0),
+914: 			Margin = new Thickness(0.0, 1.0, 6.0, 1.0),
+915: 			Background = Brushes.Transparent,
+916: 			BorderBrush = Polish.Line(LightTheme),
+917: 			BorderThickness = new Thickness(1.0),
+918: 			Cursor = Cursors.Hand,
+919: 			VerticalAlignment = VerticalAlignment.Center,
+920: 			Child = new TextBlock
+921: 			{
+922: 				Text = "操作",
+923: 				FontSize = 12.0,
+924: 				Foreground = Polish.Muted(LightTheme)
+925: 			}
+926: 		};
+927: 		groupMore.ToolTip = "自动分组 / 管理分组";
+928: 		groupMore.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
+929: 		{
+930: 			if (groupMore.ContextMenu != null)
+931: 			{
+932: 				groupMore.ContextMenu.PlacementTarget = groupMore;
+933: 				groupMore.ContextMenu.IsOpen = true;
+934: 			}
+935: 		};
+936: 		ContextMenu groupMenu = MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.BoardMaterial.Tint, (int)(C.Prefs.OpacityPercent ?? 72.0));
+937: 		MenuItem miAuto = new MenuItem
+938: 		{
+939: 			Header = "自动分组未分组软件"
+940: 		};
+941: 		miAuto.Click += (object s, RoutedEventArgs e) =>
+942: 		{
+943: 			C.AutoGroupApps(this);
+944: 		};
+945: 		groupMenu.Items.Add(miAuto);
+946: 		MenuItem miManage = new MenuItem
+947: 		{
+948: 			Header = "管理分组"
+949: 		};
+950: 		miManage.Click += (object s, RoutedEventArgs e) =>
+951: 		{
+952: 			C.ManageGroups(this);
+953: 		};
+954: 		groupMenu.Items.Add(miManage);
+955: 		groupMore.ContextMenu = groupMenu;
+956: 		groupBar.Children.Add(groupMore);
+957: 		selectAll = Button("全选结果", (object s, RoutedEventArgs e) =>
+958: 		{
+959: 			SelectFiltered();
+960: 		}, 90.0);

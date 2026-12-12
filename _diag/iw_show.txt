@@ -1,0 +1,31 @@
+﻿1092: CaptureBackdropAllowDark();
+4730: // WPF 窗口首次显示必须调用 Show()；只设置 Visibility 不会让它出现??
+4735: Show();
+4743: public void ShowCollapsed()
+4927: public void Expand()
+4932: public void Expand(int page)
+4947: RefreshExpandedBackdrop();
+4977: public void Collapse()
+7619: RefreshExpandedBackdrop();
+8472: // ctor 阶段被提前 Show()（全屏检查的恢复路径）时窗口已在屏上：
+8482: Backdrop(LightTheme);
+8483: expandedBackdropStale = !CaptureExpandedBackdrop(wa, top);
+8492: CaptureBackdropAllowDark();
+8523: RecaptureBackdrop(LightTheme);
+8536: CaptureBackdropAllowDark(rect);
+8571: private void RefreshExpandedBackdrop()
+8577: if (CaptureExpandedBackdrop(wa, top))
+8590: public override void Backdrop(bool light)
+8598: base.Backdrop(light);
+8605: private bool CaptureExpandedBackdrop(Rect wa, double top)
+8625: bool ok = CaptureBackdropAllowDark(er);
+8641: private bool CaptureBackdropAllowDark(Native.RECT? originalRect = null)
+8740: AddIslandBackdrop(img);
+8761: public override void RecaptureBackdrop(bool light)
+8771: base.RecaptureBackdrop(light);
+8778: base.RecaptureBackdrop(light);
+8789: if (CaptureBackdropAllowDark(rect))
+8846: private void AddIslandBackdrop(System.Windows.Media.ImageSource image)
+9133: Show();
+9665: AddIslandBackdrop(baked);
+10272: RecaptureBackdrop(LightTheme);

@@ -198,7 +198,7 @@ public static class PanelDismissGuard
 		try
 		{
 			bool inPopup = InOpenPopup(x, y);
-			bool inOwnWindow = HitIsOwnWindow(x, y);
+			bool inOwnWindow = HitIsOwnWindow(x, y) || PointInAnyOwnWindow(x, y);
 			for (int i = 0; i < Windows.Count; i++)
 			{
 				(Window win, Action dismiss) entry = Windows[i];
@@ -268,6 +268,33 @@ public static class PanelDismissGuard
 		catch
 		{
 		}
+	}
+
+	private static bool PointInAnyOwnWindow(int x, int y)
+	{
+		try
+		{
+			foreach (System.Windows.Window win in System.Windows.Application.Current.Windows)
+			{
+				if (win == null || !win.IsVisible)
+				{
+					continue;
+				}
+				Native.RECT wr;
+				if (!Native.GetWindowRect(new System.Windows.Interop.WindowInteropHelper(win).Handle, out wr))
+				{
+					continue;
+				}
+				if (x >= wr.Left && x < wr.Right && y >= wr.Top && y < wr.Bottom)
+				{
+					return true;
+				}
+			}
+		}
+		catch
+		{
+		}
+		return false;
 	}
 
 	private static bool HitIsOwnWindow(int x, int y)

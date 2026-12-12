@@ -1,0 +1,69 @@
+﻿BoardWindow.cs:867
+  cur: Button button = Button("?", (object s, RoutedEventArgs e) =>
+  old: Button button = Button("⚙", (object s, RoutedEventArgs e) =>
+ControlCenterWindow.cs:276
+  cur: Text = "?",
+  old: Text = "›",
+ControlCenterWindow.cs:734
+  cur: Button back = Button("?", (object s, RoutedEventArgs e) =>
+  old: Button back = Button("‹", (object s, RoutedEventArgs e) =>
+ControlCenterWindow.cs:1745
+  cur: Content = "?",
+  old: Content = "⋯",
+DockWindow.cs:1014
+  cur: AddSystemButton("glassboard://dock/apps", DockButton("?", null, () =>
+  old: AddSystemButton("glassboard://dock/apps", DockButton("▦", null, () =>
+DockWindow.cs:1162
+  cur: AddSystemButton("glassboard://dock/settings", DockButton("?", null, () =>
+  old: AddSystemButton("glassboard://dock/settings", DockButton("⚙", null, () =>
+DockWindow.cs:1906
+  cur: else if (text == "?")
+  old: else if (text == "▦")
+DockWindow.cs:1979
+  cur: else if (text == "?" || text == "control" || text == "power" || text == "wifi")
+  old: else if (text == "⚙" || text == "control" || text == "power" || text == "wifi")
+DockWindow.cs:1983
+  cur: "?" => "settings",
+  old: "⚙" => "settings",
+DockWindow.cs:3807
+  cur: System.Windows.Controls.Button running = DockButton("?", null, () => { }, "正在运行的程序", null, "running");
+  old: System.Windows.Controls.Button running = DockButton("▤", null, () => { }, "正在运行的程序", null, "running");
+DockWindow.cs:4572
+  cur: Content = "?",
+  old: Content = "✕",
+IslandWindow.cs:2670
+  cur: Child = new TextBlock { Text = "?", FontSize = 17, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+  old: Border coverShadow = new Border
+IslandWindow.cs:3535
+  cur: TextBlock dot = new TextBlock { Text = "?", FontSize = 12, Foreground = IconBrush(), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 6, 0) };
+  old: {
+IslandWindow.cs:3949
+  cur: string safe = (currentNote.DisplayTitle ?? "随手记").Replace("\\", "_").Replace("/", "_").Replace(":", "_").Replace("*", "_").Replace("?", "_").Replace("\"", "_").Replace("<", "_").Replace(">", "_").Replace("|", "_");
+  old: if (repo == null)
+IslandWindow.cs:4203
+  cur: Border powerTile = SmallTile("电源", b => new TextBlock { Text = "?", FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out pst1, out pnm1, (object s, MouseButtonEventArgs e) => OpenPowerMenu());
+  old: outputRow.Children.Add(outLabel);
+IslandWindow.cs:4216
+  cur: Border settingsTile = SmallTile("设置", b => new TextBlock { Text = "?", FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out pst3, out pnm3, (object s, MouseButtonEventArgs e) =>
+  old: 
+IslandWindow.cs:4857
+  cur: return "?";
+  old: if (appIcon != null)
+IslandWindow.cs:5668
+  cur: favTb.Text = fav ? "★" : "?";
+  old: musicArtist.Foreground = MutedBrush;
+IslandWindow.cs:5944
+  cur: sub = "?";
+  old: lyricElapsed = 0.0;
+Polish.cs:239
+  cur: frameworkElementFactory7.SetValue(TextBlock.TextProperty, "?");
+  old: frameworkElementFactory7.SetValue(TextBlock.TextProperty, "⌄");
+WidgetWindow.cs:2197
+  cur: Text = "?",
+  old: Text = "‹",
+WidgetWindow.cs:2249
+  cur: Text = "?",
+  old: Text = "›",
+WidgetWindow.cs:3978
+  cur: "keyboard" => "?",
+  old: "keyboard" => "⌨",

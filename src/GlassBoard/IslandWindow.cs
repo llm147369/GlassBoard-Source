@@ -225,6 +225,9 @@ private bool pagesDirty;
 private double expandedHeight = 420.0;
 	private double expandedWidth = 380.0;
 	private bool sizeAnimating;
+	// \u81ea\u9002\u5e94\u5bbd\u5ea6\u88c1\u526a\u6c60\uff1a\u5c4f\u5e55\u88c5\u4e0d\u4e0b\u65f6\u6309\u4f4e\u4f18\u5148\u7ea7\u6574\u4f53\u9690\u85cf\u82af\u7247\uff08weather \u2192 shelf \u2192 battery \u2192 monitor\uff09
+	private List<FrameworkElement> _trimPool;
+
 	private double animTargetW = double.NaN;
 	private double animTargetH = double.NaN;
 	private double animTargetL = double.NaN;
@@ -432,7 +435,7 @@ collapsedRoot = new Grid { Background = Brushes.Transparent };
 		{
 			VerticalAlignment = VerticalAlignment.Center,
 			// 内容内边距：收起态内容不再贴到窗口左右边缘（窗口宽度自适应后胶囊观感更协调）
-			Margin = new Thickness(14.0, 0, 14.0, 0)
+			Margin = new Thickness(Math.Max(14.0, ModeCorner()), 0, Math.Max(14.0, ModeCorner()), 0)
 		};
 		collapsedStack = new DockPanel
 		{
@@ -656,6 +659,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 	private void RebuildCollapsed(bool skipResize = false)
 	{
 		collapsedStack.Children.Clear();
+		_trimPool = new List<FrameworkElement>();
 		collapsedTime = null;
 		collapsedDate = null;
 		weatherText = null;
@@ -732,27 +736,20 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 				}
 				StackPanel leftStack = collapsedStack.Children[0] as StackPanel;
 				leftStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
-				double chipBudget = Math.Min(460.0, MonitorWorkArea().Width - 24.0) - 28.0 - leftStack.DesiredSize.Width - 10.0;
-				for (int k = extras.Count - 1; k >= 0; k--)
+				double chipBudget = Math.Min(900.0, MonitorWorkArea().Width - 24.0) - 28.0 - leftStack.DesiredSize.Width - 28.0;
+				for (int k = 0; k < extras.Count; k++)
 				{
 					AddChipTo(right, ref first, extras[k]);
 					right.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
-					if (right.DesiredSize.Width > chipBudget)
-					{
-						right.Children.Remove(extras[k]);
-						if (right.Children.Count > 1)
-						{
-							right.Children.RemoveAt(right.Children.Count - 1);
-						}
-						if (right.Children.Count == 1)
-						{
-							first = true;
-						}
-						break;
-					}
+				Store.Trace("ISLAND budget right=" + right.DesiredSize.Width + " budget=" + chipBudget + " left=" + leftStack.DesiredSize.Width);
 				}
 				DockPanel.SetDock(right, Dock.Right);
 				collapsedStack.Children.Add(right);
+				_trimPool = new List<FrameworkElement>();
+				for (int k = extras.Count - 1; k >= 0; k--)
+				{
+					_trimPool.Add(extras[k]);
+				}
 			}
 			else if (layout == 1)
 			{
@@ -942,17 +939,29 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 		try
 		{
 			Rect wa = MonitorWorkArea();
+			double pad = Math.Max(14.0, ModeCorner());
 			collapsedStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
-		// 精确回收：窗口宽 = 内容实测宽(DesiredSize 已含全部子元素 Margin 与边框) +
-		// Root 阴影边距(14×2) + collapsedStack 自身左右 Margin。播放态 Margin=(8,0,8,0)、
-		// 非播放态 0。不写死任何余量——写死 56 会让播放态每边多 6px、非播放态多 14px
-		// 留空段；写死 16px 是用猜的像素数掩盖测量漏算。只做 DIP 像素向上取整，
-		// 吸收 WPF Layout 舍入造成的 0-1px 误差。
-		double need = Math.Ceiling(collapsedStack.DesiredSize.Width + 28.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right);
-			// 兜底上限：任何异常测量（未约束的 TextBlock/芯片）都不许把胶囊撑满屏幕；
-			// 非播放态上限 460（中部信息 MaxWidth=300 正常时不会触顶）。
-			double cap = 460.0;
-			return Math.Min(Math.Min(wa.Width - 24.0, cap), Math.Max(96.0, need));
+			// Full content measured first, window width decided after. No fixed width, no cap squeezing.
+			double need = Math.Ceiling(collapsedStack.DesiredSize.Width + pad * 2.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right);
+			// Only when the screen cannot fit: hide lowest-priority chips whole (never clip half a chip).
+			if (need > wa.Width - 24.0 && _trimPool != null)
+			{
+				for (int k = 0; k < _trimPool.Count; k++)
+				{
+					FrameworkElement el = _trimPool[k];
+					if (el != null && el.Visibility == Visibility.Visible)
+					{
+						el.Visibility = Visibility.Collapsed;
+						collapsedStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+						need = Math.Ceiling(collapsedStack.DesiredSize.Width + pad * 2.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right);
+						if (need <= wa.Width - 24.0)
+						{
+							break;
+						}
+					}
+				}
+			}
+			return Math.Min(wa.Width - 24.0, Math.Max(96.0, need));
 		}
 		catch
 		{
@@ -978,10 +987,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 		RunAdaptWidth();
 	}
 
-	// 收起动画目标宽度：播放态保持设置宽度（音乐卡布局自己做主，歌词长度波动不参与自适应），
-	// 非播放态走内容自适应（数值类 chip 已固定槽宽，CPU/内存刷新不再引起宽度抖动）
-	// 收起动画目标宽度：完全按内容测量，不再有固定宽
-	private double CollapseTargetWidth()
+private double CollapseTargetWidth()
 	{
 		double w = MeasureCollapsedWidth();
 		return double.IsNaN(w) ? 320.0 : w;
@@ -1018,42 +1024,41 @@ private void AdaptiveCollapsedWidth()
 }
 
 private void RunAdaptWidth()
-{
-	if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || springActive || sizeAnimating)
 	{
-		return;
-	}
-	// 触发时重新现测：防抖窗口内的连续变化只落一次最终目标
-	double target = ComputeCollapsedWidth();
-	if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
-	{
-		return;
-	}
+		if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || springActive || sizeAnimating)
+		{
+			return;
+		}
+		// 触发时重新现测：防抖窗口内的连续变化只落一次最终目标
+		double target = ComputeCollapsedWidth();
+		if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+		{
+			return;
+		}
 
-	BeginAnimation(WidthProperty, null);
-	BeginAnimation(LeftProperty, null);
-	Rect wa = MonitorWorkArea();
-	double fromW = ActualWidth;
-	double fromL = Left;
-	double toL = wa.Left + (wa.Width - target) / 2.0;
-	EasingFunctionBase ease = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
-	DoubleAnimation aW = new DoubleAnimation(fromW, target, TimeSpan.FromMilliseconds(200.0)) { From = fromW, EasingFunction = ease };
-	DoubleAnimation aL = new DoubleAnimation(fromL, toL, TimeSpan.FromMilliseconds(200.0)) { From = fromL, EasingFunction = ease };
-	aW.Completed += (object s, EventArgs e) =>
-	{
 		BeginAnimation(WidthProperty, null);
 		BeginAnimation(LeftProperty, null);
-		Width = target;
-		Left = toL;
+		Rect wa = MonitorWorkArea();
+		double fromW = ActualWidth;
+		double fromL = Left;
+		double toL = wa.Left + (wa.Width - target) / 2.0;
+		EasingFunctionBase ease = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
+		DoubleAnimation aW = new DoubleAnimation(fromW, target, TimeSpan.FromMilliseconds(200.0)) { From = fromW, EasingFunction = ease };
+		DoubleAnimation aL = new DoubleAnimation(fromL, toL, TimeSpan.FromMilliseconds(200.0)) { From = fromL, EasingFunction = ease };
+		aW.Completed += (object s, EventArgs e) =>
+		{
+			BeginAnimation(WidthProperty, null);
+			BeginAnimation(LeftProperty, null);
+			Width = target;
+			Left = toL;
+			RefreshClip();
+			TraceLayerRects("adapt");
+		};
+		BeginAnimation(WidthProperty, aW);
+		BeginAnimation(LeftProperty, aL);
 		RefreshClip();
-		TraceLayerRects("adapt");
-	};
-	BeginAnimation(WidthProperty, aW);
-	BeginAnimation(LeftProperty, aL);
-	RefreshClip();
-}
+	}
 
-	// 播放态专用：宽度无动画直达——内容与窗口边界逐帧同步，右侧跳动条/芯片不被裁切。
 	private void RunAdaptWidthInstant()
 	{
 		// R1 双守卫：弹簧动画期窗口锚定几何、普通过渡期 Width/Left 由动画持有——
@@ -1203,10 +1208,6 @@ private void RunAdaptWidth()
 		if (chip.Visibility == Visibility.Collapsed)
 		{
 			return;
-		}
-		if (!first)
-		{
-			host.Children.Add(SegmentDivider());
 		}
 		first = false;
 		host.Children.Add(chip);
@@ -3445,7 +3446,8 @@ private Style BuildProgressSliderStyle()
 			}
 			DateTime now = DateTime.Now;
 			string greet = now.Hour < 6 ? "夜深了" : now.Hour < 12 ? "早上好" : now.Hour < 18 ? "下午好" : "晚上好";
-			homeGreeting.Text = now.ToString("M月d日 dddd") + " · " + greet;
+			homeGreeting.Text = now.ToString("M月d日 dddd") + " · " + greet;
+			Store.Trace("ISLAND home title=" + homeGreeting.Text);
 			// 正在播放卡：有媒体会话（音乐程序在运行）或本地播放器才显示，否则整卡隐藏
 			bool musicVisible = M != null && (M.Session.Available || M.Local);
 			homeMusicCard.Visibility = musicVisible ? Visibility.Visible : Visibility.Collapsed;
@@ -4756,6 +4758,9 @@ expandedRoot.Visibility = Visibility.Collapsed;
 		SetChromeVisible(true);
 		collapsedRoot.Visibility = Visibility.Visible;
 		EnsureShown();
+		// sync-bake before first show to avoid blank flash
+		int bcPre = Root.Children.OfType<Border>().Count((Border b) => b.Tag as string == "backdrop");
+		if (bcPre == 0) { try { CaptureBackdropAllowDark(); } catch { } }
 		Visibility = Visibility.Visible;
 		// 启用/显示后把窗口提到 Z 序最顶（一次性、不置顶）：窗口 Show 后默认可能落
 		// 在前台窗口（设置窗口/浏览器等）下方，用户看不到会误以为“启用没反应”。
@@ -4939,17 +4944,17 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”目??
 
 		// 先切到目标页再测尺寸：展开区域按目标页面的实际宽高截取，底图与面板 1:1 对应。
 		SetPage(page >= 0 ? page : PickDefaultPage(), false);
+		Store.Trace("ISLAND expand page=" + page + " picked=" + currentPage);
 		// 收起期间底图若被基类管线重捕过（窗口关闭/最小化/壁纸广播），展开底图已过期：
 		// 面板显示前把展开区域重新截一遍，避免"过期残留/收起条小图拉伸"形成的脏层随展开放大。
 		// 成功与否由 CaptureExpandedBackdrop 记录 stale 标记：失败保持过期，展开完成后兜底重捕。
-		if (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow())
+		Store.Trace("ISLAND expand-bd stale=" + expandedBackdropStale + " sigMatch=" + (expandedBackdropSig == ExpandedBackdropSigNow()));
+			if (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow())
 		{
 			RefreshExpandedBackdrop();
 		}
 		SetNoActivate(false);
 		EnsureShown();
-		// 三态互斥唯一裁决：展开态只显示展开面板（收起胶囊/事件卡一律隐藏）。
-		EnforceModeVisibility();
 		if (pagesDirty)
 		{
 			pagesDirty = false;
@@ -4969,6 +4974,7 @@ toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”目??
 expandEntrance = true;
 		SyncExpandedSize();
 		expandEntrance = false;
+		EnforceModeVisibility();
 		suppressDeactivate = true;
 		Activate();
 		suppressDeactivate = false;
@@ -5063,7 +5069,7 @@ expandEntrance = true;
 		// 收起收尾底图策略：LiveBlur（Apple 玻璃）由 100ms 循环持续贴胶囊区域底图，
 		// 低频重捕只会隐藏窗口（Sleep 90ms）造成"收回完成闪一下"——跳过；
 		// 其他材质保留一次隐藏式重捕（交叉淡化贴图），同样移到下一空闲帧且不改几何。
-		if (!contentDirty && !CurrentMaterial.LiveBlur)
+		if (!contentDirty && !CurrentMaterial.LiveBlur && !BackdropKeyMatchesMaterial())
 		{
 			Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
 			{
@@ -5460,6 +5466,7 @@ private string lastFgProc;
 private void SetPage(int page, bool syncSize = true)
 	{
 		currentPage = page;
+		Store.Trace("ISLAND setpage page=" + page);
 		bool sub = page >= 10;
 		if (!sub)
 		{

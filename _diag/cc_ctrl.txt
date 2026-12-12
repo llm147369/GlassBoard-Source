@@ -1,0 +1,6 @@
+﻿346: if (!UiBusy && !Board.IsVisible && ControlCenter == null && settingsWindow == null && (Dock.ContextMenu == null || !Dock.ContextMenu.IsOpen))
+834: public void ToggleControlCenter()
+838: if (ControlCenter == null)
+840: ControlCenter = new ControlCenterWindow(this);
+3112: draft.ShowControlCenter = showControlCenter;
+6263: Prefs.Dock.ShowControlCenter = false;

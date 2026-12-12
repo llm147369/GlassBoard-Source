@@ -1,0 +1,41 @@
+﻿2405: 				StackPanel stackPanel11 = new StackPanel
+2406: 				{
+2407: 					Margin = new Thickness(10.0, 8.0, 0.0, 8.0)
+2408: 				};
+2409: 				stackPanel11.Children.Add(border);
+2410: 				TabItem newItem = new TabItem
+2411: 				{
+2412: 					Header = heading,
+2413: 					Content = new ScrollViewer
+2414: 					{
+2415: 						Content = stackPanel11,
+2416: 						VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
+2417: 						HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+2418: 					}
+2419: 				};
+2420: 				tabs.Items.Add(newItem);
+2421: 				return stackPanel10;
+2422: 			};
+2423: 			StackPanel stackPanel2 = func("面板与主题");
+2424: 			StackPanel stackPanel3 = func("Dock DIY");
+2425: 			StackPanel stackPanel4 = func("快捷键与开关");
+2426: 			StackPanel stackPanel5 = func("桌面组件");
+2427: 			StackPanel stackPanel6 = func("通用");
+2428: 			StackPanel creatorPage = func("支持创作者");
+2429: 			StackPanel feedbackPage = func("在线反馈");
+2430: 			feedbackPage.Children.Add(new TextBlock
+2431: 			{
+2432: 				Text = "有想法、想改样式，或发现了 Bug？\n打开在线反馈页直接提交，支持截图（≤2MB），我会通过邮件收到每一条反馈。\n\n小提示：提交问题前，可以先用其他 AI 帮你排查确认，让描述更准确、修复更快。",
+2433: 				TextWrapping = TextWrapping.Wrap,
+2434: 				Foreground = System.Windows.Media.Brushes.LightGray,
+2435: 				FontSize = 14.0,
+2436: 				LineHeight = 24.0,
+2437: 				Margin = new Thickness(0.0, 0.0, 0.0, 14.0)
+2438: 			});
+2439: 			WrapPanel feedbackButtons = new WrapPanel();
+2440: 			System.Windows.Controls.Button feedbackOpen = new System.Windows.Controls.Button
+2441: 			{
+2442: 				Content = "打开在线反馈页",
+2443: 				Padding = new Thickness(24.0, 10.0, 24.0, 10.0),
+2444: 				Cursor = System.Windows.Input.Cursors.Hand
+2445: 			};

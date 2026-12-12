@@ -54,6 +54,7 @@ public class ControlCenterWindow : GlassWindow
 	private readonly ControlCenterBridge Bridge = new ControlCenterBridge();
 
 	private readonly DispatcherTimer refreshTimer;
+	private DateTime lastToggleAt = DateTime.MinValue;
 
 	private bool refreshing;
 	private bool suppressHide;
@@ -140,6 +141,7 @@ public class ControlCenterWindow : GlassWindow
 		{
 			if (!suppressHide && !ShellContextMenu.Active)
 			{
+				Store.Trace("CC dismiss guard");
 				ClosePanel();
 			}
 		});
@@ -888,6 +890,12 @@ public class ControlCenterWindow : GlassWindow
 
 	public void Toggle()
 	{
+		Store.Trace("CC toggle vis=" + IsVisible);
+		if (lastToggleAt != DateTime.MinValue && (DateTime.UtcNow - lastToggleAt).TotalMilliseconds < 800.0)
+		{
+			return;
+		}
+		lastToggleAt = DateTime.UtcNow;
 		if (IsVisible)
 		{
 			ClosePanel();
@@ -898,6 +906,7 @@ public class ControlCenterWindow : GlassWindow
 
 	private void ClosePanel()
 	{
+		Store.Trace("CC closePanel vis=" + IsVisible + " closing=" + closing);
 		if (closing || !IsVisible)
 		{
 			return;
@@ -906,18 +915,18 @@ public class ControlCenterWindow : GlassWindow
 		refreshTimer.Stop();
 		closing = false;
 		HideWithConsent();
-		Close();
 	}
 
 	private void ShowPanel()
 	{
+		Store.Trace("CC showPanel");
 		RefreshStyle();
 		ShowPage(0);
 		ApplyPageHeight();
 		PositionPanel();
 		closing = false;
 		Show();
-		Backdrop(LightTheme);
+		Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => Backdrop(LightTheme)));
 		AnimateOpen();
 		RefreshAll();
 		refreshTimer.Start();

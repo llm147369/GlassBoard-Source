@@ -1,0 +1,30 @@
+﻿1160: lenLabel.Text = "鏃堕暱锛? + (int)focusSlider.Value + " 鍒嗛挓";
+1162: lenLabel.Text = "鏃堕暱锛? + (int)focusSlider.Value + " 鍒嗛挓";
+1178: breakLabel.Text = "浼戞伅鏃堕暱锛? + (int)breakSlider.Value + " 鍒嗛挓";
+1180: breakLabel.Text = "浼戞伅鏃堕暱锛? + (int)breakSlider.Value + " 鍒嗛挓";
+1183: TextBlock alertLabel = new TextBlock { Text = "缁撴潫鎻愰啋锛?, FontSize = 11, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+1269: focusPanelStatus.Text = "閫夋嫨鏃堕暱锛屽紑濮嬩竴娈典笓娉?;
+1411: homeFocusText.Text = "鐐瑰嚮寮€濮?;
+1428: focusStatus.Text = "鐐瑰嚮寮€濮?" + O.FocusMinutes + " 鍒嗛挓";
+1952: Child = new TextBlock { Text = "鈾?, FontSize = 17, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+2311: Child = new TextBlock { Text = "澶嶅埗鎴愬姛 鉁?, FontSize = 11, Foreground = TextBrush }
+2454: tb.Text = "纭鍒犻櫎锛?;
+2626: Border hFocus = HomeTile("涓撴敞", new TextBlock { Text = "馃崊", FontSize = 14 }, homeFocusText = new TextBlock { Text = "鐐瑰嚮寮€濮?, FontSize = 10, Foreground = MutedBrush }, delegate { OpenFocusPanel(); });
+2661: TextBlock chTitle = new TextBlock { Text = "鍓创鏉?, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = TextBrush };
+2754: homeFocusText.Text = "鐐瑰嚮寮€濮?;
+2801: TextBlock dot = new TextBlock { Text = "鈥?, FontSize = 12, Foreground = IconBrush(), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 6, 0) };
+2822: homeClipStack.Children.Add(new TextBlock { Text = "鍓创鏉夸负绌?, FontSize = 11, Foreground = MutedBrush, Margin = new Thickness(0, 4, 0, 0) });
+2904: noteViewStatus.Text = "鏇存柊 " + new DateTime(item.Updated, DateTimeKind.Utc).ToLocalTime().ToString("MM-dd HH:mm") + (item.RemindAt > 0 ? " 路 鎻愰啋 " + FormatRemind(item.RemindAt) : "");
+2925: remindLabel = new TextBlock { FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center, Text = "鏈缃? };
+3002: TextBlock hint = new TextBlock { Text = "  濡?21:30", FontSize = 11.5, Foreground = MutedBrush, VerticalAlignment = VerticalAlignment.Center };
+3068: noteBody.SelectedText = "鈽?";
+3086: tb.Text = "纭鍒犻櫎锛?;
+3214: editStatus.Text = "宸插鍑哄埌妗岄潰锛? + System.IO.Path.GetFileName(dest);
+3222: editStatus.Text = "瀵煎嚭澶辫触锛? + ex.Message;
+3264: noteStatus.Text = "鍏ㄩ儴 " + repo.Book.Items.Count + " 鏉?路 " + repo.Status;
+3459: Border powerTile = SmallTile("鐢垫簮", b => new TextBlock { Text = "鈴?, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out pst1, out pnm1, (object s, MouseButtonEventArgs e) => OpenPowerMenu());
+3472: Border settingsTile = SmallTile("璁剧疆", b => new TextBlock { Text = "鈿?, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out pst3, out pnm3, (object s, MouseButtonEventArgs e) =>
+3499: Text = "鐐圭璐村紑/鍏?Wi-Fi 涓庤摑鐗欙紝鐐圭璐村彸渚х澶磋繘鍏ョ綉缁滃垪琛ㄤ笌钃濈墮璁惧椤点€?,
+4963: // 閫愬瓧鍗℃媺OK锛氫笁 Run锛堝凡鍞遍珮浜?| 姝ｅ湪鍞辩殑瀛楅鑹叉彃鍊?| 鏈敱鏅€氳壊锛夈€?			// 閫愬瓧鏃堕棿杞达紙缃戞槗浜?yrc锛変紭鍏堬紝鏃犲垯鎸夊瓧鏁板潎鍒嗭紱浣嶇疆涓嶅彲淇℃椂鏁村彞鏅€氳壊銆?			string doneText = "";
+5436: // 绫诲瀷鍥炬爣锛氭枃鏈潯鐩乏渚у皬鍥炬爣锛堢粺涓€鎺掔増锛屼笉鏀瑰彉澶嶅埗琛屼负锛?				Border typeChip = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(9), Background = ChipBrush(), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Child = new TextBlock { Text = "馃搫", FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+5444: textStack.Children.Add(new TextBlock { Text = "宸查殣钘忛瑙堬紙閿佸睆/闅愮妯″紡锛?, FontSize = 12, Foreground = MutedBrush });

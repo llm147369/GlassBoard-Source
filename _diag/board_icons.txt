@@ -1,0 +1,80 @@
+﻿2981: 		menu.PlacementTarget = this;
+2982: 		menu.IsOpen = true;
+2983: 	}
+2984: 
+2985: 	private void InitResizeRefresh()
+2986: 	{
+2987: 		sizeRefresh.Tick += (object s, EventArgs e) =>
+2988: 		{
+2989: 			sizeRefresh.Stop();
+2990: 			ApplySizeRefresh();
+2991: 		};
+2992: 	}
+2993: 
+2994: 	private void QueueSizeRefresh()
+2995: 	{
+2996: 		if (Tiles != null && !resizingPanel && !refreshingSize && (IsVisible || preparingView) && !sizeRefresh.IsEnabled)
+2997: 		{
+2998: 			sizeRefresh.Start();
+2999: 		}
+3000: 	}
+3001: 
+3002: 	private void ApplySizeRefresh()
+3003: 	{
+3004: 		if (Tiles == null || resizingPanel || refreshingSize || (!IsVisible && !preparingView))
+3005: 		{
+3006: 			return;
+3007: 		}
+3008: 		refreshingSize = true;
+3009: 		try
+3010: 		{
+3011: 			int num = BoardIconRules.Columns((Tiles.ActualWidth > 0.0) ? Tiles.ActualWidth : (Width - 104.0), C.Prefs.BoardIconSize, C.Prefs.BoardIconGap);
+3012: 			if (iconsDirty || columns != num)
+3013: 			{
+3014: 				iconsDirty = false;
+3015: 				columns = num;
+3016: 				// 图标大小/间距变化会同时改变每页容量（行数），必须整重建：BuildForSize 重算 capacity，
+3017: 				// Render 内会钳制 page，分页立即生效，不必等下次打开面板
+3018: 				BuildForSize();
+3019: 			}
+3020: 		}
+3021: 		catch (Exception ex)
+3022: 		{
+3023: 			Store.Log(ex);
+3024: 			SetStatus("面板刷新未完成，请重新打开面板。");
+3025: 		}
+3026: 		finally
+3027: 		{
+3028: 			refreshingSize = false;
+3029: 		}
+3030: 	}
+3031: 
+3032: 	internal void CheckResizeRefresh()
+3033: 	{
+3034: 		Open();
+3035: 		string text = Search.Text;
+3036: 		TextBox search = Search;
+3037: 		UniformGrid tiles = Tiles;
+3038: 		double[] array = new double[4] { 900.0, 1200.0, 920.0, 1260.0 };
+3039: 		foreach (double width in array)
+3040: 		{
+3041: 			Width = width;
+3042: 			Height = 620.0;
+3043: 			UpdateLayout();
+3044: 			QueueSizeRefresh();
+3045: 			ApplySizeRefresh();
+3046: 			UpdateLayout();
+3047: 		}
+3048: 		sizeRefresh.Stop();
+3049: 		if (search != Search || tiles != Tiles || Search.Text != text)
+3050: 		{
+3051: 			throw new Exception("缩放不应重建搜索框或图标宿主");
+3052: 		}
+3053: 		Hide();
+3054: 	}
+3055: }
+3056: 
+3057: 
+3058: 
+3059: 
+3060: 

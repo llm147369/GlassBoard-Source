@@ -1,0 +1,18 @@
+﻿BoardWindow.cs:2347: // 占位用无字体灰块（圆角方块）：? 字符会触发 Segoe UI Symbol 字体 fallback，
+DockWindow.cs:1994: FontFamily = new System.Windows.Media.FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI"),
+DockWindow.cs:2060: FontFamily = new System.Windows.Media.FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI"),
+IslandWindow.cs:1132: FontFamily mono = new FontFamily("Consolas");
+IslandWindow.cs:1134: monChipCpuVal = new TextBlock { Text = " --%", FontSize = fs, FontFamily = mono, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+IslandWindow.cs:1137: monChipMemVal = new TextBlock { Text = " --%", FontSize = fs, FontFamily = mono, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+Polish.cs:21: private static readonly FontFamily uiFont = new FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI");
+Polish.cs:27: w.FontFamily = uiFont;
+Polish.cs:156: w.FontFamily = uiFont;
+SelfTest.cs:209: FontFamily = textBox2.FontFamily,
+WidgetWindow.cs:597: clock.FontFamily = new FontFamily(widgetStyle.Font);
+WidgetWindow.cs:615: FontFamily = new FontFamily("Segoe Script"),
+WidgetWindow.cs:652: FontFamily = clock.FontFamily,
+WidgetWindow.cs:658: FontFamily = clock.FontFamily,
+WidgetWindow.cs:4104: textBlock.FontFamily = new FontFamily(font);
+WidgetWindow.cs:4351: clock.FontFamily = new FontFamily(text ?? "Georgia");
+WidgetWindow.cs:4364: clock.FontFamily = new FontFamily(text ?? "Consolas");
+WidgetWindow.cs:4367: date.FontFamily = new FontFamily("Consolas");

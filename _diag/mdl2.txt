@@ -1,0 +1,29 @@
+﻿src\GlassBoard\DockWindow.cs:1094: System.Windows.Controls.Button more = DockButton("路路路", null, () =>
+src\GlassBoard\DockWindow.cs:1119: more.ContextMenu = menu;
+src\GlassBoard\DockWindow.cs:1121: more.Click += (object s, RoutedEventArgs e) =>
+src\GlassBoard\DockWindow.cs:1123: menu.PlacementTarget = more;
+src\GlassBoard\DockWindow.cs:1127: Items.Children.Add(more);
+src\GlassBoard\DockWindow.cs:3372: System.Windows.Controls.Button more = DockButton("路路路", null, () =>
+src\GlassBoard\DockWindow.cs:3386: OpenTask(selected2, more);
+src\GlassBoard\DockWindow.cs:3390: more.Click += (object s, RoutedEventArgs e) =>
+src\GlassBoard\DockWindow.cs:3392: menu.PlacementTarget = more;
+src\GlassBoard\DockWindow.cs:3396: more.ContextMenu = menu;
+src\GlassBoard\DockWindow.cs:3398: Items.Children.Add(more);
+src\GlassBoard\DockWindow.cs:4683: TextBlock more = new TextBlock
+src\GlassBoard\DockWindow.cs:4691: previewRows.Children.Add(more);
+src\GlassBoard\BoardWindow.cs:140: private Border groupMore;
+src\GlassBoard\BoardWindow.cs:877: MoreMenu();
+src\GlassBoard\BoardWindow.cs:910: groupMore = new Border
+src\GlassBoard\BoardWindow.cs:927: groupMore.ToolTip = "自动分组 / 管理分组";
+src\GlassBoard\BoardWindow.cs:928: groupMore.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
+src\GlassBoard\BoardWindow.cs:930: if (groupMore.ContextMenu != null)
+src\GlassBoard\BoardWindow.cs:932: groupMore.ContextMenu.PlacementTarget = groupMore;
+src\GlassBoard\BoardWindow.cs:933: groupMore.ContextMenu.IsOpen = true;
+src\GlassBoard\BoardWindow.cs:955: groupMore.ContextMenu = groupMenu;
+src\GlassBoard\BoardWindow.cs:956: groupBar.Children.Add(groupMore);
+src\GlassBoard\BoardWindow.cs:2903: private void MoreMenu()
+src\GlassBoard\ControlCenterWindow.cs:1752: Button more = new Button
+src\GlassBoard\ControlCenterWindow.cs:1764: more.Click += (object s, RoutedEventArgs e) =>
+src\GlassBoard\ControlCenterWindow.cs:1766: OpenDeviceMenu(more, id, name);
+src\GlassBoard\ControlCenterWindow.cs:1768: Grid.SetColumn(more, 2);
+src\GlassBoard\ControlCenterWindow.cs:1769: grid.Children.Add(more);

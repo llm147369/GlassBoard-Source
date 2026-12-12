@@ -2565,7 +2565,8 @@ public class Controller
 					IsChecked = value3,
 					Foreground = System.Windows.Media.Brushes.White,
 					Margin = new Thickness(0.0, 10.0, 0.0, 8.0)
-				};
+					};
+					checkBox.Style = Polish.CheckStyle();
 				panel.Children.Add(checkBox);
 				checkBox.Checked += (object s, RoutedEventArgs e) =>
 				{

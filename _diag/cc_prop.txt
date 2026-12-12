@@ -1,0 +1,2 @@
+﻿91: public ControlCenterWindow ControlCenter;
+840: ControlCenter = new ControlCenterWindow(this);

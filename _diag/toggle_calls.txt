@@ -1,0 +1,4 @@
+﻿Controller.cs:842: ControlCenter.Toggle();
+DockWindow.cs:898: C.Toggle();
+DockWindow.cs:1016: C.Toggle();
+DockWindow.cs:1019: C.Toggle();

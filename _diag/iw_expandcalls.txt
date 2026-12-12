@@ -1,0 +1,6 @@
+﻿447: collapsedRoot.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) => Expand();
+545: Expand(1);
+592: Expand(1); // 点击事件卡→跳到该应用的筛选通知??
+4930: public void Expand()
+4932: Expand(-1);
+4935: public void Expand(int page)

@@ -1,0 +1,3 @@
+﻿CustomIcons.cs:13: // 两个文件都以嵌入资源形式内置（Assets\launchpad.png / Assets\settings.svg），无需外部文件。
+CustomIcons.cs:33: using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("GlassBoard.Assets.launchpad.png"))
+CustomIcons.cs:132: string svg = ReadText("GlassBoard.Assets.settings.svg");

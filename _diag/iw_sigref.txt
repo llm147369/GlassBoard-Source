@@ -1,0 +1,12 @@
+﻿1097: 		ScheduleBackdropRefresh(LightTheme, 160);
+4948: 		if (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow())
+5052: 						ScheduleBackdropRefresh(LightTheme, 200);
+5074: 					ScheduleBackdropRefresh(LightTheme, 200);
+7611: 		if (springIsExpand && (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow()))
+8630: 				// 记录底图键：区域+材质签名+展开尺寸，展开完成时用 ExpandedBackdropSigNow() 校验。
+8632: 					+ "|" + ew.ToString("0.#") + "x" + eh.ToString("0.#") + "|" + MaterialSig(CurrentMaterial);
+9498: 		string matSigNow = MaterialSig(m);
+9607: 	private string MaterialSig(MaterialOptions m)
+9615: 	private string ExpandedBackdropSigNow()
+9634: 				+ "|" + ew.ToString("0.#") + "x" + eh.ToString("0.#") + "|" + MaterialSig(CurrentMaterial);
+9683: 			string matSigNow = MaterialSig(m);

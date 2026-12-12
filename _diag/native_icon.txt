@@ -1,0 +1,130 @@
+﻿201: 					return bitmapSource2;
+202: 				}
+203: 			}
+204: 			intPtr = ((intPtr2 == IntPtr.Zero) ? IntPtr.Zero : ImageList_GetIcon(intPtr2, info.iIcon, 1u));
+205: 		}
+206: 		if (intPtr == IntPtr.Zero)
+207: 		{
+208: 			return null;
+209: 		}
+210: 		try
+211: 		{
+212: 			BitmapSource bitmapSource3 = Imaging.CreateBitmapSourceFromHIcon(intPtr, Int32Rect.Empty, BitmapSizeOptions.FromWidthAndHeight(64, 64));
+213: 			bitmapSource3.Freeze();
+214: 			icons.Put(key, bitmapSource3);
+215: 			IconDiskCache.Save(cacheName, bitmapSource3);
+216: 			return bitmapSource3;
+217: 		}
+218: 		catch
+219: 		{
+220: 			return null;
+221: 		}
+222: 		finally
+223: 		{
+224: 			DestroyIcon(intPtr);
+225: 		}
+226: 	}
+227: 
+228: 	// 只查内存缓存：图标后台管线的 UI 线程快速路径（未命中返回 null，不提取）
+229: 	public static ImageSource IconCached(string path, bool showShortcutOverlays = false, bool sharper = false)
+230: 	{
+231: 		if (string.IsNullOrWhiteSpace(path))
+232: 		{
+233: 			return null;
+234: 		}
+235: 		string key = (sharper ? "sharp/" : "normal/") + (showShortcutOverlays ? "overlay/" : "plain/") + path;
+236: 		icons.TryGet(key, out var value);
+237: 		return value;
+238: 	}
+239: 
+240: 	public static void ClearIconCache()
+241: 	{
+242: 		icons.Clear();
+243: 	}
+244: 
+245: 	private static ImageSource recycleIcon;
+246: 	private static ImageSource computerIcon;
+247: 
+248: 	[DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+249: 	private static extern int ExtractIconEx(string file, int index, out IntPtr large, IntPtr small, int icons);
+250: 
+251: 	// 按指定尺寸（256×256）精确提取图标资源（负索引 = 资源 ID，如 imageres.dll,-109）
+252: 	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+253: 	private static extern int PrivateExtractIcons(string file, int index, int cx, int cy, out IntPtr hicon, IntPtr piconid, int nIcons, int flags);
+254: 
+255: 	// 系统命名空间图标（此电脑/回收站）：注册表 DefaultIcon（缺失时用 imageres.dll 固定资源），
+256: 	// PrivateExtractIcons 按 256×256 精确提取（与 Explorer 桌面图标同源、同清晰度）。
+257: 	private static ImageSource ShellNamespaceIcon(string clsid)
+258: 	{
+259: 		try
+260: 		{
+261: 			string guid = clsid.TrimStart(':');
+262: 			string def = null;
+263: 			using (Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey("CLSID\\" + guid + "\\DefaultIcon"))
+264: 			{
+265: 				def = key?.GetValue(null) as string;
+266: 			}
+267: 			// Win10/11 上「此电脑」的 DefaultIcon 键经常不存在 → 固定 imageres.dll 资源兜底
+268: 			if (string.IsNullOrWhiteSpace(def))
+269: 			{
+270: 				def = ((clsid == SystemPlaces.ComputerClsid) ? "imageres.dll,-109" : ((clsid == RecycleBin.Clsid) ? "imageres.dll,-55" : null));
+271: 			}
+272: 			if (!string.IsNullOrWhiteSpace(def))
+273: 			{
+274: 				BitmapSource fromDef = IconFromDefaultIconString(def);
+275: 				if (fromDef != null)
+276: 				{
+277: 					return fromDef;
+278: 				}
+279: 			}
+280: 		}
+281: 		catch
+282: 		{
+283: 		}
+284: 		try
+285: 		{
+286: 			SHFILEINFO info;
+287: 			IntPtr hIcon = SHGetFileInfo(clsid, 0u, out info, (uint)Marshal.SizeOf(typeof(SHFILEINFO)), 256u);
+288: 			if (hIcon != IntPtr.Zero)
+289: 			{
+290: 				BitmapSource bitmap = Imaging.CreateBitmapSourceFromHIcon(hIcon, Int32Rect.Empty, BitmapSizeOptions.FromWidthAndHeight(256, 256));
+291: 				bitmap.Freeze();
+292: 				DestroyIcon(hIcon);
+293: 				return bitmap;
+294: 			}
+295: 		}
+296: 		catch
+297: 		{
+298: 		}
+299: 		return null;
+300: 	}
+301: 
+302: 	// "路径,索引" 形式的 DefaultIcon 字符串 → 图标位图（支持 -N 资源 ID 与逗号索引）
+303: 	private static BitmapSource IconFromDefaultIconString(string def)
+304: 	{
+305: 		try
+306: 		{
+307: 			int iconIndex = 0;
+308: 			string file = def;
+309: 			int idx = def.LastIndexOf(',');
+310: 			if (idx >= 0 && int.TryParse(def.Substring(idx + 1), out int parsed))
+311: 			{
+312: 				iconIndex = parsed;
+313: 				file = def.Substring(0, idx);
+314: 			}
+315: 			file = Environment.ExpandEnvironmentVariables(file.Trim('"'));
+316: 			if (File.Exists(file))
+317: 			{
+318: 				IntPtr large;
+319: 				// 首选 256×256 精确提取（负索引 = 资源 ID）；失败回退 ExtractIconEx
+320: 				if (PrivateExtractIcons(file, iconIndex, 256, 256, out large, IntPtr.Zero, 1, 0) > 0 && large != IntPtr.Zero)
+321: 				{
+322: 					BitmapSource bitmap = Imaging.CreateBitmapSourceFromHIcon(large, Int32Rect.Empty, BitmapSizeOptions.FromWidthAndHeight(256, 256));
+323: 					bitmap.Freeze();
+324: 					DestroyIcon(large);
+325: 					return bitmap;
+326: 				}
+327: 				if (ExtractIconEx(file, iconIndex, out large, IntPtr.Zero, 1) > 0 && large != IntPtr.Zero)
+328: 				{
+329: 					BitmapSource bitmap = Imaging.CreateBitmapSourceFromHIcon(large, Int32Rect.Empty, BitmapSizeOptions.FromWidthAndHeight(256, 256));
+330: 					bitmap.Freeze();

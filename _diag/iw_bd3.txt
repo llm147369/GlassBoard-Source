@@ -1,0 +1,181 @@
+﻿=== 4880-4977 ===
+4880: // 纯透明度淡入：窗口矩形动画已经提供位移动感，内容再叠加位移会互相打架，
+4881: // 每帧整块内容相对窗口边缘移动，视觉上反而发“肉”不丝滑
+4882: 		double dur = Math.Max(200.0, Math.Min(420.0, 300.0 / Math.Max(0.5, O.ExpandSpeed)));
+4883: 		el.BeginAnimation(OpacityProperty, null);
+4884: 		el.Opacity = 0.0;
+4885: 		el.BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(dur))
+4886: 		{
+4887: 			EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+4888: 		});
+4889: 	}
+4890: 
+4891: 	public void ShowBatteryToast(string title, string body)
+4892: 	{
+4893: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4894: 		StopEqualizer();
+4895: 		toastIconText.Text = "??";
+4896: 		toastIcon.Child = toastIconText;
+4897: 		toastIcon.Background = ChipBrush();
+4898: 		if (toastViewBtn != null)
+4899: 		{
+4900: toastViewBtn.Visibility = Visibility.Collapsed; // 低电量卡无“查看”目??
+4901: 
+4902: }
+4903: 		toastApp.Visibility = Visibility.Collapsed;
+4904: 		toastTitle.Text = title;
+4905: 		toastTitle.Visibility = Visibility.Visible;
+4906: 		toastTitle.FontWeight = FontWeights.SemiBold;
+4907: 		toastBody.Text = body;
+4908: 		toastBody.Visibility = Visibility.Visible;
+4909: 		mode = Mode.Toast;
+4910: 		EnforceModeVisibility();
+4911: 		FadeInContent(toastCard);
+4912: 		SetNoActivate(true);
+4913: 				double w = 240.0;
+4914: 		double h = O.CollapsedHeight;
+4915: 		try
+4916: 		{
+4917: 			toastCard.Measure(new Size(double.PositiveInfinity, h));
+4918: 			double need = toastCard.DesiredSize.Width + 28.0;
+4919: 			w = Math.Min(MonitorWorkArea().Width - 24.0, Math.Max(96.0, need));
+4920: 		}
+4921: 		catch
+4922: 		{
+4923: 		}
+4924: 		PositionAnimated(w, h, null, false);
+4925: 		toastTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, O.NotifyDurationSec));
+4926: 		toastTimer.Stop();
+4927: 		toastTimer.Start();
+4928: 	}
+4929: 
+4930: 	public void Expand()
+4931: 	{
+4932: 		Expand(-1);
+4933: 	}
+4934: 
+4935: 	public void Expand(int page)
+4936: 	{
+4937: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4938: 		toastTimer.Stop();
+4939: 		StopEqualizer();
+4940: 		mode = Mode.Expanded;
+4941: 		collapsedContentDirty = true;
+4942: 
+4943: 		// 先切到目标页再测尺寸：展开区域按目标页面的实际宽高截取，底图与面板 1:1 对应。
+4944: 		SetPage(page >= 0 ? page : PickDefaultPage(), false);
+4945: 		// 收起期间底图若被基类管线重捕过（窗口关闭/最小化/壁纸广播），展开底图已过期：
+4946: 		// 面板显示前把展开区域重新截一遍，避免"过期残留/收起条小图拉伸"形成的脏层随展开放大。
+4947: 		// 成功与否由 CaptureExpandedBackdrop 记录 stale 标记：失败保持过期，展开完成后兜底重捕。
+4948: 		if (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow())
+4949: 		{
+4950: 			RefreshExpandedBackdrop();
+4951: 		}
+4952: 		SetNoActivate(false);
+4953: 		EnsureShown();
+4954: 		if (pagesDirty)
+4955: 		{
+4956: 			pagesDirty = false;
+4957: 			RebuildTabs();
+4958: 			RefreshMusicPage();
+4959: 			RefreshNotificationsPage();
+4960: 			RefreshClipboardPage();
+4961: 			RefreshControlQuick();
+4962: 		}
+4963: 		else
+4964: 		{
+4965: 			RefreshMusicPage();
+4966: 			RefreshControlQuick();
+4967: 		}
+4968: // 展开高度按当前页面内容自适应（SetPage 已先切换到目标页??
+4969: 
+4970: expandEntrance = true;
+4971: 		SyncExpandedSize();
+4972: 		expandEntrance = false;
+4973: 		EnforceModeVisibility();
+4974: 		suppressDeactivate = true;
+4975: 		Activate();
+4976: 		suppressDeactivate = false;
+4977: 	}
+=== 8750-8830 ===
+8750: 				Visibility = prevVis;
+8751: 			}
+8752: 		}
+8753: 	}
+8754: 	catch (Exception ex)
+8755: 	{
+8756: 		Store.Log(ex);
+8757: 	}
+8758: 	return false;
+8759: }
+8760: 
+8761: // 前台窗口变化/壁纸广播触发的可见态重捕：展开态必须走灵动岛自己的底图管线
+8762: // （允许深色底图 + 烘焙模糊，运行时无 BlurEffect），收起态回退基类管线。
+8763: public override void RecaptureBackdrop(bool light)
+8764: {
+8765: 	// 展开/收起动画进行中跳过重捕：动画全程保持同一底图，禁止中途硬切贴层
+8766: 	// （"先旧后新"闪层的根源之一）。收尾重捕由 FinishCollapse 调度。
+8767: 	if (sizeAnimating || expandEntrance)
+8768: 	{
+8769: 		return;
+8770: 	}
+8771: 	if (mode != Mode.Expanded)
+8772: 	{
+8773: 		base.RecaptureBackdrop(light);
+8774: 		// 基类管线把展开区底图换成了收起条小图：标记过期，下次展开前重捕展开区域。
+8775: 		expandedBackdropStale = true;
+8776: 		return;
+8777: 	}
+8778: 	if (Width < 40.0 || Height < 40.0 || GlassPercent == 0.0)
+8779: 	{
+8780: 		base.RecaptureBackdrop(light);
+8781: 		expandedBackdropStale = true;
+8782: 		return;
+8783: 	}
+8784: 	try
+8785: 	{
+8786: 		IntPtr hwnd = new WindowInteropHelper(this).Handle;
+8787: 		if (!Native.GetWindowRect(hwnd, out Native.RECT rect) || rect.Right - rect.Left < 56 || rect.Bottom - rect.Top < 56)
+8788: 		{
+8789: 			return;
+8790: 		}
+8791: 		if (CaptureBackdropAllowDark(rect))
+8792: 		{
+8793: 			expandedBackdropStale = false;
+8794: 		}
+8795: 	}
+8796: 	catch (Exception ex)
+8797: 	{
+8798: 		Store.Log(ex);
+8799: 	}
+8800: }
+8801: // 与基??AddBackdrop 相同的两层结构（内层模糊??+ 外层透明度），供深色壁纸回退使用??
+8802: 	// 底图材质签名一致性校验：backdropKey 由基类 BackdropKeyOfRect 生成，
+8803: 	// 格式 L_T_R_B_dpi_light_blur_sat_live（9 段，'_' 分隔）；尾 4 段为材质段
+8804: 	// （主题/模糊半径/饱和/实时）。材质变化（切主题/调模糊/换玻璃）后签名不一致的
+8805: 	// 旧图不许垫底显示——直接拒贴，交给捕获管线按新签名重烘。展开与收起共用同一
+8806: 	// 捕获管线与材质签名：任何入口（展开预捕/低频重捕/LiveBlur 帧/壁纸广播）的
+8807: 	// 底图都过同一校验，一图到底。
+8808: 	private bool BackdropKeyMatchesMaterial()
+8809: 	{
+8810: 		if (string.IsNullOrEmpty(backdropKey))
+8811: 		{
+8812: 			return true; // 尚无底图键：放行首贴
+8813: 		}
+8814: 		string[] parts = backdropKey.Split('_');
+8815: 		if (parts.Length != 11)
+8816: 		{
+8817: 			Store.Trace("ISLAND backdrop key-segments=" + parts.Length + " key=[" + backdropKey + "] (legacy key: 放行等重烘)");
+8818: 			return true; // 旧格式键不拦截（等管线按新格式重烘）
+8819: 		}
+8820: 		try
+8821: 		{
+8822: 			bool kLight = bool.Parse(parts[5]);
+8823: 			double kBlur = double.Parse(parts[6], System.Globalization.CultureInfo.InvariantCulture);
+8824: 			double kSat = double.Parse(parts[7], System.Globalization.CultureInfo.InvariantCulture);
+8825: 			bool kLive = bool.Parse(parts[8]);
+8826: 			int kTint = int.Parse(parts[9], System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture);
+8827: 			int kKind = int.Parse(parts[10], System.Globalization.CultureInfo.InvariantCulture);
+8828: 			int wantTint = GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb();
+8829: 			bool lightOk = kLight == LightTheme;
+8830: 			bool blurOk = Math.Abs(kBlur - MaterialBlur) < 0.01;

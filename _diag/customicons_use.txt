@@ -1,0 +1,4 @@
+﻿BoardWindow.cs:871: button.Content = CustomIcons.Settings(18.0, TextBrush);
+DockWindow.cs:1916: ImageSource launchpad = CustomIcons.Launchpad();
+DockWindow.cs:2349: ImageSource builtin = CustomIcons.Running();
+DockWindow.cs:3772: System.Windows.Controls.Button button = DockButton(null, CustomIcons.Folder(), delegate

@@ -1,0 +1,9 @@
+﻿AppIconResolver.cs:46: result = path == null ? null : Native.IconCached(path);
+BoardWindow.cs:132: private bool iconsDirty = true;
+BoardWindow.cs:433: iconsDirty = true;
+BoardWindow.cs:3012: if (iconsDirty || columns != num)
+BoardWindow.cs:3014: iconsDirty = false;
+FeatureUi.cs:280: hit = Native.IconCached(entry.Path, showShortcutOverlays, sharper);
+IslandWindow.cs:1661: ImageSource cachedIcon = Native.IconCached(path);
+IslandWindow.cs:1668: // IconCached 只查内存缓存、未命中返回 null——未预热过的文件先挂 ?? 兜底，
+Native.cs:229: public static ImageSource IconCached(string path, bool showShortcutOverlays = false, bool sharper = false)

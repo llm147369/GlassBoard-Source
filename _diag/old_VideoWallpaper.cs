@@ -1,0 +1,1261 @@
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Threading;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+
+namespace GlassBoard;
+
+// 自定义视频动态壁纸：
+// HwndSource 原生 WS_CHILD 窗口（跨进程挂到桌面壁纸 WorkerW 层：图标之下、壁纸之上），
+// RootVisual 内嵌 MediaElement 循环播放，与系统静态壁纸互不干扰。
+// 说明：WPF 顶层窗口 SetParent 到跨进程 WorkerW 后会被 WPF 自动拉回顶层（GetParent 归零，
+// 引发每 2 秒 reattach 死循环）；WinForms Form 宿主则因无 WinForms 消息泵导致 WMP 内核
+// 卡在 Opening（MediaOpened 永不触发、白屏）。HwndSource 是 WPF 体系内唯一能原生创建
+// WS_CHILD 的宿主：消息由 WPF Dispatcher 派送，MediaElement 正常播放、跨进程挂载稳定。
+// 玻璃捕获（Dock/灵动岛）经 GlassCapture 直接打印本窗口拿视频帧，无需特殊适配。
+public static class VideoWallpaper
+{
+	private static VideoWindow window;
+
+	private static bool attached;
+
+	private static double currentVolume = 100.0;
+
+	private static bool currentMuted;
+
+	private static System.Windows.Threading.DispatcherTimer watchdog;
+	private static int kickedCount;
+	private static Action<string> lastStatus;
+
+	public static bool IsActive
+	{
+		get
+		{
+			try
+			{
+				return attached && window != null && !window.IsDisposed;
+			}
+			catch
+			{
+				return false;
+			}
+		}
+	}
+
+	public static string CurrentPath { get; private set; }
+
+	// 启动/切换视频壁纸。status 回调（播放器线程经 Dispatcher 回 UI 线程）用于回报加载结果。
+	public static void Start(string path, double volume, bool muted, Action<string> status = null)
+	{
+		Stop();
+		lastStatus = status;
+		if (string.IsNullOrEmpty(path) || !File.Exists(path))
+		{
+			return;
+		}
+		if (IsWallpaperEngineRunning())
+		{
+			// Wallpaper Engine 持续清理壁纸 WorkerW 内的外来窗口（每帧移出/销毁），
+			// 同时运行会导致视频壁纸无法稳定显示——互斥并给出明确提示。
+			// 判定以 WorkerW 里的壁纸窗口为准：仅后台服务/残留进程不会误报。
+			Store.Trace("VIDEOWALL blocked by Wallpaper Engine");
+			PostStatus(status, "检测到 Wallpaper Engine 的壁纸正在运行：两者会争夺壁纸层，请在 WPE 中停止壁纸（托盘图标退出）后再开启。");
+			return;
+		}
+		// Win10/精简系统常见：未装 WebView2 运行时。提前探测并给出明确指引，
+		// 避免只报"启动失败、查看日志"而日志里又找不到对应条目。
+		try
+		{
+			Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString();
+		}
+		catch (Exception rtx)
+		{
+			Store.Trace("VIDEOWALL runtime missing: " + rtx.GetType().Name + " " + rtx.Message);
+			Store.LogError("VIDEOWALL runtime missing: " + rtx.GetType().Name + " " + rtx.Message);
+			PostStatus(status, "未检测到 WebView2 运行时（Win10 未安装时为常见原因）：请到 https://developer.microsoft.com/microsoft-edge/webview2/ 下载安装后重启应用。");
+			return;
+		}
+		try
+		{
+			if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path))
+			{
+				return;
+			}
+			window = new VideoWindow();
+			CurrentPath = path;
+			currentVolume = Math.Max(0.0, Math.Min(100.0, volume));
+			currentMuted = muted;
+			window.Load(path, currentVolume, currentMuted, FindWallWorkerW(), status);
+			// Load 内部失败会调用 Stop() 把 window 置空（异步 void 的同步段直接抛），
+			// 此处必须复查，否则继续解引用 null 产生 NullReferenceException。
+			if (window == null || window.IsDisposed || !window.IsHandleCreated)
+			{
+				return;
+			}
+			AttachToDesktop(window);
+			attached = true;
+			EnsureWatchdog();
+		}
+		catch (Exception ex)
+		{
+			Store.Trace("VIDEOWALL start failed: " + ex.GetType().FullName + " " + ex.Message);
+			Store.LogError("VIDEOWALL start failed: " + ex.GetType().FullName + " " + ex.Message);
+			try
+			{
+				if (window != null)
+				{
+					window.Close();
+				}
+			}
+			catch
+			{
+			}
+			window = null;
+			CurrentPath = null;
+			PostStatus(status, "动态壁纸启动失败，详见配置目录 session.log 与 error.log。");
+		}
+	}
+
+	public static void Stop()
+	{
+		attached = false;
+		lastStatus = null;
+		if (window != null)
+		{
+			try
+			{
+				window.Close();
+			}
+			catch
+			{
+			}
+			window = null;
+		}
+		CurrentPath = null;
+	}
+
+	// 其他壁纸软件（Folia 等）接管壁纸层时主动让位：发状态消息后停止播放。
+	private static void YieldToExternal(string message)
+	{
+		try
+		{
+			if (lastStatus != null)
+			{
+				Action<string> cb = lastStatus;
+				PostStatus(cb, message);
+			}
+		}
+		catch
+		{
+		}
+		Stop();
+	}
+
+	public static void SetVolume(double volume, bool muted)
+	{
+		if (window != null)
+		{
+			window.SetVolume(Math.Max(0.0, Math.Min(100.0, volume)), muted);
+		}
+	}
+
+	// 玻璃捕获用：返回视频壁纸窗口句柄（未激活时 IntPtr.Zero）
+	internal static IntPtr CaptureHandle()
+	{
+		try
+		{
+			if (!attached || window == null || window.IsDisposed || !window.IsHandleCreated)
+			{
+				return IntPtr.Zero;
+			}
+			return window.Handle;
+		}
+		catch
+		{
+			return IntPtr.Zero;
+		}
+	}
+
+	// 玻璃捕获用：视频窗口激活时取 WebView2 预览帧副本；无帧/过期返回 null，
+	// 调用方回退独立 STA 线程的 PrintWindow。
+	internal static Bitmap PreviewFrame(IntPtr hwnd)
+	{
+		try
+		{
+			if (!attached || window == null || hwnd == IntPtr.Zero || window.Handle != hwnd)
+			{
+				return null;
+			}
+			return window.TakePreviewSnapshot();
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
+	private static void PostStatus(Action<string> status, string msg)
+	{
+		if (status == null)
+		{
+			return;
+		}
+		try
+		{
+			if (System.Windows.Application.Current != null)
+			{
+				System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(delegate { status(msg); }));
+			}
+			else
+			{
+				status(msg);
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	private static bool IsWallpaperEngineRunning()
+	{
+		// 只有 WPE 的壁纸窗口真正挂在 WorkerW 里才算"接管壁纸层"。
+		// wallpaperservice64/32 是常驻服务（开机自启、退出 WPE 后仍在），
+		// wallpaper64.exe 退出后也可能残留——进程存在不等于壁纸被接管，按窗口证据判定。
+		try
+		{
+			IntPtr wall = FindWallWorkerW();
+			if (wall == IntPtr.Zero)
+			{
+				return false;
+			}
+			bool found = false;
+			System.Text.StringBuilder clsBuf = new System.Text.StringBuilder(128);
+			EnumChildWindows(wall, delegate (IntPtr h, IntPtr lp)
+			{
+				clsBuf.Clear();
+				if (GetClassName(h, clsBuf, 128) > 0)
+				{
+					string cls = clsBuf.ToString();
+					if (cls.IndexOf("WPEDesktop", StringComparison.OrdinalIgnoreCase) >= 0
+						|| cls.IndexOf("WallpaperEngine", StringComparison.OrdinalIgnoreCase) >= 0)
+					{
+						found = true;
+						return false;
+					}
+				}
+				return true;
+			}, IntPtr.Zero);
+			return found;
+		}
+		catch
+		{
+		}
+		return false;
+	}
+
+	// 保活看护：Wallpaper Engine 等动态壁纸软件启动/重启时会清理 WorkerW 内的外来窗口
+	// （SetParent 移出或直接销毁）。每 2 秒校验窗口句柄与挂载层级：被移出则重挂并置顶，
+	// 被销毁则按原路径/音量/静音重建；Wallpaper Engine 启动后主动让位（互斥）。
+	private static DateTime probeDue = DateTime.MinValue;
+
+	private static void EnsureWatchdog()
+	{
+		if (watchdog != null)
+		{
+			return;
+		}
+		watchdog = new System.Windows.Threading.DispatcherTimer
+		{
+			Interval = TimeSpan.FromSeconds(2.0)
+		};
+		watchdog.Tick += delegate
+		{
+			try
+			{
+				if (window == null || Program.Exiting)
+				{
+					return;
+				}
+				if (IsWallpaperEngineRunning())
+				{
+					Store.Trace("VIDEOWALL yield to Wallpaper Engine");
+					YieldToExternal("检测到 Wallpaper Engine 正在运行，动态壁纸已暂停。");
+					Stop();
+					return;
+				}
+				IntPtr hwnd = window.IsHandleCreated ? window.Handle : IntPtr.Zero;
+				if (hwnd == IntPtr.Zero || !IsWindow(hwnd))
+				{
+					// 窗口被外部销毁（其他壁纸软件接管壁纸层时常见）：连续多次则主动让位
+					kickedCount++;
+					if (kickedCount >= 3)
+					{
+						kickedCount = 0;
+						Store.Trace("VIDEOWALL yield to external wallpaper host");
+						YieldToExternal("检测到其他壁纸软件接管了壁纸层，动态壁纸已暂停。");
+						Stop();
+						return;
+					}
+					string path = CurrentPath;
+					double vol = currentVolume;
+					bool muted = currentMuted;
+					Stop();
+					if (!string.IsNullOrEmpty(path) && File.Exists(path))
+					{
+						Store.Trace("VIDEOWALL watchdog rebuild");
+						Start(path, vol, muted);
+					}
+					return;
+				}
+				if (probeDue != DateTime.MinValue && DateTime.UtcNow > probeDue)
+				{
+					// 挂载 3 秒后的延迟探针：此时 WebView2 子窗口已就绪，能看出最终渲染层级
+					probeDue = DateTime.MinValue;
+					ProbePoint("late", hwnd);
+				}
+				IntPtr anchor = FindWallWorkerW();
+				if (anchor == IntPtr.Zero)
+				{
+					return;
+				}
+				if (GetParent(hwnd) != anchor)
+				{
+					kickedCount++;
+					Store.Trace("VIDEOWALL watchdog reattach");
+					AttachToWorkerW(hwnd);
+				}
+				else
+				{
+					if (kickedCount > 0)
+					{
+						kickedCount--;
+					}
+					if (!IsWindowVisible(hwnd))
+					{
+						ShowWindow(hwnd, 8);
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				Store.Trace("VIDEOWALL watchdog error: " + ex.GetType().Name);
+				// 句柄访问异常通常意味着窗口已被外部销毁：按原配置重建
+				try
+				{
+					if (window != null)
+					{
+						string path = CurrentPath;
+						double vol = currentVolume;
+						bool muted = currentMuted;
+						Stop();
+						if (!string.IsNullOrEmpty(path) && File.Exists(path))
+						{
+							Start(path, vol, muted);
+						}
+					}
+				}
+				catch
+				{
+				}
+			}
+		};
+		watchdog.Start();
+	}
+
+	private static bool HasDefViewDeep(IntPtr h)
+	{
+		// EnumChildWindows 会枚举全部后代（不止直接子窗口），跨容器也能找到 DefView
+		bool found = false;
+		EnumChildWindows(h, delegate (IntPtr c, IntPtr lp)
+		{
+			if (found)
+			{
+				return false;
+			}
+			var cn = new System.Text.StringBuilder(64);
+			GetClassName(c, cn, 64);
+			if (cn.ToString() == "SHELLDLL_DefView")
+			{
+				found = true;
+				return false;
+			}
+			return true;
+		}, IntPtr.Zero);
+		return found;
+	}
+
+	// 桌面窗口树扫描（诊断用）：pc[]=Progman 子窗口（自顶向下 z 序），tw[]=相关顶层窗口；
+	// v=可见 h=隐藏 dv=含 DefView 直接子窗口 dvD=深度含 DefView。
+	private static void WallScan(System.Text.StringBuilder sb)
+	{
+		IntPtr progman = FindWindow("Progman", null);
+		sb.Append("pm=" + progman);
+		if (progman != IntPtr.Zero)
+		{
+			int i = 0;
+			EnumChildWindows(progman, delegate (IntPtr h, IntPtr lp)
+			{
+				var cn = new System.Text.StringBuilder(64);
+				GetClassName(h, cn, 64);
+				string cls = cn.ToString();
+				sb.Append(" pc[" + i + "]=" + h + ":" + cls + (IsWindowVisible(h) ? ":v" : ":h")
+					+ (FindWindowEx(h, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero ? ":dv" : "")
+					+ (HasDefViewDeep(h) ? ":dvD" : ""));
+				i++;
+				return true;
+			}, IntPtr.Zero);
+		}
+		int j = 0;
+		EnumWindows(delegate (IntPtr h, IntPtr lp)
+		{
+			var cn = new System.Text.StringBuilder(64);
+			GetClassName(h, cn, 64);
+			string cls = cn.ToString();
+			if (cls == "WorkerW" || cls == "Progman" || cls.IndexOf("DefView", System.StringComparison.OrdinalIgnoreCase) >= 0)
+			{
+				sb.Append(" tw[" + j + "]=" + h + ":" + cls + (IsWindowVisible(h) ? ":v" : ":h")
+					+ (FindWindowEx(h, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero ? ":dv" : "")
+					+ (cls == "WorkerW" && HasDefViewDeep(h) ? ":dvD" : ""));
+			}
+			j++;
+			return true;
+		}, IntPtr.Zero);
+	}
+
+	private static IntPtr FindWallWorkerW()
+	{
+		var sb = new System.Text.StringBuilder();
+		WallScan(sb);
+		Store.Trace("VIDEOWALL wallscan " + sb);
+		IntPtr progman = FindWindow("Progman", null);
+		// ① 首选：Progman 的 TOPMOST WorkerW 子窗口（EnumChildWindows 自顶向下枚举，
+		//    命中的第一个就是 z 序最高者=图标层之下、壁纸绘制之上的标准挂载层；
+		//    0x052C 造出的空层只会在没有任何 WorkerW 时才被创建并使用）。
+		IntPtr topmost = IntPtr.Zero;
+		if (progman != IntPtr.Zero)
+		{
+			EnumChildWindows(progman, delegate (IntPtr h, IntPtr lp)
+			{
+				var cn = new System.Text.StringBuilder(64);
+				GetClassName(h, cn, 64);
+				if (cn.ToString() == "WorkerW")
+				{
+					topmost = h;
+					return false;
+				}
+				return true;
+			}, IntPtr.Zero);
+			if (topmost == IntPtr.Zero)
+			{
+				// 无 WorkerW：0x052C 让 explorer 创建（幂等安全）后再取第一个
+				SendMessageTimeout(progman, 0x052C, IntPtr.Zero, IntPtr.Zero, 0, 1000, out IntPtr _);
+				EnumChildWindows(progman, delegate (IntPtr h, IntPtr lp)
+				{
+					var cn = new System.Text.StringBuilder(64);
+					GetClassName(h, cn, 64);
+					if (cn.ToString() == "WorkerW")
+					{
+						topmost = h;
+						return false;
+					}
+					return true;
+				}, IntPtr.Zero);
+			}
+			if (topmost != IntPtr.Zero)
+			{
+				return topmost;
+			}
+		}
+		// ② 兜底：顶层 WorkerW——优先含 DefView（图标层宿主）的，其次 z 序最低的可见 WorkerW
+		IntPtr withDef = IntPtr.Zero;
+		IntPtr lastVis = IntPtr.Zero;
+		EnumWindows(delegate (IntPtr h, IntPtr lp)
+		{
+			var cn = new System.Text.StringBuilder(64);
+			GetClassName(h, cn, 64);
+			if (cn.ToString() != "WorkerW")
+			{
+				return true;
+			}
+			if (IsWindowVisible(h))
+			{
+				lastVis = h;
+			}
+			if (withDef == IntPtr.Zero && HasDefViewDeep(h))
+			{
+				withDef = h;
+			}
+			return true;
+		}, IntPtr.Zero);
+		return withDef != IntPtr.Zero ? withDef : lastVis;
+	}
+
+	// 命中探针（诊断用）：对屏幕若干点做 WindowFromPoint，看最上面的窗口是谁。
+	// M=点中命中的是我们自己的视频窗口（或其子窗口），X=被别的窗口盖住。
+	private static void ProbePoint(string tag, IntPtr videoHwnd)
+	{
+		try
+		{
+			int cx = GetSystemMetrics(0);
+			int cy = GetSystemMetrics(1);
+			var sb = new System.Text.StringBuilder();
+			int[,] pts = { { cx / 2, cy / 2 }, { 100, 100 }, { cx / 2, cy / 2 - 200 } };
+			for (int i = 0; i < pts.GetLength(0); i++)
+			{
+				POINT pt;
+				pt.X = pts[i, 0];
+				pt.Y = pts[i, 1];
+				IntPtr at = WindowFromPoint(pt);
+				if (at == IntPtr.Zero)
+				{
+					if (sb.Length > 0)
+					{
+						sb.Append(" | ");
+					}
+					sb.Append("(" + pt.X + "," + pt.Y + ")=0");
+					continue;
+				}
+				var cn = new System.Text.StringBuilder(64);
+				GetClassName(at, cn, 64);
+				uint pid = 0;
+				GetWindowThreadProcessId(at, out pid);
+				string pn = "?";
+				try
+				{
+					pn = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName;
+				}
+				catch
+				{
+				}
+				bool mine = false;
+				IntPtr walk = at;
+				int depth = 0;
+				while (walk != IntPtr.Zero && depth < 12)
+				{
+					if (walk == videoHwnd)
+					{
+						mine = true;
+						break;
+					}
+					walk = GetParent(walk);
+					depth++;
+				}
+				if (sb.Length > 0)
+				{
+					sb.Append(" | ");
+				}
+				sb.Append("(" + pt.X + "," + pt.Y + ")=" + at + ":" + cn + ":pid" + pid + ":" + pn + (mine ? ":M" : ":X"));
+			}
+			Store.Trace("VIDEOWALL probe " + tag + " " + sb);
+		}
+		catch
+		{
+		}
+	}
+
+	// 找 wall 下「含 DefView 的那个直接子窗口」。SetWindowPos 要求 hwndInsertAfter 与
+	// hwnd 同父：DefView 若在更深层级，沿 GetParent 回溯到 wall 的直接子窗口。
+	private static IntPtr FindDefViewSibling(IntPtr wall)
+	{
+		IntPtr after = FindWindowEx(wall, IntPtr.Zero, "SHELLDLL_DefView", null);
+		if (after != IntPtr.Zero)
+		{
+			return after;
+		}
+		IntPtr dv = IntPtr.Zero;
+		EnumChildWindows(wall, delegate (IntPtr h, IntPtr lp)
+		{
+			if (dv != IntPtr.Zero)
+			{
+				return false;
+			}
+			var cn = new System.Text.StringBuilder(64);
+			GetClassName(h, cn, 64);
+			if (cn.ToString() == "SHELLDLL_DefView")
+			{
+				dv = h;
+				return false;
+			}
+			return true;
+		}, IntPtr.Zero);
+		while (dv != IntPtr.Zero && GetParent(dv) != wall)
+		{
+			dv = GetParent(dv);
+		}
+		return dv;
+	}
+
+	// 挂载到壁纸 WorkerW 层（图标之下、壁纸之上）：
+	// 关键：WS_POPUP 样式的窗口被 SetParent 到 WorkerW 后，Win10/11 桌面窗口树会
+	// 在数百毫秒内把它拉回顶层（GetParent 归零），导致每 2 秒 reattach 死循环。
+	// 必须同时把样式转为 WS_CHILD（去掉 WS_POPUP）才能稳定挂载。
+	private static void AttachToWorkerW(IntPtr hwnd)
+	{
+		if (hwnd == IntPtr.Zero)
+		{
+			return;
+		}
+		ProbePoint("pre", hwnd);
+		IntPtr wall = FindWallWorkerW();
+		bool bottom = false;
+		if (wall == IntPtr.Zero)
+		{
+			// Win10 精简/自定义 shell 可能没有 WorkerW（或 0x052C 创建失败）。
+			// 兜底挂到 Progman 本身并排到 DefView（图标层）之下：视频在壁纸上、
+			// 图标之下，效果等效；不可再创建 WS_CHILD 顶层窗口（CreateWindowEx 会
+			// 直接失败报「无法创建最上层子窗口」）。
+			wall = FindWindow("Progman", null);
+			bottom = true;
+		}
+		if (wall == IntPtr.Zero)
+		{
+			return;
+		}
+		SetParent(hwnd, wall);
+		SetWindowLong(hwnd, -16, (GetWindowLong(hwnd, -16) & 0x7FFFFFFF) | 0x40000000); // 去 WS_POPUP 加 WS_CHILD
+		ShowWindow(hwnd, 8);
+		// z 序排位：wall 若含图标层（DefView，直接或深层），把视频排到其直接子窗口
+		// 之后=图标之下、壁纸绘制之上——既盖过壁纸层内其它窗口，又不遮图标。
+		IntPtr after = FindDefViewSibling(wall);
+		uint zflags = 0x0004u; // SWP_NOZORDER：不动 z 序（SetParent 已置顶）
+		if (after != IntPtr.Zero || bottom)
+		{
+			if (after == IntPtr.Zero)
+			{
+				after = (IntPtr)1; // HWND_BOTTOM
+			}
+			zflags = 0u; // 真正执行 z 序调整（排在 DefView 直接子窗口之后）
+		}
+		SetWindowPos(hwnd, after, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | zflags);
+		int cloaked = -1;
+		try
+		{
+			DwmGetWindowAttribute(hwnd, 14, out cloaked, 4); // DWMWA_CLOAKED
+		}
+		catch
+		{
+		}
+		Store.Trace("VIDEOWALL placed parent=" + GetParent(hwnd) + " after=" + after + " zflags=" + zflags + " cloaked=" + cloaked);
+		ProbePoint("post", hwnd);
+		probeDue = DateTime.UtcNow.AddSeconds(3.0);
+	}
+
+	private static void AttachToDesktop(VideoWindow w)
+	{
+		IntPtr hwnd = w.Handle;
+		if (hwnd == IntPtr.Zero)
+		{
+			return;
+		}
+		AttachToWorkerW(hwnd);
+		RECT r;
+		GetWindowRect(hwnd, out r);
+		Store.Trace("VIDEOWALL attach hwnd=" + hwnd + " parent=" + GetParent(hwnd) + " vis=" + IsWindowVisible(hwnd) +
+			" rect=(" + r.Left + "," + r.Top + ")-(" + r.Right + "," + r.Bottom + ") style=0x" + GetWindowLong(hwnd, -16).ToString("X8"));
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct RECT
+	{
+		public int Left;
+
+		public int Top;
+
+		public int Right;
+
+		public int Bottom;
+	}
+
+	[StructLayout(LayoutKind.Sequential)]
+	private struct POINT
+	{
+		public int X;
+
+		public int Y;
+	}
+
+	[DllImport("user32.dll")]
+	private static extern bool GetWindowRect(IntPtr h, out RECT r);
+
+	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+	internal static extern IntPtr FindWindow(string cls, string title);
+
+	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+	private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+
+	[DllImport("user32.dll")]
+	internal static extern IntPtr SetParent(IntPtr child, IntPtr parent);
+
+	[DllImport("user32.dll", SetLastError = true)]
+	internal static extern bool MoveWindow(IntPtr hWnd, int x, int y, int cx, int cy, bool repaint);
+
+	[DllImport("user32.dll")]
+	private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr wParam, IntPtr lParam, uint flags, uint timeout, out IntPtr result);
+
+	[DllImport("user32.dll")]
+	private static extern bool IsWindow(IntPtr h);
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr GetParent(IntPtr h);
+
+	[DllImport("user32.dll")]
+	private static extern bool ShowWindow(IntPtr h, int cmd);
+
+	[DllImport("user32.dll")]
+	private static extern bool IsWindowVisible(IntPtr h);
+
+	[DllImport("user32.dll")]
+	private static extern int GetWindowLong(IntPtr h, int index);
+
+	[DllImport("user32.dll")]
+	private static extern int SetWindowLong(IntPtr h, int index, int value);
+
+	[DllImport("user32.dll")]
+	private static extern bool EnumChildWindows(IntPtr parent, EnumChildProc callback, IntPtr lp);
+
+	[DllImport("user32.dll")]
+	private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lp);
+
+	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+	private static extern int GetClassName(IntPtr h, System.Text.StringBuilder sb, int max);
+
+	[DllImport("user32.dll")]
+	internal static extern int GetSystemMetrics(int nIndex);
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr WindowFromPoint(POINT pt);
+
+	[DllImport("user32.dll")]
+	private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+
+	[DllImport("dwmapi.dll")]
+	private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attr, out int val, int size);
+
+	private delegate bool EnumChildProc(IntPtr h, IntPtr lp);
+
+	private delegate bool EnumWindowsProc(IntPtr h, IntPtr lp);
+
+	// 点击壁纸层窗口时，WM_MOUSEACTIVATE 会被 WorkerW 转发到被点击的最深子窗口
+	// （Chrome_RenderWidgetHostHWND 等，跨进程、不经我们的 HwndSource hook），这些窗口
+	// 默认返回 MA_ACTIVATE → WorkerW 被激活 → 系统为壁纸链 SetFocus 失败 → 默认提示音。
+	// 给链上所有 Chromium/宿主窗口补 WS_EX_NOACTIVATE：激活在源头被拒绝，无焦点转移无声音。
+	internal static void SilenceChromiumChain(IntPtr root)
+	{
+		try
+		{
+			WalkSilence(root, 0);
+		}
+		catch
+		{
+		}
+	}
+
+	private static void WalkSilence(IntPtr parent, int depth)
+	{
+		if (depth > 8)
+		{
+			return;
+		}
+		EnumChildWindows(parent, delegate (IntPtr h, IntPtr lp)
+		{
+			var cn = new System.Text.StringBuilder(64);
+			GetClassName(h, cn, 64);
+			string c = cn.ToString();
+			if (c.StartsWith("Chrome_WidgetWin", StringComparison.Ordinal) || c.StartsWith("Chrome_RenderWidgetHostHWND", StringComparison.Ordinal) || c.StartsWith("WindowsForms10", StringComparison.Ordinal) || c.StartsWith("Intermediate D3D", StringComparison.Ordinal))
+			{
+				int ex = GetWindowLong(h, -20);
+				if ((ex & 0x08000000) == 0)
+				{
+					SetWindowLong(h, -20, ex | 0x08000000);
+				}
+			}
+			WalkSilence(h, depth + 1);
+			return true;
+		}, IntPtr.Zero);
+	}
+}
+
+// 视频壁纸窗口：WinForms 无边框全屏、不抢焦点、不占任务栏，
+// ElementHost 内嵌 MediaElement（UniformToFill）循环播放。
+// 视频壁纸窗口：HwndSource 原生子窗口（WS_CHILD 直接创建，跨进程 WorkerW 稳定挂载），
+// RootVisual 内嵌 MediaElement（UniformToFill）循环播放。
+// 说明：WPF 顶层 Window 与 WinForms Form 挂载 WorkerW 均有缺陷（WPF 拉回顶层 /
+// WinForms 无消息泵导致 WMP 内核卡 Opening），HwndSource 是 WPF 体系内唯一
+// 能原生创建 WS_CHILD 的宿主——消息由 WPF Dispatcher 派送，MediaElement 正常播放。
+// 视频壁纸窗口：HwndSource 原生子窗口（WS_CHILD 直接创建，跨进程 WorkerW 稳定挂载）。
+// 播放内核用 WebView2（Chromium 硬解）而非 MediaElement——本机 WPF MediaElement 全链路
+// 卡 Opening（连 WAV 都不触发 MediaOpened，普通窗口/PS/net10 环境均复现，系统级故障），
+// WMP COM 内核却正常；WebView2 走独立渲染进程，绕开 WPF 媒体管线。
+public class VideoWindow
+{
+	private HwndSource source;
+
+	private Microsoft.Web.WebView2.WinForms.WebView2 web;
+
+	private Action<string> status;
+
+	private bool stopped;
+
+	private double volume = 1.0;
+
+	private bool muted;
+
+	// CapturePreviewAsync 预览帧缓存：后台每 400ms 从 WebView2 合成器抓一帧 JPEG，
+	// 供 GlassCapture 玻璃捕获用（PrintWindow 对 Chromium 窗口走 WM_PRINT 同步
+	// 软渲染，会把 UI 线程卡住数秒）。窗口自产自销，Close 时清空。
+	private static readonly object previewLock = new object();
+
+	private static Bitmap cachedPreview;
+
+	private static long cachedPreviewTick;
+
+	private static int previewBusy;
+
+	private Timer previewTimer;
+
+	private Microsoft.Web.WebView2.Core.CoreWebView2 core;
+
+	public bool IsDisposed
+	{
+		get
+		{
+			try
+			{
+				return source == null || source.IsDisposed;
+			}
+			catch
+			{
+				return true;
+			}
+		}
+	}
+
+	public bool IsHandleCreated
+	{
+		get
+		{
+			try
+			{
+				return source != null && source.Handle != IntPtr.Zero;
+			}
+			catch
+			{
+				return false;
+			}
+		}
+	}
+
+	public IntPtr Handle
+	{
+		get
+		{
+			try
+			{
+				if (source == null || source.IsDisposed)
+				{
+					return IntPtr.Zero;
+				}
+				return source.Handle;
+			}
+			catch
+			{
+				return IntPtr.Zero;
+			}
+		}
+	}
+
+	public async void Load(string path, double volumePct, bool mutedFlag, IntPtr wall, Action<string> status)
+	{
+		this.status = status;
+		this.volume = Math.Max(0.0, Math.Min(1.0, volumePct / 100.0));
+		this.muted = mutedFlag;
+		try
+		{
+			// WM_MOUSEACTIVATE 由 WorkerW 逐层转发给被点击的子窗口；返回 MA_NOACTIVATE
+			// 阻止整条链（含 WorkerW）激活——点击视频壁纸不抢焦点、无系统提示音。
+			IntPtr MouseActivateHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+			{
+				if (msg == 0x0021)
+				{
+					handled = true;
+					return (IntPtr)3;
+				}
+				return IntPtr.Zero;
+			}
+
+			// 用 GetSystemMetrics 取虚拟屏物理像素（76/77/78/79），不要用 WPF SystemParameters.VirtualScreen*：
+			// 后者返回 DIP，在 125%/150% 缩放下与 HwndSource/MoveWindow 期望的物理像素不一致，
+			// 窗口会被缩到左上角且盖不满全屏。
+			Rect vs = new Rect(VideoWallpaper.GetSystemMetrics(76), VideoWallpaper.GetSystemMetrics(77), VideoWallpaper.GetSystemMetrics(78), VideoWallpaper.GetSystemMetrics(79));
+			IntPtr parent = wall;
+			if (parent == IntPtr.Zero)
+			{
+				// Win10 精简/自定义 shell 无 WorkerW：直接挂 Progman（AttachToWorkerW 会排到图标层之下）。
+				parent = VideoWallpaper.FindWindow("Progman", null);
+			}
+			if (parent == IntPtr.Zero)
+			{
+				Store.Trace("VIDEOWALL no desktop host window");
+				DispatcherSafe(status, "未找到桌面壁纸层（Progman/WorkerW 缺失），无法创建视频壁纸窗口。");
+				VideoWallpaper.Stop();
+				return;
+			}
+			HwndSourceParameters p = new HwndSourceParameters("GlassBoardVideoWallpaper")
+			{
+				PositionX = (int)vs.Left,
+				PositionY = (int)vs.Top,
+				Width = (int)vs.Width,
+				Height = (int)vs.Height,
+				ParentWindow = parent,
+				WindowStyle = 0x40000000 | 0x10000000 | 0x04000000 | 0x02000000,
+				// WS_EX_NOACTIVATE：点击壁纸层窗口时拦截 WM_MOUSEACTIVATE 冒泡，防止
+				// WorkerW 被激活后 SetFocus 找不到焦点窗口而触发系统提示音。
+				ExtendedWindowStyle = 0x08000000
+			};
+			source = new HwndSource(p);
+			source.AddHook(MouseActivateHook);
+
+			// WebView2 控件不经过 WPF 视觉树（airspace 合成在 WS_CHILD WorkerW 链下会黑屏），
+			// 直接 CreateControl 后把控件句柄挂到裸窗口句柄下，纯 Win32 父子链。
+			web = new Microsoft.Web.WebView2.WinForms.WebView2
+			{
+				DefaultBackgroundColor = System.Drawing.Color.Black
+			};
+			web.CreateControl();
+			VideoWallpaper.SetParent(web.Handle, source.Handle);
+			VideoWallpaper.MoveWindow(web.Handle, 0, 0, (int)vs.Width, (int)vs.Height, true);
+			web.Visible = true;
+
+			// 挂 WorkerW 的窗口链处于桌面 z 序底层，Chromium 的遮挡检测会把渲染进程当后台
+			// 处理暂停合成（黑屏）。禁用原生遮挡计算/后台化/节流；保留 GPU 合成——
+			// 软件渲染会把每帧位图 blit 到 UI 线程（2560×1440 全屏），持续占用 Dispatcher，
+			// 导致全局低级鼠标钩子超时被系统摘除（大面板点击外部收不起来的根因）。
+			// 开关双保险：官方 API（CoreWebView2EnvironmentOptions.AdditionalBrowserArguments）
+			// 每次 CreateAsync 都显式传入、保证打进浏览器进程命令行——仅设环境变量
+			// WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS 在浏览器进程复用时不会重新读取
+			//（issue #21 实测开关完全没进命令行、遮挡合成被停、视频只有首帧）；
+			// 环境变量保留给老版本运行时/其他进程兜底。同一 user data folder 换了参数时
+			// WebView2 会自己重启浏览器进程应用新开关，属预期行为。
+			const string browserArgs = "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling";
+			try
+			{
+				System.Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", browserArgs);
+			}
+			catch
+			{
+			}
+
+			Store.Trace("VIDEOWALL env init...");
+			Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions envOptions =
+				new Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions
+				{
+					AdditionalBrowserArguments = browserArgs
+				};
+			System.Threading.Tasks.Task<Microsoft.Web.WebView2.Core.CoreWebView2Environment> envTask =
+				Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, System.IO.Path.Combine(Store.Folder, "WebView2"), envOptions);
+			if (await System.Threading.Tasks.Task.WhenAny(envTask, System.Threading.Tasks.Task.Delay(20000)) != envTask)
+			{
+				Store.Trace("VIDEOWALL env init timeout");
+				DispatcherSafe(status, "WebView2 初始化超时：运行时可能刚安装未重启电脑，请重启电脑后再开启动态壁纸。");
+				VideoWallpaper.Stop();
+				return;
+			}
+			var env = await envTask;
+			if (stopped)
+			{
+				return;
+			}
+			Store.Trace("VIDEOWALL env ok");
+			System.Threading.Tasks.Task ensureTask = web.EnsureCoreWebView2Async(env);
+			if (await System.Threading.Tasks.Task.WhenAny(ensureTask, System.Threading.Tasks.Task.Delay(20000)) != ensureTask)
+			{
+				Store.Trace("VIDEOWALL ensure timeout");
+				DispatcherSafe(status, "WebView2 初始化超时：运行时可能刚安装未重启电脑，请重启电脑后再开启动态壁纸。");
+				VideoWallpaper.Stop();
+				return;
+			}
+			await ensureTask;
+			if (stopped)
+			{
+				return;
+			}
+			Store.Trace("VIDEOWALL ensure ok");
+			core = web.CoreWebView2;
+			web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+			web.CoreWebView2.Settings.IsStatusBarEnabled = false;
+			web.CoreWebView2.Settings.IsZoomControlEnabled = false;
+			web.CoreWebView2.WebMessageReceived += delegate (object s, Microsoft.Web.WebView2.Core.CoreWebView2WebMessageReceivedEventArgs e)
+			{
+				if (stopped)
+				{
+					return;
+				}
+				string msg = null;
+				try
+				{
+					msg = e.TryGetWebMessageAsString();
+				}
+				catch
+				{
+					msg = e.WebMessageAsJson;
+				}
+				if (string.IsNullOrEmpty(msg))
+				{
+					return;
+				}
+				if (msg.StartsWith("error", StringComparison.Ordinal))
+				{
+					Store.Trace("VIDEOWALL decode error: " + msg);
+					if (status != null)
+					{
+						Action<string> cb = status;
+						DispatcherSafe(cb, "视频无法解码：请换一个 MP4/H.264 编码的视频文件。");
+					}
+					VideoWallpaper.Stop();
+				}
+				else if (msg == "ready")
+				{
+					Store.Trace("VIDEOWALL opened ok(webview2): " + path);
+					if (status != null)
+					{
+						Action<string> cb = status;
+						DispatcherSafe(cb, "动态壁纸已启用。");
+					}
+					ApplyVolume();
+				}
+				else if (msg == "playing" || msg.StartsWith("playfail", StringComparison.Ordinal))
+				{
+					Store.Trace("VIDEOWALL playback state: " + msg);
+				}
+			};
+			string dir = System.IO.Path.GetDirectoryName(path);
+			string file = System.IO.Path.GetFileName(path);
+			web.CoreWebView2.SetVirtualHostNameToFolderMapping("vw.local", dir, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
+			string videoUrl = "https://vw.local/" + Uri.EscapeDataString(file);
+			string html = "<html style='margin:0;background:#000'><body style='margin:0;overflow:hidden'>" +
+				"<video id='v' src='" + videoUrl + "' playsinline preload='auto' style='width:100vw;height:100vh;object-fit:cover'></video>" +
+				"<script>var v=document.getElementById('v');v.muted=true;v.onerror=function(){window.chrome.webview.postMessage('error:'+(v.error?(v.error.code||0):0));};v.onloadeddata=function(){window.chrome.webview.postMessage('ready');};var reported=false;v.onplaying=function(){if(!reported){reported=true;window.chrome.webview.postMessage('playing');}};v.addEventListener('timeupdate',function(){try{if(v.duration-v.currentTime<=0.25){v.currentTime=0;}}catch(e){}});v.addEventListener('ended',function(){try{v.currentTime=0;v.play();}catch(e){}});var p=v.play();if(p&&p.catch){p.catch(function(e){window.chrome.webview.postMessage('playfail:'+e.name);});}</script></body></html>";
+			Store.Trace("VIDEOWALL loading(webview2): " + path);
+			web.CoreWebView2.NavigateToString(html);
+			// 预览帧循环（玻璃捕获用）：2 秒后开始，每 400ms 抓一帧合成结果进缓存；
+			// 合成被停的故障机上也能拿到解码帧。
+			previewTimer = new Timer(delegate { TryCapturePreview(); }, null, TimeSpan.FromSeconds(2.0), TimeSpan.FromMilliseconds(400.0));
+			// 渲染进程窗口（Chrome_RenderWidgetHostHWND）异步创建，先静音一次，之后
+			// 每 2 秒补扫最多 30 秒（15 轮），防止 Chromium 重建窗口后样式回退。
+			// 补扫放后台线程：SilenceChromiumChain 对每个 Chromium 子窗口做跨进程
+			// Get/SetWindowLong，同步发消息在 UI 线程上积累成卡顿；样式最迟在
+			// 30 秒内稳定，之后无需再扫。
+			System.Threading.ThreadPool.QueueUserWorkItem(delegate
+			{
+				try
+				{
+					VideoWallpaper.SilenceChromiumChain(source.Handle);
+				}
+				catch
+				{
+				}
+			});
+			int silenceRounds = 0;
+			System.Threading.Timer silencer = null;
+			silencer = new System.Threading.Timer(delegate
+			{
+				try
+				{
+					if (stopped || source == null)
+					{
+						silencer.Dispose();
+						return;
+					}
+					silenceRounds++;
+					if (silenceRounds > 15)
+					{
+						silencer.Dispose();
+						return;
+					}
+					VideoWallpaper.SilenceChromiumChain(source.Handle);
+				}
+				catch
+				{
+					try
+					{
+						silencer.Dispose();
+					}
+					catch
+					{
+					}
+				}
+			}, null, System.TimeSpan.FromSeconds(2.0), System.TimeSpan.FromSeconds(2.0));
+		}
+		catch (Exception ex)
+		{
+			Store.Trace("VIDEOWALL load failed: " + ex.GetType().FullName + " " + ex.Message);
+			Store.LogError("VIDEOWALL load failed: " + ex.GetType().FullName + " " + ex.Message);
+			if (status != null)
+			{
+				Action<string> cb = status;
+				DispatcherSafe(cb, "动态壁纸启动失败，详见配置目录 session.log 与 error.log。");
+			}
+			VideoWallpaper.Stop();
+		}
+	}
+
+	// 后台抓一帧 WebView2 合成结果进缓存。CapturePreviewAsync 走浏览器进程合成器
+	//（不经过 WM_PRINT/DWM 呈现），被遮挡/未呈现也能出帧；JPEG 编解码快，
+	// 400ms 一拍约占 1/20 单核。busy 锁防拍帧任务堆积。
+	private async void TryCapturePreview()
+	{
+		if (Interlocked.Exchange(ref previewBusy, 1) != 0)
+		{
+			return;
+		}
+		try
+		{
+			Microsoft.Web.WebView2.Core.CoreWebView2 c = core;
+			if (c == null || stopped || source == null)
+			{
+				return;
+			}
+			await System.Threading.Tasks.Task.Run(async delegate
+			{
+				try
+				{
+					using (MemoryStream ms = new MemoryStream())
+					{
+						await c.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Jpeg, ms);
+						ms.Position = 0;
+						using (System.Drawing.Bitmap img = (System.Drawing.Bitmap)System.Drawing.Image.FromStream(ms))
+						{
+							Bitmap copy = new Bitmap(img);
+							lock (previewLock)
+							{
+								Bitmap old = cachedPreview;
+								cachedPreview = copy;
+								cachedPreviewTick = Environment.TickCount;
+								old?.Dispose();
+							}
+						}
+					}
+				}
+				catch
+				{
+				}
+			});
+		}
+		finally
+		{
+			Interlocked.Exchange(ref previewBusy, 0);
+		}
+	}
+
+	// 取 1.5 秒内最新预览帧的副本；无帧/过期返回 null（调用方回退 PrintWindow）。
+	internal Bitmap TakePreviewSnapshot()
+	{
+		lock (previewLock)
+		{
+			if (cachedPreview == null)
+			{
+				return null;
+			}
+			long age = Environment.TickCount - cachedPreviewTick;
+			if (age < 0 || age > 1500)
+			{
+				return null;
+			}
+			return (Bitmap)cachedPreview.Clone();
+		}
+	}
+
+	private void DispatcherSafe(Action<string> cb, string msg)
+	{
+		try
+		{
+			if (System.Windows.Application.Current != null)
+			{
+				System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(delegate { cb(msg); }));
+			}
+			else
+			{
+				cb(msg);
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	public void Close()
+	{
+		stopped = true;
+		try
+		{
+			if (previewTimer != null)
+			{
+				previewTimer.Dispose();
+			}
+			previewTimer = null;
+		}
+		catch
+		{
+		}
+		lock (previewLock)
+		{
+			cachedPreview?.Dispose();
+			cachedPreview = null;
+			cachedPreviewTick = 0;
+		}
+		try
+		{
+			if (web != null)
+			{
+				web.Dispose();
+			}
+		}
+		catch
+		{
+		}
+		try
+		{
+			if (source != null)
+			{
+				source.Dispose();
+			}
+		}
+		catch
+		{
+		}
+		source = null;
+		web = null;
+	}
+
+	public void SetVolume(double volumePct, bool mutedFlag)
+	{
+		volume = Math.Max(0.0, Math.Min(1.0, volumePct / 100.0));
+		muted = mutedFlag;
+		ApplyVolume();
+	}
+
+	private void ApplyVolume()
+	{
+		try
+		{
+			if (web == null || web.CoreWebView2 == null || stopped)
+			{
+				return;
+			}
+			string vol = volume.ToString(System.Globalization.CultureInfo.InvariantCulture);
+			web.CoreWebView2.ExecuteScriptAsync("try{var v=document.getElementById('v');if(v){v.volume=" + vol + ";v.muted=" + (muted ? "true" : "false") + ";v.play();}}catch(e){}");
+		}
+		catch
+		{
+		}
+	}
+}

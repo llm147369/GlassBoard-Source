@@ -1,0 +1,124 @@
+﻿=== 9600-9645 ===
+9600: 			}
+9601: 		}
+9602: 		// 全屏策略即时生效
+9603: 		CheckFullscreen();
+9604: 	}
+9605: 
+9606: 	// 材质签名：参与展开底图键比对的所有材质/主题参数（不含 Surface 圆角等纯视觉项）。
+9607: 	private string MaterialSig(MaterialOptions m)
+9608: 	{
+9609: 		return m.Kind + "|" + m.Tint + "|" + m.Gloss.ToString("0.##") + "|" + m.Grain.ToString("0.##") + "|"
+9610: 			+ GlassMaterials.ClampSaturation(m.Saturation).ToString("0.##") + "|" + m.BlurOverride.ToString("0.##") + "|" + m.LiveBlur
+9611: 			+ "|" + LightTheme + "|" + (O == null ? "0" : O.OpacityPercent.ToString("0.##"));
+9612: 	}
+9613: 
+9614: 	// 当前展开尺寸+材质+区域下的期望底图键：展开完成/展开前用它校验已有底图是否仍然匹配。
+9615: 	private string ExpandedBackdropSigNow()
+9616: 	{
+9617: 		try
+9618: 		{
+9619: 			double ew = MeasureExpandedWidth();
+9620: 			double eh = MeasureExpandedHeight();
+9621: 			IntPtr hwnd = new WindowInteropHelper(this).Handle;
+9622: 			int dpi = Native.DpiOf(hwnd);
+9623: 			Rect wa = MonitorWorkArea();
+9624: 			double top = SnapTop() ? wa.Top : wa.Top + Math.Max(0, O.TopGap);
+9625: 			double exLeft = wa.Left + (wa.Width - ew) / 2.0;
+9626: 			Native.RECT er = new Native.RECT
+9627: 			{
+9628: 				Left = (int)Math.Round(exLeft * dpi / 96.0),
+9629: 				Top = (int)Math.Round(top * dpi / 96.0),
+9630: 				Right = (int)Math.Round((exLeft + ew) * dpi / 96.0),
+9631: 				Bottom = (int)Math.Round((top + eh) * dpi / 96.0)
+9632: 			};
+9633: 			return BackdropKeyOfRect(er, dpi, LightTheme, MaterialBlur, GlassMaterials.ClampSaturation(CurrentMaterial.Saturation), CurrentMaterial.LiveBlur, GlassMaterials.TintColor(CurrentMaterial, LightTheme).ToArgb(), CurrentMaterial.Kind)
+9634: 				+ "|" + ew.ToString("0.#") + "x" + eh.ToString("0.#") + "|" + MaterialSig(CurrentMaterial);
+9635: 		}
+9636: 		catch
+9637: 		{
+9638: 			return "";
+9639: 		}
+9640: 	}
+9641: 
+9642: 	// 形态过渡（展开/收起/尺寸自适应/Toast）动画期间暂停实时模糊重捕：
+9643: 	// 动画中间帧的窗口区域不是最终形态，烘进去再 Fill 拉伸就是"残留/脏层"。
+9644: 	// 播放态收起宽度连续变化时保持 100ms 重烘跟随（宽度自适应要求），
+9645: 	// 事件卡独占期窗口内容全换、chrome 隐藏，同样暂停。
+=== 5057-5110 ===
+5057: 		if (!wasVisible)
+5058: 		{
+5059: 			FadeInContent(collapsedRoot);
+5060: 		}
+5061: 		if (!wasVisible || contentDirty)
+5062: 		{
+5063: 			RefreshClip();
+5064: 		}
+5065: 		// 收起收尾底图策略：LiveBlur（Apple 玻璃）由 100ms 循环持续贴胶囊区域底图，
+5066: 		// 低频重捕只会隐藏窗口（Sleep 90ms）造成"收回完成闪一下"——跳过；
+5067: 		// 其他材质保留一次隐藏式重捕（交叉淡化贴图），同样移到下一空闲帧且不改几何。
+5068: 		if (!contentDirty && !CurrentMaterial.LiveBlur)
+5069: 		{
+5070: 			Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+5071: 			{
+5072: 				if (mode == Mode.Collapsed && !sizeAnimating)
+5073: 				{
+5074: 					ScheduleBackdropRefresh(LightTheme, 200);
+5075: 				}
+5076: 			}));
+5077: 		}
+5078: 	}
+5079: 
+5080: 	private void RebuildCollapsedIfDirty()
+5081: 	{
+5082: 		if (!collapsedContentDirty)
+5083: 		{
+5084: 			return;
+5085: 		}
+5086: 		RebuildCollapsed();
+5087: 	}
+5088: 
+5089: 	private void SetChromeVisible(bool show)
+5090: 	{
+5091: 		if (show)
+5092: 		{
+5093: 			Surface.Visibility = Visibility.Visible;
+5094: 			foreach (Border b in Root.Children.OfType<Border>().Where((Border b) => b.Tag as string == "backdrop"))
+5095: 			{
+5096: 				b.Visibility = Visibility.Visible;
+5097: 			}
+5098: 			if (shelfGlowLayer != null)
+5099: 			{
+5100: 				shelfGlowLayer.Visibility = chromeShelfGlowState ? Visibility.Visible : Visibility.Collapsed;
+5101: 			}
+5102: 		}
+5103: 		else
+5104: 		{
+5105: 			if (shelfGlowLayer != null)
+5106: 			{
+5107: 				chromeShelfGlowState = shelfGlowLayer.Visibility == Visibility.Visible;
+5108: 				shelfGlowLayer.Visibility = Visibility.Collapsed;
+5109: 			}
+5110: 			Surface.Visibility = Visibility.Collapsed;
+=== 1085-1105 ===
+1085: 		if (M != null && M.Playing)
+1086: 		{
+1087: 			DateTime now = DateTime.UtcNow;
+1088: 			if ((now - lastPlayForceBake).TotalMilliseconds >= 500.0)
+1089: 			{
+1090: 				lastPlayForceBake = now;
+1091: 				Store.Trace("ISLAND play-force-bake w=" + target.ToString("0.#"));
+1092: 				CaptureBackdropAllowDark();
+1093: 				TraceLayerRects("play-bake");
+1094: 				return; // 强制重烘已执行，本轮不再排防抖
+1095: 			}
+1096: 		}
+1097: 		ScheduleBackdropRefresh(LightTheme, 160);
+1098: 	}
+1099: 
+1100: 	// 监控芯片托管（数据源 MonitorService）
+1101: 	private void UpdateMonitorActive()
+1102: 	{
+1103: 		bool need = mode == Mode.Collapsed && O.ShowMonitorChip && Visibility == Visibility.Visible;
+1104: 		MonitorService.SetActive("island", need);
+1105: 	}

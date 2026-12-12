@@ -1,0 +1,25 @@
+﻿56: private readonly DispatcherTimer refreshTimer;
+127: refreshTimer = new DispatcherTimer
+131: refreshTimer.Tick += (object s, EventArgs e) =>
+143: ClosePanel();
+230: Cursor = Cursors.Hand,
+272: Cursor = Cursors.Hand
+289: arrowZone.MouseLeave += (object s, System.Windows.Input.MouseEventArgs e) =>
+346: header.Cursor = Cursors.SizeAll;
+478: Cursor = Cursors.Hand
+556: Cursor = Cursors.Hand
+643: ClosePanel();
+650: ClosePanel();
+758: Cursor = Cursors.Hand
+806: Cursor = Cursors.Hand
+832: card.MouseLeave += (object s, System.Windows.Input.MouseEventArgs e) =>
+861: protected override void AnimateOpen()
+893: ClosePanel();
+899: private void ClosePanel()
+906: refreshTimer.Stop();
+921: AnimateOpen();
+923: refreshTimer.Start();
+1075: refreshTimer.Stop();
+1379: Cursor = Cursors.Hand,
+1411: row.MouseLeave += (object s, System.Windows.Input.MouseEventArgs e) =>
+1752: Cursor = Cursors.Hand,

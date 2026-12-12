@@ -1,0 +1,1 @@
+﻿ShellThumbnail.cs:126: public static class MediaThumb

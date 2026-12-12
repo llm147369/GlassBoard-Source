@@ -1,0 +1,2 @@
+﻿1851: private System.Windows.Controls.Button DockButton(string text, ImageSource icon, Action action, string tip, Entry entry = null, string glyphKind = null, bool popIn = false)
+5803: private void BindPointerItem(FrameworkElement element, string key, string name, Action click, Action beforeDrag = null)

@@ -1,0 +1,65 @@
+﻿2341: 			};
+2342: 			RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+2343: 			stackPanel.Children.Add(image);
+2344: 		}
+2345: 		else
+2346: 		{
+2347: 			// 占位用无字体灰块（圆角方块）：? 字符会触发 Segoe UI Symbol 字体 fallback，
+2348: 			// 首次渲染字体加载/替换帧会造成面板首开抽帧；灰块与真图标同尺寸，回填时视觉平滑
+2349: 			stackPanel.Children.Add(new Border
+2350: 			{
+2351: 				Width = C.Prefs.BoardIconSize * 0.72,
+2352: 				Height = C.Prefs.BoardIconSize * 0.72,
+2353: 				CornerRadius = new CornerRadius(C.Prefs.BoardIconSize * 0.16),
+2354: 				Background = TextBrush,
+2355: 				Opacity = 0.28,
+2356: 				HorizontalAlignment = HorizontalAlignment.Center,
+2357: 				Margin = new Thickness(0.0, 0.0, 0.0, 8.0)
+2358: 			});
+2359: 		}
+2360: 		stackPanel.Children.Add(new TextBlock
+2361: 		{
+2362: 			Text = a.Name,
+2363: 			Foreground = TextBrush,
+2364: 			FontSize = 12.0,
+2365: 			TextAlignment = TextAlignment.Center,
+2366: 			TextTrimming = TextTrimming.CharacterEllipsis,
+2367: 			MaxWidth = Math.Max(20.0, ((Tiles.ActualWidth > 0.0) ? Tiles.ActualWidth : (Width - 104.0)) / (double)columns - 2.0 * C.Prefs.BoardIconGap - 10.0)
+2368: 		});
+2369: 		grid.Children.Add(new Border
+2370: 		{
+2371: 			Tag = "running",
+2372: 			Width = 5.0,
+2373: 			Height = 5.0,
+2374: 			CornerRadius = new CornerRadius(3.0),
+2375: 			Background = new SolidColorBrush(Color.FromRgb(135, 205, byte.MaxValue)),
+2376: 			VerticalAlignment = VerticalAlignment.Bottom,
+2377: 			HorizontalAlignment = HorizontalAlignment.Center,
+2378: 			Margin = new Thickness(0.0, 0.0, 0.0, 1.0),
+2379: 			ToolTip = "正在运行，点击切回窗口",
+2380: 			// 大面板不再显示运行指示圆点（Dock 的运行指示不受影响）
+2381: 			Visibility = Visibility.Collapsed
+2382: 		});
+2383: 		if (editing)
+2384: 		{
+2385: 			CheckBox element = new CheckBox
+2386: 			{
+2387: 				IsChecked = isSelected,
+2388: 				IsHitTestVisible = false,
+2389: 				Focusable = false,
+2390: 				HorizontalAlignment = HorizontalAlignment.Right,
+2391: 				VerticalAlignment = VerticalAlignment.Top,
+2392: 				Margin = new Thickness(2.0)
+2393: 			};
+2394: 			grid.Children.Add(element);
+2395: 		}
+2396: 		ScaleTransform scale = new ScaleTransform(1.0, 1.0);
+2397: 		TranslateTransform lift = new TranslateTransform();
+2398: 		TransformGroup transformGroup = new TransformGroup();
+2399: 		transformGroup.Children.Add(scale);
+2400: 		transformGroup.Children.Add(lift);
+2401: 		tile.RenderTransform = transformGroup;
+2402: 		tile.RenderTransformOrigin = new Point(0.5, 0.5);
+2403: 		Action<bool> hover = (bool over) =>
+2404: 		{
+2405: 			Border border = tile;

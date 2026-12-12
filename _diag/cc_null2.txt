@@ -1,0 +1,25 @@
+﻿1076: 		}
+1077: 		catch (Exception ex)
+1078: 		{
+1079: 			System.Windows.MessageBox.Show(this, ex.Message, "电源操作失败");
+1080: 		}
+1081: 	}
+1082: 
+1083: 	protected override void OnClosed(EventArgs e)
+1084: 	{
+1085: 		refreshTimer.Stop();
+1086: 		Bridge.Dispose();
+1087: 		if (C != null)
+1088: 		{
+1089: 			C.ControlCenter = null;
+1090: 		}
+1091: 		Dispatcher.BeginInvoke(new Action(delegate
+1092: 		{
+1093: 			GC.Collect(2, GCCollectionMode.Optimized, false);
+1094: 			Native.TrimWorkingSet();
+1095: 		}), DispatcherPriority.ApplicationIdle);
+1096: 		base.OnClosed(e);
+1097: 	}
+1098: 
+1099: 	private void RefreshAll()
+1100: 	{

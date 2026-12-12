@@ -1,0 +1,50 @@
+﻿ShowCollapsed def@4743
+4742: 
+4743: 	public void ShowCollapsed()
+4744: 	{
+4745: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4746: 		toastTimer.Stop();
+4747: 		mode = Mode.Collapsed;
+4748: 
+4749: 		SetNoActivate(true);
+4750: // 三态互斥：收起态只显示收起条，事件卡与展开面板必须隐藏??
+4751: 
+4752: // 否则多个根节点同时可见会全部重叠在一起??
+4753: 
+4754: expandedRoot.Visibility = Visibility.Collapsed;
+4755: 		toastCard.Visibility = Visibility.Collapsed;
+4756: 		SetChromeVisible(true);
+4757: 		collapsedRoot.Visibility = Visibility.Visible;
+4758: 		EnsureShown();
+4759: 		Visibility = Visibility.Visible;
+4760: 		// 启用/显示后把窗口提到 Z 序最顶（一次性、不置顶）：窗口 Show 后默认可能落
+4761: 		// 在前台窗口（设置窗口/浏览器等）下方，用户看不到会误以为“启用没反应”。
+4762: 		// SetNoActivate 里的 SetWindowPos 在 Show 之前调用、对未显示窗口不生效，
+4763: 		// 这里等窗口真正入屏后再重排一次 Z。置顶与否仍由 AlwaysOnTop/ApplyTopmost 决定。
+4764: 		Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
+4765: 		{
+4766: 			try
+4767: 			{
+4768: 				IntPtr hwnd = new WindowInteropHelper(this).Handle;
+4769: 				SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
+4770: 			}
+4771: 			catch
+4772: 			{
+4773: 			}
+4774: 		}));
+4775: 		progressTimer.Start();
+4776: 		fullscreenTimer.Start();
+4777: 		RebuildCollapsed();
+4778: 		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight, null, false);
+4779: 		RefreshClip();
+4780: 	}
+4781: 
+4782: 	public void ShowToast(string app, string title, string body, string aumid = null)
+4783: 	{
+4784: 		// 全屏时仅消息弹出：通知到来先结束全屏隐藏、恢复收起态再显示
+4785: 		if (mode == Mode.Hidden && modeBeforeHide != Mode.Hidden && O.NotifyOnFullscreen)
+4786: 		{
+4787: 			RestoreFromFullscreen();
+bc@8483: int backdropCount = Root.Children.OfType<Border>().Count((Border b) => b.Tag as string == "backdrop");
+bc@8484: if (backdropCount == 0)
+bc@8493: Store.Trace("ISLAND prepare done backdrops=" + backdropCount + " wh=" + ActualWidth + "x" + ActualHeight);
