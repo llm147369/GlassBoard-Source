@@ -638,7 +638,7 @@ public class ControlCenterWindow : GlassWindow
 		powerCard = SysButton("power", "µÁ‘¥", OpenPowerMenu);
 		Grid.SetColumn(powerCard, 0);
 		sysGrid.Children.Add(powerCard);
-		Border settingsCard = SysButton("settings", "ËÆæÁΩÆ", delegate
+		Border settingsCard = SysButton("settings", "…Ë÷√", delegate
 		{
 			ClosePanel();
 			C.Settings();

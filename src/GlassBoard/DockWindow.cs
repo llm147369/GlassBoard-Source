@@ -1162,7 +1162,7 @@ public class DockWindow : GlassWindow
 			AddSystemButton("glassboard://dock/settings", DockButton("?", null, () =>
 			{
 				C.Settings();
-			}, "璁剧疆"), () =>
+			}, "设置"), () =>
 			{
 				C.Settings();
 			});
@@ -4153,7 +4153,7 @@ public class DockWindow : GlassWindow
 			"glassboard://dock/computer" => "此电脑",
 			"glassboard://dock/recycle" => "回收站",
 			"glassboard://dock/control" => "控制中心",
-			"glassboard://dock/settings" => "璁剧疆",
+			"glassboard://dock/settings" => "设置",
 			"glassboard://dock/power" => "电源",
 			"glassboard://dock/network" => "Wi-Fi / 蓝牙",
 			"glassboard://dock/running" => "正在运行的程序",
