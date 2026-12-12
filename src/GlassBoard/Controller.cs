@@ -160,7 +160,7 @@ public class Controller
 			bool islandNeeds = false;
 			if (Prefs.Island != null)
 			{
-				islandNeeds = Prefs.Island.ShowMusic || Prefs.Island.ShowMusicPage;
+				islandNeeds = Prefs.Island.Enabled && (Prefs.Island.ShowMusic || Prefs.Island.ShowMusicPage);
 			}
 			return Prefs.Widgets.Music || islandNeeds;
 		}
@@ -873,6 +873,7 @@ public class Controller
 				islandHub.Start();
 			}
 			islandHub.OnPrefsChanged();
+				RefreshWidgets();
 		}
 		catch (Exception ex)
 		{

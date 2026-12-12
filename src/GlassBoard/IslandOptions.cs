@@ -121,6 +121,7 @@ public sealed class IslandOptions
 
 	[DataMember]
 	public double CollapsedHeight = 76.0;
+	public double CollapsedWidth = 280.0;
 
 	[DataMember]
 	public double ExpandedWidth = 422.75;
@@ -443,6 +444,7 @@ public sealed class IslandOptions
 			Shape = Shape,
 			CornerRadius = CornerRadius,
 			CollapsedHeight = CollapsedHeight,
+	CollapsedWidth = CollapsedWidth,
 			ExpandedWidth = ExpandedWidth,
 			TopGap = TopGap,
 			HorizontalOffset = HorizontalOffset,
@@ -658,6 +660,7 @@ public sealed class IslandOptions
 		WidthScale = LayoutRules.Clamp(WidthScale < 0.99 ? SizeScale : WidthScale, 0.41, 2.0, 1.0);
 		HeightScale = LayoutRules.Clamp(HeightScale < 0.99 ? SizeScale : HeightScale, 0.8, 2.0, 1.0);
 		CollapsedHeight = LayoutRules.Clamp(64.0 * HeightScale, 40.0, 128.0, 64.0);
+	CollapsedWidth = LayoutRules.Clamp(280.0 * WidthScale, 200.0, 560.0, 280.0);
 		ExpandedWidth = LayoutRules.Clamp(380.0 * WidthScale, 240.0, 760.0, 380.0);
 		TopGap = LayoutRules.Clamp(TopGap, 0.0, 200.0, 10.0);
 		HorizontalOffset = LayoutRules.Clamp(HorizontalOffset, -800.0, 800.0, 0.0);

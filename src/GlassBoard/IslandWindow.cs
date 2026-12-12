@@ -680,14 +680,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 			// (same alignment, same margin, same width rule).
 			collapsedStack.HorizontalAlignment = HorizontalAlignment.Center;
 			collapsedStack.Margin = new Thickness(0);
-			StackPanel timeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-			collapsedTime = new TextBlock { Text = DateTime.Now.ToString("HH:mm"), FontSize = O.FontSize + 1.0, FontWeight = FontWeights.SemiBold, Foreground = text };
-			collapsedDate = new TextBlock { Text = DateTime.Now.ToString("M\u6708d\u65e5 ddd"), FontSize = Math.Max(10.0, O.FontSize - 3.0), Foreground = muted, Margin = new Thickness(0, 1, 0, 0) };
-			timeStack.Children.Add(collapsedTime);
-			timeStack.Children.Add(collapsedDate);
-			DockPanel.SetDock(timeStack, Dock.Left);
-			collapsedStack.Children.Add(timeStack);
-
 		}
 		else
 		{
@@ -818,7 +810,7 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 			DockPanel mid = new DockPanel
 			{
 				VerticalAlignment = VerticalAlignment.Center,
-				Margin = new Thickness(8, 0, 6, 0),
+				Margin = new Thickness(8, 0, 8, 0),
 				// Unified capsule middle zone: cover docked left, equalizer docked
 				// right, title fills the rest - equalizer keeps its natural width.
 				MaxWidth = 300
@@ -895,57 +887,6 @@ Expand(1); // 点击事件卡→跳到该应用的筛选通知??
 			}
 			mid.Children.Add(titleStack);
 			collapsedStack.Children.Add(mid);
-			// Right chip stack is built AFTER the middle music zone so chips yield
-			// when space is tight: bell always kept, extras dropped lowest-priority
-			// first (monitor -> shelf -> battery -> weather).
-			StackPanel right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-			bool first = true;
-			List<FrameworkElement> extras = new List<FrameworkElement>();
-			if (O.ShowMonitorChip)
-			{
-				FrameworkElement mc = MonitorChip(gap);
-				if (mc != null)
-				{
-					extras.Add(mc);
-				}
-			}
-			if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
-			{
-				extras.Add(ShelfChip(gap));
-			}
-			if (O.ShowBatteryChip)
-			{
-				extras.Add(CollapsedBatteryChip(iconSize, gap, muted));
-			}
-			if (O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null)
-			{
-				extras.Add(CollapsedWeatherChip(gap));
-			}
-			AddChipTo(right, ref first, BellChip(iconSize, gap));
-			StackPanel leftStack = collapsedStack.Children[0] as StackPanel;
-			leftStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
-			mid.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
-			double chipBudget = Math.Min(460.0, MonitorWorkArea().Width - 24.0) - 28.0 - leftStack.DesiredSize.Width - mid.DesiredSize.Width - 10.0;
-			for (int k = extras.Count - 1; k >= 0; k--)
-			{
-				AddChipTo(right, ref first, extras[k]);
-				right.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
-				if (right.DesiredSize.Width > chipBudget)
-				{
-					right.Children.Remove(extras[k]);
-					if (right.Children.Count > 1)
-					{
-						right.Children.RemoveAt(right.Children.Count - 1);
-					}
-					if (right.Children.Count == 1)
-					{
-						first = true;
-					}
-					break;
-				}
-			}
-			DockPanel.SetDock(right, Dock.Right);
-			collapsedStack.Children.Add(right);
 		}
 		else if (O.SuggestionEnabled)
 		{

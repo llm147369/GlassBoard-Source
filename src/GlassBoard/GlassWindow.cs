@@ -26,6 +26,8 @@ public class GlassWindow : Window
 
 	protected Grid ContentGrid = new Grid();
 
+	protected Grid ShapeHost;
+
 	protected bool LightTheme;
 
 	protected double GlassPercent = 72.0;
@@ -264,8 +266,18 @@ public class GlassWindow : Window
 		Surface.BorderThickness = new Thickness(1.0);
 		surfaceShadow = BuildShadow(1.0);
 		Surface.Effect = surfaceShadow;
-		Root.Children.Add(Surface);
-		Root.Children.Add(ContentGrid);
+if (UseShapeHost)
+{
+ShapeHost = new Grid();
+Root.Children.Add(ShapeHost);
+ShapeHost.Children.Add(Surface);
+ShapeHost.Children.Add(ContentGrid);
+}
+else
+{
+Root.Children.Add(Surface);
+Root.Children.Add(ContentGrid);
+}
 		SourceInitialized += (object s, EventArgs e) =>
 		{
 			// Win11 顶角圆角：透明玻璃窗全部自绘圆角，禁止 DWM 强制圆角裁切
@@ -815,6 +827,11 @@ public class GlassWindow : Window
 	// 避免把中间尺寸的窗口区域烘进底图再 Fill 拉伸（展开面板后面残留收起条画面的根源）。
 	protected virtual bool PauseLiveBlur => false;
 
+	// Shape host hooks: IslandWindow v4 keeps every visual layer inside its own ShapeHost
+	// (Canvas) and swaps one RoundedRect clip per frame; plain windows use false/null.
+	protected virtual bool UseShapeHost => false;
+
+	protected virtual System.Windows.Controls.Panel BackdropPanel => null;
 	private void EnsureLiveBlur()
 	{
 		if (CurrentMaterial.LiveBlur)

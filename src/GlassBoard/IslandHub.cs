@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -40,6 +40,12 @@ public sealed class IslandHub : IDisposable
 		o.Normalize();
 		C.Prefs.Island = o;
 		IslandSettings.Set(o);
+		if (!o.Enabled)
+		{
+			// Lazy: disabled island builds no window, starts no battery/clipboard/theme subsystem, no watchdog.
+			// On enable, OnPrefsChanged -> Start() performs the full build.
+			return;
+		}
 		// 创建新窗口前先清理任何残留旧实例（正在销毁中/已失效的引用），
 		// 并在 Closed 后自动置空引用——杜绝新旧两个灵动岛并存。
 		IslandWindow oldWindow = window;
@@ -96,7 +102,7 @@ public sealed class IslandHub : IDisposable
 			IslandTheme.Start();
 		}
 		StartWatchdog();
-		Store.Trace("ISLAND start enabled=" + o.Enabled + " monitor=" + o.MonitorIndex + " renderTier=" + (RenderCapability.Tier >> 16) + " gpuAnims=" + (RenderCapability.IsPixelShaderVersionSupported(2, 0) ? 1 : 0));
+		Store.Trace("ISLAND start enabled=" + o.Enabled + " monitor=" + o.MonitorIndex + " size=" + o.CollapsedWidth + "x" + o.CollapsedHeight + " renderTier=" + (RenderCapability.Tier >> 16) + " gpuAnims=" + (RenderCapability.IsPixelShaderVersionSupported(2, 0) ? 1 : 0));
 		if (o.Enabled)
 		{
 			// 先在窗口不可见时摆好最终位置并读取壁纸背景（原地完成、不移窗不闪烁），
