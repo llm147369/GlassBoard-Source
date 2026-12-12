@@ -1,0 +1,14 @@
+﻿809: Text = "搜索系统应用、文件、文件夹…",
+922: Text = "操作",
+1123: Text = "将软件、文档或文件夹拖到这里\n面板默认保持打开；按 Esc 收起，也可点击「批量添加」",
+1145: Text = "图标可拖到 Dock 固定 · Esc 收起 · ··· 显示选项",
+1156: Text = "1 / 1",
+1881: Empty.Text = "「" + currentGroup + "」分组里还没有软件\n把图标拖到这里，即可加入当前分组";
+1885: Empty.Text = "将软件、文档或文件夹拖到这里\n面板默认保持打开；按 Esc 收起，也可点击「批量添加」";
+1891: Status.Text = "共 " + list.Count + " 个入口" + ((C.Prefs.BoardHideGroups || currentGroup == "全部") ? "" : (" · 分组「" + currentGroup + "」")) + " · 拖动图标可调整顺序 · Esc 收起";
+2087: Text = "无法解码该视频（缺少系统解码器）",
+2118: Text = "预览加载中…",
+2144: loading.Text = "无法生成预览";
+2156: string sizeText = "—";
+2809: dragPreviewText.Text = "正在移动图标";
+2842: dragPreviewText.Text = "";

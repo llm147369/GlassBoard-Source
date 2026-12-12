@@ -1,0 +1,289 @@
+﻿1851: 	private System.Windows.Controls.Button DockButton(string text, ImageSource icon, Action action, string tip, Entry entry = null, string glyphKind = null, bool popIn = false)
+1852: 	{
+1853: 		DockOptions o = C.Prefs.Dock;
+1854: 		double iconSize = o.IconSize;
+1855: 		Popup previewPopup = null;
+1856: 		// 点击图标后抑制悬浮预览，直到鼠标离开再回来——否则重复点击时鼠标停在
+1857: 		// 图标上，450ms 计时器到点又会弹出标题，看起来像"标题常驻"。
+1858: 		bool previewSuppressed = false;
+1859: 		System.Windows.Controls.Button button = Button("", (object s, RoutedEventArgs e) =>
+1860: 		{
+1861: 			if (!dockIconDragging && !DockDragSuppresses(s as FrameworkElement))
+1862: 			{
+1863: 				ClosePreview();
+1864: 				// 点击图标（启动/切换窗口）时立即关闭本按钮的悬浮预览弹层，
+1865: 				// 否则窗口打开后弹层还挂在屏幕上。
+1866: 				if (previewPopup != null)
+1867: 				{
+1868: 					previewPopup.IsOpen = false;
+1869: 					previewPopup.Child = null;
+1870: 					previewPopup = null;
+1871: 				}
+1872: 				previewSuppressed = true;
+1873: 				// 点击后立即关掉文字气泡：鼠标若停在图标上，ToolTip 服务不会自动收起，
+1874: 				// 会出现"标题常驻"。禁用后由 MouseLeave 恢复。
+1875: 				if (s is System.Windows.Controls.Button tipButton)
+1876: 				{
+1877: 					ToolTipService.SetIsEnabled(tipButton, false);
+1878: 				}
+1879: 				action();
+1880: 			}
+1881: 		}, iconSize + 16.0);
+1882: 		// 有倒影时按钮加高：图标+倒影（图标 50%）总高度超过 iconSize+16，
+1883: 		// StackPanel 溢出会把图标挤偏/裁边（用户反馈「裁剪原有图标」）。
+1884: 		double reflPad = (o.Reflections && !o.ShowLabels && DockGlassFullyTransparent()) ? (Math.Max(6.0, Math.Floor(iconSize * 0.50)) + 1.0) : 0.0;
+1885: 		button.Height = iconSize + 16.0 + (double)(o.ShowLabels ? 18 : 0) + reflPad;
+1886: 		button.Margin = new Thickness(o.Spacing / 2.0, 0.0, o.Spacing / 2.0, 0.0);
+1887: 		// 悬浮提示：无背景纯文字名称（跟随玻璃文字颜色），不带气泡底板
+1888: 		button.ToolTip = DockTip(tip);
+1889: 		FrameworkElementFactory frameworkElementFactory = new FrameworkElementFactory(typeof(Border));
+1890: 		frameworkElementFactory.SetValue(Border.BackgroundProperty, new SolidColorBrush(System.Windows.Media.Color.FromArgb(1, byte.MaxValue, byte.MaxValue, byte.MaxValue)));
+1891: 		FrameworkElementFactory frameworkElementFactory2 = new FrameworkElementFactory(typeof(ContentPresenter));
+1892: 		frameworkElementFactory2.SetValue(FrameworkElement.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Center);
+1893: 		frameworkElementFactory2.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+1894: 		frameworkElementFactory.AppendChild(frameworkElementFactory2);
+1895: 		button.Template = new ControlTemplate(typeof(System.Windows.Controls.Button))
+1896: 		{
+1897: 			VisualTree = frameworkElementFactory
+1898: 		};
+1899: 		// 点击后按钮会获得焦点，WPF 默认焦点视觉会画一个虚线方块；dock 图标不需要它。
+1900: 		button.FocusVisualStyle = null;
+1901: 		FrameworkElement element;
+1902: 		if (glyphKind != null)
+1903: 		{
+1904: 			element = SystemGlyph(glyphKind, o);
+1905: 		}
+1906: 		else if (text == "\u25A6")
+1907: 		{
+1908: 			// 启动台：用户对 "apps" 的自定义覆盖优先，其次定制 PNG，最后默认图标
+1909: 			bool appsOverride = (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.ContainsKey("apps")) || (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.ContainsKey("apps"));
+1910: 			if (appsOverride)
+1911: 			{
+1912: 				element = SystemGlyph("apps", o);
+1913: 			}
+1914: 			else
+1915: 			{
+1916: 				ImageSource launchpad = CustomIcons.Launchpad();
+1917: 				if (launchpad != null)
+1918: 				{
+1919: 					System.Windows.Controls.Image image2 = new System.Windows.Controls.Image
+1920: 					{
+1921: 						Source = launchpad,
+1922: 						Width = iconSize,
+1923: 						Height = iconSize,
+1924: 						Stretch = Stretch.Uniform
+1925: 					};
+1926: 					RenderOptions.SetBitmapScalingMode(image2, BitmapScalingMode.HighQuality);
+1927: 					element = image2;
+1928: 				}
+1929: 				else
+1930: 				{
+1931: 					element = SystemGlyph("apps", o);
+1932: 				}
+1933: 			}
+1934: 		}
+1935: 		else if (text == "computer")
+1936: 		{
+1937: 			// 此电脑：默认直接用系统官方图标；用户右键更换过图标时尊重自定义
+1938: 			bool computerOverridden = (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.ContainsKey("computer")) || (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.ContainsKey("computer"));
+1939: 			ImageSource official = computerOverridden ? null : Native.MyComputerIcon();
+1940: 			if (official != null)
+1941: 			{
+1942: 				System.Windows.Controls.Image computerImage = new System.Windows.Controls.Image
+1943: 				{
+1944: 					Source = official,
+1945: 					Width = iconSize,
+1946: 					Height = iconSize,
+1947: 					Stretch = Stretch.Uniform
+1948: 				};
+1949: 				RenderOptions.SetBitmapScalingMode(computerImage, BitmapScalingMode.HighQuality);
+1950: 				element = computerImage;
+1951: 			}
+1952: 			else
+1953: 			{
+1954: 				element = SystemGlyph("computer", o);
+1955: 			}
+1956: 		}
+1957: 		else if (text == "recycle")
+1958: 		{
+1959: 			// 回收站：默认直接用系统官方图标；用户右键更换过图标时尊重自定义
+1960: 			bool recycleOverridden = (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.ContainsKey("recycle")) || (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.ContainsKey("recycle"));
+1961: 			ImageSource official = recycleOverridden ? null : Native.RecycleIcon();
+1962: 			if (official != null)
+1963: 			{
+1964: 				System.Windows.Controls.Image recycleImage = new System.Windows.Controls.Image
+1965: 				{
+1966: 					Source = official,
+1967: 					Width = iconSize,
+1968: 					Height = iconSize,
+1969: 					Stretch = Stretch.Uniform
+1970: 				};
+1971: 				RenderOptions.SetBitmapScalingMode(recycleImage, BitmapScalingMode.HighQuality);
+1972: 				element = recycleImage;
+1973: 			}
+1974: 			else
+1975: 			{
+1976: 				element = SystemGlyph("recycle", o);
+1977: 			}
+1978: 		}
+1979: 		else if (text == "\u2699" || text == "control" || text == "power" || text == "wifi")
+1980: 		{
+1981: 			element = SystemGlyph(text switch
+1982: 			{
+1983: 				"\u2699" => "settings", 
+1984: 				"control" => "control", 
+1985: 				"power" => "power", 
+1986: 				_ => "wifi", 
+1987: 			}, o);
+1988: 		}
+1989: 		else if (icon == null)
+1990: 		{
+1991: 			element = new TextBlock
+1992: 			{
+1993: 				Text = (text ?? "□"),
+1994: 				FontFamily = new System.Windows.Media.FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI"),
+1995: 				FontSize = Math.Round(iconSize * 0.72),
+1996: 				Width = iconSize,
+1997: 				Height = iconSize,
+1998: 				TextAlignment = TextAlignment.Center,
+1999: 				Foreground = TextBrush,
+2000: 				VerticalAlignment = VerticalAlignment.Center,
+2001: 				// 整数像素对齐 + Display 度量：避免字形图标亚像素发虚/裁边
+2002: 				UseLayoutRounding = true
+2003: 			};
+2004: 			TextOptions.SetTextFormattingMode(element, TextFormattingMode.Display);
+2005: 		}
+2006: 		else
+2007: 		{
+2008: 			System.Windows.Controls.Image image = new System.Windows.Controls.Image
+2009: 			{
+2010: 				Source = icon,
+2011: 				Width = iconSize,
+2012: 				Height = iconSize,
+2013: 				Stretch = Stretch.Uniform
+2014: 			};
+2015: 			RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+2016: 			element = image;
+2017: 		}
+2018: 		// 矢量系统图标（Feather/线条 Path）渲染为位图：获得与应用图标一致的倒影管线，
+2019: 		// 且 4x 超采样后放大更饱满清晰（细线图标在全透明亮壁纸上不再"隐形"）。
+2020: 		if (element != null && !(element is System.Windows.Controls.Image) && !(element is TextBlock))
+=====BindPointerItem=====
+5803: 	private void BindPointerItem(FrameworkElement element, string key, string name, Action click, Action beforeDrag = null)
+5804: 	{
+5805: 		element.AddHandler(Mouse.PreviewMouseDownEvent, (MouseButtonEventHandler)((object s, MouseButtonEventArgs e) =>
+5806: 		{
+5807: 			if (e.ChangedButton != MouseButton.Left)
+5808: 			{
+5809: 				return;
+5810: 			}
+5811: 			if (dockMenuJustClosed)
+5812: 			{
+5813: 				dockMenuJustClosed = false;
+5814: 				e.Handled = true; // 关闭菜单的那一击不触发点击动作
+5815: 				return;
+5816: 			}
+5817: 			if (!DockInputBusy)
+5818: 			{
+5819: 				System.Windows.Point position = e.GetPosition(this);
+5820: 				if (StartPointerItem(element, key, name, click, position, beforeDrag))
+5821: 				{
+5822: 					e.Handled = true;
+5823: 				}
+5824: 			}
+5825: 		}), handledEventsToo: true);
+5826: 	}
+5827: 
+5828: 	// 记录最近打开的 Dock 菜单，并在打开时释放 Dock 自己的鼠标捕获，保证点菜单外任意位置都能关掉
+5829: 	private void TrackMenu(System.Windows.Controls.ContextMenu menu)
+5830: 	{
+5831: 		menu.Opened += (object s, RoutedEventArgs e) =>
+5832: 		{
+5833: 			dockOpenMenu = menu;
+5834: 			if (Mouse.Captured == this)
+5835: 			{
+5836: 				ReleaseMouseCapture();
+5837: 			}
+5838: 		};
+5839: 		menu.Closed += (object s, RoutedEventArgs e) =>
+5840: 		{
+5841: 			if (dockOpenMenu == menu)
+5842: 			{
+5843: 				dockOpenMenu = null;
+5844: 			}
+5845: 		};
+5846: 	}
+5847: 
+5848: 	private bool CloseDockMenu()
+5849: 	{
+5850: 		if (dockOpenMenu != null && dockOpenMenu.IsOpen)
+5851: 		{
+5852: 			dockOpenMenu.IsOpen = false;
+5853: 			dockOpenMenu = null;
+5854: 			return true;
+5855: 		}
+5856: 		return false;
+5857: 	}
+5858: 
+5859: 	private bool StartDockPointer(FrameworkElement owner, Entry entry, System.Windows.Point point, Action beforeDrag)
+5860: 	{
+5861: 		return StartPointerItem(owner, entry.Path, entry.Name, () =>
+5862: 		{
+5863: 			C.Launch(entry);
+5864: 		}, point, beforeDrag);
+5865: 	}
+5866: 
+5867: 	private bool StartPointerItem(FrameworkElement owner, string key, string name, Action click, System.Windows.Point point, Action beforeDrag)
+5868: 	{
+5869: 		bool known = LayoutKeys.Contains(key, StringComparer.OrdinalIgnoreCase);
+5870: 		if (!known && !DockLayoutRules.SystemItem(key))
+5871: 		{
+5872: 			// 运行任务快照的进程路径可能与固定条目路径不一致（Electron 多进程应用），
+5873: 			// 固定应用本身应始终可交互，否则这类图标会失去按下反馈/拖拽。
+5874: 			known = DockOrderRules.Ordered(C.Prefs).Any((Entry a) => string.Equals(a.Path, key, StringComparison.OrdinalIgnoreCase));
+5875: 		}
+5876: 		if (!IsVisible || !known)
+5877: 		{
+5878: 			return false;
+5879: 		}
+5880: 		beforeDrag?.Invoke();
+5881: 		dockPressActive = true;
+5882: 		if (!Mouse.Capture(this, CaptureMode.Element))
+5883: 		{
+5884: 			dockPressActive = false;
+5885: 			Store.Trace("DOCK pointer capture failed");
+5886: 			return false;
+5887: 		}
+5888: 		StopDockLayoutMotion();
+5889: 		dockPointer = new DockPointerGesture(key, point.X, point.Y, SystemParameters.MinimumHorizontalDragDistance, SystemParameters.MinimumVerticalDragDistance);
+5890: 		dockPointerClick = click;
+5891: 		dockPointerOwner = owner;
+5892: 		dockPointerFromMenu = owner is System.Windows.Controls.MenuItem;
+5893: 		owner.SetValue(DragSuppressed, true);
+5894: 		dockPointerPreviousBusy = (C.Board != null && C.Board.ModalBusy);
+5895: 		if (C.Board != null) { C.Board.ModalBusy = true; }
+5896: 		dockPointerLabel.Text = name;
+5897: 		dockPointerWatch.Start();
+5898: 		Store.Trace("DOCK pointer press");
+5899: 		return true;
+5900: 	}
+5901: 
+5902: 	private void MoveDockPointer(System.Windows.Point point)
+5903: 	{
+5904: 		if (dockPointer == null)
+5905: 		{
+5906: 			return;
+5907: 		}
+5908: 		bool flag = dockPointer.Dragging;
+5909: 		dockPointer.Move(point.X, point.Y);
+5910: 		if (!dockPointer.Dragging)
+5911: 		{
+5912: 			return;
+5913: 		}
+5914: 		if (!flag)
+5915: 		{
+5916: 			dockIconDragging = true;
+5917: 			ResetDockHover();
+5918: 			if (dockPointerOwner != null)
+5919: 			{
+5920: 				dockPointerOwner.BeginAnimation(UIElement.OpacityProperty, null);

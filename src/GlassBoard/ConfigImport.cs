@@ -6,7 +6,7 @@ using System.Windows;
 
 namespace GlassBoard;
 
-/// <summary>é¦–æ¬¡å¯åŠ¨æ—¶æ£€æµ‹å®‰è£…å™¨é™„å¸¦çš„æ¨èé…ç½®ï¼ˆDefaultConfig.jsonï¼‰ï¼Œè¯¢é—®ç”¨æˆ·æ˜¯å¦å¯¼å…¥ã€‚</summary>
+/// <summary>Ê×´ÎÆô¶¯Ê±¼ì²â°²×°Æ÷¸½´øµÄÍÆ¼öÅäÖÃ£¨DefaultConfig.json£©£¬Ñ¯ÎÊÓÃ»§ÊÇ·ñµ¼Èë¡£</summary>
 public static class ConfigImport
 {
 	public static void TryRun()
@@ -16,16 +16,16 @@ public static class ConfigImport
 		{
 			return;
 		}
-		// è¦†ç›–å®‰è£…ä¼šé‡æ–°è§£åŒ… DefaultConfig.jsonã€‚è‹¥æœ¬æœºæ­¤å‰å·²ç»è¯¢é—®è¿‡ï¼ˆå­˜åœ¨ .done æ ‡è®°ï¼‰ï¼Œ
-		// ç›´æ¥é™é»˜è·³è¿‡â€”â€”å‡çº§/é‡è£…ç»ä¸èƒ½å†æ¬¡è¦†ç›–ç”¨æˆ·è‡ªå·±çš„ dock ä¸é¢æ¿é…ç½®ã€‚
-		// æ³¨æ„ï¼šæ­¤æ£€æŸ¥å¿…é¡»åœ¨ try ä¹‹å¤–ï¼Œå¦åˆ™ finally é‡Œçš„æ”¹å/æ¸…ç†ä¼šæŠŠæ–°è§£åŒ…çš„æ–‡ä»¶è¯¯åˆ ã€‚
+		// ¸²¸Ç°²×°»áÖØĞÂ½â°ü DefaultConfig.json¡£Èô±¾»ú´ËÇ°ÒÑ¾­Ñ¯ÎÊ¹ı£¨´æÔÚ .done ±ê¼Ç£©£¬
+		// Ö±½Ó¾²Ä¬Ìø¹ı¡ª¡ªÉı¼¶/ÖØ×°¾ø²»ÄÜÔÙ´Î¸²¸ÇÓÃ»§×Ô¼ºµÄ dock ÓëÃæ°åÅäÖÃ¡£
+		// ×¢Òâ£º´Ë¼ì²é±ØĞëÔÚ try Ö®Íâ£¬·ñÔò finally ÀïµÄ¸ÄÃû/ÇåÀí»á°ÑĞÂ½â°üµÄÎÄ¼şÎóÉ¾¡£
 		if (File.Exists(defaultPath + ".done"))
 		{
 			return;
 		}
 		try
 		{
-			MessageBoxResult choice = MessageBox.Show("æ£€æµ‹åˆ°ä½œè€…æ¨èçš„é…ç½®ã€‚\n\næ˜¯å¦ä½¿ç”¨æ¨èé…ç½®ï¼Ÿ\nÂ· ä¼šè¦†ç›–å½“å‰è®¾ç½®ï¼ˆå·²æœ‰é…ç½®å°†è‡ªåŠ¨å¤‡ä»½ï¼‰\nÂ· ä¸ä¼šå¯¼å…¥ä»»ä½•å›¾æ ‡æ–‡ä»¶\nÂ· åº”ç”¨åˆ—è¡¨ä»…ä¿ç•™ä½ ç”µè„‘ä¸Šå®é™…å­˜åœ¨çš„ç¨‹åº", "GlassBoard-Source Â· æ¨èé…ç½®", MessageBoxButton.YesNo, MessageBoxImage.Question);
+			MessageBoxResult choice = MessageBox.Show("¼ì²âµ½×÷ÕßÍÆ¼öµÄÅäÖÃ¡£\n\nÊÇ·ñÊ¹ÓÃÍÆ¼öÅäÖÃ£¿\n¡¤ »á¸²¸Çµ±Ç°ÉèÖÃ£¨ÒÑÓĞÅäÖÃ½«×Ô¶¯±¸·İ£©\n¡¤ ²»»áµ¼ÈëÈÎºÎÍ¼±êÎÄ¼ş\n¡¤ Ó¦ÓÃÁĞ±í½ö±£ÁôÄãµçÄÔÉÏÊµ¼Ê´æÔÚµÄ³ÌĞò", "GlassBoard-Source ¡¤ ÍÆ¼öÅäÖÃ", MessageBoxButton.YesNo, MessageBoxImage.Question);
 			if (choice == MessageBoxResult.Yes)
 			{
 				Preferences p = Store.ReadLayout(File.ReadAllBytes(defaultPath));
@@ -33,8 +33,8 @@ public static class ConfigImport
 				{
 					StripIcons(p);
 					FilterApps(p);
-					// æ¨èé…ç½®é‡Œ Imported=true ä¼šè®©å¯¹æ–¹æœºå™¨è·³è¿‡æ¡Œé¢è‡ªåŠ¨å¯¼å…¥ï¼ˆ"æ¡Œé¢ç¨‹åºä¸è¿›é¢æ¿"çš„æ ¹å› ï¼‰ã€‚
-					// ç½® false åï¼ŒController å¯åŠ¨æµç¨‹ä¼šè‡ªåŠ¨æ‰§è¡Œä¸€æ¬¡æ¡Œé¢å¯¼å…¥ï¼ŒæŠŠå¯¹æ–¹è‡ªå·±çš„æ¡Œé¢ç¨‹åºæ”¶è¿›å¤§é¢æ¿ã€‚
+					// ÍÆ¼öÅäÖÃÀï Imported=true »áÈÃ¶Ô·½»úÆ÷Ìø¹ı×ÀÃæ×Ô¶¯µ¼Èë£¨"×ÀÃæ³ÌĞò²»½øÃæ°å"µÄ¸ùÒò£©¡£
+					// ÖÃ false ºó£¬Controller Æô¶¯Á÷³Ì»á×Ô¶¯Ö´ĞĞÒ»´Î×ÀÃæµ¼Èë£¬°Ñ¶Ô·½×Ô¼ºµÄ×ÀÃæ³ÌĞòÊÕ½ø´óÃæ°å¡£
 					p.Imported = false;
 					p.Normalize();
 					if (File.Exists(Store.FileName))
@@ -57,7 +57,7 @@ public static class ConfigImport
 		}
 		finally
 		{
-			// æ— è®ºæ˜¯å¦é‡‡çº³ï¼Œåªè¯¢é—®ä¸€æ¬¡ã€‚
+			// ÎŞÂÛÊÇ·ñ²ÉÄÉ£¬Ö»Ñ¯ÎÊÒ»´Î¡£
 			try
 			{
 				File.Move(defaultPath, defaultPath + ".done");

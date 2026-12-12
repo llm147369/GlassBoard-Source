@@ -1,0 +1,66 @@
+﻿695: 				if (focusing && layout != 0)
+696: 				{
+697: 					focusChipText = new TextBlock { Text = FormatFocusRemain(), FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = text, Margin = new Thickness(0, 1, 0, 0) };
+698: 					timeStack.Children.Add(focusChipText);
+699: 				}
+700: 				DockPanel.SetDock(timeStack, Dock.Left);
+701: 				collapsedStack.Children.Add(timeStack);
+702: 				// 眼睛紧贴时间右侧
+703: 
+704: 				StackPanel right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+705: 				bool first = true;
+706: 				if (focusing)
+707: 				{
+708: 					AddChipTo(right, ref first, FocusChip(gap));
+709: 				}
+710: 				AddChipTo(right, ref first, BellChip(iconSize, gap));
+711: 				// Budget trim: drop lowest-priority first (weather -> shelf -> battery -> monitor).
+712: 				List<FrameworkElement> extras = new List<FrameworkElement>();
+713: 				if (O.ShowMonitorChip)
+714: 				{
+715: 					FrameworkElement mc = MonitorChip(gap);
+716: 					if (mc != null)
+717: 					{
+718: 						extras.Add(mc);
+719: 					}
+720: 				}
+721: 				if (O.ShowBatteryChip)
+722: 				{
+723: 					extras.Add(CollapsedBatteryChip(iconSize, gap, muted));
+724: 				}
+725: 				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
+726: 				{
+727: 					extras.Add(ShelfChip(gap));
+728: 				}
+729: 				if (O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null)
+730: 				{
+731: 					extras.Add(CollapsedWeatherChip(gap));
+732: 				}
+733: 				StackPanel leftStack = collapsedStack.Children[0] as StackPanel;
+734: 				leftStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+735: 				double chipBudget = Math.Min(460.0, MonitorWorkArea().Width - 24.0) - 28.0 - leftStack.DesiredSize.Width - 10.0;
+736: 				for (int k = extras.Count - 1; k >= 0; k--)
+737: 				{
+738: 					AddChipTo(right, ref first, extras[k]);
+739: 					right.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+740: 					if (right.DesiredSize.Width > chipBudget)
+741: 					{
+742: 						right.Children.Remove(extras[k]);
+743: 						if (right.Children.Count > 1)
+744: 						{
+745: 							right.Children.RemoveAt(right.Children.Count - 1);
+746: 						}
+747: 						if (right.Children.Count == 1)
+748: 						{
+749: 							first = true;
+750: 						}
+751: 						break;
+752: 					}
+753: 				}
+754: 				DockPanel.SetDock(right, Dock.Right);
+755: 				collapsedStack.Children.Add(right);
+756: 			}
+757: 			else if (layout == 1)
+758: 			{
+759: 				// 极简：仅时间+日期（眼睛在时间右侧）
+760: 				StackPanel timeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };

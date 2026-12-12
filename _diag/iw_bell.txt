@@ -1,0 +1,45 @@
+﻿1268: 	private FrameworkElement BellChip(double iconSize, double gap)
+1269: 	{
+1270: 		// 通知图标：只保留圆形底（无 ChipShell 长方形圆角外壳），未读时显示铃铛+红点
+1271: 		Grid badgeGrid = new Grid { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(gap, 0, 0, 0), Visibility = Visibility.Collapsed };
+1272: 		bellBadge = new Border
+1273: 		{
+1274: 			Width = 28,
+1275: 			Height = 28,
+1276: 			CornerRadius = new CornerRadius(14),
+1277: 			Background = ChipBrush()
+1278: 		};
+1279: 		bellShell = badgeGrid; // UpdateBellBadge 通过 bellShell 控制整个 chip（含占位）显隐
+1280: 		bellBadge.MouseEnter += delegate
+1281: 		{
+1282: 			bellBadge.Background = new SolidColorBrush(textLight ? Color.FromArgb(64, 0, 0, 0) : Color.FromArgb(82, 255, 255, 255));
+1283: 		};
+1284: 		bellBadge.MouseLeave += delegate
+1285: 		{
+1286: 			bellBadge.Background = ChipBrush();
+1287: 		};
+1288: 		bellDot = new Ellipse
+1289: 		{
+1290: 			Width = 7,
+1291: 			Height = 7,
+1292: 			Fill = new SolidColorBrush(Color.FromRgb(230, 70, 70)),
+1293: 			HorizontalAlignment = HorizontalAlignment.Right,
+1294: 			VerticalAlignment = VerticalAlignment.Top,
+1295: 			Margin = new Thickness(0, 4, 4, 0),
+1296: 			Visibility = Visibility.Collapsed
+1297: 		};
+1298: 		Grid bellInner = new Grid();
+1299: 		bellInner.Children.Add(IslandIcons.Bell(IconBrush(), 14.0));
+1300: 		bellInner.Children.Add(bellDot);
+1301: 		bellBadge.Child = bellInner;
+1302: 		badgeGrid.Children.Add(bellBadge);
+1303: 		UpdateBellBadge();
+1304: 		return badgeGrid;
+1305: 	}
+1306: 
+1307: 	private void UpdateBellBadge()
+1308: 	{
+1309: 		int unread = SafeUnread();
+1310: 		// 无通知时整个铃铛芯片隐藏（用户要求：没有通知就不要显示通知图标）
+1311: 		if (bellShell != null)
+1312: 		{

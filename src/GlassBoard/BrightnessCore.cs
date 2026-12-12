@@ -3,11 +3,11 @@ using System.Management;
 
 namespace GlassBoard;
 
-// æ˜¾ç¤ºå™¨äº®åº¦ï¼ˆWMI WmiMonitorBrightness / WmiMonitorBrightnessMethodsï¼‰ï¼Œæ— éœ€ç®¡ç†å‘˜æƒé™ã€‚
-// å°å¼æœºæˆ–æ—§æ˜¾å¡é©±åŠ¨å¯èƒ½ä¸æ”¯æŒï¼Œè°ƒç”¨æ–¹éœ€å¤„ç† null è¿”å›å€¼ã€‚
+// ÏÔÊ¾Æ÷ÁÁ¶È£¨WMI WmiMonitorBrightness / WmiMonitorBrightnessMethods£©£¬ÎŞĞè¹ÜÀíÔ±È¨ÏŞ¡£
+// Ì¨Ê½»ú»ò¾ÉÏÔ¿¨Çı¶¯¿ÉÄÜ²»Ö§³Ö£¬µ÷ÓÃ·½Ğè´¦Àí null ·µ»ØÖµ¡£
 public static class BrightnessCore
 {
-	// 0-100ï¼›ä¸æ”¯æŒæ—¶è¿”å› null
+	// 0-100£»²»Ö§³ÖÊ±·µ»Ø null
 	public static int? TryGet()
 	{
 		try

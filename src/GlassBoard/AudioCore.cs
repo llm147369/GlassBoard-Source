@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace GlassBoard;
 
-// CoreAudioï¼ˆWASAPIï¼‰éŸ³é‡/é™éŸ³ä¸è¾“å‡ºè®¾å¤‡ç®¡ç†ï¼Œçº¯ P/Invoke + COM äº’æ“ä½œï¼Œæ— éœ€ç®¡ç†å‘˜æƒé™ã€‚
+// CoreAudio£¨WASAPI£©ÒôÁ¿/¾²ÒôÓëÊä³öÉè±¸¹ÜÀí£¬´¿ P/Invoke + COM »¥²Ù×÷£¬ÎŞĞè¹ÜÀíÔ±È¨ÏŞ¡£
 public static class AudioCore
 {
 	public sealed class AudioDevice
@@ -33,8 +33,8 @@ public static class AudioCore
 	[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 	private interface IMMDeviceEnumerator
 	{
-		// out IntPtrï¼šæ­¤ç³»ç»Ÿä¸Šå¯¹ IMMDeviceCollection çš„ QI ä¼šå¤±è´¥ï¼ˆE_NOINTERFACEï¼‰ï¼Œ
-		// å› æ­¤è¿™é‡Œåªå–è£¸æŒ‡é’ˆï¼ŒGetCount/Item èµ°è£¸è™šè¡¨è°ƒç”¨ã€‚
+		// out IntPtr£º´ËÏµÍ³ÉÏ¶Ô IMMDeviceCollection µÄ QI »áÊ§°Ü£¨E_NOINTERFACE£©£¬
+		// Òò´ËÕâÀïÖ»È¡ÂãÖ¸Õë£¬GetCount/Item ×ßÂãĞé±íµ÷ÓÃ¡£
 		int EnumAudioEndpoints(EDataFlow dataFlow, uint stateMask, out IntPtr devices);
 
 		int GetDefaultAudioEndpoint(EDataFlow dataFlow, ERole role, out IMMDevice endpoint);
@@ -180,8 +180,8 @@ public static class AudioCore
 	private const uint CLSCTX_ALL = 23u;
 	private const uint DEVICE_STATE_ACTIVE = 1u;
 
-	// è£¸è™šè¡¨è°ƒç”¨ï¼ˆStdCallï¼‰ã€‚IMMDeviceCollection çš„ GetCount/Item ä¸
-	// IPropertyStore çš„ GetValue åœ¨éƒ¨åˆ†ç³»ç»Ÿä¸Šæ— æ³•é€šè¿‡ RCW QI è°ƒç”¨ã€‚
+	// ÂãĞé±íµ÷ÓÃ£¨StdCall£©¡£IMMDeviceCollection µÄ GetCount/Item Óë
+	// IPropertyStore µÄ GetValue ÔÚ²¿·ÖÏµÍ³ÉÏÎŞ·¨Í¨¹ı RCW QI µ÷ÓÃ¡£
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	private delegate int CollectionGetCount(IntPtr self, out uint count);
 
@@ -191,8 +191,8 @@ public static class AudioCore
 	[UnmanagedFunctionPointer(CallingConvention.StdCall)]
 	private delegate int StoreGetValue(IntPtr self, ref PROPERTYKEY key, out PROPVARIANT value);
 
-	// ç”¨ CoCreateInstance æ˜¾å¼åˆ›å»º COM å¯¹è±¡ï¼Œç»•å¼€ `new ComImportClass()` åœ¨éƒ¨åˆ†ç³»ç»Ÿä¸Š
-	// å¯¹ç±»æ¥å£ï¼ˆCLSID å½“ IIDï¼‰åš QI å¤±è´¥å¯¼è‡´ InvalidCastException çš„é—®é¢˜ã€‚
+	// ÓÃ CoCreateInstance ÏÔÊ½´´½¨ COM ¶ÔÏó£¬ÈÆ¿ª `new ComImportClass()` ÔÚ²¿·ÖÏµÍ³ÉÏ
+	// ¶ÔÀà½Ó¿Ú£¨CLSID µ± IID£©×ö QI Ê§°Üµ¼ÖÂ InvalidCastException µÄÎÊÌâ¡£
 	private static object CreateInstance(ref Guid clsid, ref Guid iid)
 	{
 		int hr = CoCreateInstance(ref clsid, IntPtr.Zero, CLSCTX_ALL, ref iid, out IntPtr p);
@@ -351,7 +351,7 @@ public static class AudioCore
 					}
 					if (string.IsNullOrWhiteSpace(name))
 					{
-						name = "è¾“å‡ºè®¾å¤‡ " + (i + 1);
+						name = "Êä³öÉè±¸ " + (i + 1);
 					}
 					list.Add(new AudioDevice
 					{

@@ -1,0 +1,10 @@
+﻿445: // PreviewMouseLeftButtonDown：按下立即展开。收起态宽度自适应（音乐播放）时窗口逐 tick
+447: collapsedRoot.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) => Expand();
+723: extras.Add(CollapsedBatteryChip(iconSize, gap, muted));
+731: extras.Add(CollapsedWeatherChip(gap));
+1227: private FrameworkElement CollapsedWeatherChip(double gap)
+1240: private FrameworkElement CollapsedBatteryChip(double iconSize, double gap, Brush muted)
+1700: item.MouseLeftButtonDown += (object o, MouseButtonEventArgs e) =>
+2716: progressSlider.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) => { draggingProgress = true; };
+4429: arrow.MouseLeftButtonDown += delegate (object s, MouseButtonEventArgs e)
+6503: card.MouseLeftButtonDown += (object s, MouseButtonEventArgs e) =>

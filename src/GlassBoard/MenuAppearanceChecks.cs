@@ -38,25 +38,25 @@ public static class MenuAppearanceChecks
 			};
 			Button placementTarget = (Button)(window.Content = new Button
 			{
-				Content = "èœå•æ£€æŸ¥"
+				Content = "²Ëµ¥¼ì²é"
 			});
 			Polish.Apply(window, flag);
 			ContextMenu contextMenu = MenuTheme.Create(flag);
 			MenuItem menuItem = new MenuItem
 			{
-				Header = "å­èœå•æ ‡é¢˜"
+				Header = "×Ó²Ëµ¥±êÌâ"
 			};
 			MenuItem menuItem2 = new MenuItem
 			{
-				Header = "åˆ›ä½œ / ä¸­æ–‡é•¿æ ‡é¢˜åç§°"
+				Header = "´´×÷ / ÖĞÎÄ³¤±êÌâÃû³Æ"
 			};
 			MenuItem menuItem3 = new MenuItem
 			{
-				Header = "åµŒå¥—èœå•"
+				Header = "Ç¶Ì×²Ëµ¥"
 			};
 			MenuItem menuItem4 = new MenuItem
 			{
-				Header = "æ¸¸æˆ"
+				Header = "ÓÎÏ·"
 			};
 			menuItem3.Items.Add(menuItem4);
 			menuItem.Items.Add(menuItem2);
@@ -64,7 +64,7 @@ public static class MenuAppearanceChecks
 			menuItem.Items.Add(new Separator());
 			MenuItem menuItem5 = new MenuItem
 			{
-				Header = "ç³»ç»ŸéŸ³ä¹æ¨¡å¼",
+				Header = "ÏµÍ³ÒôÀÖÄ£Ê½",
 				IsCheckable = true,
 				IsChecked = true
 			};
@@ -92,26 +92,26 @@ public static class MenuAppearanceChecks
 					obj.ApplyTemplate();
 					if (obj.Style != contextMenu.Resources[typeof(MenuItem)])
 					{
-						throw new Exception("å­èœå•æœªä½¿ç”¨å…±äº«ä¸»é¢˜");
+						throw new Exception("×Ó²Ëµ¥Î´Ê¹ÓÃ¹²ÏíÖ÷Ìâ");
 					}
 					if (obj.Foreground != Polish.Ink(flag))
 					{
-						throw new Exception("èœå•æ–‡å­—æœªä½¿ç”¨ä¸»é¢˜é¢œè‰²");
+						throw new Exception("²Ëµ¥ÎÄ×ÖÎ´Ê¹ÓÃÖ÷ÌâÑÕÉ«");
 					}
 				}
 				Popup popup = menuItem.Template.FindName("PART_Popup", menuItem) as Popup;
 				Border border = ((popup == null) ? null : (popup.Child as Border));
 				SolidColorBrush solidColorBrush = ((border == null) ? null : (border.Background as SolidColorBrush));
-				// èœå•åº•è‰²åœ¨ MenuTheme.Colors ä¸­ä¼šæºå…¥ 10% å¼ºè°ƒè‰²ï¼ˆæœ‰æ„è®¾è®¡ï¼‰ï¼Œæ–­è¨€é¡»ä¸ä¸»é¢˜å®é™…äº§å‡ºä¸€è‡´
+				// ²Ëµ¥µ×É«ÔÚ MenuTheme.Colors ÖĞ»á²ôÈë 10% Ç¿µ÷É«£¨ÓĞÒâÉè¼Æ£©£¬¶ÏÑÔĞëÓëÖ÷ÌâÊµ¼Ê²ú³öÒ»ÖÂ
 				if (solidColorBrush == null || solidColorBrush.Color != MenuTheme.Palette(flag).bg)
 				{
-					throw new Exception("äºŒçº§èœå•èƒŒæ™¯é…è‰²é”™è¯¯");
+					throw new Exception("¶ş¼¶²Ëµ¥±³¾°ÅäÉ«´íÎó");
 				}
 				menuItem.IsSubmenuOpen = false;
 				Drain();
 				if (popup.IsOpen)
 				{
-					throw new Exception("å­èœå•å…³é—­ç»‘å®šå¤±è´¥");
+					throw new Exception("×Ó²Ëµ¥¹Ø±Õ°ó¶¨Ê§°Ü");
 				}
 				menuItem.IsSubmenuOpen = true;
 				Drain();
@@ -120,28 +120,28 @@ public static class MenuAppearanceChecks
 				menuItem4.ApplyTemplate();
 				if (menuItem4.Style != menuItem2.Style)
 				{
-					throw new Exception("ä¸‰çº§èœå•æœªç»§æ‰¿ä¸»é¢˜");
+					throw new Exception("Èı¼¶²Ëµ¥Î´¼Ì³ĞÖ÷Ìâ");
 				}
 				menuItem5.ApplyTemplate();
 				if (!(menuItem5.Template.FindName("Check", menuItem5) is TextBlock { Visibility: Visibility.Visible } textBlock))
 				{
-					throw new Exception("èœå•é€‰ä¸­æ ‡è®°ä¸¢å¤±");
+					throw new Exception("²Ëµ¥Ñ¡ÖĞ±ê¼Ç¶ªÊ§");
 				}
 				menuItem5.IsChecked = false;
 				if (textBlock.Visibility != Visibility.Collapsed)
 				{
-					throw new Exception("èœå•å–æ¶ˆé€‰ä¸­æ ‡è®°å¤±è´¥");
+					throw new Exception("²Ëµ¥È¡ÏûÑ¡ÖĞ±ê¼ÇÊ§°Ü");
 				}
 				menuItem2.IsEnabled = false;
 				if (((Border)menuItem2.Template.FindName("Chrome", menuItem2)).Opacity >= 1.0)
 				{
-					throw new Exception("èœå•ç¦ç”¨æ ·å¼ä¸¢å¤±");
+					throw new Exception("²Ëµ¥½ûÓÃÑùÊ½¶ªÊ§");
 				}
 				menuItem2.IsEnabled = true;
 				menuItem2.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 				if (!clicked)
 				{
-					throw new Exception("å­èœå•ç‚¹å‡»äº‹ä»¶ä¸¢å¤±");
+					throw new Exception("×Ó²Ëµ¥µã»÷ÊÂ¼ş¶ªÊ§");
 				}
 				Slider slider = new Slider
 				{
@@ -159,7 +159,7 @@ public static class MenuAppearanceChecks
 				slider.Value = 56.0;
 				if (slider.Value != 56.0)
 				{
-					throw new Exception("èœå•å†…å›¾æ ‡å¤§å°æ»‘å—å¤±è´¥");
+					throw new Exception("²Ëµ¥ÄÚÍ¼±ê´óĞ¡»¬¿éÊ§°Ü");
 				}
 			}
 			finally
@@ -173,7 +173,7 @@ public static class MenuAppearanceChecks
 			DockOptions dockOptions = (DockOptions)new DataContractJsonSerializer(typeof(DockOptions)).ReadObject((Stream)stream);
 			if (dockOptions.ShowShortcutOverlays || dockOptions.SharperIcons || dockOptions.IconSize != 56.0 || dockOptions.ShowRunning)
 			{
-				throw new Exception("æ—§é…ç½®è§’æ ‡é»˜è®¤å€¼æˆ–åŸè®¾ç½®è¢«æ”¹å˜");
+				throw new Exception("¾ÉÅäÖÃ½Ç±êÄ¬ÈÏÖµ»òÔ­ÉèÖÃ±»¸Ä±ä");
 			}
 		}
 		string text = Path.Combine(Path.GetTempPath(), "GlassBoard-icon-" + Guid.NewGuid().ToString("N"));
@@ -182,7 +182,7 @@ public static class MenuAppearanceChecks
 		object obj3 = null;
 		try
 		{
-			string text2 = Path.Combine(text, "ä¸­æ–‡ å¿«æ·æ–¹å¼.lnk");
+			string text2 = Path.Combine(text, "ÖĞÎÄ ¿ì½İ·½Ê½.lnk");
 			Type typeFromProgID = Type.GetTypeFromProgID("WScript.Shell");
 			obj2 = Activator.CreateInstance(typeFromProgID);
 			obj3 = typeFromProgID.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, obj2, new object[1] { text2 });
@@ -195,27 +195,27 @@ public static class MenuAppearanceChecks
 			ImageSource imageSource2 = Native.Icon(text2, showShortcutOverlays: true);
 			if (imageSource == null || imageSource2 == null || imageSource != Native.Icon(text2) || imageSource == imageSource2)
 			{
-				throw new Exception("å¿«æ·æ–¹å¼è§’æ ‡å¼€å…³æˆ–å›¾æ ‡ç¼“å­˜å¤±è´¥");
+				throw new Exception("¿ì½İ·½Ê½½Ç±ê¿ª¹Ø»òÍ¼±ê»º´æÊ§°Ü");
 			}
 			if (Convert.ToBase64String(inArray) != Convert.ToBase64String(File.ReadAllBytes(text2)))
 			{
-				throw new Exception("è¯»å–å›¾æ ‡æ”¹åŠ¨äº†å¿«æ·æ–¹å¼");
+				throw new Exception("¶ÁÈ¡Í¼±ê¸Ä¶¯ÁË¿ì½İ·½Ê½");
 			}
 			BitmapSource bitmapSource = Native.Icon(text2, showShortcutOverlays: false, sharper: true) as BitmapSource;
 			ImageSource imageSource3 = Native.Icon(text2, showShortcutOverlays: true, sharper: true);
-			// Jumbo é€šé“è¾“å‡ºå›ºå®š 256Ã—256ï¼Œå› æ­¤é«˜æ¸…å›¾æ ‡çš„ä¸Šé™æ˜¯ 256ï¼ˆæ­¤æ£€æŸ¥è¿‡å»ä¸º 128ï¼Œå·²è¢« Jumbo è®¾è®¡å–ä»£ï¼‰
+			// Jumbo Í¨µÀÊä³ö¹Ì¶¨ 256¡Á256£¬Òò´Ë¸ßÇåÍ¼±êµÄÉÏÏŞÊÇ 256£¨´Ë¼ì²é¹ıÈ¥Îª 128£¬ÒÑ±» Jumbo Éè¼ÆÈ¡´ú£©
 			if (bitmapSource == null || imageSource3 == null || !bitmapSource.IsFrozen || bitmapSource.PixelWidth > 256 || bitmapSource.PixelHeight > 256 || bitmapSource == imageSource)
 			{
-				throw new Exception("é«˜æ¸…å›¾æ ‡å°ºå¯¸ã€è§’æ ‡ç»„åˆæˆ–ç¼“å­˜å¤±è´¥");
+				throw new Exception("¸ßÇåÍ¼±ê³ß´ç¡¢½Ç±ê×éºÏ»ò»º´æÊ§°Ü");
 			}
 			Native.ClearIconCache();
 			if (imageSource == Native.Icon(text2))
 			{
-				throw new Exception("å…³é—­é«˜æ¸…å›¾æ ‡æ²¡æœ‰æ¸…é™¤ç¼“å­˜");
+				throw new Exception("¹Ø±Õ¸ßÇåÍ¼±êÃ»ÓĞÇå³ı»º´æ");
 			}
 			if (Native.Icon(text) == null)
 			{
-				throw new Exception("æ–‡ä»¶å¤¹æ— è§’æ ‡å›¾æ ‡å¤±è´¥");
+				throw new Exception("ÎÄ¼ş¼ĞÎŞ½Ç±êÍ¼±êÊ§°Ü");
 			}
 		}
 		finally

@@ -29,7 +29,7 @@ public class NoteBook
 		{
 			Items.Add(new NoteItem
 			{
-				Title = "éšæ‰‹è®°"
+				Title = "ËæÊÖ¼Ç"
 			});
 		}
 		if (!Items.Any((NoteItem n) => n.Id == SelectedId))

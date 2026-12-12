@@ -23,11 +23,11 @@ public sealed class WidgetManager : IDisposable
 
 	public readonly DeviceBattery Battery;
 
-	private readonly WidgetRegistry<WidgetWindow> windows = new WidgetRegistry<WidgetWindow>();
+	private readonly Dictionary<string, WidgetWindow> windows = new Dictionary<string, WidgetWindow>();
 
-	// Send ä¼˜å…ˆçº§ï¼šBackground é˜Ÿåˆ—é‡Œå †ç§¯çš„åˆ·æ–°ä»»åŠ¡ï¼ˆè¿è¡Œæ‰«æ/éŸ³ä¹è½®è¯¢ç­‰ï¼‰ä¼šæŠŠå®ƒæ‹–å
-	// 2-3 ç§’ï¼Œæ—¶é’Ÿç§’æ•°å°±â€œéš”ä¸¤ä¸‰ç§’è·³ä¸€ä¸‹â€ã€‚Send ä¼˜å…ˆçº§ tick æ’é˜Ÿåˆ°æ¸²æŸ“/è¾“å…¥ä¹‹å‰ï¼Œ
-	// tick å†…åªæœ‰é—¹é’Ÿæ£€æŸ¥+æ–‡æœ¬èµ‹å€¼ï¼Œæ— é£é™©ã€‚
+	// Send ÓÅÏÈ¼¶£ºBackground ¶ÓÁĞÀï¶Ñ»ıµÄË¢ĞÂÈÎÎñ£¨ÔËĞĞÉ¨Ãè/ÒôÀÖÂÖÑ¯µÈ£©»á°ÑËüÍÏºó
+	// 2-3 Ãë£¬Ê±ÖÓÃëÊı¾Í¡°¸ôÁ½ÈıÃëÌøÒ»ÏÂ¡±¡£Send ÓÅÏÈ¼¶ tick ²å¶Óµ½äÖÈ¾/ÊäÈëÖ®Ç°£¬
+	// tick ÄÚÖ»ÓĞÄÖÖÓ¼ì²é+ÎÄ±¾¸³Öµ£¬ÎŞ·çÏÕ¡£
 	private readonly DispatcherTimer timer = new DispatcherTimer(DispatcherPriority.Send)
 	{
 		Interval = TimeSpan.FromSeconds(1.0)
@@ -48,15 +48,15 @@ public sealed class WidgetManager : IDisposable
 
 	public string LastError = "";
 
-	// é¢æ¿æ‰“å¼€å¤±è´¥å†·å´ï¼šåŒä¸€é¢æ¿ 60s å†…ä¸åå¤é‡è¯•ï¼ˆé˜²æ­¢ error.log/å¼¹çª—é£æš´ï¼‰ï¼Œ
-	// ç”¨æˆ·ç‚¹"é‡æ–°æ‰“å¼€ç»„ä»¶"ï¼ˆReopenï¼‰æ—¶æ¸…ç©ºå¼ºåˆ¶é‡è¯•ã€‚
-	private readonly Dictionary<int, DateTime> failedPanels = new Dictionary<int, DateTime>();
+	// ×é¼ş´ò¿ªÊ§°ÜÀäÈ´£ºÍ¬Ò» kind 60s ÄÚ²»·´¸´ÖØÊÔ£¨·ÀÖ¹ error.log/µ¯´°·ç±©£©£¬
+	// ÓÃ»§µã"ÖØĞÂ´ò¿ª×é¼ş"£¨Reopen£©Ê±Çå¿ÕÇ¿ÖÆÖØÊÔ¡£
+	private readonly Dictionary<string, DateTime> failedKinds = new Dictionary<string, DateTime>();
 
 	private readonly List<Window> reminderWindows = new List<Window>();
 
 	internal List<WidgetWindow> SnapshotWindows => windows.Values.ToList();
 
-	public bool MusicVisible => windows.Values.Any((WidgetWindow w) => w.IsVisible && w.Kinds.Contains("music"));
+	public bool MusicVisible => windows.Values.Any((WidgetWindow w) => w.IsVisible && w.Kind == "music");
 
 	public WidgetManager(Controller c)
 	{
@@ -80,7 +80,7 @@ public sealed class WidgetManager : IDisposable
 			{
 				return;
 			}
-			// è¯Šæ–­ï¼šDispatcherTimer 1s è‹¥è¢« UI çº¿ç¨‹é˜»å¡ï¼Œå®é™…é—´éš”ä¼šæ‹‰é•¿åˆ° 2-3sï¼ˆæ—¶é’Ÿç§’æ•°è·³æ ¼ï¼‰ã€‚
+			// Õï¶Ï£ºDispatcherTimer 1s Èô±» UI Ïß³Ì×èÈû£¬Êµ¼Ê¼ä¸ô»áÀ­³¤µ½ 2-3s£¨Ê±ÖÓÃëÊıÌø¸ñ£©¡£
 			double gapMs = (DateTime.UtcNow - lastTickUtc).TotalMilliseconds;
 			if (lastTickUtc != DateTime.MinValue && gapMs > 1150.0)
 			{
@@ -111,7 +111,7 @@ public sealed class WidgetManager : IDisposable
 
 	private void ShowReminder(List<string> messages)
 	{
-		Window w = FeatureUi.Dialog("æ—¶é—´åˆ°äº†", null, 380.0, 230.0);
+		Window w = FeatureUi.Dialog("Ê±¼äµ½ÁË", null, 380.0, 230.0);
 		w.Topmost = true;
 		w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
 		StackPanel stackPanel = new StackPanel
@@ -128,7 +128,7 @@ public sealed class WidgetManager : IDisposable
 		});
 		WrapPanel wrapPanel = new WrapPanel();
 		stackPanel.Children.Add(wrapPanel);
-		wrapPanel.Children.Add(FeatureUi.Button("5 åˆ†é’Ÿåæé†’", () =>
+		wrapPanel.Children.Add(FeatureUi.Button("5 ·ÖÖÓºóÌáĞÑ", () =>
 		{
 			DateTime dueLocal = DateTime.Now.AddMinutes(5.0);
 			C.Prefs.Widgets.Alarms.Add(new ClockAlarm
@@ -142,7 +142,7 @@ public sealed class WidgetManager : IDisposable
 			C.Save();
 			w.Close();
 		}));
-		wrapPanel.Children.Add(FeatureUi.Button("çŸ¥é“äº†", () =>
+		wrapPanel.Children.Add(FeatureUi.Button("ÖªµÀÁË", () =>
 		{
 			w.Close();
 		}));
@@ -173,7 +173,7 @@ public sealed class WidgetManager : IDisposable
 		sound.Start();
 		if (C.Tray != null)
 		{
-			C.Tray.ShowBalloonTip(5000, "GlassBoard æ—¶é—´æé†’", string.Join(" Â· ", messages), ToolTipIcon.Info);
+			C.Tray.ShowBalloonTip(5000, "GlassBoard Ê±¼äÌáĞÑ", string.Join(" ¡¤ ", messages), ToolTipIcon.Info);
 		}
 	}
 
@@ -198,30 +198,30 @@ public sealed class WidgetManager : IDisposable
 			catch (Exception ex)
 			{
 				Store.Log(ex);
-				LastError = "ç»„ä»¶åˆ·æ–°å¤±è´¥ï¼š" + ex.Message;
+				LastError = "×é¼şË¢ĞÂÊ§°Ü£º" + ex.Message;
 				Store.Trace("WIDGET QUEUED FAILED " + ex);
 			}
 		}));
 	}
 
-	// å¾‹åŠ¨å®æ—¶é¢„è§ˆï¼šåªé‡å»ºå¾‹åŠ¨åœºæ™¯ï¼Œä¸æ•´çª— Syncã€‚
+	// ÂÉ¶¯ÊµÊ±Ô¤ÀÀ£ºÖ»ÖØ½¨ÂÉ¶¯³¡¾°£¬²»Õû´° Sync¡£
 	public void PreviewVisualizer()
 	{
 		foreach (WidgetWindow value in windows.Values.ToList())
 		{
-			if (value.PanelId == WidgetRules.VisualizerPanelId)
+			if (value.Kind == "visualizer")
 			{
 				value.UpdateVisualizerStyle();
 			}
 		}
 	}
 
-	// å¾‹åŠ¨ä½ç½®å®æ—¶é¢„è§ˆï¼šæ‹–åŠ¨åç§»æ»‘æ†æ—¶åªé‡ç®—çª—å£ä½ç½®ï¼Œä¸é‡å»ºåœºæ™¯ã€‚
+	// ÂÉ¶¯Î»ÖÃÊµÊ±Ô¤ÀÀ£ºÍÏ¶¯Æ«ÒÆ»¬¸ËÊ±Ö»ÖØËã´°¿ÚÎ»ÖÃ£¬²»ÖØ½¨³¡¾°¡£
 	public void PreviewVisualizerPosition()
 	{
 		foreach (WidgetWindow value in windows.Values.ToList())
 		{
-			if (value.PanelId == WidgetRules.VisualizerPanelId)
+			if (value.Kind == "visualizer")
 			{
 				value.RepositionVisualizer();
 			}
@@ -247,7 +247,7 @@ public sealed class WidgetManager : IDisposable
 		}
 		if (visible)
 		{
-			// ç»„ä»¶ï¼ˆå¾‹åŠ¨ç­‰ï¼‰æ˜¾ç¤ºåæŠŠ Dock æåˆ° Z åºæœ€é¡¶ï¼šDock æ‹–åŠ¨/æ‚¬æµ®æ—¶ç»ä¸è½åœ¨ç»„ä»¶ä¸‹æ–¹ã€‚
+			// ×é¼ş£¨ÂÉ¶¯µÈ£©ÏÔÊ¾ºó°Ñ Dock Ìáµ½ Z Ğò×î¶¥£ºDock ÍÏ¶¯/Ğü¸¡Ê±¾ø²»ÂäÔÚ×é¼şÏÂ·½¡£
 			C.Dock.RaiseAboveWidgets();
 			if (Music != null)
 			{
@@ -259,16 +259,16 @@ public sealed class WidgetManager : IDisposable
 	public void Reopen()
 	{
 		recreate = true;
-		failedPanels.Clear();
+		failedKinds.Clear();
 		Sync();
 	}
 
-	// Dock è¦æ±‚ç»„ä»¶æ²‰åˆ°è‡ªå·±æ­£ä¸‹æ–¹ï¼ˆåªå¯¹å¾‹åŠ¨ç”Ÿæ•ˆï¼šå¾‹åŠ¨æ°¸è¿œè´´æ¡Œé¢æœ€åº•å±‚ï¼‰ã€‚
+	// Dock ÒªÇó×é¼ş³Áµ½×Ô¼ºÕıÏÂ·½£¨Ö»¶ÔÂÉ¶¯ÉúĞ§£ºÂÉ¶¯ÓÀÔ¶Ìù×ÀÃæ×îµ×²ã£©¡£
 	internal void SinkWidgetsBelow(IntPtr dockHwnd)
 	{
 		foreach (WidgetWindow value in windows.Values)
 		{
-			if (value.PanelId != WidgetRules.VisualizerPanelId)
+			if (value.Kind != "visualizer")
 			{
 				continue;
 			}
@@ -303,21 +303,45 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
+	// È«·ÖÀë¸ÄÔìºó´°¿Ú¸ß¶ÈÒ»ÂÉÓÉÄÚÈİ×ÔÊÊÓ¦£¨FitContent£©£¬DIY ¸ß¶È»¬¸ËÖ®Íâ²»Ó¦ÓĞ¹Ì¶¨¸ß¶È¡£
+	// ÀÏ°æ±¾Ç¨ÒÆÊ±Ôø°Ñ¾ÉÃæ°å¸ß¶ÈÆ½Ì¯½ø Height¡ª¡ªÕâÀïÒ»´ÎĞÔÊÍ·Å£¨ÂÉ¶¯³ıÍâ£¬Æä³ß´çÍêÈ«ÓÉ DIY ¾ö¶¨£©£¬
+	// Ö®ºóĞÂ½¨/»Ö¸´µÄ×é¼ş¶¼°´ÄÚÈİ×ÔÈ»¸ß¶ÈÂäÎ»¡£
+	private void ReleaseLegacyHeights(WidgetOptions o)
+	{
+		if (o.KindHeightsReleased)
+		{
+			return;
+		}
+		foreach (WidgetKindPosition pos in o.KindPositions)
+		{
+			if (pos.Kind != "visualizer")
+			{
+				pos.Height = null;
+			}
+		}
+		o.KindHeightsReleased = true;
+		C.Save();
+		Store.Trace("WIDGET heights released");
+	}
+
 	private void Reconcile()
 	{
 		WidgetOptions o = C.Prefs.Widgets;
 		o.Normalize();
-		Dictionary<int, List<string>> dictionary = WidgetRules.Layout(o);
+		MigrateBgPreset(o);
+		MigrateKindLayout(o);
+		ReleaseLegacyHeights(o);
+		List<string> enabled = WidgetRules.Kinds.Where((string k) => WidgetRules.Enabled(o, k)).ToList();
 		LastError = "";
-		Store.Trace("WIDGET SYNC enabled=" + string.Join(",", WidgetRules.Kinds.Where((string k) => WidgetRules.Enabled(o, k))) + " panels=" + dictionary.Count);
+		Store.Trace("WIDGET SYNC enabled=" + string.Join(",", enabled) + " windows=" + windows.Count);
 		Notes.Flush();
 		bool flag = recreate;
 		recreate = false;
-		foreach (int key in windows.Keys)
+		foreach (string key in windows.Keys.ToList())
 		{
-			if (windows.TryGetValue(key, out var value) && (flag || value.IsStopped || !dictionary.TryGetValue(key, out var value2) || !value.Kinds.SequenceEqual(value2)))
+			if (windows.TryGetValue(key, out var value) && (flag || value.IsStopped || !enabled.Contains(key)))
 			{
-				windows.Remove(key, value);
+				windows.Remove(key);
 				TryStop(value);
 			}
 		}
@@ -333,32 +357,35 @@ public sealed class WidgetManager : IDisposable
 			{
 				Store.Log(ex);
 			}
-			// å¼•æ“å·²é”€æ¯ï¼šè®©çµåŠ¨å²›è§£ç»‘æ—§å®ä¾‹ï¼ˆå¦åˆ™å²›æŒ‚æ­»ï¼‰
+			// ÒıÇæÒÑÏú»Ù£ºÈÃÁé¶¯µº½â°ó¾ÉÊµÀı£¨·ñÔòµº¹ÒËÀ£©
 			C.ReattachMusic();
 		}
 		if (C.MusicNeeded && Music == null)
 		{
 			Music = new MusicEngine(C);
 			Music.Changed += RefreshMusic;
-			// æ–°å®ä¾‹ï¼šè®©çµåŠ¨å²›é‡æ–°ç»‘å®šï¼Œä¿è¯éŸ³ä¹é¡µ/æ”¶èµ·æ¡ç»§ç»­å·¥ä½œ
+			// ĞÂÊµÀı£ºÈÃÁé¶¯µºÖØĞÂ°ó¶¨£¬±£Ö¤ÒôÀÖÒ³/ÊÕÆğÌõ¼ÌĞø¹¤×÷
 			C.ReattachMusic();
 		}
-		HashSet<int> freshPanels = new HashSet<int>();
-		foreach (KeyValuePair<int, List<string>> item in dictionary)
+		foreach (string kind in enabled)
 		{
-			if (!windows.TryGetValue(item.Key, out var value3))
+			if (!windows.TryGetValue(kind, out var value3))
 			{
-				if (failedPanels.TryGetValue(item.Key, out DateTime coolUntil) && DateTime.UtcNow < coolUntil)
+				if (failedKinds.TryGetValue(kind, out DateTime coolUntil) && DateTime.UtcNow < coolUntil)
 				{
 					continue;
 				}
-				value3 = new WidgetWindow(this, item.Key);
-				windows.Add(item.Key, value3);
-				freshPanels.Add(item.Key);
+				value3 = new WidgetWindow(this, kind);
+				windows.Add(kind, value3);
+			}
+			if (value3.DragActive)
+			{
+				// ÍÏ¶¯ÊØÎÀ£º´°¿ÚÕıÔÚ±»ÍÏÊ±Ìø¹ıÑ¡ÏîÍ¬²½/ÖØ½¨£¬¾ø²»°Ñ´°¿Ú×§»Ø´æµµÎ»ÖÃ¡£
+				continue;
 			}
 			try
 			{
-				value3.UpdateOptions(item.Value);
+				value3.UpdateOptions(kind);
 				if (C.GlassSuppressed)
 				{
 					value3.HideWithConsent();
@@ -366,25 +393,25 @@ public sealed class WidgetManager : IDisposable
 				else if (!value3.IsVisible)
 				{
 					value3.Show();
-					// é¦–æ¬¡æ˜¾ç¤ºæ²‰åˆ°æ™®é€šçª—å£å±‚åº•éƒ¨ï¼šå¼€å¯ç»„ä»¶ä¸ç›–ç”¨æˆ·åº”ç”¨çª—å£ã€‚
+					// Ê×´ÎÏÔÊ¾³Áµ½ÆÕÍ¨´°¿Ú²ãµ×²¿£º¿ªÆô×é¼ş²»¸ÇÓÃ»§Ó¦ÓÃ´°¿Ú¡£
 					value3.SinkToBottom();
 				}
-				failedPanels.Remove(item.Key);
-				Store.Trace("WIDGET SHOW panel=" + item.Key + " kinds=" + string.Join(",", item.Value) + " visible=" + value3.IsVisible + " loaded=" + value3.IsLoaded + " rect=" + value3.Left + "," + value3.Top + "," + value3.Width + "," + value3.Height);
+				failedKinds.Remove(kind);
+				Store.Trace("WIDGET SHOW kind=" + kind + " visible=" + value3.IsVisible + " loaded=" + value3.IsLoaded + " rect=" + value3.Left + "," + value3.Top + "," + value3.Width + "," + value3.Height);
 			}
 			catch (Exception ex2)
 			{
-				windows.Remove(item.Key, value3);
+				windows.Remove(kind);
 				TryStop(value3);
 				Store.Log(ex2);
-				Store.Trace("WIDGET FAILED panel=" + item.Key + " error=" + ex2);
-				failedPanels[item.Key] = DateTime.UtcNow.AddSeconds(60.0);
-				string firstFrame = (ex2.StackTrace ?? "").Split('\n').FirstOrDefault((string l) => l.Trim().StartsWith("åœ¨ GlassBoard") || l.Trim().StartsWith("at GlassBoard")) ?? "";
+				Store.Trace("WIDGET FAILED kind=" + kind + " error=" + ex2);
+				failedKinds[kind] = DateTime.UtcNow.AddSeconds(60.0);
+				string firstFrame = (ex2.StackTrace ?? "").Split('\n').FirstOrDefault((string l) => l.Trim().StartsWith("ÔÚ GlassBoard") || l.Trim().StartsWith("at GlassBoard")) ?? "";
 				firstFrame = firstFrame.Trim();
-				LastError = "é¢æ¿ " + (char)(65 + item.Key) + " æ‰“å¼€å¤±è´¥ï¼š" + ex2.GetType().Name + "ï¼š" + ex2.Message + (string.IsNullOrEmpty(firstFrame) ? "" : (" @" + firstFrame));
+				LastError = "×é¼ş " + WidgetRules.Names[Array.IndexOf(WidgetRules.Kinds, kind)] + " ´ò¿ªÊ§°Ü£º" + ex2.GetType().Name + "£º" + ex2.Message + (string.IsNullOrEmpty(firstFrame) ? "" : (" @" + firstFrame));
 			}
 		}
-		timer.Interval = TimeSpan.FromSeconds((dictionary.Count != 0 || o.Clock || !o.Alarms.All((ClockAlarm a) => !a.Enabled) || o.TimerDueUtc.HasValue) ? 1 : 30);
+		timer.Interval = TimeSpan.FromSeconds((enabled.Count != 0 || o.Clock || !o.Alarms.All((ClockAlarm a) => !a.Enabled) || o.TimerDueUtc.HasValue) ? 1 : 30);
 		if (Music != null)
 		{
 			try
@@ -395,71 +422,446 @@ public sealed class WidgetManager : IDisposable
 			catch (Exception ex3)
 			{
 				Store.Log(ex3);
-				LastError = "éŸ³ä¹åˆå§‹åŒ–å¤±è´¥ï¼š" + ex3.Message;
+				LastError = "ÒôÀÖ³õÊ¼»¯Ê§°Ü£º" + ex3.Message;
 			}
 		}
 		Weather.Update();
 		Battery.SetEnabled(o.Battery);
-		ResolvePanelOverlaps(freshPanels);
+		ResolveKindOverlaps();
 	}
 
-	// åˆ†ç¦»/æ•´åˆæˆ–å†å²ä½ç½®æ®‹ç•™æ—¶ï¼Œå¤šä¸ªé¢æ¿çª—å£å¯èƒ½äº’ç›¸é‡å ï¼Œä¸¤å±‚æ¯›ç»ç’ƒèƒŒæ™¯å åœ¨ä¸€èµ·ã€‚
-	// åªå…è®¸"æœ¬æ¬¡ Sync æ–°å»º"çš„é¢æ¿è®©è·¯ï¼šç”¨æˆ·æ‘†å¥½çš„æ—§é¢æ¿æ˜¯å›ºå®šéšœç¢ç‰©ï¼Œæ°¸ä¸è¢«åŠ¨â€”â€”
-	// å¦åˆ™å¼€å¯æ–°ç»„ä»¶ä¼šæŠŠæ—§ç»„ä»¶çš„ä½ç½®æŒ¤èµ°å¹¶è½ç›˜ï¼ˆç”¨æˆ·åé¦ˆ"å½±å“å¦ä¸€ä¸ªç»„ä»¶ä½ç½®"ï¼‰ã€‚
-	// æŒ‰é¢æ¿åºæ£€æŸ¥æ™®é€šé¢æ¿ï¼ˆ0-3ï¼‰ä¸¤ä¸¤é‡å ï¼›å¾‹åŠ¨ï¼ˆé¢æ¿ 4ï¼‰é”šç‚¹å®šä½ä¸å‚ä¸ã€‚
-	private void ResolvePanelOverlaps(HashSet<int> freshPanels)
+	// Ãæ°åÖÆ ¡ú È«·ÖÀëµÄÒ»´ÎĞÔÇ¨ÒÆ£ºÃ¿¸öÒÑÆôÓÃ kind µÄ³õÊ¼Î»ÖÃ = Ô­Ãæ°åÎ»ÖÃ + ¼¶ÁªÆ«ÒÆ£¨+28px/´°£¬
+	// °´ Kinds Êı×éĞòºÅ£©£¬²¢×ö¹¤×÷ÇøÇ¯ÖÆ£¬±£Ö¤²»ÖØµş¡¢²»³öÆÁ£»Width/OpacityPercent ´ÓÔ­Ãæ°åÆ½Ì¯
+	// £¨Height ²»Æ½Ì¯£¬½»¸øÄÚÈİ×ÔÊÊÓ¦£»HideControls ÒÑ·ÏÆú£¬²»Ç¨ÒÆ£©¡£ÂÉ¶¯±£³ÖÃªµã¶¨Î»£¨Left/Top ½ö¼ÇÂ¼£¬´°¿ÚÈÔ°´Ãªµã+Æ«ÒÆ°Ú·Å£©¡£
+	// Íê³É¼´ KindLayoutMigrated=true ²¢ÂäÅÌ¡ª¡ª´Ëºó *Panel ×Ö¶ÎÓë Panels ²»ÔÙ±»ÈÎºÎÂß¼­¶ÁÈ¡¡£
+	private void MigrateKindLayout(WidgetOptions o)
 	{
+		if (o.KindLayoutMigrated)
+		{
+			return;
+		}
 		try
 		{
 			Rect area = SystemParameters.WorkArea;
-			List<WidgetWindow> placed = new List<WidgetWindow>();
-			foreach (int key in windows.Keys.Where((int k) => k >= 0 && k <= 3).OrderBy((int k) => k))
+			int seq = 0;
+			foreach (string kind in WidgetRules.Kinds)
 			{
-				if (!windows.TryGetValue(key, out WidgetWindow w) || !w.IsVisible)
+				if (!WidgetRules.Enabled(o, kind))
 				{
 					continue;
 				}
-				Rect r = new Rect(w.Left, w.Top, w.Width, w.Height);
-				bool moved = false;
-				if (freshPanels != null && freshPanels.Contains(key))
+				int oldPanel = kind switch
 				{
-					int guard = 0;
-					while (guard++ < 8)
+					"music" => o.MusicPanel, 
+					"weather" => o.WeatherPanel, 
+					"clock" => o.ClockPanel, 
+					"battery" => o.BatteryPanel, 
+					"visualizer" => 4, 
+					_ => o.NotesPanel, 
+				};
+				WidgetPanelPosition legacy = o.Position(oldPanel);
+				WidgetKindPosition pos = o.KindPos(kind);
+				pos.Width = legacy.Width;
+				pos.OpacityPercent = null;
+				double w = pos.Width ?? 420.0;
+				double h = pos.Height ?? 240.0;
+				double x = legacy.Left ?? (area.Right - w - 18.0 - (double)(oldPanel % 2) * (w - 8.0));
+				double y = legacy.Top ?? (area.Top + 18.0 + (double)(oldPanel / 2 * 245));
+				x += (double)(seq * 28);
+				y += (double)(seq * 28);
+				x = FeatureRules.Position(x, area.Left, area.Width, w);
+				y = FeatureRules.Position(y, area.Top, area.Height, h);
+				pos.Left = x;
+				pos.Top = y;
+				seq++;
+			}
+			o.KindLayoutMigrated = true;
+			C.Save();
+			Store.Trace("WIDGET MIGRATE kind layout: " + string.Join(",", o.KindPositions.Select((WidgetKindPosition p) => p.Kind + "=" + p.Left + "," + p.Top)));
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
+	}
+
+	// Í¸Ã÷¶È ¡ú ËÄµµÔ¤ÉèµÄÒ»´ÎĞÔ¹éµµ£º°´¾É½âÎö£¨per-kind ¸²¸Ç ¡ú Í³Ò»Íâ¹ÛÖµ ¡ú ×é¼şÈ«¾Ö£©µÄÉúĞ§Å¨¶ÈÂäµµ¡£
+	// =0 »òÔ­±¾ Frameless ¡ú 3£¨ÎŞ¿ò£©£»>=85 ¡ú 1£¨Å¨Óô£©£»55-84 ¡ú 0£¨±ê×¼£©£»<55 ¡ú 2£¨ÇáÍ¸£©¡£
+	// Íê³Éºó BgPresetMigrated=true£¬´Ëºó BgPreset ÊÇÎ¨Ò»±³¾°À´Ô´£¨OpacityPercent Ö»Áô×÷¾Éµµ¼æÈİ£©¡£
+	private void MigrateBgPreset(WidgetOptions o)
+	{
+		if (o.BgPresetMigrated)
+		{
+			return;
+		}
+		try
+		{
+			foreach (string kind in WidgetRules.Kinds)
+			{
+				WidgetKindPosition pos = o.KindPositions.FirstOrDefault((WidgetKindPosition x) => x.Kind == kind);
+				if (pos == null)
+				{
+					continue;
+				}
+				double oldPercent = pos.OpacityPercent ?? (C.Prefs.GlobalStyle.Unify ? Math.Max(10.0, C.Prefs.GlobalStyle.OpacityPercent) : o.OpacityPercent);
+				int preset;
+				if (oldPercent <= 0.0 || o.Style(kind).Frameless)
+				{
+					preset = 3;
+				}
+				else if (oldPercent >= 85.0)
+				{
+					preset = 1;
+				}
+				else if (oldPercent >= 55.0)
+				{
+					preset = 0;
+				}
+				else
+				{
+					preset = 2;
+				}
+				Store.Trace("WIDGET BGPRESET migrate kind=" + kind + " old=" + oldPercent.ToString("F0") + " -> preset=" + preset);
+				pos.BgPreset = preset;
+			}
+			o.BgPresetMigrated = true;
+			C.Save();
+		}
+		catch (Exception ex)
+		{
+			Store.Log(ex);
+		}
+	}
+
+	// ¡ª¡ª Í³Ò» placement ½âËãÈë¿Ú£¨ËÄÌõÂ·¾¶¹²ÓÃ£ºÍÏ¶¯ / DIY ¸Ä³ß´ç / ÖØÖÃÎ»ÖÃ / ¼ÓÔØ×ÔÓú£©¡ª¡ª
+	// ÊäÈë kind + ÆÚÍû¾ØĞÎ£¬Êä³öºÏ·¨¾ØĞÎ£º¹¤×÷ÇøÇ¯ÖÆ ¡ú£¨¿ÉÑ¡£©ÆÁÄ»±ßÎü¸½ ¡ú£¨¿ÉÑ¡£©ÁÚ¾ÓÎü¸½ ¡ú
+	// ³åÍ»½âËã£ºÏÈÆ½ÒÆ×Ô¼ºÈÃÎ»£¨È¡Î»ÒÆ×îĞ¡µÄ·½Ïò£¬Ãª×¡Ô¶ÀëÕÏ°­ÎïµÄÒ»±ß£©£»ÈÔ·Å²»ÏÂÔÙÇ¯ÖÆ×ÔÉí
+	// ³ß´çµ½¸ÕºÃ²»ÖØµş£¨²»µÍÓÚ×îĞ¡ 240¡Á140£©¡£**ÓÀ²»ĞŞ¸ÄÆäËû×é¼şµÄ Left/Top**¡£
+	// ÍÏ¶¯Â·¾¶´« snapEdges/snapNeighbors=true£¨Ìù±ß»¬¶¯¡¢ÁÚ¾ÓÎü¸½ÌåÑé£©£¬ÆäÓàÂ·¾¶ false¡£
+	internal Rect SolvePlacement(string kind, Rect want, bool snapEdges, bool snapNeighbors, bool allowShrink)
+	{
+		windows.TryGetValue(kind, out WidgetWindow self);
+		if (self != null && self.DragActive)
+		{
+			// ÍÏ¶¯ÊØÎÀ£ºÕıÔÚ±»ÍÏµÄ´°¿Ú²»×öÈÎºÎ½âËã£¬Ô­Ñù·µ»ØÆÚÍû¾ØĞÎ¡£
+			return want;
+		}
+		Rect work = (self != null ? DesktopWindowPolicy.WorkArea(self) : SystemParameters.WorkArea);
+		double w = (double.IsNaN(want.Width) || want.Width < 1.0) ? 240.0 : want.Width;
+		double h = (double.IsNaN(want.Height) || want.Height < 1.0) ? 140.0 : want.Height;
+		double left = want.Left;
+		double top = want.Top;
+		if (double.IsNaN(left))
+		{
+			left = work.Right - w - 18.0;
+		}
+		if (double.IsNaN(top))
+		{
+			top = work.Top + 18.0;
+		}
+		if (snapEdges)
+		{
+			if (Math.Abs(left - work.Left) <= 14.0)
+			{
+				left = work.Left;
+			}
+			else if (Math.Abs(left + w - work.Right) <= 14.0)
+			{
+				left = work.Right - w;
+			}
+			if (Math.Abs(top - work.Top) <= 14.0)
+			{
+				top = work.Top;
+			}
+			else if (Math.Abs(top + h - work.Bottom) <= 14.0)
+			{
+				top = work.Bottom - h;
+			}
+		}
+		if (snapNeighbors)
+		{
+			foreach (WidgetWindow p in Obstacles(self))
+			{
+				double ox = p.Left;
+				double oy = p.Top;
+				double ow = p.Width;
+				double oh = p.Height;
+				bool vRange = top < oy + oh + 14.0 && top + h > oy - 14.0;
+				if (vRange)
+				{
+					if (Math.Abs(left - ox) <= 14.0)
 					{
-						if (!placed.Any((WidgetWindow p) => !(r.Right <= p.Left + 1.0 || p.Left + p.Width <= r.Left + 1.0 || r.Bottom <= p.Top + 1.0 || p.Top + p.Height <= r.Top + 1.0)))
-						{
-							break;
-						}
-						WidgetWindow hit = placed.First((WidgetWindow p) => !(r.Right <= p.Left + 1.0 || p.Left + p.Width <= r.Left + 1.0 || r.Bottom <= p.Top + 1.0 || p.Top + p.Height <= r.Top + 1.0));
-						double nx = r.Left;
-						double ny = hit.Top + hit.Height + 16.0;
-						if (ny + r.Height > area.Bottom - 8.0)
-						{
-							nx = hit.Left + hit.Width + 16.0;
-							ny = area.Top + 16.0;
-						}
-						r = new Rect(nx, ny, r.Width, r.Height);
-						moved = true;
+						left = ox;
+					}
+					else if (Math.Abs(left + w - (ox + ow)) <= 14.0)
+					{
+						left = ox + ow - w;
+					}
+					else if (Math.Abs(left - (ox + ow)) <= 14.0)
+					{
+						left = ox + ow;
+					}
+					else if (Math.Abs(left + w - ox) <= 14.0)
+					{
+						left = ox - w;
 					}
 				}
+				bool hRange = left < ox + ow + 14.0 && left + w > ox - 14.0;
+				if (hRange)
+				{
+					if (Math.Abs(top - oy) <= 14.0)
+					{
+						top = oy;
+					}
+					else if (Math.Abs(top + h - (oy + oh)) <= 14.0)
+					{
+						top = oy + oh - h;
+					}
+					else if (Math.Abs(top - (oy + oh)) <= 14.0)
+					{
+						top = oy + oh;
+					}
+					else if (Math.Abs(top + h - oy) <= 14.0)
+					{
+						top = oy - h;
+					}
+				}
+			}
+		}
+		// ³åÍ»½âËã£ºÖ»¶¯×Ô¼º¡£ÖğÂÖÕÒÖØµşÕÏ°­Îï£¬Ñ¡Î»ÒÆ×îĞ¡µÄÆ½ÒÆºòÑ¡£¨×ó/ÓÒ/ÉÏ/ÏÂËÄ·½Ïò£©£¬
+		// Æ½ÒÆ²»¿ÉĞĞ£¨Ô½½ç»òÈÔÏà½»£©Ê±ÔÙËõ³ß´ç£¨½ö allowShrink£©¡£
+		List<WidgetWindow> obs = Obstacles(self);
+		for (int guard = 0; guard < 16; guard++)
+		{
+			WidgetWindow hit = obs.FirstOrDefault((WidgetWindow p) => Intersects(left, top, w, h, p));
+			if (hit == null)
+			{
+				break;
+			}
+			double ox = hit.Left;
+			double oy = hit.Top;
+			double ow = hit.Width;
+			double oh = hit.Height;
+			double best = double.MaxValue;
+			double bestL = left;
+			double bestT = top;
+			TryShift(ox - w, top, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			TryShift(ox + ow, top, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			TryShift(left, oy - h, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			TryShift(left, oy + oh, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			if (best < double.MaxValue)
+			{
+				left = bestL;
+				top = bestT;
+				continue;
+			}
+			// Æ½ÒÆ²»¿ÉĞĞ ¡ú Ç¯ÖÆ×ÔÉí³ß´çµ½¸ÕºÃ²»ÖØµş£¨Ìù½üÕÏ°­Îï±ßÔµ£©
+			if (!allowShrink)
+			{
+				break;
+			}
+			bool shrunk = false;
+			if (w > 240.0 && ox > left)
+			{
+				double nw = Math.Max(240.0, ox - left);
+				if (nw < w)
+				{
+					w = nw;
+					shrunk = true;
+				}
+			}
+			if (h > 140.0 && oy > top)
+			{
+				double nh = Math.Max(140.0, oy - top);
+				if (nh < h)
+				{
+					h = nh;
+					shrunk = true;
+				}
+			}
+			if (!shrunk)
+			{
+				break;
+			}
+		}
+		left = FeatureRules.Position(left, work.Left, work.Width, w);
+		top = FeatureRules.Position(top, work.Top, work.Height, h);
+		return new Rect(left, top, w, h);
+	}
+
+	// Æ½ÒÆºòÑ¡£ºÇ¯»Ø¹¤×÷ÇøºóÓëÕÏ°­Îï²»ÖØµş²ÅÈëÑ¡£¬È¡Î»ÒÆ×îĞ¡Õß¡£
+	private static void TryShift(double nl, double nt, ref double left, ref double top, ref double best, ref double bestL, ref double bestT, double w, double h, List<WidgetWindow> obs, Rect work)
+	{
+		double nl2 = FeatureRules.Position(nl, work.Left, work.Width, w);
+		double nt2 = FeatureRules.Position(nt, work.Top, work.Height, h);
+		if (obs.Any((WidgetWindow p) => Intersects(nl2, nt2, w, h, p)))
+		{
+			return;
+		}
+		double dist = Math.Abs(nl2 - left) + Math.Abs(nt2 - top);
+		if (dist < best)
+		{
+			best = dist;
+			bestL = nl2;
+			bestT = nt2;
+		}
+	}
+
+	// ÕÏ°­Îï = ÆäÓà¿É¼û×é¼ş´°¿Ú£¨ÅÅ³ı×Ô¼ºÓë visualizer ×ÀÃæ×°ÊÎ²ã£»Locked ×é¼ş²»¿ÉÍÏµ«ÈÔÊÇÕÏ°­Îï£©¡£
+	private List<WidgetWindow> Obstacles(WidgetWindow self)
+	{
+		List<WidgetWindow> list = new List<WidgetWindow>();
+		foreach (WidgetWindow p in windows.Values)
+		{
+			if (p != self && p.Kind != "visualizer" && p.IsVisible)
+			{
+				list.Add(p);
+			}
+		}
+		return list;
+	}
+
+	private static bool Intersects(double l, double t, double w, double h, WidgetWindow p)
+	{
+		return !(l + w <= p.Left || p.Left + p.Width <= l || t + h <= p.Top || p.Top + p.Height <= t);
+	}
+
+	// DIY ³ß´ç»¬¸ËÊµÊ±Â·¾¶£ºÓ¦ÓÃ¿í¶È/¸ß¶È ¡ú UpdateOptions ¡ú SolvePlacement ½âËã×ÔÉíÎ»ÖÃ£¨º¬±ØÒªÊ±
+	// ÊÕËõµ½²»ÖØµş£©¡ú ÂäÎ»¡£Ö»¶¯×Ô¼º£»visualizer ²»½âËã£¨Ãªµã¶¨Î»£©¡£µ÷ÓÃ·½¸ºÔğÂäÅÌ¡£
+	internal void ResizeKind(string kind, double? width, double? height)
+	{
+		if (kind == "visualizer")
+		{
+			WidgetKindPosition vp = C.Prefs.Widgets.KindPos(kind);
+			if (width.HasValue)
+			{
+				vp.Width = Math.Round(width.Value);
+			}
+			if (height.HasValue)
+			{
+				vp.Height = Math.Round(height.Value);
+			}
+			if (windows.TryGetValue(kind, out WidgetWindow vw) && vw != null && !vw.IsStopped)
+			{
+				vw.UpdateOptions(kind);
+			}
+			return;
+		}
+		WidgetKindPosition pos = C.Prefs.Widgets.KindPos(kind);
+		if (width.HasValue)
+		{
+			pos.Width = Math.Round(width.Value);
+		}
+		if (height.HasValue)
+		{
+			pos.Height = Math.Round(height.Value);
+		}
+		if (!windows.TryGetValue(kind, out WidgetWindow w) || w == null || w.IsStopped)
+		{
+			return;
+		}
+		w.UpdateOptions(kind);
+		Rect solved = SolvePlacement(kind, new Rect(w.Left, w.Top, w.Width, w.Height), snapEdges: false, snapNeighbors: false, allowShrink: true);
+		bool moved = Math.Abs(solved.Left - w.Left) > 0.5 || Math.Abs(solved.Top - w.Top) > 0.5;
+		bool sized = Math.Abs(solved.Width - w.Width) > 0.5;
+		if (moved)
+		{
+			pos.Left = solved.Left;
+			pos.Top = solved.Top;
+			Store.Trace("WIDGET RESIZE move kind=" + kind + " -> " + Math.Round(solved.Left) + "," + Math.Round(solved.Top));
+		}
+		if (sized)
+		{
+			pos.Width = Math.Round(solved.Width);
+			Store.Trace("WIDGET RESIZE shrink kind=" + kind + " w=" + Math.Round(solved.Width));
+		}
+		if (moved || sized)
+		{
+			w.UpdateOptions(kind);
+		}
+	}
+
+	// ÖØÖÃÎ»ÖÃ£ºÇå³ı¾ÉÎ»ÖÃºó°´**Êµ¼Ê³ß´ç**¼¶ÁªÅÅ²¼£¨¼¶Áª²½½ø = ÉÏÒ»¸ö×é¼şµÄÊµ¼Ê¿í/¸ß + 16px ¼ä¾à£©£¬
+	// ÓÒÉÏ½ÇÆğÏòÏÂÅÅ¡¢´¥µ×»»ÁĞ£»ÂÉ¶¯±£³ÖÃªµã¶¨Î»¡£ÅÅ²¼½á¹ûÁ¢¼´ÂäÅÌ¡£
+	internal void ResetLayout()
+	{
+		WidgetOptions o = C.Prefs.Widgets;
+		o.Panels.Clear();
+		o.KindPositions.Clear();
+		C.Prefs.Placement.WidgetLeft = null;
+		C.Prefs.Placement.WidgetTop = null;
+		Sync();
+		Rect area = SystemParameters.WorkArea;
+		double x = area.Right - 18.0;
+		double y = area.Top + 18.0;
+		double colW = 0.0;
+		foreach (string kind in WidgetRules.Kinds)
+		{
+			if (!WidgetRules.Enabled(o, kind) || kind == "visualizer")
+			{
+				continue;
+			}
+			if (!windows.TryGetValue(kind, out WidgetWindow w) || w == null || !w.IsVisible)
+			{
+				continue;
+			}
+			double wd = (double.IsNaN(w.Width) ? WidgetSizing.SuggestedWidth(kind, 420.0) : w.Width);
+			double ht = (double.IsNaN(w.Height) ? 240.0 : w.Height);
+			if (y + ht > area.Bottom - 18.0)
+			{
+				x -= colW + 16.0;
+				y = area.Top + 18.0;
+				colW = 0.0;
+			}
+			WidgetKindPosition pos = o.KindPos(kind);
+			pos.Left = x - wd;
+			pos.Top = y;
+			w.Relocate(pos.Left.Value, pos.Top.Value);
+			colW = Math.Max(colW, wd);
+			y += ht + 16.0;
+		}
+		C.Save();
+		Store.Trace("WIDGET RESET layout actual-size cascade");
+	}
+
+	// ¼ÓÔØ×ÔÓú£º½öµ±´°¿ÚÓëÕÏ°­ÎïÖØµşÊ±²Å½âËã£¨Í¬Ò» SolvePlacement Èë¿Ú£¬ÔÊĞí±ØÒªÊ±ÊÕËõ×ÔÉí³ß´ç£©£¬
+	// Ò»´Îµ½Î»¡ª¡ª½âËã½á¹û±£Ö¤²»ÓëÈÎºÎÕÏ°­ÎïÏà½»£¬Òò´Ë²»»áÏñ¾ÉÊµÏÖÄÇÑù¼¶ÁªÍÆ¼·ÁÚ¾Ó¡£
+	private void ResolveKindOverlaps()
+	{
+		try
+		{
+			foreach (WidgetWindow w in windows.Values.ToList())
+			{
+				if (w == null || !w.IsVisible || w.Kind == "visualizer" || w.DragActive)
+				{
+					// DragActive£ºÍÏ¶¯ÊØÎÀ¡ª¡ªÕıÔÚ±»ÍÏµÄ´°¿Ú¼È²»Å²¶¯Ò²²»ÊÕËõ£¬Î»ÖÃÍêÈ«½»¸øÊó±ê¡£
+					continue;
+				}
+				if (!Obstacles(w).Any((WidgetWindow p) => Intersects(w.Left, w.Top, w.Width, w.Height, p)))
+				{
+					continue;
+				}
+				Rect solved = SolvePlacement(w.Kind, new Rect(w.Left, w.Top, w.Width, w.Height), snapEdges: false, snapNeighbors: false, allowShrink: true);
+				bool moved = Math.Abs(solved.Left - w.Left) > 0.5 || Math.Abs(solved.Top - w.Top) > 0.5;
+				bool sized = Math.Abs(solved.Width - w.Width) > 0.5;
+				WidgetKindPosition pos = C.Prefs.Widgets.KindPos(w.Kind);
 				if (moved)
 				{
-					if (r.Right > area.Right - 8.0)
-					{
-						r.X = Math.Max(area.Left + 8.0, area.Right - 8.0 - r.Width);
-					}
-					if (r.Bottom > area.Bottom - 8.0)
-					{
-						r.Y = Math.Max(area.Top + 8.0, area.Bottom - 8.0 - r.Height);
-					}
-					w.Relocate(r.Left, r.Top);
-					WidgetPanelPosition pos = C.Prefs.Widgets.Position(key);
-					pos.Left = r.Left;
-					pos.Top = r.Top;
-					C.Save();
-					Store.Trace("WIDGET overlap fixed panel=" + key + " -> " + r.Left + "," + r.Top);
+					w.Relocate(solved.Left, solved.Top);
+					pos.Left = solved.Left;
+					pos.Top = solved.Top;
+					Store.Trace("WIDGET overlap fixed kind=" + w.Kind + " -> " + Math.Round(solved.Left) + "," + Math.Round(solved.Top));
 				}
-				placed.Add(w);
+				if (sized)
+				{
+					pos.Width = Math.Round(solved.Width);
+					w.UpdateOptions(w.Kind);
+					Store.Trace("WIDGET overlap shrunk kind=" + w.Kind + " w=" + Math.Round(solved.Width));
+				}
+				if (moved || sized)
+				{
+					C.Save();
+				}
 			}
 		}
 		catch (Exception ex)
@@ -510,14 +912,6 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
-	public void Assign(string kind, int panel)
-	{
-		Notes.Flush();
-		WidgetRules.Assign(C.Prefs.Widgets, kind, panel);
-		C.Save();
-		Sync();
-	}
-
 	public void Enable(string kind, bool value)
 	{
 		WidgetRules.Enable(C.Prefs.Widgets, kind, value);
@@ -529,16 +923,15 @@ public sealed class WidgetManager : IDisposable
 
 	public void Closed(WidgetWindow window, bool disable)
 	{
-		if (!windows.Remove(window.PanelId, window) || !(!closed & disable))
+		WidgetWindow existing;
+		if (!windows.TryGetValue(window.Kind, out existing) || existing != window || !(!closed & disable))
 		{
 			return;
 		}
-		foreach (string kind in window.Kinds)
-		{
-			WidgetRules.Enable(C.Prefs.Widgets, kind, value: false);
-		}
+		windows.Remove(window.Kind);
+		WidgetRules.Enable(C.Prefs.Widgets, window.Kind, value: false);
 		C.Save();
-		Store.Trace("WIDGET CLOSED panel=" + window.PanelId);
+		Store.Trace("WIDGET CLOSED kind=" + window.Kind);
 		QueueSync();
 	}
 
@@ -552,7 +945,7 @@ public sealed class WidgetManager : IDisposable
 		}
 		foreach (WidgetWindow value in windows.Values)
 		{
-			windows.Remove(value.PanelId, value);
+			windows.Remove(value.Kind);
 			TryStop(value);
 		}
 		try

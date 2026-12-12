@@ -1,27 +1,24 @@
 using System;
-using System.Diagnostics;
-using System.IO;
-using System.Reflection;
 using System.Runtime.Serialization;
-using System.Runtime.Serialization.Json;
 using System.Text;
+using Windows.Devices.Bluetooth;
+using Windows.Devices.Enumeration;
+using Windows.Devices.Radios;
 
 namespace GlassBoard;
 
-// ä¸å†…ç½® ControlCenter.ps1 çš„ JSON è¡Œåè®®æ¡¥æ¥ï¼šæ— çº¿ç”µå¼€å…³ã€è“ç‰™é…å¯¹åˆ—è¡¨ã€å–æ¶ˆé…å¯¹ã€‚
-[DataContract]
-public sealed class CcRequest
-{
-	[DataMember(EmitDefaultValue = false)]
-	public string Action;
-
-	[DataMember(EmitDefaultValue = false)]
-	public string Arg1;
-
-	[DataMember(EmitDefaultValue = false)]
-	public string Arg2;
-}
-
+// ¿ØÖÆÖĞĞÄ WinRT ½ø³ÌÄÚÖ±µ÷£ºWiFi/À¶ÑÀÎŞÏßµç¿ª¹Ø¡¢ÒÑÅä¶ÔÀ¶ÑÀÁĞ±í¡¢È¡ÏûÅä¶Ô¡£
+// Ô­ÊµÏÖ³£×¤Ò»¸ö powershell.exe ×Ó½ø³ÌÖ´ĞĞÄÚÖÃ ControlCenter.ps1£¬×ß stdin/stdout µÄ
+// JSON ĞĞĞ­Òé£»ÏÖ¸ÄÎª½ø³ÌÄÚÖ±µ÷ Windows.Devices.*£¬ÔËĞĞÊ±²»²úÉúÈÎºÎ powershell.exe
+// ×Ó½ø³Ì£¬ĞĞÎªÓë¾É½Å±¾ÖğÏî¶ÔÆë£¨absent ÓïÒå¡¢´íÎóÎÄ°¸¡¢ÁĞ±íĞĞ¸ñÊ½ÍêÈ«Ò»ÖÂ£©¡£
+//
+// Ïß³ÌÄ£ĞÍ£ºµ÷ÓÃ·½£¨ControlCenterWindow.cs / IslandWindow.cs£©È«²¿ÔÚ Task.Run ºóÌ¨Ïß³Ì
+// µ÷ÕâËÄ¸öÍ¬²½·½·¨£¬·½·¨ÄÚÓÃ AsTask().GetAwaiter().GetResult() Í¬²½µÈ´ı£¨AsTask À©Õ¹
+// À´×Ô System.Runtime.WindowsRuntime£¬Ğ´·¨Óë NotificationCenter.cs Ò»ÖÂ£©¡£Radio /
+// BluetoothDevice / DeviceInformation µÄ WinRT ÔªÊı¾İÉùÃ÷Îª Both Ïß³ÌÄ£ĞÍ£¬Ïß³Ì³Ø
+// MTA Ö±µ÷¿ÉÓÃ£¨Óë UserNotificationListener ÄÇÖÖÏß³Ì·ÂÉä¶ÔÏó²»Í¬£¬ÎŞĞè STA °ü×°£©£»
+// Èô¸ö±ğ»·¾³Êµ²âÅ× COM Ïß³ÌÄ£ĞÍÒì³££¬ÔÙ·Â NotificationCenter.OnSta
+// £¨NotificationCenter.cs:106 ¸½½ü£©¼Ó STA ¸¨ÖúÖ´ĞĞ¡£
 [DataContract]
 public sealed class CcReply
 {
@@ -37,21 +34,51 @@ public sealed class CcReply
 
 public sealed class ControlCenterBridge : IDisposable
 {
-	private Process process;
-
 	private readonly object gate = new object();
 
 	private bool stopped;
 
-	private DateTime retry = DateTime.MinValue;
+	public void Dispose()
+	{
+		stopped = true;
+	}
 
-	private string lastFailure = "";
+	// Ã¿´Îµ÷ÓÃÏÖÈ¡ÁĞ±í£¨±È¾É½Å±¾Æô¶¯Ê±»º´æÒ»´Î¸ü×¼£©£»ÈÎºÎÒì³£°´ absent ÓïÒåÍÌµô£¬
+	// Óë½Å±¾ Get-Radio µÄ try/catch ·µ»Ø null Ò»ÖÂ¡£
+	private static Radio FindRadioSafe(RadioKind kind)
+	{
+		try
+		{
+			var radios = Radio.GetRadiosAsync().AsTask().GetAwaiter().GetResult();
+			if (radios == null)
+			{
+				return null;
+			}
+			foreach (Radio r in radios)
+			{
+				if (r != null && r.Kind == kind)
+				{
+					return r;
+				}
+			}
+		}
+		catch
+		{
+		}
+		return null;
+	}
 
-	private readonly object errorGate = new object();
+	private static string RadioStateText(Radio r)
+	{
+		if (r == null)
+		{
+			return "absent";
+		}
+		return r.State == RadioState.On ? "on" : "off";
+	}
 
-	private string stderr = "";
-
-	private CcReply Send(string action, string arg1 = null, string arg2 = null)
+	// ÎŞÏß×´Ì¬£ºValue = "wifi:on|bt:off"£¨absent ±íÊ¾ÏµÍ³ÎŞ¸ÃÉè±¸£¬²»±¨´í£©
+	public CcReply State()
 	{
 		lock (gate)
 		{
@@ -59,161 +86,189 @@ public sealed class ControlCenterBridge : IDisposable
 			{
 				return new CcReply
 				{
-					Error = "æ¡¥æ¥å·²å…³é—­"
+					Error = "ÇÅ½ÓÒÑ¹Ø±Õ"
 				};
 			}
 			try
 			{
-				if (process == null || process.HasExited)
+				return new CcReply
 				{
-					if (DateTime.UtcNow < retry)
-					{
-						return new CcReply
-						{
-							Error = "ç­‰å¾…åå°é‡è¯•ï¼š" + lastFailure
-						};
-					}
-					Start();
-				}
-				using MemoryStream stream = new MemoryStream();
-				new DataContractJsonSerializer(typeof(CcRequest)).WriteObject(stream, new CcRequest
-				{
-					Action = action,
-					Arg1 = arg1,
-					Arg2 = arg2
-				});
-				byte[] array = stream.ToArray();
-				process.StandardInput.BaseStream.Write(array, 0, array.Length);
-				process.StandardInput.BaseStream.WriteByte(10);
-				process.StandardInput.BaseStream.Flush();
-				string result = process.StandardOutput.ReadLine();
-				if (result == null)
-				{
-					string text;
-					lock (errorGate)
-					{
-						text = stderr;
-					}
-					throw new IOException("åå°è¿›ç¨‹å·²é€€å‡º" + (process.HasExited ? ("ï¼ˆ" + process.ExitCode + "ï¼‰") : "") + (string.IsNullOrWhiteSpace(text) ? "" : ("ï¼š" + text.Trim())));
-				}
-				using MemoryStream stream2 = new MemoryStream(Encoding.UTF8.GetBytes(result));
-				return (CcReply)new DataContractJsonSerializer(typeof(CcReply)).ReadObject(stream2);
+					Ok = true,
+					Value = "wifi:" + RadioStateText(FindRadioSafe(RadioKind.WiFi)) + "|bt:" + RadioStateText(FindRadioSafe(RadioKind.Bluetooth))
+				};
 			}
 			catch (Exception ex)
 			{
-				lastFailure = ex.GetType().Name + "ï¼š" + ex.Message;
-				Kill();
-				retry = DateTime.UtcNow.AddSeconds(5.0);
 				return new CcReply
 				{
-					Error = lastFailure
+					Error = ex.Message
 				};
 			}
 		}
 	}
 
-	private void Start()
-	{
-		Kill();
-		string location = Assembly.GetExecutingAssembly().Location;
-		string resourceName = "GlassBoard.ControlCenter.ps1";
-		string s;
-		using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName))
-		{
-			if (stream != null)
-			{
-				s = "$a=[Reflection.Assembly]::LoadFile('" + location.Replace("'", "''") + "');$r=New-Object IO.StreamReader($a.GetManifestResourceStream('" + resourceName + "'));try{$s=$r.ReadToEnd()}finally{$r.Dispose()};& ([ScriptBlock]::Create($s))";
-			}
-			else
-			{
-				string file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "src", "GlassBoard", "ControlCenter.ps1");
-				if (!File.Exists(file))
-				{
-					throw new FileNotFoundException("æ§åˆ¶ä¸­å¿ƒæ¨¡å—ç¼ºå¤±ï¼›ä¸»ç¨‹åºå†…ç½®æ¨¡å—å’Œå¤–éƒ¨è„šæœ¬å‡ä¸å¯ç”¨ï¼š" + file, file);
-				}
-				s = "& '" + file.Replace("'", "''") + "'";
-			}
-		}
-		ProcessStartInfo processStartInfo = new ProcessStartInfo
-		{
-			FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe"),
-			Arguments = "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes(s)),
-			UseShellExecute = false,
-			CreateNoWindow = true,
-			RedirectStandardInput = true,
-			RedirectStandardOutput = true,
-			RedirectStandardError = true,
-			StandardOutputEncoding = Encoding.UTF8,
-			StandardErrorEncoding = Encoding.UTF8
-		};
-		lock (errorGate)
-		{
-			stderr = "";
-		}
-		process = Process.Start(processStartInfo);
-		process.ErrorDataReceived += (object obj, DataReceivedEventArgs e) =>
-		{
-			if (!string.IsNullOrEmpty(e.Data))
-			{
-				lock (errorGate)
-				{
-					stderr = stderr + e.Data + "\n";
-					if (stderr.Length > 2000)
-					{
-						stderr = stderr.Substring(stderr.Length - 2000);
-					}
-				}
-			}
-		};
-		process.BeginErrorReadLine();
-	}
-
-	private void Kill()
-	{
-		Process process = this.process;
-		this.process = null;
-		if (process == null)
-		{
-			return;
-		}
-		try
-		{
-			if (!process.HasExited)
-			{
-				process.Kill();
-			}
-		}
-		catch
-		{
-		}
-		process.Dispose();
-	}
-
-	public void Dispose()
-	{
-		stopped = true;
-		Kill();
-	}
-
-	// æ— çº¿çŠ¶æ€ï¼šValue = "wifi:on|bt:off"ï¼ˆabsent è¡¨ç¤ºç³»ç»Ÿæ— è¯¥è®¾å¤‡ï¼‰
-	public CcReply State()
-	{
-		return Send("state");
-	}
-
 	public CcReply SetRadio(string kind, bool on)
 	{
-		return Send("radio", kind, on ? "on" : "off");
+		lock (gate)
+		{
+			if (stopped)
+			{
+				return new CcReply
+				{
+					Error = "ÇÅ½ÓÒÑ¹Ø±Õ"
+				};
+			}
+			try
+			{
+				RadioKind target;
+				if (kind == "wifi")
+				{
+					target = RadioKind.WiFi;
+				}
+				else if (kind == "bt")
+				{
+					target = RadioKind.Bluetooth;
+				}
+				else
+				{
+					return new CcReply
+					{
+						Error = "ÎŞÏßµçÉè±¸²»´æÔÚ»ò²»ÊÜÖ§³Ö"
+					};
+				}
+				Radio radio = FindRadioSafe(target);
+				if (radio == null)
+				{
+					return new CcReply
+					{
+						Error = "ÎŞÏßµçÉè±¸²»´æÔÚ»ò²»ÊÜÖ§³Ö"
+					};
+				}
+				RadioAccessStatus status = radio.SetStateAsync(on ? RadioState.On : RadioState.Off).AsTask().GetAwaiter().GetResult();
+				if (status != RadioAccessStatus.Allowed)
+				{
+					return new CcReply
+					{
+						Error = "ÏµÍ³¾Ü¾ø¸ü¸ÄÎŞÏßµç×´Ì¬£¨" + status + "£©"
+					};
+				}
+				return new CcReply
+				{
+					Ok = true
+				};
+			}
+			catch (Exception ex)
+			{
+				return new CcReply
+				{
+					Error = ex.Message
+				};
+			}
+		}
 	}
 
-	// Value = æ¯è¡Œ "id\tåç§°\tæ˜¯å¦å·²è¿æ¥"
+	// Value = Ã¿ĞĞ "Éè±¸Id\tÃû³Æ\tÊÇ·ñÒÑÁ¬½Ó"£¬¶àĞĞÒÔ \n Á¬½Ó
 	public CcReply BluetoothDevices()
 	{
-		return Send("bluetooth");
+		lock (gate)
+		{
+			if (stopped)
+			{
+				return new CcReply
+				{
+					Error = "ÇÅ½ÓÒÑ¹Ø±Õ"
+				};
+			}
+			try
+			{
+				string selector = BluetoothDevice.GetDeviceSelectorFromPairingState(true);
+				DeviceInformationCollection devices = DeviceInformation.FindAllAsync(selector).AsTask().GetAwaiter().GetResult();
+				StringBuilder sb = new StringBuilder();
+				foreach (DeviceInformation d in devices)
+				{
+					bool connected = false;
+					try
+					{
+						BluetoothDevice bd = BluetoothDevice.FromIdAsync(d.Id).AsTask().GetAwaiter().GetResult();
+						if (bd != null)
+						{
+							connected = bd.ConnectionStatus == BluetoothConnectionStatus.Connected;
+						}
+					}
+					catch
+					{
+						// µ¥Ì¨¶ÁÈ¡Ê§°ÜÌø¹ı£¬²»Ó°ÏìÕû±í£¨ÓëÔ­½Å±¾Ò»ÖÂ£©
+					}
+					string name = d.Name;
+					if (string.IsNullOrWhiteSpace(name))
+					{
+						name = "(Î´ÃüÃûÉè±¸)";
+					}
+					if (sb.Length > 0)
+					{
+						sb.Append('\n');
+					}
+					sb.Append(d.Id).Append('\t').Append(name.Replace("\t", " ")).Append('\t').Append(connected);
+				}
+				return new CcReply
+				{
+					Ok = true,
+					Value = sb.ToString()
+				};
+			}
+			catch (Exception ex)
+			{
+				return new CcReply
+				{
+					Error = ex.Message
+				};
+			}
+		}
 	}
 
 	public CcReply Unpair(string deviceId)
 	{
-		return Send("unpair", deviceId);
+		lock (gate)
+		{
+			if (stopped)
+			{
+				return new CcReply
+				{
+					Error = "ÇÅ½ÓÒÑ¹Ø±Õ"
+				};
+			}
+			try
+			{
+				BluetoothDevice bd = BluetoothDevice.FromIdAsync(deviceId).AsTask().GetAwaiter().GetResult();
+				if (bd == null)
+				{
+					return new CcReply
+					{
+						Error = "Éè±¸²»´æÔÚ"
+					};
+				}
+				// È¡ÏûÅä¶Ô×ßÕıÊ½ API£ºÉè±¸ĞÅÏ¢µÄ Pairing ¾ä±ú£¨ÆõÔ¼°üÄÚÖÃ£©£¬
+				// ²»ÕÕ°á¾É½Å±¾¶Ô BluetoothDevice Ö±½Óµ÷ UnpairAsync µÄ¶¯Ì¬ÇÉºÏĞ´·¨¡£
+				DeviceUnpairingResult result = bd.DeviceInformation.Pairing.UnpairAsync().AsTask().GetAwaiter().GetResult();
+				if (result.Status != DeviceUnpairingResultStatus.Unpaired)
+				{
+					return new CcReply
+					{
+						Error = "ÏµÍ³Î´ÄÜÈ¡ÏûÅä¶Ô£¨" + result.Status + "£©"
+					};
+				}
+				return new CcReply
+				{
+					Ok = true
+				};
+			}
+			catch (Exception ex)
+			{
+				return new CcReply
+				{
+					Error = ex.Message
+				};
+			}
+		}
 	}
 }

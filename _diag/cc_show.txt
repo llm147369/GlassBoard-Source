@@ -1,0 +1,12 @@
+﻿59: private bool suppressHide;
+139: PanelDismissGuard.Track(this, () =>
+141: if (!suppressHide && !ShellContextMenu.Active)
+889: public void Toggle()
+896: ShowPanel();
+912: private void ShowPanel()
+1013: suppressHide = true;
+1031: suppressHide = false;
+1633: suppressHide = true;
+1688: suppressHide = false;
+1768: suppressHide = true;
+1804: suppressHide = false;

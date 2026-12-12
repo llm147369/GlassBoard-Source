@@ -1,0 +1,60 @@
+﻿735: double chipBudget = Math.Min(900.0, MonitorWorkArea().Width - 24.0) - 28.0 - leftStack.DesiredSize.Width - 28.0;
+913: private double ComputeCollapsedWidth()
+931: Rect wa = MonitorWorkArea();
+941: double cap = 900.0;
+965: RunAdaptWidth();
+989: double target = ComputeCollapsedWidth();
+1000: RunAdaptWidth();
+1007: private void RunAdaptWidth()
+1014: double target = ComputeCollapsedWidth();
+1022: Rect wa = MonitorWorkArea();
+1052: double target = ComputeCollapsedWidth();
+1059: Rect wa = MonitorWorkArea();
+4826: w = Math.Min(MonitorWorkArea().Width - 24.0, Math.Max(96.0, needW));
+4902: w = Math.Min(MonitorWorkArea().Width - 24.0, Math.Max(96.0, need));
+7074: private Rect MonitorWorkArea()
+7111: Rect wa = MonitorWorkArea();
+7128: Rect wa = MonitorWorkArea();
+7129: double cap = Math.Min(Math.Max(baseW, wa.Width - 24.0), baseW + 240.0);
+7311: Rect waA = MonitorWorkArea();
+7646: Rect wa2 = MonitorWorkArea();
+7660: Rect wa = MonitorWorkArea();
+7757: Left = MonitorWorkArea().Left + (MonitorWorkArea().Width - width) / 2.0;
+7758: Top = SnapTop() ? MonitorWorkArea().Top : MonitorWorkArea().Top + Math.Max(0, O.TopGap);
+7764: Rect wa = MonitorWorkArea();
+8440: Rect wa = MonitorWorkArea();
+8563: Rect wa = MonitorWorkArea();
+9574: Rect waC = MonitorWorkArea();
+9609: Rect wa = MonitorWorkArea();
+=== collapsedRoot XAML 420-450 ===
+420: 	private void BuildUi()
+421: 	{
+422: // Transparent 背景参与命中测试（null 不参与）：否则点击收起条/展开面板的空白区??
+423: 
+424: // 会直接穿透到小岛下面的应????小岛失焦 ??Deactivated 误判为“点击外部”而自动收起??
+425: 
+426: collapsedRoot = new Grid { Background = Brushes.Transparent };
+427: 		// 内容居中容器：非播放态胶囊内容水平居中；播放态由 RebuildCollapsed 把
+428: 		// collapsedStack 拉满整条胶囊（封面贴左端、跳动条贴右端，中间留给歌词）。
+429: 		// 垂直保持 Center（收起态 24 高容器内居中）。收回动画期间文字位置由
+430: 		// UpdateSpringVisuals 的反向缩放钉在窗口顶部，不依赖这里的对齐方式。
+431: 		Grid collapsedCenter = new Grid
+432: 		{
+433: 			VerticalAlignment = VerticalAlignment.Center,
+434: 			// 内容内边距：收起态内容不再贴到窗口左右边缘（窗口宽度自适应后胶囊观感更协调）
+435: 			Margin = new Thickness(14.0, 0, 14.0, 0)
+436: 		};
+437: 		collapsedStack = new DockPanel
+438: 		{
+439: 			LastChildFill = true,
+440: 			VerticalAlignment = VerticalAlignment.Center,
+441: 			HorizontalAlignment = HorizontalAlignment.Center
+442: 		};
+443: 		collapsedCenter.Children.Add(collapsedStack);
+444: 		collapsedRoot.Children.Add(collapsedCenter);
+445: 		// PreviewMouseLeftButtonDown：按下立即展开。收起态宽度自适应（音乐播放）时窗口逐 tick
+446: 		// 移动，MouseLeftButtonUp 依赖"按下与松开在同一位置命中"，窗口一动事件就丢，表现为"点击没反应"。
+447: 		collapsedRoot.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) => Expand();
+448: 		collapsedRoot.Cursor = Cursors.Hand;
+449: 
+450: 		// 展开面板（默认隐藏：收起态下必须不可见，否则会和收起态内容重叠）

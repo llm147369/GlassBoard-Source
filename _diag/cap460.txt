@@ -1,0 +1,3 @@
+﻿735: double chipBudget = Math.Min(460.0, MonitorWorkArea().Width - 24.0) - 28.0 - leftStack.DesiredSize.Width - 10.0;
+953: // 非播放态上限 460（中部信息 MaxWidth=300 正常时不会触顶）。
+954: double cap = 460.0;

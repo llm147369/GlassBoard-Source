@@ -1,0 +1,84 @@
+﻿757: 			else if (layout == 1)
+758: 			{
+759: 				// 极简：仅时间+日期（眼睛在时间右侧）
+760: 				StackPanel timeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+761: 				collapsedTime = new TextBlock { Text = DateTime.Now.ToString("HH:mm"), FontSize = O.FontSize + 1.0, FontWeight = FontWeights.SemiBold, Foreground = text };
+762: 				collapsedDate = new TextBlock { Text = DateTime.Now.ToString("M月d日 ddd"), FontSize = Math.Max(10.0, O.FontSize - 3.0), Foreground = muted, Margin = new Thickness(0, 1, 0, 0) };
+763: 				timeStack.Children.Add(collapsedTime);
+764: 				timeStack.Children.Add(collapsedDate);
+765: 				if (focusing && layout != 0)
+766: 				{
+767: 					focusChipText = new TextBlock { Text = FormatFocusRemain(), FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = text, Margin = new Thickness(0, 1, 0, 0) };
+768: 					timeStack.Children.Add(focusChipText);
+769: 				}
+770: 				DockPanel.SetDock(timeStack, Dock.Left);
+771: 				collapsedStack.Children.Add(timeStack);
+772: 			}
+773: 			else
+774: 			{
+775: 				// 信息优先（旧形态）：时间块 + 天气文本（眼睛在时间右侧）
+776: 				StackPanel timeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+777: 				collapsedTime = new TextBlock { Text = DateTime.Now.ToString("HH:mm"), FontSize = O.FontSize + 1.0, FontWeight = FontWeights.SemiBold, Foreground = text };
+778: 				collapsedDate = new TextBlock { Text = DateTime.Now.ToString("M月d日 ddd"), FontSize = Math.Max(10.0, O.FontSize - 3.0), Foreground = muted, Margin = new Thickness(0, 1, 0, 0) };
+779: 				timeStack.Children.Add(collapsedTime);
+780: 				timeStack.Children.Add(collapsedDate);
+781: 				if (focusing && layout != 0)
+782: 				{
+783: 					focusChipText = new TextBlock { Text = FormatFocusRemain(), FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = text, Margin = new Thickness(0, 1, 0, 0) };
+784: 					timeStack.Children.Add(focusChipText);
+785: 				}
+786: 				DockPanel.SetDock(timeStack, Dock.Left);
+787: 				collapsedStack.Children.Add(timeStack);
+788: 
+789: 				WeatherSnapshot ws = SafeWeather();
+790: 				if (ws != null && ws.Current != null)
+791: 				{
+792: 					string desc = WeatherPresentation.Description(ws.Current.Code, ws.Current.Description);
+793: 					string wtext = ws.Current.Temperature.ToString("0") + "° " + desc;
+794: 					weatherText = new TextBlock { Text = wtext, FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(gap, 0, 0, 0), MaxWidth = 132, TextTrimming = TextTrimming.CharacterEllipsis };
+795: 					DockPanel.SetDock(weatherText, Dock.Right);
+796: 					collapsedStack.Children.Add(weatherText);
+797: 				}
+798: 			}
+799: 		}
+800: 
+801: 		// 中部填充
+802: 		bool haveTitle = playing;
+803: 		if (haveTitle)
+804: 		{
+805: 			string sub = IslandLyrics.ActiveText;
+806: 			if (sub.Length == 0)
+807: 			{
+808: 				sub = string.IsNullOrEmpty(M.Artist) ? "" : M.Artist;
+809: 			}
+810: 			DockPanel mid = new DockPanel
+811: 			{
+812: 				VerticalAlignment = VerticalAlignment.Center,
+813: 				Margin = new Thickness(8, 0, 8, 0),
+814: 				// Unified capsule middle zone: cover docked left, equalizer docked
+815: 				// right, title fills the rest - equalizer keeps its natural width.
+816: 				MaxWidth = 300
+817: 			};
+818: 			double coverSize = Math.Min(96.0, Math.Max(28.0, (SnapTop() ? O.CollapsedHeight - 14.0 : O.CollapsedHeight) - 36.0));
+819: 			double coverRadius = Math.Min(O.CornerRadius, coverSize / 2.0);
+820: 			coverBox = new Border
+821: 			{
+822: 				Width = coverSize,
+823: 				Height = coverSize,
+824: 				CornerRadius = new CornerRadius(coverRadius),
+825: 				Margin = new Thickness(0, 0, 8, 0),
+826: 				VerticalAlignment = VerticalAlignment.Center,
+827: 				ClipToBounds = true
+828: 			};
+829: 			if (M.Artwork != null)
+830: 			{
+831: 				Image img = new Image { Source = M.Artwork, Stretch = Stretch.UniformToFill, Width = coverSize, Height = coverSize };
+832: 				img.Clip = new RectangleGeometry(new Rect(0, 0, coverSize, coverSize), coverRadius, coverRadius);
+833: 				coverBox.Child = img;
+834: 			}
+835: 			else
+836: 			{
+837: 				Brush placeholderBg = Brushes.Transparent;
+838: 				coverBox.Child = IslandIcons.MusicPlaceholder(text, placeholderBg, coverSize, coverRadius);
+839: 			}
+840: 			DockPanel.SetDock(coverBox, Dock.Left);

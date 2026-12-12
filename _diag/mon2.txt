@@ -1,0 +1,1 @@
+﻿src\GlassBoard\IslandSettingsUi.cs:171: 			check(contentPanel, "监控芯片（收起态显示 CPU 与内存占用）", d.ShowMonitorChip, delegate (bool v) { d.ShowMonitorChip = v; Apply(); });

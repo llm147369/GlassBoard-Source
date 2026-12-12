@@ -4,10 +4,10 @@ using System.Windows.Threading;
 
 namespace GlassBoard;
 
-// çµåŠ¨å²›åè°ƒå™¨ï¼šè¿æ¥ Controller ä¸å„å­ç³»ç»Ÿã€‚
-// èŒè´£ï¼šçª—å£ç”Ÿå‘½å‘¨æœŸã€äº‹ä»¶è®¢é˜…ä¸çº¿ç¨‹åˆ‡æ¢ã€æ ·å¼å˜æ›´åˆ†å‘ã€æ¸…ç†ã€‚
-// æ‰€æœ‰äº‹ä»¶è®¢é˜…éƒ½åœ¨ UI çº¿ç¨‹ä¸Šå›è°ƒï¼ˆNotificationCenter/IslandNotifications å·²åœ¨
-// UI çº¿ç¨‹æ¨é€ï¼›BatteryCore/IslandClipboard å†…éƒ¨è‡ªè¡Œ Dispatcher åˆ‡æ¢ï¼‰ã€‚
+// Áé¶¯µºĞ­µ÷Æ÷£ºÁ¬½Ó Controller Óë¸÷×ÓÏµÍ³¡£
+// Ö°Ôğ£º´°¿ÚÉúÃüÖÜÆÚ¡¢ÊÂ¼ş¶©ÔÄÓëÏß³ÌÇĞ»»¡¢ÑùÊ½±ä¸ü·Ö·¢¡¢ÇåÀí¡£
+// ËùÓĞÊÂ¼ş¶©ÔÄ¶¼ÔÚ UI Ïß³ÌÉÏ»Øµ÷£¨NotificationCenter/IslandNotifications ÒÑÔÚ
+// UI Ïß³ÌÍÆËÍ£»BatteryCore/IslandClipboard ÄÚ²¿×ÔĞĞ Dispatcher ÇĞ»»£©¡£
 public sealed class IslandHub : IDisposable
 {
 	private readonly Controller C;
@@ -23,7 +23,7 @@ public sealed class IslandHub : IDisposable
 		C = c;
 	}
 
-	// Controller.CompleteDeferredStartup ä¸­è°ƒç”¨ï¼›ä¹‹åè®¾ç½®é¡µé€šè¿‡ RefreshStyle/ApplyLive é©±åŠ¨å¤–è§‚ã€‚
+	// Controller.CompleteDeferredStartup ÖĞµ÷ÓÃ£»Ö®ºóÉèÖÃÒ³Í¨¹ı RefreshStyle/ApplyLive Çı¶¯Íâ¹Û¡£
 	public void Start()
 	{
 		if (disposed)
@@ -32,7 +32,7 @@ public sealed class IslandHub : IDisposable
 		}
 		if (window != null && !window.IsClosedWindow)
 		{
-			// å·²æœ‰ä¸€ä¸ªæ´»ç€çš„çª—å£ï¼šç›´æ¥å¯¹é½è®¾ç½®å³å¯ï¼Œé¿å…é‡å¤è®¢é˜…äº‹ä»¶ã€‚
+			// ÒÑÓĞÒ»¸ö»î×ÅµÄ´°¿Ú£ºÖ±½Ó¶ÔÆëÉèÖÃ¼´¿É£¬±ÜÃâÖØ¸´¶©ÔÄÊÂ¼ş¡£
 			OnPrefsChanged();
 			return;
 		}
@@ -46,14 +46,14 @@ public sealed class IslandHub : IDisposable
 			// On enable, OnPrefsChanged -> Start() performs the full build.
 			return;
 		}
-		// åˆ›å»ºæ–°çª—å£å‰å…ˆæ¸…ç†ä»»ä½•æ®‹ç•™æ—§å®ä¾‹ï¼ˆæ­£åœ¨é”€æ¯ä¸­/å·²å¤±æ•ˆçš„å¼•ç”¨ï¼‰ï¼Œ
-		// å¹¶åœ¨ Closed åè‡ªåŠ¨ç½®ç©ºå¼•ç”¨â€”â€”æœç»æ–°æ—§ä¸¤ä¸ªçµåŠ¨å²›å¹¶å­˜ã€‚
+		// ´´½¨ĞÂ´°¿ÚÇ°ÏÈÇåÀíÈÎºÎ²ĞÁô¾ÉÊµÀı£¨ÕıÔÚÏú»ÙÖĞ/ÒÑÊ§Ğ§µÄÒıÓÃ£©£¬
+		// ²¢ÔÚ Closed ºó×Ô¶¯ÖÃ¿ÕÒıÓÃ¡ª¡ª¶Å¾øĞÂ¾ÉÁ½¸öÁé¶¯µº²¢´æ¡£
 		IslandWindow oldWindow = window;
 		window = new IslandWindow(C);
 		IslandWindow created = window;
 		window.Closed += delegate
 		{
-			// è¯¥çª—å£å·²å…³é—­ï¼šè‹¥å½“å‰å¼•ç”¨ä»æŒ‡å‘å®ƒåˆ™ä½œåºŸï¼Œåç»­ OnPrefsChanged/Start æ‰èƒ½æ­£ç¡®é‡å»º
+			// ¸Ã´°¿ÚÒÑ¹Ø±Õ£ºÈôµ±Ç°ÒıÓÃÈÔÖ¸ÏòËüÔò×÷·Ï£¬ºóĞø OnPrefsChanged/Start ²ÅÄÜÕıÈ·ÖØ½¨
 			if (ReferenceEquals(window, created))
 			{
 				window = null;
@@ -105,14 +105,14 @@ public sealed class IslandHub : IDisposable
 		Store.Trace("ISLAND start enabled=" + o.Enabled + " monitor=" + o.MonitorIndex + " size=" + o.CollapsedWidth + "x" + o.CollapsedHeight + " renderTier=" + (RenderCapability.Tier >> 16) + " gpuAnims=" + (RenderCapability.IsPixelShaderVersionSupported(2, 0) ? 1 : 0));
 		if (o.Enabled)
 		{
-			// å…ˆåœ¨çª—å£ä¸å¯è§æ—¶æ‘†å¥½æœ€ç»ˆä½ç½®å¹¶è¯»å–å£çº¸èƒŒæ™¯ï¼ˆåŸåœ°å®Œæˆã€ä¸ç§»çª—ä¸é—ªçƒï¼‰ï¼Œ
-			// å†æ‰§è¡Œå…¥åœºåŠ¨ç”»ã€‚
+			// ÏÈÔÚ´°¿Ú²»¿É¼ûÊ±°ÚºÃ×îÖÕÎ»ÖÃ²¢¶ÁÈ¡±ÚÖ½±³¾°£¨Ô­µØÍê³É¡¢²»ÒÆ´°²»ÉÁË¸£©£¬
+			// ÔÙÖ´ĞĞÈë³¡¶¯»­¡£
 			window.PrepareStartup();
 			window.ShowCollapsed();
 		}
 	}
 
-	// è‡ªæ„ˆçœ‹æŠ¤ï¼šæ¯ 5 ç§’æ£€æŸ¥çª—å£æ˜¯å¦æ„å¤–æ¶ˆå¤±ï¼ˆè¢«å…³é—­/éšè—ï¼‰ã€‚å…¨å±ç­–ç•¥çš„ä¸»åŠ¨éšè—ä¸å¹²é¢„ã€‚
+	// ×ÔÓú¿´»¤£ºÃ¿ 5 Ãë¼ì²é´°¿ÚÊÇ·ñÒâÍâÏûÊ§£¨±»¹Ø±Õ/Òş²Ø£©¡£È«ÆÁ²ßÂÔµÄÖ÷¶¯Òş²Ø²»¸ÉÔ¤¡£
 	private void StartWatchdog()
 	{
 		if (watchdog != null)
@@ -147,7 +147,7 @@ public sealed class IslandHub : IDisposable
 					}
 					catch
 					{
-						// å·²å…³é—­/å¤±æ•ˆçš„çª—å£å¼•ç”¨ï¼šä¸¢å¼ƒå¹¶é‡å»ºï¼Œæœç»æ–°æ—§ä¸¤ä¸ªå²›å¹¶å­˜
+						// ÒÑ¹Ø±Õ/Ê§Ğ§µÄ´°¿ÚÒıÓÃ£º¶ªÆú²¢ÖØ½¨£¬¶Å¾øĞÂ¾ÉÁ½¸öµº²¢´æ
 						window = null;
 						Start();
 					}
@@ -160,9 +160,9 @@ public sealed class IslandHub : IDisposable
 		watchdog.Start();
 	}
 
-	// éŸ³ä¹å¼•æ“å¯èƒ½åœ¨å¯åŠ¨åæ‰è¢« WidgetManager åˆ›å»ºï¼›ç”± Controller åœ¨åˆ›å»ºåè°ƒç”¨ã€‚
-	// WidgetManager é‡å»º/é”€æ¯å¼•æ“ï¼ˆæ¡Œé¢ç»„ä»¶å¼€å…³è”åŠ¨ï¼‰æ—¶ä¹Ÿä¼šè°ƒç”¨ï¼Œå› æ­¤æ”¯æŒé‡ç»‘ï¼š
-	// å…ˆè§£ç»‘æ—§å®ä¾‹å†ç»‘å®šæ–°å®ä¾‹ï¼Œé¿å…çµåŠ¨å²›æ°¸è¿œæŒ‚åœ¨å·²é”€æ¯çš„å¼•æ“ä¸Šã€‚
+	// ÒôÀÖÒıÇæ¿ÉÄÜÔÚÆô¶¯ºó²Å±» WidgetManager ´´½¨£»ÓÉ Controller ÔÚ´´½¨ºóµ÷ÓÃ¡£
+	// WidgetManager ÖØ½¨/Ïú»ÙÒıÇæ£¨×ÀÃæ×é¼ş¿ª¹ØÁª¶¯£©Ê±Ò²»áµ÷ÓÃ£¬Òò´ËÖ§³ÖÖØ°ó£º
+	// ÏÈ½â°ó¾ÉÊµÀıÔÙ°ó¶¨ĞÂÊµÀı£¬±ÜÃâÁé¶¯µºÓÀÔ¶¹ÒÔÚÒÑÏú»ÙµÄÒıÇæÉÏ¡£
 	private MusicEngine attachedMusic;
 
 	public void AttachMusic(MusicEngine music)
@@ -204,7 +204,7 @@ public sealed class IslandHub : IDisposable
 		}
 	}
 
-	// å…¨å±€ç»ç’ƒæè´¨å˜åŒ–æ—¶è°ƒç”¨ï¼šåªåˆ·æ–°çµåŠ¨å²›çš„æè´¨/æ¨¡ç³ŠèƒŒæ™¯ï¼Œä¸é‡å»ºæ”¶èµ·æ€ä¸é¡µé¢ã€‚
+	// È«¾Ö²£Á§²ÄÖÊ±ä»¯Ê±µ÷ÓÃ£ºÖ»Ë¢ĞÂÁé¶¯µºµÄ²ÄÖÊ/Ä£ºı±³¾°£¬²»ÖØ½¨ÊÕÆğÌ¬ÓëÒ³Ãæ¡£
 	public void RefreshMaterial()
 	{
 		if (window == null || window.IsClosedWindow)
@@ -214,7 +214,7 @@ public sealed class IslandHub : IDisposable
 		window.RefreshMaterialOnly();
 	}
 
-	// è®¾ç½®é¡µæ”¹åŠ¨åè°ƒç”¨ï¼šç«‹å³æŠŠæ–°æ ·å¼åº”ç”¨åˆ°çª—å£ã€‚
+	// ÉèÖÃÒ³¸Ä¶¯ºóµ÷ÓÃ£ºÁ¢¼´°ÑĞÂÑùÊ½Ó¦ÓÃµ½´°¿Ú¡£
 	public void ApplyLive(IslandOptions o)
 	{
 		if (window == null || o == null)
@@ -225,7 +225,7 @@ public sealed class IslandHub : IDisposable
 		IslandSettings.Set(o);
 	}
 
-	// è®¾ç½®ä¿å­˜åè°ƒç”¨ï¼ˆController.Save å‰ç”±è®¾ç½®é¡µè´Ÿè´£å†™ Prefs.Islandï¼‰ã€‚
+	// ÉèÖÃ±£´æºóµ÷ÓÃ£¨Controller.Save Ç°ÓÉÉèÖÃÒ³¸ºÔğĞ´ Prefs.Island£©¡£
 	public void OnPrefsChanged()
 	{
 		IslandOptions o = C.Prefs.Island ?? new IslandOptions();
@@ -233,8 +233,8 @@ public sealed class IslandHub : IDisposable
 		Store.Trace("ISLAND prefs changed enabled=" + o.Enabled + " window=" + (window != null));
 		if (window == null || window.IsClosedWindow)
 		{
-			// çª—å£å¼•ç”¨å·²å¤±æ•ˆï¼šæ¸…ç©ºåæŒ‰éœ€é‡å»ºã€‚ç»ä¸èƒ½å¯¹å·²å…³é—­çª—å£è®¿é—® Visibility/Showï¼Œ
-			// å¦åˆ™ WPF æŠ› InvalidOperationException ä¸”æ—§å¼•ç”¨æ®‹ç•™ï¼ˆâ€œå†ç‚¹å¼€å¤šä¸€ä¸ªå²›â€çš„æ ¹å› ï¼‰ã€‚
+			// ´°¿ÚÒıÓÃÒÑÊ§Ğ§£ºÇå¿Õºó°´ĞèÖØ½¨¡£¾ø²»ÄÜ¶ÔÒÑ¹Ø±Õ´°¿Ú·ÃÎÊ Visibility/Show£¬
+			// ·ñÔò WPF Å× InvalidOperationException ÇÒ¾ÉÒıÓÃ²ĞÁô£¨¡°ÔÙµã¿ª¶àÒ»¸öµº¡±µÄ¸ùÒò£©¡£
 			window = null;
 			if (o.Enabled)
 			{
@@ -263,8 +263,8 @@ public sealed class IslandHub : IDisposable
 			}
 			catch
 			{
-				// å…³é—­å¤±è´¥ä¹Ÿä¸å¤æ´»å¼•ç”¨ï¼šwatchdog çœ‹åˆ° Enabled=false ä¸ä¼šé‡å»ºï¼Œ
-				// è‹¥çª—å£å¯¹è±¡ä»æœ‰æ®‹ç•™ï¼Œä¸‹æ¬¡å¯ç”¨æ—¶ Start() ä¼šå…ˆæ¸…ç†å†æ–°å»ºã€‚
+				// ¹Ø±ÕÊ§°ÜÒ²²»¸´»îÒıÓÃ£ºwatchdog ¿´µ½ Enabled=false ²»»áÖØ½¨£¬
+				// Èô´°¿Ú¶ÔÏóÈÔÓĞ²ĞÁô£¬ÏÂ´ÎÆôÓÃÊ± Start() »áÏÈÇåÀíÔÙĞÂ½¨¡£
 			}
 		}
 	}
@@ -342,8 +342,8 @@ public sealed class IslandHub : IDisposable
 			}
 			else
 			{
-				// å³ä½¿ä¸è·Ÿéšç³»ç»Ÿä¸»é¢˜ï¼Œæ–‡å­—/å›¾æ ‡é¢œè‰²ä¹Ÿè·Ÿéšç³»ç»Ÿæ˜æš—
-				// ï¼ˆç”¨æˆ·åé¦ˆï¼šæ·±è‰²æ¨¡å¼ä¸‹å±•å¼€æ–‡å­—ä»æ˜¯é»‘è‰²ï¼‰ã€‚
+				// ¼´Ê¹²»¸úËæÏµÍ³Ö÷Ìâ£¬ÎÄ×Ö/Í¼±êÑÕÉ«Ò²¸úËæÏµÍ³Ã÷°µ
+				// £¨ÓÃ»§·´À¡£ºÉîÉ«Ä£Ê½ÏÂÕ¹¿ªÎÄ×ÖÈÔÊÇºÚÉ«£©¡£
 				window.RefreshTextTheme();
 			}
 		}));

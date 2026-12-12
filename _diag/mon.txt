@@ -1,0 +1,47 @@
+﻿src\GlassBoard\IslandWindow.cs:319: 		// 监控页/芯片数值：MonitorService 每拍在 UI 线程回调刷新
+src\GlassBoard\IslandWindow.cs:320: 		MonitorService.Updated += MonitorTick;
+src\GlassBoard\IslandWindow.cs:390: 			MonitorService.Updated -= MonitorTick;
+src\GlassBoard\IslandWindow.cs:396: 			MonitorService.Release();
+src\GlassBoard\IslandWindow.cs:711: 				// Budget trim: drop lowest-priority first (weather -> shelf -> battery -> monitor).
+src\GlassBoard\IslandWindow.cs:713: 				if (O.ShowMonitorChip)
+src\GlassBoard\IslandWindow.cs:715: 					FrameworkElement mc = MonitorChip(gap);
+src\GlassBoard\IslandWindow.cs:735: 				double chipBudget = Math.Min(460.0, MonitorWorkArea().Width - 24.0) - 28.0 - leftStack.DesiredSize.Width - 10.0;
+src\GlassBoard\IslandWindow.cs:915: 		UpdateMonitorActive();
+src\GlassBoard\IslandWindow.cs:944: 			Rect wa = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:964: 	// 收起态下天气/监控/通知数据异步到达时，内容已重建但窗口宽度必须同步落位——此前
+src\GlassBoard\IslandWindow.cs:1035: 	Rect wa = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:1072: 		Rect wa = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:1100: 	// 监控芯片托管（数据源 MonitorService）
+src\GlassBoard\IslandWindow.cs:1101: 	private void UpdateMonitorActive()
+src\GlassBoard\IslandWindow.cs:1103: 		bool need = mode == Mode.Collapsed && O.ShowMonitorChip && Visibility == Visibility.Visible;
+src\GlassBoard\IslandWindow.cs:1104: 		MonitorService.SetActive("island", need);
+src\GlassBoard\IslandWindow.cs:1108: 	// 监控芯片数值刷新（由 MonitorService.Updated 每拍驱动）
+src\GlassBoard\IslandWindow.cs:1109: 	private void MonitorTick()
+src\GlassBoard\IslandWindow.cs:1115: 				monChipCpuVal.Text = string.Format("{0,3:0}%", MonitorService.CpuPercent);
+src\GlassBoard\IslandWindow.cs:1116: 				monChipMemVal.Text = string.Format("{0,3:0}%", MonitorService.MemPercent);
+src\GlassBoard\IslandWindow.cs:1126: 	private FrameworkElement MonitorChip(double gap, double fsOverride = -1.0)
+src\GlassBoard\IslandWindow.cs:1147: 	// 监控页/芯片数值刷新（由 MonitorService.Updated 每拍驱动）
+src\GlassBoard\IslandWindow.cs:4843: 			w = Math.Min(MonitorWorkArea().Width - 24.0, Math.Max(96.0, needW));
+src\GlassBoard\IslandWindow.cs:4919: 			w = Math.Min(MonitorWorkArea().Width - 24.0, Math.Max(96.0, need));
+src\GlassBoard\IslandWindow.cs:5519: 		UpdateMonitorActive();
+src\GlassBoard\IslandWindow.cs:7089: 	private Rect MonitorWorkArea()
+src\GlassBoard\IslandWindow.cs:7093: 			int idx = Math.Max(0, O.MonitorIndex);
+src\GlassBoard\IslandWindow.cs:7126: 			Rect wa = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:7143: 			Rect wa = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:7326: 		Rect waA = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:7661: 			Rect wa2 = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:7675: 			Rect wa = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:7772: 			Left = MonitorWorkArea().Left + (MonitorWorkArea().Width - width) / 2.0;
+src\GlassBoard\IslandWindow.cs:7773: 			Top = SnapTop() ? MonitorWorkArea().Top : MonitorWorkArea().Top + Math.Max(0, O.TopGap);
+src\GlassBoard\IslandWindow.cs:7779: 		Rect wa = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:8455: 			Rect wa = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:8578: 		Rect wa = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:9589: 			Rect waC = MonitorWorkArea();
+src\GlassBoard\IslandWindow.cs:9624: 			Rect wa = MonitorWorkArea();
+src\GlassBoard\IslandOptions.cs:79: 		ShowMonitorChip = false;
+src\GlassBoard\IslandOptions.cs:140: 	public int MonitorIndex = 0;
+src\GlassBoard\IslandOptions.cs:366: 	// 收起态监控芯片：CPU% + 内存%（默认关）
+src\GlassBoard\IslandOptions.cs:368: 	public bool ShowMonitorChip = false;
+src\GlassBoard\IslandOptions.cs:451: 			MonitorIndex = MonitorIndex,
+src\GlassBoard\IslandOptions.cs:511: 			ShowMonitorChip = ShowMonitorChip,
+src\GlassBoard\IslandOptions.cs:667: 		MonitorIndex = Math.Max(0, MonitorIndex);

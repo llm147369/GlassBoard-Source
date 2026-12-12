@@ -8,15 +8,15 @@ using System.Windows.Shapes;
 
 namespace GlassBoard;
 
-// å†…ç½®å›¾æ ‡åŒ…ã€‚
-// Â· çº¿æ€§å›¾æ ‡æ¥è‡ª Lucideï¼ˆISC åè®®ï¼Œhttps://lucide.devï¼‰
-// Â· å¡«å……å›¾æ ‡æ¥è‡ª Phosphor Iconsï¼ˆMIT åè®®ï¼Œhttps://phosphoricons.comï¼‰
-// Â· çº¿é¢/é¢æ€§å›¾æ ‡æ¥è‡ª Ant Design Iconsï¼ˆé˜¿é‡Œå·´å·´çŸ¢é‡å›¾æ ‡åº“å¼€æºå›¾æ ‡ï¼ŒMIT åè®®ï¼Œhttps://github.com/ant-design/ant-design-iconsï¼‰
-// Â· Win11 å®˜æ–¹å›¾æ ‡æ¥è‡ª Fluent UI System Iconsï¼ˆå¾®è½¯ï¼ŒMIT åè®®ï¼Œhttps://github.com/microsoft/fluentui-system-iconsï¼‰
-// Â· æç®€çº¿æ¡å›¾æ ‡æ¥è‡ª Feather Iconsï¼ˆMIT åè®®ï¼Œhttps://feathericons.comï¼‰
+// ÄÚÖÃÍ¼±ê°ü¡£
+// ¡¤ ÏßĞÔÍ¼±êÀ´×Ô Lucide£¨ISC Ğ­Òé£¬https://lucide.dev£©
+// ¡¤ Ìî³äÍ¼±êÀ´×Ô Phosphor Icons£¨MIT Ğ­Òé£¬https://phosphoricons.com£©
+// ¡¤ ÏßÃæ/ÃæĞÔÍ¼±êÀ´×Ô Ant Design Icons£¨°¢Àï°Í°ÍÊ¸Á¿Í¼±ê¿â¿ªÔ´Í¼±ê£¬MIT Ğ­Òé£¬https://github.com/ant-design/ant-design-icons£©
+// ¡¤ Win11 ¹Ù·½Í¼±êÀ´×Ô Fluent UI System Icons£¨Î¢Èí£¬MIT Ğ­Òé£¬https://github.com/microsoft/fluentui-system-icons£©
+// ¡¤ ¼«¼òÏßÌõÍ¼±êÀ´×Ô Feather Icons£¨MIT Ğ­Òé£¬https://feathericons.com£©
 public static class IconPacks
 {
-	public static readonly string[] Names = new string[4] { "ç®€æ´çº¿æ¡ Â· Lucide", "åœ†æ¶¦å¡«å…… Â· Phosphor", "Windows 11 Â· Fluent å®˜æ–¹", "æç®€çº¿æ¡ Â· Feather" };
+	public static readonly string[] Names = new string[4] { "¼ò½àÏßÌõ ¡¤ Lucide", "Ô²ÈóÌî³ä ¡¤ Phosphor", "Windows 11 ¡¤ Fluent ¹Ù·½", "¼«¼òÏßÌõ ¡¤ Feather" };
 
 	private static readonly System.Windows.Media.Color[] Accents = new System.Windows.Media.Color[6]
 	{
@@ -33,7 +33,7 @@ public static class IconPacks
 		return Accents[Math.Max(0, Math.Min(Accents.Length - 1, index))];
 	}
 
-	// Win11 å®˜æ–¹ï¼ˆFluent UI System Iconsï¼Œ24 ç³»å•è·¯å¾„å¡«å……ï¼Œå¾®è½¯ MITï¼‰
+	// Win11 ¹Ù·½£¨Fluent UI System Icons£¬24 Ïµµ¥Â·¾¶Ìî³ä£¬Î¢Èí MIT£©
 	private static readonly Dictionary<string, string> FluentPaths = new Dictionary<string, string>
 	{
 		["apps"] = "M18.4923 2.33088L21.671 5.50966C22.5497 6.38834 22.5497 7.81296 21.671 8.69164L19.0866 11.2756C20.1696 11.438 21 12.3723 21 13.5006V18.7506C21 19.9932 19.9926 21.0006 18.75 21.0006H5.25C4.00736 21.0006 3 19.9932 3 18.7506V5.25055C3 4.00791 4.00736 3.00055 5.25 3.00055H10.5C11.6289 3.00055 12.5637 3.83201 12.7253 4.91596L15.3103 2.33088C16.189 1.45221 17.6136 1.45221 18.4923 2.33088ZM4.5 18.7506C4.5 19.1648 4.83579 19.5006 5.25 19.5006L11.249 19.4999L11.25 12.7506L4.5 12.7499V18.7506ZM12.749 19.4999L18.75 19.5006C19.1642 19.5006 19.5 19.1648 19.5 18.7506V13.5006C19.5 13.0863 19.1642 12.7506 18.75 12.7506L12.749 12.7499V19.4999ZM10.5 4.50055H5.25C4.83579 4.50055 4.5 4.83634 4.5 5.25055V11.2499H11.25V5.25055C11.25 4.83634 10.9142 4.50055 10.5 4.50055ZM12.75 9.30988V11.2506L14.69 11.2499L12.75 9.30988ZM16.3709 3.39154L13.1922 6.57032C12.8993 6.86321 12.8993 7.33808 13.1922 7.63098L16.3709 10.8097C16.6638 11.1026 17.1387 11.1026 17.4316 10.8097L20.6104 7.63098C20.9033 7.33808 20.9033 6.86321 20.6104 6.57032L17.4316 3.39154C17.1387 3.09865 16.6638 3.09865 16.3709 3.39154Z",
@@ -52,7 +52,7 @@ public static class IconPacks
 		["gamepad"] = "M12 5C16.4 5 20 8.6 20 13V14.5C20 15.88 18.88 17 17.5 17C17 17 16.55 16.8 16.12 16.4L14.9 15.4C14.7 15.2 14.4 15.1 14 15.1H10C9.6 15.1 9.3 15.2 9.1 15.4L7.88 16.4C7.45 16.8 7 17 6.5 17C5.12 17 4 15.88 4 14.5V13C4 8.6 7.6 5 12 5ZM8.5 10C8.22 10 8 10.22 8 10.5V11.25H7.25C6.97 11.25 6.75 11.47 6.75 11.75C6.75 12.03 6.97 12.25 7.25 12.25H8V13C8 13.28 8.22 13.5 8.5 13.5C8.78 13.5 9 13.28 9 13V12.25H9.75C10.03 12.25 10.25 12.03 10.25 11.75C10.25 11.47 10.03 11.25 9.75 11.25H9V10.5C9 10.22 8.78 10 8.5 10ZM15.5 9.5C15.09 9.5 14.75 9.84 14.75 10.25C14.75 10.66 15.09 11 15.5 11C15.91 11 16.25 10.66 16.25 10.25C16.25 9.84 15.91 9.5 15.5 9.5ZM17.25 12.75C16.84 12.75 16.5 13.09 16.5 13.5C16.5 13.91 16.84 14.25 17.25 14.25C17.66 14.25 18 13.91 18 13.5C18 13.09 17.66 12.75 17.25 12.75Z"
 	};
 
-	// Feather Iconsï¼ˆ24 ç³»æè¾¹å…ƒç´ ï¼Œstroke 2.0 åœ†å¤´åœ†è§’ï¼ŒMITï¼‰
+	// Feather Icons£¨24 ÏµÃè±ßÔªËØ£¬stroke 2.0 Ô²Í·Ô²½Ç£¬MIT£©
 	private static readonly Dictionary<string, string[]> FeatherParts = new Dictionary<string, string[]>
 	{
 		["apps"] = new string[4] { "r:3,3,7,7,0", "r:14,3,7,7,0", "r:14,14,7,7,0", "r:3,14,7,7,0" },
@@ -71,8 +71,8 @@ public static class IconPacks
 		["gamepad"] = new string[5] { "p:M17.5 7h-11a4.5 4.5 0 0 0-4.48 4.04c-.01.06-.02.12-.03.18C1.9 11.9 1 16.9 1 19a2.5 2.5 0 0 0 2.5 2.5c.83 0 1.25-.42 1.67-.83l1.18-1.18A2.5 2.5 0 0 1 8.11 18h7.78a2.5 2.5 0 0 1 1.77.73l1.17 1.17c.42.41.84.83 1.67.83a2.5 2.5 0 0 0 2.5-2.5c0-2.1-.9-7.1-.99-7.78-.01-.06-.02-.12-.03-.18A4.5 4.5 0 0 0 17.5 7", "l:6.5,12.5,9.5,12.5", "l:8,11,8,14", "l:15,13,15.01,13", "l:18,11,18.01,11" }
 	};
 
-	// å…ƒç´ ç¼–ç ï¼šp:<è·¯å¾„æ•°æ®> / r:x,y,w,h,rx / c:cx,cy,r / l:x1,y1,x2,y2ï¼ˆLine ä¸º 24 ç³»ï¼›Fill ä¸º 256 ç³»ï¼‰
-	// å½©è‰²ç¼–ç ï¼ˆ24 ç³»ï¼Œå¤§å†™å‰ç¼€ï¼Œé¢œè‰² #RRGGBBï¼‰ï¼šP:è‰²,è·¯å¾„(å¡«å……) / R:è‰²,x,y,w,h,rx(å¡«å……) / C:è‰²,cx,cy,r(å¡«å……) / Q:è‰²,è·¯å¾„(æè¾¹)
+	// ÔªËØ±àÂë£ºp:<Â·¾¶Êı¾İ> / r:x,y,w,h,rx / c:cx,cy,r / l:x1,y1,x2,y2£¨Line Îª 24 Ïµ£»Fill Îª 256 Ïµ£©
+	// ²ÊÉ«±àÂë£¨24 Ïµ£¬´óĞ´Ç°×º£¬ÑÕÉ« #RRGGBB£©£ºP:É«,Â·¾¶(Ìî³ä) / R:É«,x,y,w,h,rx(Ìî³ä) / C:É«,cx,cy,r(Ìî³ä) / Q:É«,Â·¾¶(Ãè±ß)
 	private sealed class Def
 	{
 		public string[] Line;
@@ -237,7 +237,7 @@ public static class IconPacks
 		};
 		foreach (string part in parts)
 		{
-			// Geometry.Parse è¿”å› WPF ç¼“å­˜çš„å†»ç»“å®ä¾‹ï¼Œå…ˆ Clone å†è®¾ Transformï¼Œå¦åˆ™äºŒæ¬¡æ¸²æŸ“æŠ›åªè¯»å¼‚å¸¸
+			// Geometry.Parse ·µ»Ø WPF »º´æµÄ¶³½áÊµÀı£¬ÏÈ Clone ÔÙÉè Transform£¬·ñÔò¶ş´ÎäÖÈ¾Å×Ö»¶ÁÒì³£
 			Geometry geometry = Geometry.Parse(part.Substring(2)).Clone();
 			geometry.Transform = new ScaleTransform(24.0 / 256.0, 24.0 / 256.0);
 			group.Children.Add(geometry);
@@ -462,9 +462,9 @@ public static class IconPacks
 		};
 	}
 
-	// æ¸²æŸ“ä¸€æšå†…ç½®å›¾æ ‡ï¼›size ä¸ºè¾“å‡ºè¾¹é•¿ã€‚
-	// pack 0=Lucide çº¿æ¡ / 1=Phosphor å¡«å…… / 2=Win11 Fluent å®˜æ–¹ / 3=Feather çº¿æ¡ï¼ˆå…¨éƒ¨æ— èƒŒæ™¯åº•ï¼‰
-	// å†…å®¹ç»Ÿä¸€ç»˜åˆ¶åœ¨ 24Ã—24 ç”»å¸ƒä¸Šï¼Œå†ç¼©æ”¾åˆ°è¾“å‡ºè¾¹é•¿çš„ 0.85 å€å¹¶å±…ä¸­â€”â€”ä¸åº”ç”¨å›¾æ ‡è§†è§‰å°ºå¯¸ä¸€è‡´
+	// äÖÈ¾Ò»Ã¶ÄÚÖÃÍ¼±ê£»size ÎªÊä³ö±ß³¤¡£
+	// pack 0=Lucide ÏßÌõ / 1=Phosphor Ìî³ä / 2=Win11 Fluent ¹Ù·½ / 3=Feather ÏßÌõ£¨È«²¿ÎŞ±³¾°µ×£©
+	// ÄÚÈİÍ³Ò»»æÖÆÔÚ 24¡Á24 »­²¼ÉÏ£¬ÔÙËõ·Åµ½Êä³ö±ß³¤µÄ 0.85 ±¶²¢¾ÓÖĞ¡ª¡ªÓëÓ¦ÓÃÍ¼±êÊÓ¾õ³ß´çÒ»ÖÂ
 	public static FrameworkElement Glyph(string kind, int pack, int accent, System.Windows.Media.Brush text, double size = 44.0)
 	{
 		if (!Icons.TryGetValue(kind, out Def def))

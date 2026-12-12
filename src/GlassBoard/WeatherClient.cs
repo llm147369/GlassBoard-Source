@@ -21,59 +21,59 @@ public static class WeatherClient
 
 	private static readonly Dictionary<string, string> aliases = new Dictionary<string, string>
 	{
-		{ "åŒ—äº¬", "Beijing" },
-		{ "ä¸Šæµ·", "Shanghai" },
+		{ "±±¾©", "Beijing" },
+		{ "ÉÏº£", "Shanghai" },
 		{ "å¤©æ´¥", "Tianjin" },
-		{ "é‡åº†", "Chongqing" },
-		{ "æ­å·", "Hangzhou" },
-		{ "å¹¿å·", "Guangzhou" },
-		{ "æ·±åœ³", "Shenzhen" },
-		{ "å—äº¬", "Nanjing" },
-		{ "æˆéƒ½", "Chengdu" },
-		{ "æ­¦æ±‰", "Wuhan" },
-		{ "è¥¿å®‰", "Xi'an" },
-		{ "è‹å·", "Suzhou" },
-		{ "éƒ‘å·", "Zhengzhou" },
-		{ "é•¿æ²™", "Changsha" },
-		{ "æµå—", "Jinan" },
-		{ "é’å²›", "Qingdao" },
-		{ "æ²ˆé˜³", "Shenyang" },
-		{ "å¤§è¿", "Dalian" },
-		{ "å“ˆå°”æ»¨", "Harbin" },
-		{ "é•¿æ˜¥", "Changchun" },
-		{ "ç¦å·", "Fuzhou" },
-		{ "å¦é—¨", "Xiamen" },
-		{ "æ˜†æ˜", "Kunming" },
-		{ "è´µé˜³", "Guiyang" },
-		{ "å—å®", "Nanning" },
-		{ "å—æ˜Œ", "Nanchang" },
-		{ "åˆè‚¥", "Hefei" },
-		{ "çŸ³å®¶åº„", "Shijiazhuang" },
-		{ "å¤ªåŸ", "Taiyuan" },
-		{ "å…°å·", "Lanzhou" },
-		{ "è¥¿å®", "Xining" },
-		{ "é“¶å·", "Yinchuan" },
-		{ "ä¹Œé²æœ¨é½", "Urumqi" },
-		{ "æ‹‰è¨", "Lhasa" },
-		{ "æµ·å£", "Haikou" },
-		{ "é¦™æ¸¯", "Hong Kong" },
-		{ "æ¾³é—¨", "Macau" },
-		{ "å°åŒ—", "Taipei" }
+		{ "ÖØÇì", "Chongqing" },
+		{ "º¼Öİ", "Hangzhou" },
+		{ "¹ãÖİ", "Guangzhou" },
+		{ "ÉîÛÚ", "Shenzhen" },
+		{ "ÄÏ¾©", "Nanjing" },
+		{ "³É¶¼", "Chengdu" },
+		{ "Îäºº", "Wuhan" },
+		{ "Î÷°²", "Xi'an" },
+		{ "ËÕÖİ", "Suzhou" },
+		{ "Ö£Öİ", "Zhengzhou" },
+		{ "³¤É³", "Changsha" },
+		{ "¼ÃÄÏ", "Jinan" },
+		{ "Çàµº", "Qingdao" },
+		{ "ÉòÑô", "Shenyang" },
+		{ "´óÁ¬", "Dalian" },
+		{ "¹ş¶û±õ", "Harbin" },
+		{ "³¤´º", "Changchun" },
+		{ "¸£Öİ", "Fuzhou" },
+		{ "ÏÃÃÅ", "Xiamen" },
+		{ "À¥Ã÷", "Kunming" },
+		{ "¹óÑô", "Guiyang" },
+		{ "ÄÏÄş", "Nanning" },
+		{ "ÄÏ²ı", "Nanchang" },
+		{ "ºÏ·Ê", "Hefei" },
+		{ "Ê¯¼Ò×¯", "Shijiazhuang" },
+		{ "Ì«Ô­", "Taiyuan" },
+		{ "À¼Öİ", "Lanzhou" },
+		{ "Î÷Äş", "Xining" },
+		{ "Òø´¨", "Yinchuan" },
+		{ "ÎÚÂ³Ä¾Æë", "Urumqi" },
+		{ "À­Èø", "Lhasa" },
+		{ "º£¿Ú", "Haikou" },
+		{ "Ïã¸Û", "Hong Kong" },
+		{ "°ÄÃÅ", "Macau" },
+		{ "Ì¨±±", "Taipei" }
 	};
 
 	public static string NormalizeCity(string city)
 	{
-		city = (city ?? "").Trim().Normalize(NormalizationForm.FormKC).Replace('ï¼Œ', ',');
+		city = (city ?? "").Trim().Normalize(NormalizationForm.FormKC).Replace('£¬', ',');
 		if (city.IndexOf(',') >= 0)
 		{
 			return city;
 		}
-		int num = city.LastIndexOf('çœ');
+		int num = city.LastIndexOf('Ê¡');
 		if (num >= 0 && num < city.Length - 1)
 		{
 			city = city.Substring(num + 1);
 		}
-		if (city.Length > 2 && city.EndsWith("å¸‚", StringComparison.Ordinal))
+		if (city.Length > 2 && city.EndsWith("ÊĞ", StringComparison.Ordinal))
 		{
 			city = city.Substring(0, city.Length - 1);
 		}
@@ -98,8 +98,8 @@ public static class WeatherClient
 		string text = webResponse.Headers["Content-Encoding"] ?? "";
 		if (text.IndexOf("deflate", StringComparison.OrdinalIgnoreCase) >= 0)
 		{
-			// éƒ¨åˆ†æ°”è±¡æ¥å£çš„ deflate æ˜¯ zlib å°è£…ï¼ˆRFC1950ï¼‰ï¼ŒHttpWebRequest çš„åŸå§‹ deflate
-			// è§£ç å™¨åªè®¤è£¸æµ â†’ InvalidDataExceptionï¼›æ”¹ç”¨æ‰‹åŠ¨ DeflateStreamï¼ˆ.NET Framework å³ zlib æ ¼å¼ï¼‰ã€‚
+			// ²¿·ÖÆøÏó½Ó¿ÚµÄ deflate ÊÇ zlib ·â×°£¨RFC1950£©£¬HttpWebRequest µÄÔ­Ê¼ deflate
+			// ½âÂëÆ÷Ö»ÈÏÂãÁ÷ ¡ú InvalidDataException£»¸ÄÓÃÊÖ¶¯ DeflateStream£¨.NET Framework ¼´ zlib ¸ñÊ½£©¡£
 			stream = new DeflateStream(stream, CompressionMode.Decompress);
 		}
 		using (stream)
@@ -119,7 +119,7 @@ public static class WeatherClient
 		place = new GeoPlace
 		{
 			Name = value,
-			Country = "ç»çº¬åº¦",
+			Country = "¾­Î³¶È",
 			Latitude = result,
 			Longitude = result2
 		};
@@ -145,27 +145,27 @@ public static class WeatherClient
 			List<string> list2 = list;
 			string text = value;
 			string text2;
-			if (city == "å°åŒ—")
+			if (city == "Ì¨±±")
 			{
 				text2 = "TW";
 			}
-			else if (city == "é¦™æ¸¯")
+			else if (city == "Ïã¸Û")
 			{
 				text2 = "HK";
 			}
 			else
 			{
-				text2 = ((city == "æ¾³é—¨") ? "MO" : "CN");
+				text2 = ((city == "°ÄÃÅ") ? "MO" : "CN");
 			}
 			list2.Add(text + ", " + text2);
 		}
-		// ä¸­æ–‡åœ°åï¼šä¸å¸¦å›½å®¶é™å®šå¸¸è¢«åŒ¹é…åˆ°æµ·å¤–åŒååœ°ç‚¹ï¼ˆå¤§é‡å°åŸå¸‚â€œè·å–ä¸åˆ°â€çš„æ ¹å› ï¼‰ï¼Œ
-		// è¿½åŠ â€œä¸­å›½â€é™å®šå˜ä½“åæŒ‰é¡ºåºå°è¯•ã€‚
+		// ÖĞÎÄµØÃû£º²»´ø¹ú¼ÒÏŞ¶¨³£±»Æ¥Åäµ½º£ÍâÍ¬ÃûµØµã£¨´óÁ¿Ğ¡³ÇÊĞ¡°»ñÈ¡²»µ½¡±µÄ¸ùÒò£©£¬
+		// ×·¼Ó¡°ÖĞ¹ú¡±ÏŞ¶¨±äÌåºó°´Ë³Ğò³¢ÊÔ¡£
 		bool cjk = Regex.IsMatch(city, "[\\u3400-\\u9fff]");
 		if (cjk)
 		{
 			list.Add(city + ", CN");
-			list.Add(city + " ä¸­å›½");
+			list.Add(city + " ÖĞ¹ú");
 		}
 		foreach (string item in list)
 		{
@@ -184,7 +184,7 @@ public static class WeatherClient
 				return geoPlace;
 			}
 		}
-		// open-meteo æ‰¾ä¸åˆ°æ—¶ç”¨ Nominatim å…œåº•ï¼ˆè¦†ç›–åŒºå¿ã€ä¹¡é•‡ç­‰æ›´ç»†çš„åœ°åï¼‰
+		// open-meteo ÕÒ²»µ½Ê±ÓÃ Nominatim ¶µµ×£¨¸²¸ÇÇøÏØ¡¢ÏçÕòµÈ¸üÏ¸µÄµØÃû£©
 		foreach (string item in list)
 		{
 			try
@@ -220,7 +220,7 @@ public static class WeatherClient
 			{
 			}
 		}
-		throw new InvalidOperationException("æœªæ‰¾åˆ°åŸå¸‚ï¼Œè¯·å¡«å†™åŸå¸‚åã€åŸå¸‚åŠ å›½å®¶ï¼Œæˆ–çº¬åº¦,ç»åº¦");
+		throw new InvalidOperationException("Î´ÕÒµ½³ÇÊĞ£¬ÇëÌîĞ´³ÇÊĞÃû¡¢³ÇÊĞ¼Ó¹ú¼Ò£¬»òÎ³¶È,¾­¶È");
 	}
 
 	private static string Text(List<WttrText> values)
@@ -234,7 +234,7 @@ public static class WeatherClient
 		return "";
 	}
 
-	// â€”â€” IP è‡ªåŠ¨å®šä½ï¼ˆæ— éœ€æ‰‹åŠ¨è®¾ç½®åŸå¸‚ï¼‰ï¼šä¾æ¬¡å°è¯•å¤šä¸ªå…è´¹å®šä½æœåŠ¡ â€”â€”
+	// ¡ª¡ª IP ×Ô¶¯¶¨Î»£¨ÎŞĞèÊÖ¶¯ÉèÖÃ³ÇÊĞ£©£ºÒÀ´Î³¢ÊÔ¶à¸öÃâ·Ñ¶¨Î»·şÎñ ¡ª¡ª
 	[DataContract]
 	internal sealed class IpInfoReply
 	{
@@ -311,7 +311,7 @@ public static class WeatherClient
 		region = (region ?? "").Trim();
 		if (city.Length == 0)
 		{
-			return (region.Length == 0) ? "è‡ªåŠ¨å®šä½" : region;
+			return (region.Length == 0) ? "×Ô¶¯¶¨Î»" : region;
 		}
 		if (region.Length == 0 || string.Equals(city, region, StringComparison.OrdinalIgnoreCase))
 		{
@@ -322,8 +322,8 @@ public static class WeatherClient
 
 	public static GeoPlace AutoLocate()
 	{
-		// ä¸Šæ¬¡æˆåŠŸå®šä½çš„åŸå¸‚ç¼“å­˜â€”â€”æ¡Œé¢æœºä½ç½®åŸºæœ¬ä¸å˜ï¼Œç¼“å­˜å¯é¿å¼€æ¯æ¬¡å¯åŠ¨
-		// éƒ½æ‰“ IP å®šä½æ¥å£é€ æˆçš„é™æµï¼ˆipinfo.io å…è´¹å±‚ 429 Too Many Requestsï¼‰ã€‚
+		// ÉÏ´Î³É¹¦¶¨Î»µÄ³ÇÊĞ»º´æ¡ª¡ª×ÀÃæ»úÎ»ÖÃ»ù±¾²»±ä£¬»º´æ¿É±Ü¿ªÃ¿´ÎÆô¶¯
+		// ¶¼´ò IP ¶¨Î»½Ó¿ÚÔì³ÉµÄÏŞÁ÷£¨ipinfo.io Ãâ·Ñ²ã 429 Too Many Requests£©¡£
 		string cacheFile = Path.Combine(Store.Folder, "weather-geo.json");
 		try
 		{
@@ -363,7 +363,7 @@ public static class WeatherClient
 			if (info != null && !string.IsNullOrWhiteSpace(info.Loc) && Coordinates(info.Loc, out GeoPlace place))
 			{
 				place.Name = JoinName(info.City, info.Region);
-				place.Country = string.IsNullOrWhiteSpace(info.Country) ? "è‡ªåŠ¨å®šä½" : info.Country;
+				place.Country = string.IsNullOrWhiteSpace(info.Country) ? "×Ô¶¯¶¨Î»" : info.Country;
 				return place;
 			}
 		}
@@ -379,7 +379,7 @@ public static class WeatherClient
 				return new GeoPlace
 				{
 					Name = JoinName(api.City, api.Region),
-					Country = string.IsNullOrWhiteSpace(api.Country) ? "è‡ªåŠ¨å®šä½" : api.Country,
+					Country = string.IsNullOrWhiteSpace(api.Country) ? "×Ô¶¯¶¨Î»" : api.Country,
 					Latitude = api.Lat,
 					Longitude = api.Lon
 				};
@@ -397,7 +397,7 @@ public static class WeatherClient
 				return new GeoPlace
 				{
 					Name = JoinName(co.City, co.Region),
-					Country = string.IsNullOrWhiteSpace(co.Country) ? "è‡ªåŠ¨å®šä½" : co.Country,
+					Country = string.IsNullOrWhiteSpace(co.Country) ? "×Ô¶¯¶¨Î»" : co.Country,
 					Latitude = co.Latitude,
 					Longitude = co.Longitude
 				};
@@ -409,28 +409,28 @@ public static class WeatherClient
 		}
 		if (last != null)
 		{
-			throw new InvalidOperationException("æ— æ³•è‡ªåŠ¨å®šä½å½“å‰åŸå¸‚ï¼ˆ" + Failure(last) + "ï¼‰ï¼Œè¯·æ£€æŸ¥ç½‘ç»œæˆ–æ‰‹åŠ¨å¡«å†™åŸå¸‚", last);
+			throw new InvalidOperationException("ÎŞ·¨×Ô¶¯¶¨Î»µ±Ç°³ÇÊĞ£¨" + Failure(last) + "£©£¬Çë¼ì²éÍøÂç»òÊÖ¶¯ÌîĞ´³ÇÊĞ", last);
 		}
-		throw new InvalidOperationException("æ— æ³•è‡ªåŠ¨å®šä½å½“å‰åŸå¸‚ï¼Œè¯·æ£€æŸ¥ç½‘ç»œæˆ–æ‰‹åŠ¨å¡«å†™åŸå¸‚");
+		throw new InvalidOperationException("ÎŞ·¨×Ô¶¯¶¨Î»µ±Ç°³ÇÊĞ£¬Çë¼ì²éÍøÂç»òÊÖ¶¯ÌîĞ´³ÇÊĞ");
 	}
 
 	public static WeatherSnapshot FromWttr(WttrReply reply)
 	{
 		if (reply == null || reply.Current == null || reply.Current.Count == 0 || reply.Areas == null || reply.Areas.Count == 0)
 		{
-			throw new InvalidDataException("å¤‡ç”¨å¤©æ°”æœåŠ¡æœªè¿”å›æœ‰æ•ˆåœ°ç‚¹å’Œå¤©æ°”");
+			throw new InvalidDataException("±¸ÓÃÌìÆø·şÎñÎ´·µ»ØÓĞĞ§µØµãºÍÌìÆø");
 		}
 		WttrCurrent wttrCurrent = reply.Current[0];
 		WttrArea wttrArea = reply.Areas[0];
 		if (!double.TryParse(wttrCurrent.Temperature, NumberStyles.Float, CultureInfo.InvariantCulture, out var result) || !double.TryParse(wttrCurrent.Wind, NumberStyles.Float, CultureInfo.InvariantCulture, out var result2) || double.IsNaN(result) || double.IsInfinity(result) || result < -100.0 || result > 70.0 || double.IsNaN(result2) || double.IsInfinity(result2) || result2 < 0.0 || !Coordinates(wttrArea.Latitude + "," + wttrArea.Longitude, out var place))
 		{
-			throw new InvalidDataException("å¤‡ç”¨å¤©æ°”æ•°æ®æ ¼å¼ä¸æ­£ç¡®");
+			throw new InvalidDataException("±¸ÓÃÌìÆøÊı¾İ¸ñÊ½²»ÕıÈ·");
 		}
 		place.Name = Text(wttrArea.Name);
 		place.Country = Text(wttrArea.Country);
 		if (string.IsNullOrWhiteSpace(place.Name) || string.IsNullOrWhiteSpace(place.Country))
 		{
-			throw new InvalidDataException("å¤‡ç”¨å¤©æ°”æœåŠ¡æœªè¿”å›åœ°ç‚¹åç§°");
+			throw new InvalidDataException("±¸ÓÃÌìÆø·şÎñÎ´·µ»ØµØµãÃû³Æ");
 		}
 		string text = Text(wttrCurrent.Chinese);
 		if (!Regex.IsMatch(text ?? "", "[\\u3400-\\u9fff]") && Regex.IsMatch(Text(wttrCurrent.Localized), "[\\u3400-\\u9fff]"))
@@ -476,25 +476,25 @@ public static class WeatherClient
 		{
 			if (ex.Status == WebExceptionStatus.Timeout)
 			{
-				return "å¤©æ°”æœåŠ¡è¿æ¥è¶…æ—¶";
+				return "ÌìÆø·şÎñÁ¬½Ó³¬Ê±";
 			}
 			if (ex.Status == WebExceptionStatus.NameResolutionFailure || ex.Status == WebExceptionStatus.ProxyNameResolutionFailure)
 			{
-				return "å¤©æ°”åŸŸåæˆ–ä»£ç†è§£æå¤±è´¥";
+				return "ÌìÆøÓòÃû»ò´úÀí½âÎöÊ§°Ü";
 			}
 			if (ex.Status == WebExceptionStatus.TrustFailure || ex.Status == WebExceptionStatus.SecureChannelFailure)
 			{
-				return "å¤©æ°” HTTPS è¿æ¥å¤±è´¥ï¼Œè¯·æ£€æŸ¥ç³»ç»Ÿæ—¶é—´å’Œè¯ä¹¦";
+				return "ÌìÆø HTTPS Á¬½ÓÊ§°Ü£¬Çë¼ì²éÏµÍ³Ê±¼äºÍÖ¤Êé";
 			}
 			if (ex.Response is HttpWebResponse httpWebResponse)
 			{
-				return "å¤©æ°”æœåŠ¡è¿”å› HTTP " + (int)httpWebResponse.StatusCode;
+				return "ÌìÆø·şÎñ·µ»Ø HTTP " + (int)httpWebResponse.StatusCode;
 			}
-			return "å¤©æ°”æœåŠ¡è¿æ¥å¤±è´¥ï¼Œè¯·æ£€æŸ¥ç½‘ç»œæˆ–ç³»ç»Ÿä»£ç†";
+			return "ÌìÆø·şÎñÁ¬½ÓÊ§°Ü£¬Çë¼ì²éÍøÂç»òÏµÍ³´úÀí";
 		}
 		if (!(baseException is InvalidOperationException) && !(baseException is ArgumentException))
 		{
-			return "å¤©æ°”æ•°æ®æš‚ä¸å¯ç”¨";
+			return "ÌìÆøÊı¾İÔİ²»¿ÉÓÃ";
 		}
 		return baseException.Message;
 	}
@@ -508,14 +508,14 @@ public static class WeatherClient
 	{
 		if (string.IsNullOrWhiteSpace(city))
 		{
-			throw new ArgumentException("è¯·å…ˆåœ¨è®¾ç½®ä¸­å¡«å†™å¤©æ°”åŸå¸‚");
+			throw new ArgumentException("ÇëÏÈÔÚÉèÖÃÖĞÌîĞ´ÌìÆø³ÇÊĞ");
 		}
 		city = NormalizeCity(city);
 		GeoPlace geoPlace = Resolve(city, geoReader);
 		return FetchAt(geoPlace, forecastReader, backupReader);
 	}
 
-	// ç›´æ¥æŒ‰å·²è§£æçš„ä½ç½®å–å¤©æ°”ï¼ˆè‡ªåŠ¨å®šä½è·¯å¾„å…±ç”¨åŒä¸€å¥—ä¸»/å¤‡æœåŠ¡ï¼‰
+	// Ö±½Ó°´ÒÑ½âÎöµÄÎ»ÖÃÈ¡ÌìÆø£¨×Ô¶¯¶¨Î»Â·¾¶¹²ÓÃÍ¬Ò»Ì×Ö÷/±¸·şÎñ£©
 	public static WeatherSnapshot FetchAt(GeoPlace geoPlace)
 	{
 		return FetchAt(geoPlace, Get<WeatherReply>, Get<WttrReply>);
@@ -525,7 +525,7 @@ public static class WeatherClient
 	{
 		if (geoPlace == null || double.IsNaN(geoPlace.Latitude) || double.IsNaN(geoPlace.Longitude) || double.IsInfinity(geoPlace.Latitude) || double.IsInfinity(geoPlace.Longitude) || Math.Abs(geoPlace.Latitude) > 90.0 || Math.Abs(geoPlace.Longitude) > 180.0)
 		{
-			throw new ArgumentException("æ— æ•ˆçš„å¤©æ°”ä½ç½®");
+			throw new ArgumentException("ÎŞĞ§µÄÌìÆøÎ»ÖÃ");
 		}
 		string text = geoPlace.Latitude.ToString(CultureInfo.InvariantCulture);
 		string text2 = geoPlace.Longitude.ToString(CultureInfo.InvariantCulture);
@@ -535,7 +535,7 @@ public static class WeatherClient
 			WeatherReply weatherReply = forecastReader("https://api.open-meteo.com/v1/forecast?latitude=" + text + "&longitude=" + text2 + "&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto");
 			if (weatherReply == null || weatherReply.Current == null)
 			{
-				throw new InvalidDataException("å¤©æ°”æœåŠ¡æ²¡æœ‰è¿”å›å½“å‰æ•°æ®");
+				throw new InvalidDataException("ÌìÆø·şÎñÃ»ÓĞ·µ»Øµ±Ç°Êı¾İ");
 			}
 			return new WeatherSnapshot
 			{
@@ -554,7 +554,7 @@ public static class WeatherClient
 		}
 		catch (Exception ex3)
 		{
-			throw new InvalidOperationException("ä¸»æœåŠ¡ï¼š" + Failure(ex) + "ï¼›å¤‡ç”¨æœåŠ¡ï¼š" + Failure(ex3), ex3);
+			throw new InvalidOperationException("Ö÷·şÎñ£º" + Failure(ex) + "£»±¸ÓÃ·şÎñ£º" + Failure(ex3), ex3);
 		}
 	}
 }

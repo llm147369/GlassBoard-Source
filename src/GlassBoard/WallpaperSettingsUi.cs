@@ -11,14 +11,14 @@ using System.Windows.Media.Imaging;
 
 namespace GlassBoard;
 
-// â€œä¸ªæ€§åŒ– â†’ å£çº¸â€è®¾ç½®é¡µï¼šä¸€ä¸ªæ€»å¼€å…³ + æ ·å¼ + æœ¬åœ°/å®˜æ–¹å›¾åº“ + ä¸€é”®è¿˜åŸç³»ç»Ÿå£çº¸ã€‚
-// æ”¹åŠ¨ç«‹å³å†™å…¥ Prefs.Wallpaperï¼›å£çº¸åº”ç”¨/è¿˜åŸåœ¨åå°çº¿ç¨‹æ‰§è¡Œï¼ˆCOM è®¾ç½®å¤§å›¾æ—¶
-// explorer éœ€è¦è½¬ç ï¼Œæ”¾åœ¨ä¸»çº¿ç¨‹ä¼šå¡ç•Œé¢ï¼‰ï¼ŒçŠ¶æ€å¼‚æ­¥å›å†™ï¼Œä¸å†äºŒæ¬¡åº”ç”¨ã€‚
+// ¡°¸öĞÔ»¯ ¡ú ±ÚÖ½¡±ÉèÖÃÒ³£ºÒ»¸ö×Ü¿ª¹Ø + ÑùÊ½ + ±¾µØ/¹Ù·½Í¼¿â + Ò»¼ü»¹Ô­ÏµÍ³±ÚÖ½¡£
+// ¸Ä¶¯Á¢¼´Ğ´Èë Prefs.Wallpaper£»±ÚÖ½Ó¦ÓÃ/»¹Ô­ÔÚºóÌ¨Ïß³ÌÖ´ĞĞ£¨COM ÉèÖÃ´óÍ¼Ê±
+// explorer ĞèÒª×ªÂë£¬·ÅÔÚÖ÷Ïß³Ì»á¿¨½çÃæ£©£¬×´Ì¬Òì²½»ØĞ´£¬²»ÔÙ¶ş´ÎÓ¦ÓÃ¡£
 public static class WallpaperSettingsUi
 {
-	private static readonly string[] StyleNames = new string[5] { "å¡«å……", "é€‚åº”", "æ‹‰ä¼¸", "å±…ä¸­", "å¹³é“º" };
+	private static readonly string[] StyleNames = new string[5] { "Ìî³ä", "ÊÊÓ¦", "À­Éì", "¾ÓÖĞ", "Æ½ÆÌ" };
 
-	// ä¸ Controller.Settings() å†… func2/func3/func4 ç±»å‹å®Œå…¨ä¸€è‡´
+	// Óë Controller.Settings() ÄÚ func2/func3/func4 ÀàĞÍÍêÈ«Ò»ÖÂ
 	public static void Build(StackPanel p, Controller C, bool light,
 		Func<StackPanel, string, double, double, double, double, string, Action<double>, Slider> slider,
 		Func<StackPanel, string, bool, Action<bool>, System.Windows.Controls.CheckBox> check,
@@ -30,12 +30,12 @@ public static class WallpaperSettingsUi
 		List<WallpaperCatalog.Entry> catalog = null;
 		bool catalogBusy = false;
 
-		// çŠ¶æ€æ åœ¨æ¯æ¬¡ Render æ—¶é‡å»ºï¼Œç”¨â€œå¤–æå˜é‡â€è®©åå°çº¿ç¨‹ç»­å†™æ—¶å§‹ç»ˆæŒ‡å‘æœ€æ–°æ§ä»¶
+		// ×´Ì¬À¸ÔÚÃ¿´Î Render Ê±ÖØ½¨£¬ÓÃ¡°ÍâÌá±äÁ¿¡±ÈÃºóÌ¨Ïß³ÌĞøĞ´Ê±Ê¼ÖÕÖ¸Ïò×îĞÂ¿Ø¼ş
 		TextBlock status = null;
 		TextBlock galleryStatus = null;
 		TextBlock videoStatus = null;
 
-		// åå°çº¿ç¨‹å®‰å…¨åœ°å›å†™åŠ¨æ€å£çº¸çŠ¶æ€æ–‡å­—
+		// ºóÌ¨Ïß³Ì°²È«µØ»ØĞ´¶¯Ì¬±ÚÖ½×´Ì¬ÎÄ×Ö
 		void PostVideo(string msg)
 		{
 			try
@@ -59,8 +59,8 @@ public static class WallpaperSettingsUi
 			}
 		}
 
-		// æŒä¹…åŒ–å½“å‰è‰ç¨¿ã€‚æ³¨æ„ï¼šä¸å†å›è°ƒ applyLiveâ€”â€”æ‰€æœ‰æ”¹åŠ¨éƒ½å·²åœ¨å„è‡ªå¤„ç†å™¨é‡Œå®æ—¶ç”Ÿæ•ˆï¼Œ
-		// è‹¥å†å›è°ƒä¼šé‡å¤åº”ç”¨å£çº¸ï¼ˆå¯ç”¨/æ¢æ ·å¼æ—¶ COM æ…¢æ“ä½œæ‰§è¡Œä¸¤éï¼Œç•Œé¢æ˜æ˜¾å¡é¡¿ï¼‰ã€‚
+		// ³Ö¾Ã»¯µ±Ç°²İ¸å¡£×¢Òâ£º²»ÔÙ»Øµ÷ applyLive¡ª¡ªËùÓĞ¸Ä¶¯¶¼ÒÑÔÚ¸÷×Ô´¦ÀíÆ÷ÀïÊµÊ±ÉúĞ§£¬
+		// ÈôÔÙ»Øµ÷»áÖØ¸´Ó¦ÓÃ±ÚÖ½£¨ÆôÓÃ/»»ÑùÊ½Ê± COM Âı²Ù×÷Ö´ĞĞÁ½±é£¬½çÃæÃ÷ÏÔ¿¨¶Ù£©¡£
 		void Apply()
 		{
 			d.Normalize();
@@ -81,7 +81,7 @@ public static class WallpaperSettingsUi
 			}
 		}
 
-		// åå°çº¿ç¨‹å®‰å…¨åœ°å›å†™çŠ¶æ€æ–‡å­—ï¼ˆRend ä¹‹å status æŒ‡å‘æ–°æ§ä»¶ï¼Œé—­åŒ…è¯»çš„æ˜¯å˜é‡æœ¬èº«ï¼‰
+		// ºóÌ¨Ïß³Ì°²È«µØ»ØĞ´×´Ì¬ÎÄ×Ö£¨Rend Ö®ºó status Ö¸ÏòĞÂ¿Ø¼ş£¬±Õ°ü¶ÁµÄÊÇ±äÁ¿±¾Éí£©
 		void PostStatus(string msg)
 		{
 			try
@@ -128,7 +128,7 @@ public static class WallpaperSettingsUi
 			}
 		}
 
-		// åå°åº”ç”¨å£çº¸ï¼šä¸å¡ç•Œé¢ï¼Œå®Œæˆåé€šè¿‡ PostStatus å›æŠ¥ç»“æœ
+		// ºóÌ¨Ó¦ÓÃ±ÚÖ½£º²»¿¨½çÃæ£¬Íê³ÉºóÍ¨¹ı PostStatus »Ø±¨½á¹û
 		void ApplyAsync(string path, int style, string okMessage, string failMessage)
 		{
 			Task.Run(delegate
@@ -147,7 +147,7 @@ public static class WallpaperSettingsUi
 			});
 		}
 
-		// åå°è¿˜åŸç³»ç»Ÿå£çº¸ï¼ˆmap ä¸ºå¿«ç…§å‰¯æœ¬ï¼Œè°ƒç”¨æ–¹éšåå¯å®‰å…¨æ¸…ç©º o.Previousï¼‰
+		// ºóÌ¨»¹Ô­ÏµÍ³±ÚÖ½£¨map Îª¿ìÕÕ¸±±¾£¬µ÷ÓÃ·½Ëæºó¿É°²È«Çå¿Õ o.Previous£©
 		void RestoreAsync(Dictionary<string, string> map, string okMessage, string failMessage)
 		{
 			Task.Run(delegate
@@ -168,8 +168,8 @@ public static class WallpaperSettingsUi
 
 		void Render(WallpaperOptions o)
 		{
-			// â€”â€” æ¡Œé¢å£çº¸ï¼ˆæ€»å¼€å…³ + æ ·å¼ + å¯¼å…¥/è¿˜åŸï¼‰â€”â€”
-			Border main = Polish.Section("æ¡Œé¢å£çº¸", "é€‰æ‹©ä¸€å¼ å›¾ç‰‡ä½œä¸ºæ¡Œé¢å£çº¸ï¼Œæ ·å¼å¯è°ƒï¼›å…³é—­å¼€å…³å³è¿˜åŸç³»ç»Ÿå£çº¸ï¼Œéšæ—¶å¯å†å¼€å¯ã€‚", light);
+			// ¡ª¡ª ×ÀÃæ±ÚÖ½£¨×Ü¿ª¹Ø + ÑùÊ½ + µ¼Èë/»¹Ô­£©¡ª¡ª
+			Border main = Polish.Section("×ÀÃæ±ÚÖ½", "Ñ¡ÔñÒ»ÕÅÍ¼Æ¬×÷Îª×ÀÃæ±ÚÖ½£¬ÑùÊ½¿Éµ÷£»¹Ø±Õ¿ª¹Ø¼´»¹Ô­ÏµÍ³±ÚÖ½£¬ËæÊ±¿ÉÔÙ¿ªÆô¡£", light);
 			StackPanel mainPanel = (StackPanel)main.Child;
 			status = new TextBlock
 			{
@@ -179,57 +179,57 @@ public static class WallpaperSettingsUi
 				Margin = new Thickness(0.0, 0.0, 0.0, 10.0)
 			};
 			mainPanel.Children.Add(status);
-			check(mainPanel, "å¯ç”¨å£çº¸ï¼ˆå¼€å¯åç«‹å³åº”ç”¨ï¼Œå…³é—­åˆ™è¿˜åŸç³»ç»Ÿå£çº¸ï¼‰", o.Enabled, delegate (bool on)
+			check(mainPanel, "ÆôÓÃ±ÚÖ½£¨¿ªÆôºóÁ¢¼´Ó¦ÓÃ£¬¹Ø±ÕÔò»¹Ô­ÏµÍ³±ÚÖ½£©", o.Enabled, delegate (bool on)
 			{
 				o.Enabled = on;
 				if (on)
 				{
 					if (!string.IsNullOrEmpty(o.Path) && File.Exists(o.Path))
 					{
-						status.Text = "æ­£åœ¨åº”ç”¨å£çº¸â€¦";
-						ApplyAsync(o.Path, o.Style, "å·²å¯ç”¨ï¼š" + Path.GetFileName(o.Path), "å£çº¸åº”ç”¨å¤±è´¥ï¼Œè¯¦è§é…ç½®ç›®å½• error.logã€‚");
+						status.Text = "ÕıÔÚÓ¦ÓÃ±ÚÖ½¡­";
+						ApplyAsync(o.Path, o.Style, "ÒÑÆôÓÃ£º" + Path.GetFileName(o.Path), "±ÚÖ½Ó¦ÓÃÊ§°Ü£¬Ïê¼ûÅäÖÃÄ¿Â¼ error.log¡£");
 					}
 					else
 					{
-						status.Text = "å£çº¸å·²å¯ç”¨ï¼šå°šæœªé€‰æ‹©å£çº¸ï¼Œä»ä¸‹æ–¹å›¾åº“é€‰æ‹©æˆ–å¯¼å…¥æœ¬åœ°å›¾ç‰‡ã€‚";
+						status.Text = "±ÚÖ½ÒÑÆôÓÃ£ºÉĞÎ´Ñ¡Ôñ±ÚÖ½£¬´ÓÏÂ·½Í¼¿âÑ¡Ôñ»òµ¼Èë±¾µØÍ¼Æ¬¡£";
 					}
 				}
 				else if (o.Previous.Count > 0)
 				{
-					status.Text = "æ­£åœ¨è¿˜åŸç³»ç»Ÿå£çº¸â€¦";
-					RestoreAsync(o.Previous, "å£çº¸å·²å…³é—­ï¼šå·²è¿˜åŸç³»ç»Ÿå£çº¸ï¼ˆè®¾ç½®ä¿ç•™ï¼Œå¯éšæ—¶å†å¼€ï¼‰ã€‚", "å£çº¸å·²å…³é—­ï¼Œä½†è¿˜åŸåŸå£çº¸å¤±è´¥ï¼šåŸæ–‡ä»¶å¯èƒ½å·²è¢«ç§»åŠ¨ï¼Œæˆ–ç¬¬ä¸‰æ–¹å£çº¸è½¯ä»¶æ‹¦æˆªã€‚");
+					status.Text = "ÕıÔÚ»¹Ô­ÏµÍ³±ÚÖ½¡­";
+					RestoreAsync(o.Previous, "±ÚÖ½ÒÑ¹Ø±Õ£ºÒÑ»¹Ô­ÏµÍ³±ÚÖ½£¨ÉèÖÃ±£Áô£¬¿ÉËæÊ±ÔÙ¿ª£©¡£", "±ÚÖ½ÒÑ¹Ø±Õ£¬µ«»¹Ô­Ô­±ÚÖ½Ê§°Ü£ºÔ­ÎÄ¼ş¿ÉÄÜÒÑ±»ÒÆ¶¯£¬»òµÚÈı·½±ÚÖ½Èí¼şÀ¹½Ø¡£");
 				}
 				else
 				{
-					status.Text = "å£çº¸å·²å…³é—­ï¼šç³»ç»Ÿå£çº¸æœªæ”¹åŠ¨ã€‚";
+					status.Text = "±ÚÖ½ÒÑ¹Ø±Õ£ºÏµÍ³±ÚÖ½Î´¸Ä¶¯¡£";
 				}
 				Apply();
 			});
-			check(mainPanel, "å¼€æœºè‡ªåŠ¨æ¢å¤ä¸Šæ¬¡å£çº¸", o.AutoRestore ?? true, delegate (bool on)
+			check(mainPanel, "¿ª»ú×Ô¶¯»Ö¸´ÉÏ´Î±ÚÖ½", o.AutoRestore ?? true, delegate (bool on)
 			{
 				o.AutoRestore = on;
 				Apply();
 			});
-			combo(mainPanel, "å£çº¸æ ·å¼", StyleNames, o.Style, delegate (int v)
+			combo(mainPanel, "±ÚÖ½ÑùÊ½", StyleNames, o.Style, delegate (int v)
 			{
 				o.Style = v;
 				Apply();
 				if (o.Enabled && !string.IsNullOrEmpty(o.Path) && File.Exists(o.Path))
 				{
-					status.Text = "æ­£åœ¨åº”ç”¨æ ·å¼â€¦";
-					ApplyAsync(o.Path, v, "æ ·å¼å·²åº”ç”¨ã€‚", "æ ·å¼åº”ç”¨å¤±è´¥ï¼Œè¯¦è§é…ç½®ç›®å½• error.logã€‚");
+					status.Text = "ÕıÔÚÓ¦ÓÃÑùÊ½¡­";
+					ApplyAsync(o.Path, v, "ÑùÊ½ÒÑÓ¦ÓÃ¡£", "ÑùÊ½Ó¦ÓÃÊ§°Ü£¬Ïê¼ûÅäÖÃÄ¿Â¼ error.log¡£");
 				}
 			});
 			WrapPanel actions = new WrapPanel
 			{
 				Margin = new Thickness(0.0, 4.0, 0.0, 0.0)
 			};
-			actions.Children.Add(FeatureUi.Button("é€‰æ‹©å›¾ç‰‡å¯¼å…¥â€¦", delegate
+			actions.Children.Add(FeatureUi.Button("Ñ¡ÔñÍ¼Æ¬µ¼Èë¡­", delegate
 			{
 				Microsoft.Win32.OpenFileDialog dialog = new Microsoft.Win32.OpenFileDialog
 				{
-					Title = "é€‰æ‹©å£çº¸å›¾ç‰‡",
-					Filter = "å›¾ç‰‡æ–‡ä»¶|*.jpg;*.jpeg;*.png;*.bmp",
+					Title = "Ñ¡Ôñ±ÚÖ½Í¼Æ¬",
+					Filter = "Í¼Æ¬ÎÄ¼ş|*.jpg;*.jpeg;*.png;*.bmp",
 					Multiselect = false
 				};
 				if (dialog.ShowDialog() == true)
@@ -237,7 +237,7 @@ public static class WallpaperSettingsUi
 					string lib = WallpaperLibrary.Import(dialog.FileName, null, official: false);
 					if (lib == null)
 					{
-						status.Text = "å¯¼å…¥å¤±è´¥ï¼šè¯·é€‰æ‹© JPG/PNG/BMP å›¾ç‰‡ï¼ˆâ‰¤30MBï¼‰ä¸”æ–‡ä»¶å®Œæ•´ã€‚";
+						status.Text = "µ¼ÈëÊ§°Ü£ºÇëÑ¡Ôñ JPG/PNG/BMP Í¼Æ¬£¨¡Ü30MB£©ÇÒÎÄ¼şÍêÕû¡£";
 						return;
 					}
 					if (o.Previous.Count == 0)
@@ -249,22 +249,22 @@ public static class WallpaperSettingsUi
 					o.Enabled = true;
 					Apply();
 					Rebuild();
-					PostStatus("æ­£åœ¨åº”ç”¨å£çº¸â€¦");
-					ApplyAsync(lib, o.Style, "å·²å¯¼å…¥å¹¶åº”ç”¨ï¼š" + Path.GetFileName(lib), "å£çº¸è®¾ç½®å¤±è´¥ï¼Œè¯¦è§é…ç½®ç›®å½• error.logã€‚");
+					PostStatus("ÕıÔÚÓ¦ÓÃ±ÚÖ½¡­");
+					ApplyAsync(lib, o.Style, "ÒÑµ¼Èë²¢Ó¦ÓÃ£º" + Path.GetFileName(lib), "±ÚÖ½ÉèÖÃÊ§°Ü£¬Ïê¼ûÅäÖÃÄ¿Â¼ error.log¡£");
 				}
 			}));
-			actions.Children.Add(FeatureUi.Button("æ¢å¤ç³»ç»Ÿå£çº¸", delegate
+			actions.Children.Add(FeatureUi.Button("»Ö¸´ÏµÍ³±ÚÖ½", delegate
 			{
 				if (o.Previous.Count == 0)
 				{
-					status.Text = "æ²¡æœ‰å¯è¿˜åŸçš„è®°å½•ï¼ˆå°šæœªç”¨æœ¬åŠŸèƒ½æ”¹è¿‡å£çº¸ï¼‰ã€‚";
+					status.Text = "Ã»ÓĞ¿É»¹Ô­µÄ¼ÇÂ¼£¨ÉĞÎ´ÓÃ±¾¹¦ÄÜ¸Ä¹ı±ÚÖ½£©¡£";
 					return;
 				}
 				Dictionary<string, string> prev = new Dictionary<string, string>(o.Previous);
 				o.Path = null;
 				Apply();
 				Rebuild();
-				PostStatus("æ­£åœ¨è¿˜åŸç³»ç»Ÿå£çº¸â€¦");
+				PostStatus("ÕıÔÚ»¹Ô­ÏµÍ³±ÚÖ½¡­");
 				Task.Run(delegate
 				{
 					bool r;
@@ -279,7 +279,7 @@ public static class WallpaperSettingsUi
 					}
 					if (r)
 					{
-						// æˆåŠŸåå›åˆ°ç•Œé¢çº¿ç¨‹æ¸…æ‰è®°å½•ï¼Œé¿å…ä¸‹æ¬¡è¯¯è¿˜åŸ
+						// ³É¹¦ºó»Øµ½½çÃæÏß³ÌÇåµô¼ÇÂ¼£¬±ÜÃâÏÂ´ÎÎó»¹Ô­
 						p.Dispatcher.BeginInvoke(new Action(delegate
 						{
 							o.Previous.Clear();
@@ -287,13 +287,13 @@ public static class WallpaperSettingsUi
 							Rebuild();
 						}));
 					}
-					PostStatus(r ? "å·²è¿˜åŸç³»ç»Ÿå£çº¸ã€‚" : "è¿˜åŸå¤±è´¥ï¼šåŸå£çº¸æ–‡ä»¶å¯èƒ½å·²ä¸å­˜åœ¨ï¼Œè¯¦è§é…ç½®ç›®å½• error.logã€‚");
+					PostStatus(r ? "ÒÑ»¹Ô­ÏµÍ³±ÚÖ½¡£" : "»¹Ô­Ê§°Ü£ºÔ­±ÚÖ½ÎÄ¼ş¿ÉÄÜÒÑ²»´æÔÚ£¬Ïê¼ûÅäÖÃÄ¿Â¼ error.log¡£");
 				});
 			}));
 			mainPanel.Children.Add(actions);
 			mainPanel.Children.Add(new TextBlock
 			{
-				Text = "æç¤ºï¼šè‹¥æ­£åœ¨ä½¿ç”¨ Wallpaper Engineã€å…ƒæ°”æ¡Œé¢ç­‰ç¬¬ä¸‰æ–¹åŠ¨æ€å£çº¸è½¯ä»¶ï¼Œé™æ€å£çº¸å¯èƒ½ä¸ç”Ÿæ•ˆæˆ–è¢«å…¶è¦†ç›–ã€‚",
+				Text = "ÌáÊ¾£ºÈôÕıÔÚÊ¹ÓÃ Wallpaper Engine¡¢ÔªÆø×ÀÃæµÈµÚÈı·½¶¯Ì¬±ÚÖ½Èí¼ş£¬¾²Ì¬±ÚÖ½¿ÉÄÜ²»ÉúĞ§»ò±»Æä¸²¸Ç¡£",
 				Foreground = Polish.Muted(light),
 				TextWrapping = TextWrapping.Wrap,
 				FontSize = 11.0,
@@ -301,8 +301,8 @@ public static class WallpaperSettingsUi
 			});
 			p.Children.Add(main);
 
-			// â€”â€” åŠ¨æ€å£çº¸ï¼ˆè§†é¢‘å¾ªç¯æ’­æ”¾ï¼Œè¦†ç›–åœ¨é™æ€å£çº¸ä¹‹ä¸Šï¼‰â€”â€”
-			Border vid = Polish.Section("åŠ¨æ€å£çº¸", "é€‰æ‹©ä¸€æ®µè§†é¢‘ä½œä¸ºæ¡Œé¢åŠ¨æ€å£çº¸ï¼šå¾ªç¯æ’­æ”¾ã€éŸ³é‡å¯è°ƒï¼Œå…³é—­åè‡ªåŠ¨è¿˜åŸé™æ€å£çº¸ã€‚", light);
+			// ¡ª¡ª ¶¯Ì¬±ÚÖ½£¨ÊÓÆµÑ­»·²¥·Å£¬¸²¸ÇÔÚ¾²Ì¬±ÚÖ½Ö®ÉÏ£©¡ª¡ª
+			Border vid = Polish.Section("¶¯Ì¬±ÚÖ½", "Ñ¡ÔñÒ»¶ÎÊÓÆµ×÷Îª×ÀÃæ¶¯Ì¬±ÚÖ½£ºÑ­»·²¥·Å¡¢ÒôÁ¿¿Éµ÷£¬¹Ø±Õºó×Ô¶¯»¹Ô­¾²Ì¬±ÚÖ½¡£", light);
 			StackPanel vidPanel = (StackPanel)vid.Child;
 			videoStatus = new TextBlock
 			{
@@ -312,7 +312,7 @@ public static class WallpaperSettingsUi
 				Margin = new Thickness(0.0, 0.0, 0.0, 10.0)
 			};
 			vidPanel.Children.Add(videoStatus);
-			// Win10 æœªå®‰è£… WebView2 è¿è¡Œæ—¶æç¤ºï¼ˆåŠ¨æ€å£çº¸ä¾èµ– WebView2 å†…æ ¸ï¼‰
+			// Win10 Î´°²×° WebView2 ÔËĞĞÊ±ÌáÊ¾£¨¶¯Ì¬±ÚÖ½ÒÀÀµ WebView2 ÄÚºË£©
 			TextBlock webviewHint = new TextBlock
 			{
 				TextWrapping = TextWrapping.Wrap,
@@ -330,12 +330,12 @@ public static class WallpaperSettingsUi
 			}
 			if (!webviewOk)
 			{
-				webviewHint.Inlines.Add(new System.Windows.Documents.Run("âš  æ£€æµ‹åˆ°ç³»ç»Ÿç¼ºå°‘ WebView2 è¿è¡Œæ—¶ï¼ˆWin10 æœªå®‰è£…ä¸ºå¸¸è§åŸå› ï¼‰ï¼ŒåŠ¨æ€å£çº¸æ— æ³•ä½¿ç”¨ã€‚è¯·å…ˆå®‰è£…ï¼š"));
+				webviewHint.Inlines.Add(new System.Windows.Documents.Run("? ¼ì²âµ½ÏµÍ³È±ÉÙ WebView2 ÔËĞĞÊ±£¨Win10 Î´°²×°Îª³£¼ûÔ­Òò£©£¬¶¯Ì¬±ÚÖ½ÎŞ·¨Ê¹ÓÃ¡£ÇëÏÈ°²×°£º"));
 				System.Windows.Documents.Hyperlink link = new System.Windows.Documents.Hyperlink
 				{
 					TextDecorations = null
 				};
-				link.Inlines.Add(new System.Windows.Documents.Run("å‰å¾€å¾®è½¯å®˜ç½‘ä¸‹è½½ WebView2 è¿è¡Œæ—¶")
+				link.Inlines.Add(new System.Windows.Documents.Run("Ç°ÍùÎ¢Èí¹ÙÍøÏÂÔØ WebView2 ÔËĞĞÊ±")
 				{
 					TextDecorations = TextDecorations.Underline,
 					Foreground = Polish.Accent
@@ -354,7 +354,7 @@ public static class WallpaperSettingsUi
 					}
 				};
 				webviewHint.Inlines.Add(link);
-				webviewHint.Inlines.Add(new System.Windows.Documents.Run("ï¼Œå®‰è£…å®Œæˆåé‡å¯æœ¬åº”ç”¨å³å¯æ­£å¸¸ä½¿ç”¨ã€‚"));
+				webviewHint.Inlines.Add(new System.Windows.Documents.Run("£¬°²×°Íê³ÉºóÖØÆô±¾Ó¦ÓÃ¼´¿ÉÕı³£Ê¹ÓÃ¡£"));
 				webviewHint.Visibility = Visibility.Visible;
 			}
 			vidPanel.Children.Add(webviewHint);
@@ -362,7 +362,7 @@ public static class WallpaperSettingsUi
 			{
 				if (!string.IsNullOrEmpty(o.VideoPath) && File.Exists(o.VideoPath))
 				{
-					videoStatus.Text = "æ­£åœ¨å¯åŠ¨åŠ¨æ€å£çº¸â€¦";
+					videoStatus.Text = "ÕıÔÚÆô¶¯¶¯Ì¬±ÚÖ½¡­";
 					VideoWallpaper.Start(o.VideoPath, o.VideoVolume, o.VideoMuted, delegate (string msg)
 					{
 						PostVideo(msg);
@@ -377,10 +377,10 @@ public static class WallpaperSettingsUi
 				}
 				else
 				{
-					videoStatus.Text = "å°šæœªé€‰æ‹©è§†é¢‘ï¼šç‚¹å‡»ä¸‹æ–¹æŒ‰é’®å¯¼å…¥ï¼ˆæ¨è MP4/H.264ï¼‰ã€‚";
+					videoStatus.Text = "ÉĞÎ´Ñ¡ÔñÊÓÆµ£ºµã»÷ÏÂ·½°´Å¥µ¼Èë£¨ÍÆ¼ö MP4/H.264£©¡£";
 				}
 			}
-			check(vidPanel, "å¯ç”¨åŠ¨æ€å£çº¸ï¼ˆå¼€å¯åç«‹å³æ’­æ”¾ï¼Œå…³é—­åˆ™è¿˜åŸé™æ€å£çº¸ï¼‰", o.VideoEnabled, delegate (bool on)
+			check(vidPanel, "ÆôÓÃ¶¯Ì¬±ÚÖ½£¨¿ªÆôºóÁ¢¼´²¥·Å£¬¹Ø±ÕÔò»¹Ô­¾²Ì¬±ÚÖ½£©", o.VideoEnabled, delegate (bool on)
 			{
 				o.VideoEnabled = on;
 				Apply();
@@ -391,7 +391,7 @@ public static class WallpaperSettingsUi
 				else
 				{
 					VideoWallpaper.Stop();
-					videoStatus.Text = "åŠ¨æ€å£çº¸å·²å…³é—­ï¼šæ¢å¤é™æ€å£çº¸ã€‚";
+					videoStatus.Text = "¶¯Ì¬±ÚÖ½ÒÑ¹Ø±Õ£º»Ö¸´¾²Ì¬±ÚÖ½¡£";
 					try
 					{
 						C.Dock?.ScheduleBackdropRefresh(C.Prefs.Light, 800);
@@ -405,12 +405,12 @@ public static class WallpaperSettingsUi
 			{
 				Margin = new Thickness(0.0, 4.0, 0.0, 0.0)
 			};
-			videoActions.Children.Add(FeatureUi.Button("é€‰æ‹©è§†é¢‘å¯¼å…¥â€¦", delegate
+			videoActions.Children.Add(FeatureUi.Button("Ñ¡ÔñÊÓÆµµ¼Èë¡­", delegate
 			{
 				Microsoft.Win32.OpenFileDialog dialog = new Microsoft.Win32.OpenFileDialog
 				{
-					Title = "é€‰æ‹©åŠ¨æ€å£çº¸è§†é¢‘",
-					Filter = "è§†é¢‘æ–‡ä»¶|*.mp4;*.webm;*.wmv;*.mov;*.avi;*.mkv|æ‰€æœ‰æ–‡ä»¶|*.*",
+					Title = "Ñ¡Ôñ¶¯Ì¬±ÚÖ½ÊÓÆµ",
+					Filter = "ÊÓÆµÎÄ¼ş|*.mp4;*.webm;*.wmv;*.mov;*.avi;*.mkv|ËùÓĞÎÄ¼ş|*.*",
 					Multiselect = false
 				};
 				if (dialog.ShowDialog() == true)
@@ -419,15 +419,15 @@ public static class WallpaperSettingsUi
 					o.VideoEnabled = true;
 					Apply();
 					StartVideo();
-					videoStatus.Text = "å·²å¯¼å…¥ï¼š" + Path.GetFileName(o.VideoPath);
+					videoStatus.Text = "ÒÑµ¼Èë£º" + Path.GetFileName(o.VideoPath);
 				}
 			}));
-			videoActions.Children.Add(FeatureUi.Button("åœæ­¢æ’­æ”¾", delegate
+			videoActions.Children.Add(FeatureUi.Button("Í£Ö¹²¥·Å", delegate
 			{
 				VideoWallpaper.Stop();
 				o.VideoEnabled = false;
 				Apply();
-				videoStatus.Text = "åŠ¨æ€å£çº¸å·²å…³é—­ï¼šæ¢å¤é™æ€å£çº¸ã€‚";
+				videoStatus.Text = "¶¯Ì¬±ÚÖ½ÒÑ¹Ø±Õ£º»Ö¸´¾²Ì¬±ÚÖ½¡£";
 				try
 				{
 					C.Dock?.ScheduleBackdropRefresh(C.Prefs.Light, 800);
@@ -437,13 +437,13 @@ public static class WallpaperSettingsUi
 				}
 			}));
 			vidPanel.Children.Add(videoActions);
-			slider(vidPanel, "éŸ³é‡", 0.0, 100.0, o.VideoVolume, 5.0, " %", delegate (double v)
+			slider(vidPanel, "ÒôÁ¿", 0.0, 100.0, o.VideoVolume, 5.0, " %", delegate (double v)
 			{
 				o.VideoVolume = v;
 				Apply();
 				VideoWallpaper.SetVolume(v, o.VideoMuted);
 			});
-			check(vidPanel, "é™éŸ³", o.VideoMuted, delegate (bool on)
+			check(vidPanel, "¾²Òô", o.VideoMuted, delegate (bool on)
 			{
 				o.VideoMuted = on;
 				Apply();
@@ -451,7 +451,7 @@ public static class WallpaperSettingsUi
 			});
 			vidPanel.Children.Add(new TextBlock
 			{
-				Text = "æç¤ºï¼šè§†é¢‘å£çº¸æŒç»­å ç”¨å°‘é‡è§£ç èµ„æºï¼Œä½é…ç½®ç”µè„‘å»ºè®®é€‰æ‹©çŸ­å°è§†é¢‘æˆ–è°ƒä½éŸ³é‡ï¼›ç»ç’ƒæ¨¡ç³Šä¼šå®æ—¶ä½¿ç”¨è§†é¢‘ç”»é¢ã€‚",
+				Text = "ÌáÊ¾£ºÊÓÆµ±ÚÖ½³ÖĞøÕ¼ÓÃÉÙÁ¿½âÂë×ÊÔ´£¬µÍÅäÖÃµçÄÔ½¨ÒéÑ¡Ôñ¶ÌĞ¡ÊÓÆµ»òµ÷µÍÒôÁ¿£»²£Á§Ä£ºı»áÊµÊ±Ê¹ÓÃÊÓÆµ»­Ãæ¡£",
 				Foreground = Polish.Muted(light),
 				TextWrapping = TextWrapping.Wrap,
 				FontSize = 11.0,
@@ -459,11 +459,11 @@ public static class WallpaperSettingsUi
 			});
 			p.Children.Add(vid);
 
-			// â€”â€” å£çº¸å›¾åº“ï¼ˆæœ¬åœ° + å®˜æ–¹åˆå¹¶ï¼Œç½‘æ ¼æŒ‰å®½åº¦è‡ªé€‚åº”åˆ—æ•°ï¼‰â€”â€”
-			Border gallery = Polish.Section("å£çº¸å›¾åº“", "æœ¬åœ°å¯¼å…¥è¿‡çš„å£çº¸ä¸å®˜æ–¹å†…ç½®å£çº¸éƒ½åœ¨è¿™é‡Œï¼›é¼ æ ‡æ‚¬æµ®æ˜¾ç¤ºæ“ä½œæŒ‰é’®ï¼Œç‚¹å‡»ç›´æ¥ç”Ÿæ•ˆã€‚", light);
+			// ¡ª¡ª ±ÚÖ½Í¼¿â£¨±¾µØ + ¹Ù·½ºÏ²¢£¬Íø¸ñ°´¿í¶È×ÔÊÊÓ¦ÁĞÊı£©¡ª¡ª
+			Border gallery = Polish.Section("±ÚÖ½Í¼¿â", "±¾µØµ¼Èë¹ıµÄ±ÚÖ½Óë¹Ù·½ÄÚÖÃ±ÚÖ½¶¼ÔÚÕâÀï£»Êó±êĞü¸¡ÏÔÊ¾²Ù×÷°´Å¥£¬µã»÷Ö±½ÓÉúĞ§¡£", light);
 			StackPanel galleryPanel = (StackPanel)gallery.Child;
 
-			// ç½‘æ ¼åˆ—æ•°è·Ÿéšæ¿å—å®½åº¦è‡ªé€‚åº”ï¼ˆæœ€å° 2 åˆ—ï¼‰ï¼Œçª—å£æ‹‰ä¼¸æ—¶è‡ªåŠ¨é‡æ’
+			// Íø¸ñÁĞÊı¸úËæ°å¿é¿í¶È×ÔÊÊÓ¦£¨×îĞ¡ 2 ÁĞ£©£¬´°¿ÚÀ­ÉìÊ±×Ô¶¯ÖØÅÅ
 			Action<UniformGrid> attachAdaptive = (UniformGrid grid) =>
 			{
 				galleryPanel.SizeChanged += delegate
@@ -482,7 +482,7 @@ public static class WallpaperSettingsUi
 				};
 			};
 
-			// é€šç”¨å¡ç‰‡å¤–å£³ï¼šå›¾ç‰‡ + æ‚¬æµ®æ“ä½œå±‚ + å·¦ä¸‹è§’åç§°æ¡ï¼ˆå¸¦å°èƒŒæ™¯ï¼‰+ å³ä¸Šè§’çŠ¶æ€è§’æ ‡
+			// Í¨ÓÃ¿¨Æ¬Íâ¿Ç£ºÍ¼Æ¬ + Ğü¸¡²Ù×÷²ã + ×óÏÂ½ÇÃû³ÆÌõ£¨´øĞ¡±³¾°£©+ ÓÒÉÏ½Ç×´Ì¬½Ç±ê
 			Border TileShell(Image image, Border overlay, Border nameBar, Border badge, bool light)
 			{
 				Grid cell = new Grid();
@@ -525,7 +525,7 @@ public static class WallpaperSettingsUi
 				return card;
 			}
 
-			// æ‚¬æµ®æ“ä½œå±‚ï¼šåŠé€æ˜æ·±è‰²åº• + ç™½è‰²å°æŒ‰é’®
+			// Ğü¸¡²Ù×÷²ã£º°ëÍ¸Ã÷ÉîÉ«µ× + °×É«Ğ¡°´Å¥
 			Border OverlayWith(params (string Label, Action Act)[] buttons)
 			{
 				WrapPanel row = new WrapPanel
@@ -560,7 +560,7 @@ public static class WallpaperSettingsUi
 				};
 			}
 
-			// å·¦ä¸‹è§’åç§°æ¡ï¼šæ·±è‰²å°èƒŒæ™¯ + ç™½å­—
+			// ×óÏÂ½ÇÃû³ÆÌõ£ºÉîÉ«Ğ¡±³¾° + °××Ö
 			Border NameBar(string text)
 			{
 				return new Border
@@ -579,7 +579,7 @@ public static class WallpaperSettingsUi
 				};
 			}
 
-			// å³ä¸Šè§’â€œä½¿ç”¨ä¸­â€è§’æ ‡
+			// ÓÒÉÏ½Ç¡°Ê¹ÓÃÖĞ¡±½Ç±ê
 			Border InUseBadge(bool light)
 			{
 				return new Border
@@ -589,17 +589,17 @@ public static class WallpaperSettingsUi
 					Padding = new Thickness(6.0, 2.0, 6.0, 2.0),
 					Child = new TextBlock
 					{
-						Text = "ä½¿ç”¨ä¸­",
+						Text = "Ê¹ÓÃÖĞ",
 						Foreground = Polish.Accent,
 						FontSize = 10.0
 					}
 				};
 			}
 
-			// â€”â€” æœ¬åœ° â€”â€”
+			// ¡ª¡ª ±¾µØ ¡ª¡ª
 			galleryPanel.Children.Add(new TextBlock
 			{
-				Text = "æœ¬åœ°",
+				Text = "±¾µØ",
 				Foreground = Polish.Ink(light),
 				FontWeight = FontWeights.Bold,
 				FontSize = 13.0,
@@ -610,7 +610,7 @@ public static class WallpaperSettingsUi
 			{
 				galleryPanel.Children.Add(new TextBlock
 				{
-					Text = "æš‚æ— æœ¬åœ°å£çº¸ï¼Œç‚¹å‡»ä¸Šæ–¹â€œé€‰æ‹©å›¾ç‰‡å¯¼å…¥â€å¼€å§‹ã€‚",
+					Text = "ÔİÎŞ±¾µØ±ÚÖ½£¬µã»÷ÉÏ·½¡°Ñ¡ÔñÍ¼Æ¬µ¼Èë¡±¿ªÊ¼¡£",
 					Foreground = Polish.Muted(light),
 					FontSize = 12.0,
 					Margin = new Thickness(0.0, 0.0, 0.0, 10.0)
@@ -627,7 +627,7 @@ public static class WallpaperSettingsUi
 				{
 					Image image = MakeThumbImage(file);
 					Border overlay = OverlayWith(
-						("è®¾ä¸ºå£çº¸", delegate
+						("ÉèÎª±ÚÖ½", delegate
 						{
 							if (o.Previous.Count == 0)
 							{
@@ -638,17 +638,17 @@ public static class WallpaperSettingsUi
 							o.Enabled = true;
 							Apply();
 							Rebuild();
-							PostStatus("æ­£åœ¨åº”ç”¨å£çº¸â€¦");
-							ApplyAsync(file, o.Style, "å·²åº”ç”¨ï¼š" + DisplayName(file), "å£çº¸è®¾ç½®å¤±è´¥ï¼Œè¯¦è§é…ç½®ç›®å½• error.logã€‚");
+							PostStatus("ÕıÔÚÓ¦ÓÃ±ÚÖ½¡­");
+							ApplyAsync(file, o.Style, "ÒÑÓ¦ÓÃ£º" + DisplayName(file), "±ÚÖ½ÉèÖÃÊ§°Ü£¬Ïê¼ûÅäÖÃÄ¿Â¼ error.log¡£");
 						}),
-						("åˆ é™¤", delegate
+						("É¾³ı", delegate
 						{
 							if (o.Path == file)
 							{
 								if (o.Previous.Count > 0)
 								{
-									PostStatus("æ­£åœ¨è¿˜åŸç³»ç»Ÿå£çº¸â€¦");
-									RestoreAsync(new Dictionary<string, string>(o.Previous), "å·²åˆ é™¤å¹¶è¿˜åŸç³»ç»Ÿå£çº¸ã€‚", "å·²åˆ é™¤ï¼Œä½†è¿˜åŸåŸå£çº¸å¤±è´¥ã€‚");
+									PostStatus("ÕıÔÚ»¹Ô­ÏµÍ³±ÚÖ½¡­");
+									RestoreAsync(new Dictionary<string, string>(o.Previous), "ÒÑÉ¾³ı²¢»¹Ô­ÏµÍ³±ÚÖ½¡£", "ÒÑÉ¾³ı£¬µ«»¹Ô­Ô­±ÚÖ½Ê§°Ü¡£");
 								}
 								o.Previous.Clear();
 								o.Path = null;
@@ -664,10 +664,10 @@ public static class WallpaperSettingsUi
 				galleryPanel.Children.Add(localGrid);
 			}
 
-			// â€”â€” å®˜æ–¹ â€”â€”
+			// ¡ª¡ª ¹Ù·½ ¡ª¡ª
 			galleryPanel.Children.Add(new TextBlock
 			{
-				Text = "å®˜æ–¹",
+				Text = "¹Ù·½",
 				Foreground = Polish.Ink(light),
 				FontWeight = FontWeights.Bold,
 				FontSize = 13.0,
@@ -681,14 +681,14 @@ public static class WallpaperSettingsUi
 				Margin = new Thickness(0.0, 0.0, 0.0, 8.0)
 			};
 			galleryPanel.Children.Add(galleryStatus);
-			galleryPanel.Children.Add(FeatureUi.Button("åˆ·æ–°å®˜æ–¹å›¾åº“", async delegate
+			galleryPanel.Children.Add(FeatureUi.Button("Ë¢ĞÂ¹Ù·½Í¼¿â", async delegate
 			{
 				if (catalogBusy)
 				{
 					return;
 				}
 				catalogBusy = true;
-				galleryStatus.Text = "æ­£åœ¨è¿æ¥ GitHub å›¾åº“â€¦";
+				galleryStatus.Text = "ÕıÔÚÁ¬½Ó GitHub Í¼¿â¡­";
 				try
 				{
 					catalog = await WallpaperCatalog.FetchAsync();
@@ -698,7 +698,7 @@ public static class WallpaperSettingsUi
 				}
 				catch (Exception ex)
 				{
-					galleryStatus.Text = "å›¾åº“åŠ è½½å¤±è´¥ï¼š" + ex.Message;
+					galleryStatus.Text = "Í¼¿â¼ÓÔØÊ§°Ü£º" + ex.Message;
 				}
 				finally
 				{
@@ -707,7 +707,7 @@ public static class WallpaperSettingsUi
 			}));
 			if (catalog != null && catalog.Count > 0)
 			{
-				galleryStatus.Text = "å…± " + catalog.Count + " å¼ å®˜æ–¹å£çº¸ï¼Œæ‚¬æµ®åç‚¹å‡»â€œä¸‹è½½å¹¶åº”ç”¨â€ç›´æ¥è®¾ä¸ºæ¡Œé¢ã€‚";
+				galleryStatus.Text = "¹² " + catalog.Count + " ÕÅ¹Ù·½±ÚÖ½£¬Ğü¸¡ºóµã»÷¡°ÏÂÔØ²¢Ó¦ÓÃ¡±Ö±½ÓÉèÎª×ÀÃæ¡£";
 				UniformGrid officialGrid = new UniformGrid
 				{
 					Columns = 3
@@ -738,7 +738,7 @@ public static class WallpaperSettingsUi
 						}
 					}
 					Border overlay = OverlayWith(
-						("ä¸‹è½½å¹¶åº”ç”¨", delegate
+						("ÏÂÔØ²¢Ó¦ÓÃ", delegate
 						{
 							DownloadAndApply(entry);
 						}));
@@ -749,24 +749,24 @@ public static class WallpaperSettingsUi
 			}
 			else
 			{
-				galleryStatus.Text = "ç‚¹å‡»â€œåˆ·æ–°å®˜æ–¹å›¾åº“â€åŠ è½½å†…ç½®å£çº¸æ¸…å•ã€‚";
+				galleryStatus.Text = "µã»÷¡°Ë¢ĞÂ¹Ù·½Í¼¿â¡±¼ÓÔØÄÚÖÃ±ÚÖ½Çåµ¥¡£";
 			}
 			p.Children.Add(gallery);
 
 			async void DownloadAndApply(WallpaperCatalog.Entry e)
 			{
-				galleryStatus.Text = "æ­£åœ¨ä¸‹è½½ " + e.Name + " â€¦";
+				galleryStatus.Text = "ÕıÔÚÏÂÔØ " + e.Name + " ¡­";
 				string tmp = Path.Combine(Path.GetTempPath(), "gb-wallpaper-" + Guid.NewGuid().ToString("N") + Path.GetExtension(e.File));
 				try
 				{
 					await WallpaperCatalog.DownloadAsync(e, tmp, delegate (long done, long total)
 					{
-						galleryStatus.Text = "ä¸‹è½½ä¸­ " + e.Name + "ï¼š" + (done / 1048576.0).ToString("0.0") + " / " + (total / 1048576.0).ToString("0.0") + " MB";
+						galleryStatus.Text = "ÏÂÔØÖĞ " + e.Name + "£º" + (done / 1048576.0).ToString("0.0") + " / " + (total / 1048576.0).ToString("0.0") + " MB";
 					});
 					string lib = WallpaperLibrary.Import(tmp, e.Name, official: true);
 					if (lib == null)
 					{
-						galleryStatus.Text = "å¯¼å…¥å¤±è´¥ï¼šå£çº¸æ ¼å¼ä¸å—æ”¯æŒæˆ–æ–‡ä»¶æŸåã€‚";
+						galleryStatus.Text = "µ¼ÈëÊ§°Ü£º±ÚÖ½¸ñÊ½²»ÊÜÖ§³Ö»òÎÄ¼şËğ»µ¡£";
 						return;
 					}
 					if (o.Previous.Count == 0)
@@ -778,13 +778,13 @@ public static class WallpaperSettingsUi
 					o.Enabled = true;
 					Apply();
 					Rebuild();
-					galleryStatus.Text = "å·²ä¸‹è½½ï¼š" + e.Name + "ï¼Œæ­£åœ¨åº”ç”¨â€¦";
-					PostStatus("æ­£åœ¨åº”ç”¨å£çº¸â€¦");
-					ApplyAsync(lib, o.Style, "å·²åº”ç”¨ï¼š" + e.Name, "å£çº¸è®¾ç½®å¤±è´¥ï¼Œè¯¦è§é…ç½®ç›®å½• error.logã€‚");
+					galleryStatus.Text = "ÒÑÏÂÔØ£º" + e.Name + "£¬ÕıÔÚÓ¦ÓÃ¡­";
+					PostStatus("ÕıÔÚÓ¦ÓÃ±ÚÖ½¡­");
+					ApplyAsync(lib, o.Style, "ÒÑÓ¦ÓÃ£º" + e.Name, "±ÚÖ½ÉèÖÃÊ§°Ü£¬Ïê¼ûÅäÖÃÄ¿Â¼ error.log¡£");
 				}
 				catch (Exception ex)
 				{
-					galleryStatus.Text = "ä¸‹è½½å¤±è´¥ï¼ˆå·²å°è¯•ç›´è¿ä¸é•œåƒï¼‰ï¼š" + ex.Message;
+					galleryStatus.Text = "ÏÂÔØÊ§°Ü£¨ÒÑ³¢ÊÔÖ±Á¬Óë¾µÏñ£©£º" + ex.Message;
 				}
 				finally
 				{
@@ -805,7 +805,7 @@ public static class WallpaperSettingsUi
 		Render(d);
 	}
 
-	// æœ¬åœ°ç¼©ç•¥å›¾ï¼ˆæ–‡ä»¶å­˜åœ¨åˆ™è¯» .thumbs ç¼“å­˜ï¼‰
+	// ±¾µØËõÂÔÍ¼£¨ÎÄ¼ş´æÔÚÔò¶Á .thumbs »º´æ£©
 	private static Image MakeThumbImage(string path)
 	{
 		Image image = new Image
@@ -835,7 +835,7 @@ public static class WallpaperSettingsUi
 		return image;
 	}
 
-	// åº“å†…æ–‡ä»¶åæ ¼å¼ï¼š<sha256å‰12ä½>_<æ˜¾ç¤ºå>.<ext>ï¼Œæ˜¾ç¤ºæ—¶å»æ‰å‰ç¼€
+	// ¿âÄÚÎÄ¼şÃû¸ñÊ½£º<sha256Ç°12Î»>_<ÏÔÊ¾Ãû>.<ext>£¬ÏÔÊ¾Ê±È¥µôÇ°×º
 	private static string DisplayName(string path)
 	{
 		string name = Path.GetFileNameWithoutExtension(path);

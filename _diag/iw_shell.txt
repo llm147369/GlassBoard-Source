@@ -1,0 +1,91 @@
+﻿=== 425-452 ===
+425: // Transparent 背景参与命中测试（null 不参与）：否则点击收起条/展开面板的空白区??
+426: 
+427: // 会直接穿透到小岛下面的应????小岛失焦 ??Deactivated 误判为“点击外部”而自动收起??
+428: 
+429: collapsedRoot = new Grid { Background = Brushes.Transparent };
+430: 		// 内容居中容器：非播放态胶囊内容水平居中；播放态由 RebuildCollapsed 把
+431: 		// collapsedStack 拉满整条胶囊（封面贴左端、跳动条贴右端，中间留给歌词）。
+432: 		// 垂直保持 Center（收起态 24 高容器内居中）。收回动画期间文字位置由
+433: 		// UpdateSpringVisuals 的反向缩放钉在窗口顶部，不依赖这里的对齐方式。
+434: 		Grid collapsedCenter = new Grid
+435: 		{
+436: 			VerticalAlignment = VerticalAlignment.Center,
+437: 			// 内容内边距：收起态内容不再贴到窗口左右边缘（窗口宽度自适应后胶囊观感更协调）
+438: 			Margin = new Thickness(14.0, 0, 14.0, 0)
+439: 		};
+440: 		collapsedStack = new DockPanel
+441: 		{
+442: 			LastChildFill = true,
+443: 			VerticalAlignment = VerticalAlignment.Center,
+444: 			HorizontalAlignment = HorizontalAlignment.Center
+445: 		};
+446: 		collapsedCenter.Children.Add(collapsedStack);
+447: 		collapsedRoot.Children.Add(collapsedCenter);
+448: 		// PreviewMouseLeftButtonDown：按下立即展开。收起态宽度自适应（音乐播放）时窗口逐 tick
+449: 		// 移动，MouseLeftButtonUp 依赖"按下与松开在同一位置命中"，窗口一动事件就丢，表现为"点击没反应"。
+450: 		collapsedRoot.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) => Expand();
+451: 		collapsedRoot.Cursor = Cursors.Hand;
+452: 
+=== 595-655 ===
+595: Expand(1); // 点击事件卡→跳到该应用的筛选通知??
+596: 
+597: };
+598: 		toastCard.Cursor = Cursors.Hand;
+599: 		toastCard.Visibility = Visibility.Collapsed;
+600: 		Surface.Visibility = Visibility.Visible;
+601: 
+602: 		// 音量/亮度 HUD：窗口内底部弹出的小条（HudEnabled 时可用，初始隐藏）
+603: 		hudBar = new Border
+604: 		{
+605: 			CornerRadius = new CornerRadius(14),
+606: 			Background = ChipBrush(),
+607: 			Padding = new Thickness(12, 6, 12, 6),
+608: 			HorizontalAlignment = HorizontalAlignment.Center,
+609: 			VerticalAlignment = VerticalAlignment.Bottom,
+610: 			Margin = new Thickness(0, 0, 0, 8),
+611: 			Visibility = Visibility.Collapsed
+612: 		};
+613: 		StackPanel hudRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+614: 		hudTitle = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+615: 		hudRow.Children.Add(hudTitle);
+616: 		hudFill = new System.Windows.Controls.ProgressBar { Width = 88, Height = 4, Minimum = 0, Maximum = 100, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Foreground = IconBrush() };
+617: 		hudRow.Children.Add(hudFill);
+618: 		hudValue = new TextBlock { FontSize = 11, Foreground = MutedBrush, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+619: 		hudRow.Children.Add(hudValue);
+620: 		hudBar.Child = hudRow;
+621: 		ContentGrid.Children.Add(hudBar);
+622: 
+623: 		// 拖放反馈层：叠在玻璃面(Surface)之上、全部内容之下，只在 DragOver 期间显示；
+624: 		// 颜色跟随当前强调色 Accent。命中测试关闭，绝不挡点击。
+625: 		shelfGlowLayer = new Border
+626: 		{
+627: 			BorderBrush = new SolidColorBrush(IconPacks.AccentColor(O.Accent)),
+628: 			BorderThickness = new Thickness(2.5),
+629: 			IsHitTestVisible = false,
+630: 			Visibility = Visibility.Collapsed,
+631: 			Margin = new Thickness(1)
+632: 		};
+633: 		// 阴影预渲染 Border：玻璃层底下（ShapeHost 最底），BitmapCache 只栅格化一次。
+634: 		// 动画期不动它、永不摘除；DropShadow 外溢部分由 ShapeHost.Clip 自然裁切。
+635: 		shadowBorder = new Border
+636: 		{
+637: 			IsHitTestVisible = false,
+638: 			Margin = new Thickness(-8.0),
+639: 			CornerRadius = new CornerRadius(ModeCorner()),
+640: 			Effect = GlassWindow.BuildShadow(O == null ? 0.0 : Math.Max(0.0, Math.Min(1.0, O.ShadowStrength))),
+641: 			CacheMode = new BitmapCache(1.0)
+642: 		};
+643: 		ShapeHost.Children.Insert(0, shadowBorder);
+644: 		// 拖放光晕层：叠在玻璃面之上、全部内容之下（在形状容器内被同一 Clip 裁切）。
+645: 		int ccIdx = ShapeHost.Children.IndexOf(ContentGrid);
+646: 		ShapeHost.Children.Insert(ccIdx, shelfGlowLayer);
+647: 
+648: 		ContentGrid.Children.Add(collapsedRoot);
+649: 		ContentGrid.Children.Add(toastCard);
+650: 		// v4：展开内容直接进 ContentGrid——全部层都在 ShapeHost 内被同一 Clip 裁切，
+651: 		// 无需独立裁剪容器。
+652: 		ContentGrid.Children.Add(expandedRoot);
+653: 		ApplyStyle(O);
+654: 	}
+655: 

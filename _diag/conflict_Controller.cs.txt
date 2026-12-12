@@ -1,0 +1,54 @@
+﻿===== src\GlassBoard\Controller.cs line 876 =====
+868: 				IslandEnableGuard.NoteEnable();
+869: 			}
+870: 			Save();
+871: 			if (Prefs.Island.Enabled && islandHub.Window == null)
+872: 			{
+873: 				islandHub.Start();
+874: 			}
+875: 			islandHub.OnPrefsChanged();
+876: <<<<<<< HEAD
+877: 			RefreshWidgets();
+878: =======
+879: 				RefreshWidgets();
+880: >>>>>>> feature/island-four-upgrades
+881: 		}
+882: 		catch (Exception ex)
+883: 		{
+884: 			Store.Log(ex);
+===== src\GlassBoard\Controller.cs line 878 =====
+870: 			Save();
+871: 			if (Prefs.Island.Enabled && islandHub.Window == null)
+872: 			{
+873: 				islandHub.Start();
+874: 			}
+875: 			islandHub.OnPrefsChanged();
+876: <<<<<<< HEAD
+877: 			RefreshWidgets();
+878: =======
+879: 				RefreshWidgets();
+880: >>>>>>> feature/island-four-upgrades
+881: 		}
+882: 		catch (Exception ex)
+883: 		{
+884: 			Store.Log(ex);
+885: 		}
+886: 	}
+===== src\GlassBoard\Controller.cs line 880 =====
+872: 			{
+873: 				islandHub.Start();
+874: 			}
+875: 			islandHub.OnPrefsChanged();
+876: <<<<<<< HEAD
+877: 			RefreshWidgets();
+878: =======
+879: 				RefreshWidgets();
+880: >>>>>>> feature/island-four-upgrades
+881: 		}
+882: 		catch (Exception ex)
+883: 		{
+884: 			Store.Log(ex);
+885: 		}
+886: 	}
+887: 
+888: 	// 设置页实时应用灵动岛样式（不改 Dock/面板）

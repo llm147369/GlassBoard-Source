@@ -1,0 +1,72 @@
+﻿1007: 
+1008: private void RunAdaptWidth()
+[T]{
+[T][T]if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || springActive || sizeAnimating)
+[T][T]{
+[T][T][T]return;
+[T][T]}
+[T][T]double target = ComputeCollapsedWidth();
+[T][T]if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+[T][T]{
+[T][T][T]return;
+[T][T]}
+[T][T]BeginAnimation(WidthProperty, null);
+[T][T]BeginAnimation(LeftProperty, null);
+[T][T]Rect wa = MonitorWorkArea();
+[T][T]Width = target;
+[T][T]Left = wa.Left + (wa.Width - target) / 2.0;
+[T][T]RefreshClip();
+[T][T]TraceLayerRects("adapt");
+[T]}[T]BeginAnimation(WidthProperty, aW);
+1009: [T]BeginAnimation(LeftProperty, aL);
+1010: [T]RefreshClip();
+1011: }
+1012: 
+1013: [T]// 播放态专用：宽度无动画直达——内容与窗口边界逐帧同步，右侧跳动条/芯片不被裁切。
+1014: [T]private void RunAdaptWidthInstant()
+1015: [T]{
+1016: [T][T]// R1 双守卫：弹簧动画期窗口锚定几何、普通过渡期 Width/Left 由动画持有——
+1017: [T][T]// 任何宽度直达都会撕开形变，两者任一进行中都不响应。
+1018: [T][T]if (springActive || sizeAnimating)
+1019: [T][T]{
+1020: [T][T][T]return;
+1021: [T][T]}
+1022: [T][T]double target = ComputeCollapsedWidth();
+1023: [T][T]if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+1024: [T][T]{
+1025: [T][T][T]return;
+1026: [T][T]}
+1027: [T][T]BeginAnimation(WidthProperty, null);
+1028: [T][T]BeginAnimation(LeftProperty, null);
+1029: [T][T]Rect wa = MonitorWorkArea();
+1030: [T][T]Width = target;
+1031: [T][T]Left = wa.Left + (wa.Width - target) / 2.0;
+1032: [T][T]RefreshClip();
+1033: [T][T]if (CurrentMaterial.LiveBlur)
+1034: [T][T]{
+1035: [T][T][T]// LiveBlur 100ms 循环按当前窗口矩形重烘，宽度连续变化时自带跟随重捕；
+1036: [T][T][T]// 此处不重复触发（否则与循环帧叠加成双份烘焙负载）。
+1037: [T][T][T]return;
+1038: [T][T]}
+1039: [T][T]// 宽度变化后旧烘焙图与窗口不同尺寸（已改为原尺寸锚定裁切显示，不再 Fill 拉伸）。
+1040: [T][T]// 防抖只合并捕获请求：宽度稳定 160ms 后按新宽重烘；
+1041: [T][T]// 播放态宽度连续变化时拉伸态不许成为常态——至少每 500ms 强制重烘一次，一图到底。
+1042: [T][T]if (M != null && M.Playing)
+1043: [T][T]{
+1044: [T][T][T]DateTime now = DateTime.UtcNow;
+1045: [T][T][T]if ((now - lastPlayForceBake).TotalMilliseconds >= 500.0)
+1046: [T][T][T]{
+1047: [T][T][T][T]lastPlayForceBake = now;
+1048: [T][T][T][T]Store.Trace("ISLAND play-force-bake w=" + target.ToString("0.#"));
+1049: [T][T][T][T]CaptureBackdropAllowDark();
+1050: [T][T][T][T]TraceLayerRects("play-bake");
+1051: [T][T][T][T]return; // 强制重烘已执行，本轮不再排防抖
+1052: [T][T][T]}
+1053: [T][T]}
+1054: [T][T]ScheduleBackdropRefresh(LightTheme, 160);
+1055: [T]}
+1056: 
+1057: [T]// 监控芯片托管（数据源 MonitorService）
+1058: [T]private void UpdateMonitorActive()
+1059: [T]{
+1060: [T][T]bool need = mode == Mode.Collapsed && O.ShowMonitorChip && Visibility == Visibility.Visible;

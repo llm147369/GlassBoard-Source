@@ -8,21 +8,21 @@ using Interop.UIAutomationClient;
 
 namespace GlassBoard
 {
-	// èŠå¤©è½¯ä»¶æ¶ˆæ¯å¼¹çª—å®æ—¶è¯»å–ã€‚
+	// ÁÄÌìÈí¼şÏûÏ¢µ¯´°ÊµÊ±¶ÁÈ¡¡£
 	//
-	// åŸç†ï¼šQQ/é’‰é’‰/é£ä¹¦/Telegram ç­‰èŠå¤©è½¯ä»¶æ”¶åˆ°æ¶ˆæ¯æ—¶ï¼Œä¼šåœ¨å±å¹•è§’è½å¼¹å‡ºä¸€ä¸ª
-	// çŸ­æš‚çš„æ¶ˆæ¯æ°”æ³¡ï¼ˆæ— æ ‡é¢˜æ å°çª—ï¼Œå‡ ç§’åè‡ªåŠ¨æ¶ˆå¤±ï¼‰ã€‚è¿™é‡Œç”¨ WinEvent Hook äº‹ä»¶é©±åŠ¨åœ°
-	// è§‚å¯Ÿè¿™ç±»çª—å£çš„æ˜¾ç¤ºï¼ˆä¸è½®è¯¢ã€ä¸æ³¨å…¥è¿›ç¨‹ï¼‰ï¼Œåœ¨åå° STA çº¿ç¨‹ä¸Šç”¨ UI Automation
-	// è¯»å–æ°”æ³¡é‡Œçš„æ–‡å­—ï¼ˆè”ç³»äºº + æ­£æ–‡ï¼‰ï¼Œæ¨é€è¿›çµåŠ¨å²›é€šçŸ¥åˆ—è¡¨ã€‚
+	// Ô­Àí£ºQQ/¶¤¶¤/·ÉÊé/Telegram µÈÁÄÌìÈí¼şÊÕµ½ÏûÏ¢Ê±£¬»áÔÚÆÁÄ»½ÇÂäµ¯³öÒ»¸ö
+	// ¶ÌÔİµÄÏûÏ¢ÆøÅİ£¨ÎŞ±êÌâÀ¸Ğ¡´°£¬¼¸Ãëºó×Ô¶¯ÏûÊ§£©¡£ÕâÀïÓÃ WinEvent Hook ÊÂ¼şÇı¶¯µØ
+	// ¹Û²ìÕâÀà´°¿ÚµÄÏÔÊ¾£¨²»ÂÖÑ¯¡¢²»×¢Èë½ø³Ì£©£¬ÔÚºóÌ¨ STA Ïß³ÌÉÏÓÃ UI Automation
+	// ¶ÁÈ¡ÆøÅİÀïµÄÎÄ×Ö£¨ÁªÏµÈË + ÕıÎÄ£©£¬ÍÆËÍ½øÁé¶¯µºÍ¨ÖªÁĞ±í¡£
 	//
-	// å¾®ä¿¡ï¼ˆWeixin 4.xï¼‰ä»ä¸å¼¹æ°”æ³¡ã€åªåšä»»åŠ¡æ é—ªçƒï¼Œç”± WeChatNotifier çš„é—ªçƒé€šé“
-	// å•ç‹¬å¤„ç†ï¼ˆåªæ˜¾ç¤ºâ€œä½ æœ‰ä¸€æ¡å¾®ä¿¡é€šçŸ¥â€ï¼Œä¸è¯»å–ä¸»çª—å£ä¼šè¯åˆ—è¡¨â€”â€”è¯»åˆ°çš„å¯èƒ½æ˜¯
-	// ç”¨æˆ·é€‰ä¸­çš„èŠå¤©å¯¹è±¡è€Œä¸æ˜¯çœŸæ­£çš„å‘é€äººï¼Œå®ç¼ºæ¯‹æ»¥ï¼‰ã€‚
+	// Î¢ĞÅ£¨Weixin 4.x£©´Ó²»µ¯ÆøÅİ¡¢Ö»×öÈÎÎñÀ¸ÉÁË¸£¬ÓÉ WeChatNotifier µÄÉÁË¸Í¨µÀ
+	// µ¥¶À´¦Àí£¨Ö»ÏÔÊ¾¡°ÄãÓĞÒ»ÌõÎ¢ĞÅÍ¨Öª¡±£¬²»¶ÁÈ¡Ö÷´°¿Ú»á»°ÁĞ±í¡ª¡ª¶Áµ½µÄ¿ÉÄÜÊÇ
+	// ÓÃ»§Ñ¡ÖĞµÄÁÄÌì¶ÔÏó¶ø²»ÊÇÕæÕıµÄ·¢ËÍÈË£¬ÄşÈ±ÎãÀÄ£©¡£
 	//
-	// éšç§ï¼šæ–‡å­—åªè¿›å†…å­˜é‡Œçš„é€šçŸ¥åˆ—è¡¨ï¼ˆä¸Šé™ 50 æ¡ï¼‰ï¼Œç»ä¸å†™æ—¥å¿—ï¼›æ—¥å¿—åªè®°è¿›ç¨‹åã€
-	// çª—å£ç±»åä¸æˆåŠŸ/å¤±è´¥è®¡æ•°ã€‚è¯»å–ä¸åˆ°æ–‡å­—æ—¶åªæ˜¾ç¤ºæ¥æºåº”ç”¨ + â€œæœ‰æ–°æ¶ˆæ¯â€ï¼Œä¸çŒœæµ‹å†…å®¹ã€‚
+	// ÒşË½£ºÎÄ×ÖÖ»½øÄÚ´æÀïµÄÍ¨ÖªÁĞ±í£¨ÉÏÏŞ 50 Ìõ£©£¬¾ø²»Ğ´ÈÕÖ¾£»ÈÕÖ¾Ö»¼Ç½ø³ÌÃû¡¢
+	// ´°¿ÚÀàÃûÓë³É¹¦/Ê§°Ü¼ÆÊı¡£¶ÁÈ¡²»µ½ÎÄ×ÖÊ±Ö»ÏÔÊ¾À´Ô´Ó¦ÓÃ + ¡°ÓĞĞÂÏûÏ¢¡±£¬²»²Â²âÄÚÈİ¡£
 	//
-	// è¦†ç›–ä¸åˆ°çš„èŠå¤©è½¯ä»¶ä»ç”± NotificationCenter çš„ç³»ç»Ÿ toast é€šé“å…œåº•ã€‚
+	// ¸²¸Ç²»µ½µÄÁÄÌìÈí¼şÈÔÓÉ NotificationCenter µÄÏµÍ³ toast Í¨µÀ¶µµ×¡£
 	public static class ChatPopupReader
 	{
 		[StructLayout(LayoutKind.Sequential)]
@@ -73,20 +73,20 @@ namespace GlassBoard
 		private static long readOkCount;
 		private static long readEmptyCount;
 
-		// è¿›ç¨‹åï¼ˆä¸å«æ‰©å±•åï¼Œå°å†™ï¼‰â†’ æ˜¾ç¤ºå
+		// ½ø³ÌÃû£¨²»º¬À©Õ¹Ãû£¬Ğ¡Ğ´£©¡ú ÏÔÊ¾Ãû
 		private static readonly Dictionary<string, string> appMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 		{
 			{ "weixin", "å¾®ä¿¡" },
 			{ "wechat", "å¾®ä¿¡" },
 			{ "qq", "QQ" },
 			{ "tim", "TIM" },
-			{ "dingtalk", "é’‰é’‰" },
+			{ "dingtalk", "¶¤¶¤" },
 			{ "telegram", "Telegram" },
 			{ "whatsapp", "WhatsApp" },
-			{ "lark", "é£ä¹¦" },
-			{ "feishu", "é£ä¹¦" },
-			{ "wecom", "ä¼ä¸šå¾®ä¿¡" },
-			{ "wxwork", "ä¼ä¸šå¾®ä¿¡" }
+			{ "lark", "·ÉÊé" },
+			{ "feishu", "·ÉÊé" },
+			{ "wecom", "ÆóÒµÎ¢ĞÅ" },
+			{ "wxwork", "ÆóÒµÎ¢ĞÅ" }
 		};
 
 		public static void Start()
@@ -145,10 +145,10 @@ namespace GlassBoard
 			{
 				if (!running)
 				{
-					return "èŠå¤©å¼¹çª—ç›‘å¬ï¼šæœªå¯åŠ¨ã€‚";
+					return "ÁÄÌìµ¯´°¼àÌı£ºÎ´Æô¶¯¡£";
 				}
-				return "èŠå¤©å¼¹çª—ç›‘å¬ï¼šè¿è¡Œä¸­ï¼›å·²æ¨é€ " + pushedCount + " æ¡ï¼ŒæˆåŠŸè¯»å– " + readOkCount
-					+ " æ¡ï¼Œè¯»ä¸åˆ°å†…å®¹ " + readEmptyCount + " æ¡ã€‚";
+				return "ÁÄÌìµ¯´°¼àÌı£ºÔËĞĞÖĞ£»ÒÑÍÆËÍ " + pushedCount + " Ìõ£¬³É¹¦¶ÁÈ¡ " + readOkCount
+					+ " Ìõ£¬¶Á²»µ½ÄÚÈİ " + readEmptyCount + " Ìõ¡£";
 			}
 		}
 
@@ -178,7 +178,7 @@ namespace GlassBoard
 				string app;
 				if (!appMap.TryGetValue(proc, out app))
 				{
-					return; // éèŠå¤©è½¯ä»¶ï¼šäº¤ç»™ç³»ç»Ÿ toast é€šé“
+					return; // ·ÇÁÄÌìÈí¼ş£º½»¸øÏµÍ³ toast Í¨µÀ
 				}
 				RECT r;
 				if (!IsWindowVisible(hwnd) || !GetWindowRect(hwnd, out r))
@@ -194,12 +194,12 @@ namespace GlassBoard
 				long style = GetWindowLong(hwnd, GWL_STYLE);
 				if ((style & WS_CAPTION) != 0)
 				{
-					return; // æœ‰æ ‡é¢˜æ ï¼šä¸»çª—å£/å¯¹è¯æ¡†ï¼Œä¸æ˜¯æ¶ˆæ¯æ°”æ³¡
+					return; // ÓĞ±êÌâÀ¸£ºÖ÷´°¿Ú/¶Ô»°¿ò£¬²»ÊÇÏûÏ¢ÆøÅİ
 				}
 				RECT wa = WorkArea();
 				if (r.R < wa.R - 100 || (r.T > wa.T + 250 && r.B < wa.B - 250))
 				{
-					return; // ä¸åœ¨è§’è½ï¼ˆå³ä¸Šè§’æˆ–å³ä¸‹è§’çš„çŸ­å‘½æ°”æ³¡æ‰æ˜¯æ¶ˆæ¯æç¤ºï¼‰
+					return; // ²»ÔÚ½ÇÂä£¨ÓÒÉÏ½Ç»òÓÒÏÂ½ÇµÄ¶ÌÃüÆøÅİ²ÅÊÇÏûÏ¢ÌáÊ¾£©
 				}
 				int now = Environment.TickCount;
 				lock (gate)
@@ -255,7 +255,7 @@ namespace GlassBoard
 					signal.WaitOne(500);
 					continue;
 				}
-				// ç­‰æ°”æ³¡å†…å®¹æ¸²æŸ“å®Œæˆå†è¯»ï¼ˆ300msï¼‰ï¼Œçª—å£æ­¤æ—¶å¯èƒ½å·²è¢«ç‚¹å‡»/è¶…æ—¶å…³é—­
+				// µÈÆøÅİÄÚÈİäÖÈ¾Íê³ÉÔÙ¶Á£¨300ms£©£¬´°¿Ú´ËÊ±¿ÉÄÜÒÑ±»µã»÷/³¬Ê±¹Ø±Õ
 				Thread.Sleep(300);
 				try
 				{
@@ -291,7 +291,7 @@ namespace GlassBoard
 		private static void ReadPopup(IUIAutomation automation, IntPtr hwnd, string proc, string app)
 		{
 			List<string> lines = new List<string>();
-			// 1) çª—å£æ ‡é¢˜ï¼ˆå¾ˆå¤šèŠå¤©è½¯ä»¶æŠŠè”ç³»äººåå­—æ”¾åœ¨æ ‡é¢˜ä¸Šï¼‰
+			// 1) ´°¿Ú±êÌâ£¨ºÜ¶àÁÄÌìÈí¼ş°ÑÁªÏµÈËÃû×Ö·ÅÔÚ±êÌâÉÏ£©
 			try
 			{
 				StringBuilder t = new StringBuilder(256);
@@ -307,7 +307,7 @@ namespace GlassBoard
 			catch
 			{
 			}
-			// 2) UI Automation è¯»æ°”æ³¡æ­£æ–‡
+			// 2) UI Automation ¶ÁÆøÅİÕıÎÄ
 			if (automation != null)
 			{
 				try
@@ -355,7 +355,7 @@ namespace GlassBoard
 					Store.Trace("CHAT uia read failed class=" + ClassName(hwnd) + " err=" + ex.Message);
 				}
 			}
-			// 3) ç»„è£…ï¼šç¬¬ä¸€è¡Œ=è”ç³»äºº/æ ‡é¢˜ï¼Œå…¶ä½™=æ­£æ–‡ï¼›å®Œå…¨è¯»ä¸åˆ°åªæç¤ºâ€œæœ‰æ–°æ¶ˆæ¯â€
+			// 3) ×é×°£ºµÚÒ»ĞĞ=ÁªÏµÈË/±êÌâ£¬ÆäÓà=ÕıÎÄ£»ÍêÈ«¶Á²»µ½Ö»ÌáÊ¾¡°ÓĞĞÂÏûÏ¢¡±
 			string title = "";
 			string body = "";
 			List<string> use = new List<string>();
@@ -397,7 +397,7 @@ namespace GlassBoard
 				}
 				else
 				{
-					body = "æœ‰æ–°æ¶ˆæ¯";
+					body = "ÓĞĞÂÏûÏ¢";
 				}
 				lock (gate)
 				{
@@ -406,7 +406,7 @@ namespace GlassBoard
 			}
 			else
 			{
-				body = "æœ‰æ–°æ¶ˆæ¯";
+				body = "ÓĞĞÂÏûÏ¢";
 				lock (gate)
 				{
 					readEmptyCount++;

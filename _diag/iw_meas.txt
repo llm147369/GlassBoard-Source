@@ -1,0 +1,43 @@
+﻿929: 	{
+930: 		// R1 尺寸预设化：播放态胶囊固定预设宽 340（与展开面板 380 差 ≤40px），
+931: 		// 不参与内容测量自适应——歌词/歌名超长由中部信息 MaxWidth=300 +
+932: 		// TextTrimming 省略号内部裁剪，任何数据变化都不许触发窗口宽变化。
+933: 		try
+934: 		{
+935: 			Rect wa = MonitorWorkArea();
+936: 			collapsedStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+			// Full content measured first, window width decided after. No fixed width, no cap squeezing.
+			double need = Math.Ceiling(collapsedStack.DesiredSize.Width + 28.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right);
+			// Only when the screen cannot fit: hide lowest-priority chips whole (never clip half a chip).
+			if (need > wa.Width - 24.0 && _trimPool != null)
+			{
+				for (int k = 0; k < _trimPool.Count; k++)
+				{
+					FrameworkElement el = _trimPool[k];
+					if (el != null && el.Visibility == Visibility.Visible)
+					{
+						el.Visibility = Visibility.Collapsed;
+						collapsedStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+						need = Math.Ceiling(collapsedStack.DesiredSize.Width + 28.0 + collapsedStack.Margin.Left + collapsedStack.Margin.Right);
+						if (need <= wa.Width - 24.0)
+						{
+							break;
+						}
+					}
+				}
+			}
+			return Math.Min(wa.Width - 24.0, Math.Max(96.0, need));
+937: 		}
+938: 		catch
+939: 		{
+940: 			return double.NaN;
+941: 		}
+942: 	}
+943: 
+944: 	// 数据到达直达落位（无模式守卫）：RebuildCollapsed 尾部调用。冷启动（mode=Hidden）或
+945: 	// 收起态下天气/监控/通知数据异步到达时，内容已重建但窗口宽度必须同步落位——此前
+946: 	// AdaptiveCollapsedWidth 的 mode!=Collapsed 守卫在冷启动期把重测全丢弃，胶囊一直停在
+947: 	// "只有时间"的窄宽，直到用户手动展开收回一次才"长出"内容。展开/Toast 态跳过：
+948: 	// 面板在屏时不许把窗口拉成收起宽。
+949: 	private void ResizeCollapsedToContent()
+950: 	{

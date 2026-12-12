@@ -1,0 +1,75 @@
+﻿SyncExpandedSize first at 1607
+4926: 
+4927: 	public void Expand()
+4928: 	{
+4929: 		Expand(-1);
+4930: 	}
+4931: 
+4932: 	public void Expand(int page)
+4933: 	{
+4934: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4935: 		toastTimer.Stop();
+4936: 		StopEqualizer();
+4937: 		mode = Mode.Expanded;
+4938: 		collapsedContentDirty = true;
+4939: 
+4940: 		// 先切到目标页再测尺寸：展开区域按目标页面的实际宽高截取，底图与面板 1:1 对应。
+4941: 		SetPage(page >= 0 ? page : PickDefaultPage(), false);
+4942: 		// 收起期间底图若被基类管线重捕过（窗口关闭/最小化/壁纸广播），展开底图已过期：
+4943: 		// 面板显示前把展开区域重新截一遍，避免"过期残留/收起条小图拉伸"形成的脏层随展开放大。
+4944: 		// 成功与否由 CaptureExpandedBackdrop 记录 stale 标记：失败保持过期，展开完成后兜底重捕。
+4945: 		if (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow())
+4946: 		{
+4947: 			RefreshExpandedBackdrop();
+4948: 		}
+4949: 		SetNoActivate(false);
+4950: 		EnsureShown();
+4951: 		// 三态互斥唯一裁决：展开态只显示展开面板（收起胶囊/事件卡一律隐藏）。
+4952: 		EnforceModeVisibility();
+4953: 		if (pagesDirty)
+4954: 		{
+4955: 			pagesDirty = false;
+4956: 			RebuildTabs();
+4957: 			RefreshMusicPage();
+4958: 			RefreshNotificationsPage();
+4959: 			RefreshClipboardPage();
+4960: 			RefreshControlQuick();
+4961: 		}
+4962: 		else
+4963: 		{
+4964: 			RefreshMusicPage();
+4965: 			RefreshControlQuick();
+4966: 		}
+4967: // 展开高度按当前页面内容自适应（SetPage 已先切换到目标页??
+4968: 
+4969: expandEntrance = true;
+4970: 		SyncExpandedSize();
+4971: 		expandEntrance = false;
+4972: 		suppressDeactivate = true;
+4973: 		Activate();
+4974: 		suppressDeactivate = false;
+4975: 	}
+4976: 
+4977: 	public void Collapse()
+4978: 	{
+4979: 		if (mode != Mode.Expanded)
+4980: 		{
+4981: 			return;
+4982: 		}
+4983: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4984: 		mode = Mode.Collapsed;
+4985: 		EnsureControlSyncTimer(); // 收起即停同步定时器
+4986: 
+4987: 		SetNoActivate(true);
+4988: 		// 收起动画期间 expandedRoot 必须保持可见（幕布式收缩，面板从底部被裁掉），
+4989: 		// 因此这里只清事件卡并恢复 chrome，三态唯一裁决延迟到动画完成
+4990: 		// （done2 token 区 / FinishCollapse 的 EnforceModeVisibility 归位）。
+ee@214: private bool expandEntrance;
+ee@4969: expandEntrance = true;
+ee@4971: expandEntrance = false;
+ee@5123: if (sizeAnimating || expandEntrance)
+ee@5128: Store.Trace("ISLAND visibility enforce deferred mode=" + mode + " anim=" + sizeAnimating + " entrance=" + expandEntrance);
+ee@5164: if (!pendingVisibilityEnforce || _isClosed || sizeAnimating || expandEntrance)
+ee@8594: if (sizeAnimating || expandEntrance)
+ee@8765: if (sizeAnimating || expandEntrance)
+ee@9644: protected override bool PauseLiveBlur => mode == Mode.Toast || expandEntrance || springActive || (sizeAnimating && !(M != null && M.Playing && mode == Mode.Collapsed));

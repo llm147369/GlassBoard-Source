@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace GlassBoard;
 
@@ -18,20 +19,34 @@ public static class WidgetSizing
 		return Math.Min(available, Math.Max(140.0, natural * 0.5 + 28.0));
 	}
 
-	public static double Background(WidgetOptions options, WidgetPanelPosition panel)
+	// ¸÷ kind µÄ½¨ÒéÄ¬ÈÏ¿í¶È£¨×é¼şÃ»ÓĞ DIY ¿í¶ÈÊ±Ê¹ÓÃ£©¡£
+	// ÈÕÀúÆ«·½¡¢¼à¿ØÆ«°«¿í£¬ÆäÓàÎ¬³ÖÀúÊ·Ä¬ÈÏ 450£¨°´ÆÁÄ» 0.32 ÊÕËõ£©¡£
+	public static double SuggestedWidth(string kind, double defaultWidth)
 	{
-		return LayoutRules.Clamp(panel.OpacityPercent ?? options.OpacityPercent, 0.0, 100.0, 72.0);
+		switch (kind)
+		{
+		case "calendar":
+			return Math.Max(defaultWidth, 360.0);
+		case "monitor":
+			return Math.Max(defaultWidth, 560.0);
+		}
+		return defaultWidth;
 	}
 
-	// ç»Ÿä¸€å¤–è§‚å¼€å¯æ—¶ï¼šå…¨å±€é€æ˜åº¦ä¼˜å…ˆï¼Œå¿½ç•¥é¢æ¿ç‹¬ç«‹å€¼ï¼ˆç»„ä»¶å³é”®èœå•å•ç‹¬è°ƒè¿‡é€æ˜åº¦æ—¶ï¼Œ
-	// é¢æ¿å€¼ä¼šç›–æ‰ç»Ÿä¸€å€¼ï¼Œå¯¼è‡´ã€Œç»Ÿä¸€é€æ˜åº¦ã€åªæœ‰ Dock å˜åŒ–ï¼‰ã€‚éç ´åæ€§ï¼šé¢æ¿ç‹¬ç«‹å€¼ä¿ç•™ï¼Œ
-	// å…³é—­ç»Ÿä¸€åå„é¢æ¿æ¢å¤è‡ªå·±çš„é€æ˜åº¦ã€‚
-	public static double Background(Preferences prefs, WidgetOptions options, WidgetPanelPosition panel)
+	// ×é¼ş±³¾°ËÄµµÔ¤Éè£¨µ¥Ò»Êı¾İÔ´£©£ºGlassPercent ÒÀ´Î 72 / 92 / 45 / 0¡£
+	// 0-2 µµ²ÄÖÊ Kind ¸úËæ Prefs.Widgets.Material£¨È«¾Ö²ÄÖÊÄÇÌ×£©£¬Ô¤ÉèÖ»¶¨Å¨¶È£»3 = ÎŞ¿ò£¨GlassPercent 0£©¡£
+	public static double PresetGlass(int preset)
 	{
-		if (prefs.GlobalStyle.Unify)
+		switch (preset)
 		{
-			return LayoutRules.Clamp(options.OpacityPercent, 0.0, 100.0, 72.0);
+			case 1:
+				return 92.0;
+			case 2:
+				return 45.0;
+			case 3:
+				return 0.0;
+			default:
+				return 72.0;
 		}
-		return Background(options, panel);
 	}
 }

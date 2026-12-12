@@ -20,8 +20,8 @@ public sealed class TodoItem
 	public long Done = 0;
 }
 
-// éšæ‰‹è®°ç»„ä»¶å†…ç½®å¾…åŠï¼štodos.json ç‹¬ç«‹å­˜å‚¨ï¼Œä¸ notes.json äº’ä¸å¹²æ‰°ã€‚
-// è¯­ä¹‰ï¼šDone==0 = ä»Šæ—¥å¾…åŠï¼ˆè¿›è¡Œä¸­ï¼‰ï¼›Done>0 = å†å²å¾…åŠï¼ˆå·²å®Œæˆï¼Œå¯ä¸€é”®æ¸…ç©ºï¼‰ã€‚
+// ËæÊÖ¼Ç×é¼şÄÚÖÃ´ı°ì£ºtodos.json ¶ÀÁ¢´æ´¢£¬Óë notes.json »¥²»¸ÉÈÅ¡£
+// ÓïÒå£ºDone==0 = ½ñÈÕ´ı°ì£¨½øĞĞÖĞ£©£»Done>0 = ÀúÊ·´ı°ì£¨ÒÑÍê³É£¬¿ÉÒ»¼üÇå¿Õ£©¡£
 public sealed class TodoRepository : IDisposable
 {
 	private readonly string path;

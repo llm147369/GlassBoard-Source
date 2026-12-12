@@ -8,9 +8,9 @@ using System.Linq;
 
 namespace GlassBoard;
 
-// æœ¬åœ°å£çº¸å›¾åº“ï¼š%LocalAppData%\GlassBoard\Wallpapers\ï¼ˆç”¨æˆ·å¯¼å…¥ï¼‰ä¸ Wallpapers\Official\ï¼ˆå®˜æ–¹å›¾åº“ä¸‹è½½ï¼‰ã€‚
-// å¯¼å…¥æŒ‰å†…å®¹ sha256 å»é‡ï¼ˆæ–‡ä»¶åå‰ç¼€ï¼‰ï¼Œå¹¶é¢„ç”Ÿæˆç¼©ç•¥å›¾ä¾›è®¾ç½®é¡µåˆ—è¡¨ä½¿ç”¨ã€‚
-// åªè´Ÿè´£æ–‡ä»¶ç®¡ç†ï¼šä¸å†™æ³¨å†Œè¡¨ã€ä¸ç¢°ç³»ç»Ÿå£çº¸ï¼ˆé‚£éƒ¨åˆ†åœ¨ WallpaperCoreï¼‰ã€‚
+// ±¾µØ±ÚÖ½Í¼¿â£º%LocalAppData%\GlassBoard\Wallpapers\£¨ÓÃ»§µ¼Èë£©Óë Wallpapers\Official\£¨¹Ù·½Í¼¿âÏÂÔØ£©¡£
+// µ¼Èë°´ÄÚÈİ sha256 È¥ÖØ£¨ÎÄ¼şÃûÇ°×º£©£¬²¢Ô¤Éú³ÉËõÂÔÍ¼¹©ÉèÖÃÒ³ÁĞ±íÊ¹ÓÃ¡£
+// Ö»¸ºÔğÎÄ¼ş¹ÜÀí£º²»Ğ´×¢²á±í¡¢²»ÅöÏµÍ³±ÚÖ½£¨ÄÇ²¿·ÖÔÚ WallpaperCore£©¡£
 internal static class WallpaperLibrary
 {
 	public static readonly string Folder = Path.Combine(Store.Folder, "Wallpapers");
@@ -26,7 +26,7 @@ internal static class WallpaperLibrary
 		return !string.IsNullOrWhiteSpace(path) && Extensions.Contains(Path.GetExtension(path));
 	}
 
-	// å¯¼å…¥ï¼šæ ¡éªŒæ ¼å¼ä¸å¤§å° â†’ å†…å®¹å»é‡ â†’ å¤åˆ¶å…¥åº“ â†’ ç”Ÿæˆç¼©ç•¥å›¾ã€‚å¤±è´¥è¿”å› nullï¼ˆåŸå› å†™å…¥ error.logï¼‰ã€‚
+	// µ¼Èë£ºĞ£Ñé¸ñÊ½Óë´óĞ¡ ¡ú ÄÚÈİÈ¥ÖØ ¡ú ¸´ÖÆÈë¿â ¡ú Éú³ÉËõÂÔÍ¼¡£Ê§°Ü·µ»Ø null£¨Ô­ÒòĞ´Èë error.log£©¡£
 	public static string Import(string source, string displayName, bool official)
 	{
 		try
@@ -48,7 +48,7 @@ internal static class WallpaperLibrary
 			string hash = UpdateRules.Hash(bytes);
 			string dir = official ? OfficialFolder : Folder;
 			Directory.CreateDirectory(dir);
-			// åŒåå†…å®¹å»é‡ï¼šåº“å†…å·²æœ‰ç›¸åŒ sha256 çš„æ–‡ä»¶åˆ™ç›´æ¥å¤ç”¨
+			// Í¬ÃûÄÚÈİÈ¥ÖØ£º¿âÄÚÒÑÓĞÏàÍ¬ sha256 µÄÎÄ¼şÔòÖ±½Ó¸´ÓÃ
 			string prefix = hash.Substring(0, 12);
 			string existing = Directory.GetFiles(dir, prefix + "_*").FirstOrDefault();
 			if (existing != null)
@@ -69,7 +69,7 @@ internal static class WallpaperLibrary
 		}
 	}
 
-	// åº“å†…å…¨éƒ¨å£çº¸æ–‡ä»¶ï¼ˆæ–°åˆ°æ—§ï¼‰ã€‚
+	// ¿âÄÚÈ«²¿±ÚÖ½ÎÄ¼ş£¨ĞÂµ½¾É£©¡£
 	public static List<string> Entries()
 	{
 		List<string> list = new List<string>();
@@ -84,7 +84,7 @@ internal static class WallpaperLibrary
 		return list.OrderByDescending((string f) => File.GetLastWriteTimeUtc(f)).ToList();
 	}
 
-	// åˆ é™¤åº“å†…æ¡ç›®ï¼›è‹¥è¯¥å›¾æ˜¯å½“å‰å£çº¸ï¼Œè°ƒç”¨æ–¹éœ€å…ˆè¿˜åŸç³»ç»Ÿå£çº¸å†åˆ é™¤ã€‚
+	// É¾³ı¿âÄÚÌõÄ¿£»Èô¸ÃÍ¼ÊÇµ±Ç°±ÚÖ½£¬µ÷ÓÃ·½ĞèÏÈ»¹Ô­ÏµÍ³±ÚÖ½ÔÙÉ¾³ı¡£
 	public static bool Delete(string path)
 	{
 		try
@@ -108,7 +108,7 @@ internal static class WallpaperLibrary
 		}
 	}
 
-	// è·¯å¾„æ˜¯å¦ä½äºåº”ç”¨å£çº¸åº“å†…ï¼ˆé˜²è¯¯åˆ ç”¨æˆ·å…¶å®ƒæ–‡ä»¶ï¼‰ã€‚
+	// Â·¾¶ÊÇ·ñÎ»ÓÚÓ¦ÓÃ±ÚÖ½¿âÄÚ£¨·ÀÎóÉ¾ÓÃ»§ÆäËüÎÄ¼ş£©¡£
 	public static bool IsManaged(string path)
 	{
 		try
@@ -123,7 +123,7 @@ internal static class WallpaperLibrary
 		}
 	}
 
-	// æ˜¯å¦å®˜æ–¹å›¾åº“ä¸‹è½½çš„å£çº¸ï¼ˆå†³å®šåˆ é™¤åçš„é‡ä¸‹å…¥å£æ ‡è®°ï¼‰ã€‚
+	// ÊÇ·ñ¹Ù·½Í¼¿âÏÂÔØµÄ±ÚÖ½£¨¾ö¶¨É¾³ıºóµÄÖØÏÂÈë¿Ú±ê¼Ç£©¡£
 	public static bool IsOfficial(string path)
 	{
 		try
@@ -138,7 +138,7 @@ internal static class WallpaperLibrary
 		}
 	}
 
-	// ç¼©ç•¥å›¾ï¼ˆæœ€é•¿è¾¹ 240px JPEGï¼‰ï¼›ç”Ÿæˆå¤±è´¥è¿”å› nullï¼Œè°ƒç”¨æ–¹é™çº§ä¸ºæ— å›¾ã€‚
+	// ËõÂÔÍ¼£¨×î³¤±ß 240px JPEG£©£»Éú³ÉÊ§°Ü·µ»Ø null£¬µ÷ÓÃ·½½µ¼¶ÎªÎŞÍ¼¡£
 	public static string Thumb(string path)
 	{
 		if (!IsManaged(path) || !File.Exists(path))

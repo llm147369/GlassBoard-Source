@@ -56,7 +56,7 @@ public static class NeteaseTimelineRules
 		{
 			if (!name.Trim().Equals(track.Trim(), StringComparison.OrdinalIgnoreCase))
 			{
-				return new string[3] { " - ", " â€“ ", " â€” " }.Any((string separator) => name.Trim().StartsWith(track.Trim() + separator, StringComparison.OrdinalIgnoreCase));
+				return new string[3] { " - ", " ¨C ", " ¡ª " }.Any((string separator) => name.Trim().StartsWith(track.Trim() + separator, StringComparison.OrdinalIgnoreCase));
 			}
 			return true;
 		}

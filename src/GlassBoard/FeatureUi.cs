@@ -37,7 +37,7 @@ public static class FeatureUi
 
 	public static HotkeySetting Record(Window owner, int action)
 	{
-		Window w = Dialog("å½•åˆ¶å¿«æ·é”®", owner, 480.0, 230.0);
+		Window w = Dialog("Â¼ÖÆ¿ì½İ¼ü", owner, 480.0, 230.0);
 		StackPanel stackPanel = new StackPanel
 		{
 			Margin = new Thickness(24.0)
@@ -45,13 +45,13 @@ public static class FeatureUi
 		w.Content = stackPanel;
 		stackPanel.Children.Add(new TextBlock
 		{
-			Text = "æŒ‰ä¸‹ä¸€ç»„å¿«æ·é”®",
+			Text = "°´ÏÂÒ»×é¿ì½İ¼ü",
 			FontSize = 22.0,
 			Margin = new Thickness(0.0, 0.0, 0.0, 16.0)
 		});
 		TextBlock hint = new TextBlock
 		{
-			Text = "éœ€è¦ Ctrl / Alt / Shiftï¼Œæ­é…å­—æ¯ã€æ•°å­—ã€åŠŸèƒ½é”®ç­‰ã€‚\nEsc å–æ¶ˆï¼›å ç”¨æƒ…å†µä¼šåœ¨ä¿å­˜æ—¶æ£€æŸ¥ã€‚",
+			Text = "ĞèÒª Ctrl / Alt / Shift£¬´îÅä×ÖÄ¸¡¢Êı×Ö¡¢¹¦ÄÜ¼üµÈ¡£\nEsc È¡Ïû£»Õ¼ÓÃÇé¿ö»áÔÚ±£´æÊ±¼ì²é¡£",
 			TextWrapping = TextWrapping.Wrap
 		};
 		stackPanel.Children.Add(hint);
@@ -70,7 +70,7 @@ public static class FeatureUi
 				uint num = (uint)KeyInterop.VirtualKeyFromKey(key);
 				if (!HotkeyRules.ModifierValues.Contains(modifiers) || !HotkeyRules.Keys().ContainsValue(num))
 				{
-					hint.Text = "ä¸æ”¯æŒè¿™ç»„æŒ‰é”®ï¼Œè¯·ä½¿ç”¨åˆ—è¡¨æ”¯æŒçš„ç»„åˆã€‚";
+					hint.Text = "²»Ö§³ÖÕâ×é°´¼ü£¬ÇëÊ¹ÓÃÁĞ±íÖ§³ÖµÄ×éºÏ¡£";
 				}
 				else
 				{
@@ -81,7 +81,7 @@ public static class FeatureUi
 						Key = num,
 						Enabled = true
 					};
-					hint.Text = "å·²å½•åˆ¶ï¼š" + HotkeyRules.Label(captured) + "\né‡Šæ”¾æŒ‰é”®å®Œæˆå½•åˆ¶ã€‚";
+					hint.Text = "ÒÑÂ¼ÖÆ£º" + HotkeyRules.Label(captured) + "\nÊÍ·Å°´¼üÍê³ÉÂ¼ÖÆ¡£";
 				}
 			}
 		};
@@ -147,7 +147,7 @@ public static class FeatureUi
 		};
 		stackPanel.Children.Add(text);
 		string result = null;
-		System.Windows.Controls.Button apply = Button("ç¡®å®š", () =>
+		System.Windows.Controls.Button apply = Button("È·¶¨", () =>
 		{
 			if (!string.IsNullOrWhiteSpace(text.Text))
 			{
@@ -242,8 +242,8 @@ public static class FeatureUi
 		return IconNormalizer.Normalize(result);
 	}
 
-	// åªæŸ¥å†…å­˜ç¼“å­˜ï¼šå›¾æ ‡åå°ç®¡çº¿åœ¨ UI çº¿ç¨‹çš„å¿«é€Ÿå‘½ä¸­æ£€æŸ¥ï¼ˆæœªå‘½ä¸­è¿”å› nullï¼Œä¸æå–ï¼‰ã€‚
-	// è¿”å›ç»“æœåŒæ ·ç»è¿‡ IconNormalizer ç»Ÿä¸€ï¼Œä¸ Icon() è§†è§‰ä¸€è‡´ã€‚
+	// Ö»²éÄÚ´æ»º´æ£ºÍ¼±êºóÌ¨¹ÜÏßÔÚ UI Ïß³ÌµÄ¿ìËÙÃüÖĞ¼ì²é£¨Î´ÃüÖĞ·µ»Ø null£¬²»ÌáÈ¡£©¡£
+	// ·µ»Ø½á¹ûÍ¬Ñù¾­¹ı IconNormalizer Í³Ò»£¬Óë Icon() ÊÓ¾õÒ»ÖÂ¡£
 	public static ImageSource Cached(Entry entry, bool showShortcutOverlays = false, bool sharper = false)
 	{
 		if (entry == null)
@@ -265,7 +265,7 @@ public static class FeatureUi
 			{
 				FileInfo fileInfo = new FileInfo(entry.IconPath);
 				string key = fileInfo.FullName + "/" + fileInfo.Length + "/" + fileInfo.LastWriteTimeUtc.Ticks;
-				// è‡ªå®šä¹‰å›¾æ ‡æœªç¼“å­˜æ—¶ç›´æ¥è¿”å› nullï¼ˆç»ä¸å›é€€åˆ°è®¾ç½®è‡ªå®šä¹‰å›¾æ ‡å‰æå–çš„æ—§ç¼“å­˜ï¼‰
+				// ×Ô¶¨ÒåÍ¼±êÎ´»º´æÊ±Ö±½Ó·µ»Ø null£¨¾ø²»»ØÍËµ½ÉèÖÃ×Ô¶¨ÒåÍ¼±êÇ°ÌáÈ¡µÄ¾É»º´æ£©
 				if (!customIconCache.TryGet(key, out hit))
 				{
 					hit = null;

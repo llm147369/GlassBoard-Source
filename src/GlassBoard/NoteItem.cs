@@ -13,13 +13,13 @@ public class NoteItem : INotifyPropertyChanged
 	[DataMember]
 	public string Body = "";
 
-	private string title = "æ–°å¤‡å¿˜å½•";
+	private string title = "ÐÂ±¸ÍüÂ¼";
 
 	[DataMember]
 	public long Updated = DateTime.UtcNow.Ticks;
 
 	[DataMember]
-	public long RemindAt = 0; // UTC ticksï¼›0 = æ— æé†’ï¼ˆæ—§æ•°æ®ç¼ºè¯¥å­—æ®µæ—¶ååºåˆ—åŒ–ä¸º 0ï¼Œå…¼å®¹ï¼‰
+	public long RemindAt = 0; // UTC ticks£»0 = ÎÞÌáÐÑ£¨¾ÉÊý¾ÝÈ±¸Ã×Ö¶ÎÊ±·´ÐòÁÐ»¯Îª 0£¬¼æÈÝ£©
 
 	[DataMember]
 	public string Title
@@ -51,7 +51,7 @@ public class NoteItem : INotifyPropertyChanged
 			{
 				return Title;
 			}
-			return "æœªå‘½åå¤‡å¿˜å½•";
+			return "Î´ÃüÃû±¸ÍüÂ¼";
 		}
 	}
 
@@ -63,7 +63,7 @@ public class NoteItem : INotifyPropertyChanged
 		{
 			Id = Guid.NewGuid().ToString("N");
 		}
-		Title = (string.IsNullOrWhiteSpace(Title) ? "æœªå‘½åå¤‡å¿˜å½•" : Title.Trim());
+		Title = (string.IsNullOrWhiteSpace(Title) ? "Î´ÃüÃû±¸ÍüÂ¼" : Title.Trim());
 		if (Title.Length > 120)
 		{
 			Title = Title.Substring(0, 120);

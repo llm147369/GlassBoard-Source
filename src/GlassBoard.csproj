@@ -30,7 +30,6 @@
     <Resource Include="GlassBoard\fonts\MiSans.ttf" />
     <EmbeddedResource Include="GlassBoard.MediaBridge.ps1" LogicalName="GlassBoard.MediaBridge.ps1" />
     <EmbeddedResource Include="GlassBoard.NativeMediaBridge.ps1" LogicalName="GlassBoard.NativeMediaBridge.ps1" />
-    <EmbeddedResource Include="GlassBoard\ControlCenter.ps1" LogicalName="GlassBoard.ControlCenter.ps1" />
     <EmbeddedResource Include="GlassBoard\Assets\launchpad.png" LogicalName="GlassBoard.Assets.launchpad.png" />
     <EmbeddedResource Include="GlassBoard\Assets\settings.svg" LogicalName="GlassBoard.Assets.settings.svg" />
     <EmbeddedResource Include="GlassBoard\Assets\running.png" LogicalName="GlassBoard.Assets.running.png" />

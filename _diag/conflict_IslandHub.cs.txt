@@ -1,0 +1,38 @@
+﻿===== src\GlassBoard\IslandHub.cs line 49 =====
+41: 		C.Prefs.Island = o;
+42: 		IslandSettings.Set(o);
+43: 		if (!o.Enabled)
+44: 		{
+45: 			// Lazy: disabled island builds no window, starts no battery/clipboard/theme subsystem, no watchdog.
+46: 			// On enable, OnPrefsChanged -> Start() performs the full build.
+47: 			return;
+48: 		}
+49: <<<<<<< HEAD
+50: 		// 鍒涘缓鏂扮獥鍙ｅ墠鍏堟竻鐞嗕换浣曟畫鐣欐棫瀹炰緥锛堟鍦ㄩ攢姣佷腑/宸插け鏁堢殑寮曠敤锛夛紝
+51: 		// 骞跺湪 Closed 鍚庤嚜鍔ㄧ疆绌哄紩鐢ㄢ€斺€旀潨缁濇柊鏃т袱涓伒鍔ㄥ矝骞跺瓨銆?
+=======
+52: 		// 创建新窗口前先清理任何残留旧实例（正在销毁中/已失效的引用），
+53: 		// 并在 Closed 后自动置空引用——杜绝新旧两个灵动岛并存。
+54: >>>>>>> feature/island-four-upgrades
+55: 		IslandWindow oldWindow = window;
+56: 		window = new IslandWindow(C);
+57: 		IslandWindow created = window;
+===== src\GlassBoard\IslandHub.cs line 54 =====
+46: 			// On enable, OnPrefsChanged -> Start() performs the full build.
+47: 			return;
+48: 		}
+49: <<<<<<< HEAD
+50: 		// 鍒涘缓鏂扮獥鍙ｅ墠鍏堟竻鐞嗕换浣曟畫鐣欐棫瀹炰緥锛堟鍦ㄩ攢姣佷腑/宸插け鏁堢殑寮曠敤锛夛紝
+51: 		// 骞跺湪 Closed 鍚庤嚜鍔ㄧ疆绌哄紩鐢ㄢ€斺€旀潨缁濇柊鏃т袱涓伒鍔ㄥ矝骞跺瓨銆?
+=======
+52: 		// 创建新窗口前先清理任何残留旧实例（正在销毁中/已失效的引用），
+53: 		// 并在 Closed 后自动置空引用——杜绝新旧两个灵动岛并存。
+54: >>>>>>> feature/island-four-upgrades
+55: 		IslandWindow oldWindow = window;
+56: 		window = new IslandWindow(C);
+57: 		IslandWindow created = window;
+58: 		window.Closed += delegate
+59: 		{
+60: 			// 该窗口已关闭：若当前引用仍指向它则作废，后续 OnPrefsChanged/Start 才能正确重建
+61: 			if (ReferenceEquals(window, created))
+62: 			{

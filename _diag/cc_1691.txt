@@ -1,0 +1,200 @@
+﻿1621: 					btOn = targetOn;
+1622: 					UpdateTileUi();
+1623: 					RefreshDynamic();
+1624: 				}
+1625: 			}));
+1626: 		});
+1627: 	}
+1628: 
+1629: 	// ==================== 输出设备 / 蓝牙 ====================
+1630: 
+1631: 	private void OpenOutputMenu()
+1632: 	{
+1633: 		suppressHide = true;
+1634: 		ContextMenu menu = MenuTheme.Create(LightTheme, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
+1635: 		List<AudioCore.AudioDevice> devices = AudioCore.Devices();
+1636: 		if (devices.Count == 0)
+1637: 		{
+1638: 			MenuItem empty = new MenuItem
+1639: 			{
+1640: 				Header = "没有可用的输出设备",
+1641: 				IsEnabled = false
+1642: 			};
+1643: 			menu.Items.Add(empty);
+1644: 		}
+1645: 		foreach (AudioCore.AudioDevice device in devices)
+1646: 		{
+1647: 			MenuItem item = new MenuItem
+1648: 			{
+1649: 				Header = (device.IsDefault ? "\u2713 " : "") + device.Name
+1650: 			};
+1651: 			AudioCore.AudioDevice captured = device;
+1652: 			item.Click += (object s, RoutedEventArgs e) =>
+1653: 			{
+1654: 				if (AudioCore.TrySetDefault(captured.Id))
+1655: 				{
+1656: 					outputHint.Visibility = Visibility.Collapsed;
+1657: 					volumeDeviceName = captured.Name;
+1658: 					outputButton.Content = volumeDeviceName;
+1659: 					outputButton.ToolTip = volumeDeviceName;
+1660: 				}
+1661: 				else
+1662: 				{
+1663: 					// 部分新系统（如 Win11 25H2）已移除 IPolicyConfig COM 类，
+1664: 					// 无法以编程方式切换默认设备：给出提示并引导到系统设置。
+1665: 					outputHint.Visibility = Visibility.Visible;
+1666: 				}
+1667: 			};
+1668: 			menu.Items.Add(item);
+1669: 		}
+1670: 		MenuItem soundSettings = new MenuItem
+1671: 		{
+1672: 			Header = "打开系统声音设置"
+1673: 		};
+1674: 		soundSettings.Click += (object s, RoutedEventArgs e) =>
+1675: 		{
+1676: 			try
+1677: 			{
+1678: 				System.Diagnostics.Process.Start("ms-settings:sound");
+1679: 			}
+1680: 			catch
+1681: 			{
+1682: 			}
+1683: 		};
+1684: 		menu.Items.Add(new Separator());
+1685: 		menu.Items.Add(soundSettings);
+1686: 		menu.Closed += (object s, RoutedEventArgs e) =>
+1687: 		{
+1688: 			suppressHide = false;
+1689: 			if (!IsKeyboardFocusWithin && !IsActive)
+1690: 			{
+1691: 				HideWithConsent();
+1692: 			}
+1693: 		};
+1694: 		menu.PlacementTarget = outputButton;
+1695: 		menu.Placement = PlacementMode.Bottom;
+1696: 		menu.IsOpen = true;
+1697: 	}
+1698: 
+1699: 	private void RebuildBluetooth(List<string> lines)
+1700: 	{
+1701: 		btListPanel.Children.Clear();
+1702: 		if (lines == null || lines.Count == 0)
+1703: 		{
+1704: 			btListPanel.Children.Add(Label("没有已配对的设备", 11.5, FontWeights.Normal, MutedBrush));
+1705: 			return;
+1706: 		}
+1707: 		foreach (string line in lines)
+1708: 		{
+1709: 			string[] parts = line.Split('\t');
+1710: 			if (parts.Length < 3)
+1711: 			{
+1712: 				continue;
+1713: 			}
+1714: 			string id = parts[0];
+1715: 			string name = parts[1];
+1716: 			bool connected = parts[2] == "True";
+1717: 			Border row = new Border
+1718: 			{
+1719: 				CornerRadius = new CornerRadius(10.0),
+1720: 				Padding = new Thickness(10.0, 7.0, 10.0, 7.0),
+1721: 				Margin = new Thickness(0.0, 3.0, 0.0, 3.0),
+1722: 				Background = System.Windows.Media.Brushes.Transparent
+1723: 			};
+1724: 			Grid grid = new Grid();
+1725: 			grid.ColumnDefinitions.Add(new ColumnDefinition());
+1726: 			grid.ColumnDefinitions.Add(new ColumnDefinition
+1727: 			{
+1728: 				Width = GridLength.Auto
+1729: 			});
+1730: 			grid.ColumnDefinitions.Add(new ColumnDefinition
+1731: 			{
+1732: 				Width = GridLength.Auto
+1733: 			});
+1734: 			TextBlock nameText = Label(name, 12.0, FontWeights.Normal, TextBrush);
+1735: 			nameText.VerticalAlignment = VerticalAlignment.Center;
+1736: 			Grid.SetColumn(nameText, 0);
+1737: 			grid.Children.Add(nameText);
+1738: 			TextBlock stateText = Label(connected ? "已连接" : "未连接", 10.5, FontWeights.Normal, connected ? accentBrush : MutedBrush);
+1739: 			stateText.VerticalAlignment = VerticalAlignment.Center;
+1740: 			stateText.Margin = new Thickness(8.0, 0.0, 8.0, 0.0);
+1741: 			Grid.SetColumn(stateText, 1);
+1742: 			grid.Children.Add(stateText);
+1743: 			Button more = new Button
+1744: 			{
+1745: 				Content = "\u22EF",
+1746: 				Width = 30.0,
+1747: 				Height = 26.0,
+1748: 				Padding = new Thickness(0.0),
+1749: 				Background = System.Windows.Media.Brushes.Transparent,
+1750: 				BorderThickness = new Thickness(0.0),
+1751: 				Foreground = MutedBrush,
+1752: 				Cursor = Cursors.Hand,
+1753: 				VerticalAlignment = VerticalAlignment.Center
+1754: 			};
+1755: 			more.Click += (object s, RoutedEventArgs e) =>
+1756: 			{
+1757: 				OpenDeviceMenu(more, id, name);
+1758: 			};
+1759: 			Grid.SetColumn(more, 2);
+1760: 			grid.Children.Add(more);
+1761: 			row.Child = grid;
+1762: 			btListPanel.Children.Add(row);
+1763: 		}
+1764: 	}
+1765: 
+1766: 	private void OpenDeviceMenu(Button anchor, string id, string name)
+1767: 	{
+1768: 		suppressHide = true;
+1769: 		ContextMenu menu = MenuTheme.Create(LightTheme, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
+1770: 		MenuItem unpair = new MenuItem
+1771: 		{
+1772: 			Header = "取消配对"
+1773: 		};
+1774: 		unpair.Click += (object s, RoutedEventArgs e) =>
+1775: 		{
+1776: 			if (System.Windows.MessageBox.Show(this, "确定要取消配对「" + name + "」吗？", "蓝牙设备", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+1777: 			{
+1778: 				Task.Run(delegate
+1779: 				{
+1780: 					CcReply reply = Bridge.Unpair(id);
+1781: 					Dispatcher.BeginInvoke(new Action(delegate
+1782: 					{
+1783: 						if (!reply.Ok)
+1784: 						{
+1785: 							System.Windows.MessageBox.Show(this, reply.Error, "取消配对失败");
+1786: 						}
+1787: 						RefreshBluetooth();
+1788: 					}));
+1789: 				});
+1790: 			}
+1791: 		};
+1792: 		menu.Items.Add(unpair);
+1793: 		MenuItem open = new MenuItem
+1794: 		{
+1795: 			Header = "打开蓝牙设置"
+1796: 		};
+1797: 		open.Click += (object s, RoutedEventArgs e) =>
+1798: 		{
+1799: 			OpenSettings("ms-settings:bluetooth");
+1800: 		};
+1801: 		menu.Items.Add(open);
+1802: 		menu.Closed += (object s, RoutedEventArgs e) =>
+1803: 		{
+1804: 			suppressHide = false;
+1805: 			if (!IsKeyboardFocusWithin && !IsActive)
+1806: 			{
+1807: 				HideWithConsent();
+1808: 			}
+1809: 		};
+1810: 		menu.PlacementTarget = anchor;
+1811: 		menu.Placement = PlacementMode.Bottom;
+1812: 		menu.IsOpen = true;
+1813: 	}
+1814: 
+1815: 	private void RefreshBluetooth()
+1816: 	{
+1817: 		Task.Run(delegate
+1818: 		{
+1819: 			try
+1820: 			{

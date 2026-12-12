@@ -1,0 +1,70 @@
+﻿3650: 	private void AddSystemButton(string key, System.Windows.Controls.Button button, Action action)
+3651: 	{
+3652: 		button.SetValue(LayoutKey, key);
+3653: 		BindLayoutButton(button, key, SystemEntryName(key), action);
+3654: 		System.Windows.Controls.ContextMenu contextMenu = button.ContextMenu ?? MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
+3655: 		System.Windows.Controls.MenuItem menuItem = new System.Windows.Controls.MenuItem
+3656: 		{
+3657: 			Header = "向前移动"
+3658: 		};
+3659: 		menuItem.Click += (object s, RoutedEventArgs e) =>
+3660: 		{
+3661: 			C.StepDock(key, -1);
+3662: 		};
+3663: 		System.Windows.Controls.MenuItem menuItem2 = new System.Windows.Controls.MenuItem
+3664: 		{
+3665: 			Header = "向后移动"
+3666: 		};
+3667: 		menuItem2.Click += (object s, RoutedEventArgs e) =>
+3668: 		{
+3669: 			C.StepDock(key, 1);
+3670: 		};
+3671: 		if (contextMenu.Items.Count > 0)
+3672: 		{
+3673: 			contextMenu.Items.Add(new Separator());
+3674: 		}
+3675: 		// 更换图标：从内置图标样式（9 种几何，跟随当前图标风格包与强调色）中挑选
+3676: 		string kind = SystemEntryKind(key);
+3677: 		string currentGlyph = null;
+3678: 		bool hasCustomImage = false;
+3679: 		if (C.Prefs.SystemIconGlyphs != null)
+3680: 		{
+3681: 			C.Prefs.SystemIconGlyphs.TryGetValue(kind, out currentGlyph);
+3682: 		}
+3683: 		if (C.Prefs.SystemIconImages != null)
+3684: 		{
+3685: 			hasCustomImage = C.Prefs.SystemIconImages.ContainsKey(kind);
+3686: 		}
+3687: 		System.Windows.Controls.MenuItem changeIcon = new System.Windows.Controls.MenuItem
+3688: 		{
+3689: 			Header = "更换图标"
+3690: 		};
+3691: 		string[] glyphKinds = SystemIconActions.GlyphKinds;
+3692: 		string[] glyphNames = SystemIconActions.GlyphNames;
+3693: 		for (int g = 0; g < glyphKinds.Length; g++)
+3694: 		{
+3695: 			string choice = glyphKinds[g];
+3696: 			System.Windows.Controls.MenuItem pick = new System.Windows.Controls.MenuItem
+3697: 			{
+3698: 				Header = glyphNames[g],
+3699: 				Icon = IconPacks.Glyph(choice, C.Prefs.Dock.IconPack, C.Prefs.Dock.Accent, TextBrush, 18.0),
+3700: 				IsChecked = !hasCustomImage && string.Equals(currentGlyph, choice, StringComparison.Ordinal)
+3701: 			};
+3702: 			pick.Click += (object s, RoutedEventArgs e) =>
+3703: 			{
+3704: 				C.SetSystemIconGlyph(kind, choice);
+3705: 			};
+3706: 			changeIcon.Items.Add(pick);
+3707: 		}
+3708: 		if (hasCustomImage || !string.IsNullOrEmpty(currentGlyph))
+3709: 		{
+3710: 			changeIcon.Items.Add(new Separator());
+3711: 			System.Windows.Controls.MenuItem resetIcon = new System.Windows.Controls.MenuItem
+3712: 			{
+3713: 				Header = "恢复默认图标"
+3714: 			};
+3715: 			resetIcon.Click += (object s, RoutedEventArgs e) =>
+3716: 			{
+3717: 				C.SetSystemIconGlyph(kind, null);
+3718: 			};
+3719: 			changeIcon.Items.Add(resetIcon);

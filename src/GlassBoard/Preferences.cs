@@ -45,11 +45,11 @@ public class Preferences
 	[DataMember(EmitDefaultValue = false)]
 	public List<HotkeySetting> Hotkeys = HotkeyRules.Defaults();
 
-	// æ¡Œé¢å¼€å…³çš„æœŸæœ›çŠ¶æ€ï¼šå¼€æœºå¯åŠ¨åè‡ªåŠ¨åº”ç”¨ï¼Œæ— éœ€æ¯æ¬¡æ‰‹åŠ¨å†å¼€
+	// ×ÀÃæ¿ª¹ØµÄÆÚÍû×´Ì¬£º¿ª»úÆô¶¯ºó×Ô¶¯Ó¦ÓÃ£¬ÎŞĞèÃ¿´ÎÊÖ¶¯ÔÙ¿ª
 	[DataMember]
 	public bool HideTaskbar;
 
-	// è¿›å…¥æ¸¸æˆæ¨¡å¼å‰éšè—ä»»åŠ¡æ ä¸ºå¼€ï¼šæ¸¸æˆæ¨¡å¼æœŸé—´æš‚æ—¶æ˜¾ç¤ºä»»åŠ¡æ ï¼Œé€€å‡ºåæ¢å¤éšè—
+	// ½øÈëÓÎÏ·Ä£Ê½Ç°Òş²ØÈÎÎñÀ¸Îª¿ª£ºÓÎÏ·Ä£Ê½ÆÚ¼äÔİÊ±ÏÔÊ¾ÈÎÎñÀ¸£¬ÍË³öºó»Ö¸´Òş²Ø
 	[DataMember(EmitDefaultValue = false)]
 	public bool GameModeRevealTaskbar;
 
@@ -62,9 +62,9 @@ public class Preferences
 	[DataMember(EmitDefaultValue = false)]
 	public DockOptions Dock = new DockOptions();
 
-	// å¤§é¢æ¿è½¯ä»¶åˆ†ç»„ï¼ˆ"å…¨éƒ¨"/"æœªåˆ†ç»„"ä¸ºå†…ç½®åˆ†ç±»ï¼Œä¸å­˜å…¥ï¼‰
+	// ´óÃæ°åÈí¼ş·Ö×é£¨"È«²¿"/"Î´·Ö×é"ÎªÄÚÖÃ·ÖÀà£¬²»´æÈë£©
 	[DataMember(EmitDefaultValue = false)]
-	public List<string> Groups = new List<string> { "åˆ›ä½œ", "åŠå…¬", "æ¸¸æˆ" };
+	public List<string> Groups = new List<string> { "´´×÷", "°ì¹«", "ÓÎÏ·" };
 
 	[DataMember(EmitDefaultValue = false)]
 	public List<Workspace> Workspaces = new List<Workspace>();
@@ -75,14 +75,14 @@ public class Preferences
 	[DataMember(EmitDefaultValue = false)]
 	public WidgetOptions Widgets = new WidgetOptions();
 
-	// æ–°å¢è½¯ä»¶è‡ªåŠ¨è¯†åˆ«åˆ†ç»„ï¼ˆè¯†åˆ«ä¸å‡ºæ—¶è¿›"æœªåˆ†ç»„"ï¼‰
+	// ĞÂÔöÈí¼ş×Ô¶¯Ê¶±ğ·Ö×é£¨Ê¶±ğ²»³öÊ±½ø"Î´·Ö×é"£©
 	[DataMember]
 	public bool AutoGrouping = true;
 
 	[DataMember]
 	public bool AutoCheckUpdates;
 
-	// æ¡Œé¢æ–°å¢å›¾æ ‡ï¼ˆå¿«æ·æ–¹å¼/ç¨‹åºï¼‰è‡ªåŠ¨åŠ å…¥å¯åŠ¨å°
+	// ×ÀÃæĞÂÔöÍ¼±ê£¨¿ì½İ·½Ê½/³ÌĞò£©×Ô¶¯¼ÓÈëÆô¶¯Ì¨
 	[DataMember]
 	public bool AutoDesktopImport = true;
 
@@ -95,7 +95,7 @@ public class Preferences
 	[DataMember]
 	public bool BoardHideSearch;
 
-	// éšè—å¤§é¢æ¿åˆ†ç»„æ ï¼Œç›´æ¥æ˜¾ç¤ºå…¨éƒ¨å›¾æ ‡
+	// Òş²Ø´óÃæ°å·Ö×éÀ¸£¬Ö±½ÓÏÔÊ¾È«²¿Í¼±ê
 	[DataMember]
 	public bool BoardHideGroups;
 
@@ -113,13 +113,13 @@ public class Preferences
 	[DataMember(EmitDefaultValue = false)]
 	public ControlCenterOptions ControlCenter = new ControlCenterOptions();
 
-	// çµåŠ¨å²›ï¼šæ•´å—å¤–è§‚ä¸åŠŸèƒ½å¼€å…³éƒ½ç”± IslandOptions ç®¡ç†ï¼Œä¸ Dock/é¢æ¿äº’ä¸å½±å“ã€‚
-	// æ—§é…ç½®æ²¡æœ‰æ­¤å­—æ®µæ—¶ååºåˆ—åŒ–ä¸º nullï¼ŒNormalize() é‡Œè¡¥é½é»˜è®¤å€¼ã€‚
+	// Áé¶¯µº£ºÕû¿éÍâ¹ÛÓë¹¦ÄÜ¿ª¹Ø¶¼ÓÉ IslandOptions ¹ÜÀí£¬Óë Dock/Ãæ°å»¥²»Ó°Ïì¡£
+	// ¾ÉÅäÖÃÃ»ÓĞ´Ë×Ö¶ÎÊ±·´ĞòÁĞ»¯Îª null£¬Normalize() Àï²¹ÆëÄ¬ÈÏÖµ¡£
 	[DataMember(EmitDefaultValue = false)]
 	public IslandOptions Island = new IslandOptions();
 
-	// æ¡Œé¢å£çº¸ï¼šæœ¬åœ°å¯¼å…¥ + å®˜æ–¹å›¾åº“ + å¼€æœºæ¢å¤ï¼Œæ ·å¼ä¸ç³»ç»Ÿè¿˜åŸè®°å½•éƒ½ç”± WallpaperOptions ç®¡ç†ã€‚
-	// æ—§é…ç½®æ²¡æœ‰æ­¤å­—æ®µæ—¶ååºåˆ—åŒ–ä¸º nullï¼ŒNormalize() é‡Œè¡¥é½é»˜è®¤å€¼ã€‚
+	// ×ÀÃæ±ÚÖ½£º±¾µØµ¼Èë + ¹Ù·½Í¼¿â + ¿ª»ú»Ö¸´£¬ÑùÊ½ÓëÏµÍ³»¹Ô­¼ÇÂ¼¶¼ÓÉ WallpaperOptions ¹ÜÀí¡£
+	// ¾ÉÅäÖÃÃ»ÓĞ´Ë×Ö¶ÎÊ±·´ĞòÁĞ»¯Îª null£¬Normalize() Àï²¹ÆëÄ¬ÈÏÖµ¡£
 	[DataMember(EmitDefaultValue = false)]
 	public WallpaperOptions Wallpaper = new WallpaperOptions();
 
@@ -135,7 +135,7 @@ public class Preferences
 	[DataMember]
 	public long LastUpdateCheckUtc;
 
-	// æ‰‹åŠ¨åˆ†ç»„çš„å­¦ä¹ è®°å¿†ï¼šå…¥å£æ ‡è¯† â†’ åˆ†ç»„åï¼ˆç©ºä¸² = ç”¨æˆ·æŒ‡å®šæœªåˆ†ç»„ï¼‰
+	// ÊÖ¶¯·Ö×éµÄÑ§Ï°¼ÇÒä£ºÈë¿Ú±êÊ¶ ¡ú ·Ö×éÃû£¨¿Õ´® = ÓÃ»§Ö¸¶¨Î´·Ö×é£©
 	[DataMember]
 	public Dictionary<string, string> LearnedGroups = new Dictionary<string, string>();
 

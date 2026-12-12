@@ -1,0 +1,81 @@
+﻿4930: 	public void Expand()
+4931: 	{
+4932: 		Expand(-1);
+4933: 	}
+4934: 
+4935: 	public void Expand(int page)
+4936: 	{
+4937: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4938: 		toastTimer.Stop();
+4939: 		StopEqualizer();
+4940: 		mode = Mode.Expanded;
+4941: 		collapsedContentDirty = true;
+4942: 
+4943: 		// 先切到目标页再测尺寸：展开区域按目标页面的实际宽高截取，底图与面板 1:1 对应。
+4944: 		SetPage(page >= 0 ? page : PickDefaultPage(), false);
+4945: 		// 收起期间底图若被基类管线重捕过（窗口关闭/最小化/壁纸广播），展开底图已过期：
+4946: 		// 面板显示前把展开区域重新截一遍，避免"过期残留/收起条小图拉伸"形成的脏层随展开放大。
+4947: 		// 成功与否由 CaptureExpandedBackdrop 记录 stale 标记：失败保持过期，展开完成后兜底重捕。
+4948: 		Store.Trace("ISLAND expand-bd stale=" + expandedBackdropStale + " sigMatch=" + (expandedBackdropSig == ExpandedBackdropSigNow()));
+4949: 			if (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow())
+4950: 		{
+4951: 			RefreshExpandedBackdrop();
+4952: 		}
+4953: 		SetNoActivate(false);
+4954: 		EnsureShown();
+4955: 		if (pagesDirty)
+4956: 		{
+4957: 			pagesDirty = false;
+4958: 			RebuildTabs();
+4959: 			RefreshMusicPage();
+4960: 			RefreshNotificationsPage();
+4961: 			RefreshClipboardPage();
+4962: 			RefreshControlQuick();
+4963: 		}
+4964: 		else
+4965: 		{
+4966: 			RefreshMusicPage();
+4967: 			RefreshControlQuick();
+4968: 		}
+4969: // 展开高度按当前页面内容自适应（SetPage 已先切换到目标页??
+4970: 
+4971: expandEntrance = true;
+4972: 		SyncExpandedSize();
+4973: 		expandEntrance = false;
+4974: 		EnforceModeVisibility();
+4975: 		suppressDeactivate = true;
+4976: 		Activate();
+4977: 		suppressDeactivate = false;
+4978: 	}
+4979: 
+4980: 	public void Collapse()
+4981: 	{
+4982: 		if (mode != Mode.Expanded)
+4983: 		{
+4984: 			return;
+4985: 		}
+4986: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4987: 		mode = Mode.Collapsed;
+4988: 		EnsureControlSyncTimer(); // 收起即停同步定时器
+4989: 
+4990: 		SetNoActivate(true);
+4991: 		// 收起动画期间 expandedRoot 必须保持可见（幕布式收缩，面板从底部被裁掉），
+4992: 		// 因此这里只清事件卡并恢复 chrome，三态唯一裁决延迟到动画完成
+4993: 		// （done2 token 区 / FinishCollapse 的 EnforceModeVisibility 归位）。
+4994: 		// 被打断路径（token 失效）依赖登记待办 + done 无条件补跑归位。
+4995: 		pendingVisibilityEnforce = true;
+4996: 		toastCard.Visibility = Visibility.Collapsed;
+4997: 		SetChromeVisible(true);
+4998: 		// 收起动画开始前重建收起内容（只建内容不落位，窗口保持展开几何）：
+4999: 		// 新内容直接参与收缩动画，落位后无需重建，FinishCollapse 零重排。
+5000: 		// 重建若触发 StartEqualizer 则延后：跳动条在动画期每帧跑音频回调纯浪费，
+5001: 		// 落位帧（FinishSpring/FinishCollapse）再补启动。
+5002: 		if (collapsedContentDirty)
+5003: 		{
+5004: 			springPendingEq = true;
+5005: 			RebuildCollapsed(true);
+5006: 		}
+5007: 		// 收起时保留展开面板可见：窗口向上收缩，当前分页像幕布一样从底部被裁掉，
+5008: 		// 收缩完成后再切换成收起条（FinishCollapse）——不再出现“下面一大片空白”。
+5009: 		double targetW = CollapseTargetWidth();
+5010: 		if (Math.Abs(ActualWidth - targetW) < 1.0 && Math.Abs(ActualHeight - O.CollapsedHeight) < 1.0)

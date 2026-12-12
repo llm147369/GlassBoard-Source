@@ -1,4 +1,4 @@
-# GlassBoard-Source v0.9.22.11
+﻿# GlassBoard-Source v0.9.22.12
 
 一个运行在 Windows 10/11 上的免费桌面启动台——毛玻璃 Dock 栏、应用面板、控制中心、桌面组件、灵动岛、壁纸引擎，一次装齐。
 
@@ -29,7 +29,7 @@
 - 目标框架：.NET Framework 4.8（SDK 风格 csproj，WPF + WinForms，LangVersion 14）
 - 依赖：`src\lib\Interop.UIAutomationClient.dll`（已随仓库提供）
 - 视频动态壁纸依赖：`Microsoft.Web.WebView2` NuGet 包（构建自动还原），发布目录需含 `WebView2Loader.dll`（x64，已随仓库提供于 `lib\`）及 `Microsoft.Web.WebView2.*.dll`；运行端需要系统已安装 WebView2 运行时（Win10/11 通常自带）
-- 嵌入资源：`GlassBoard.MediaBridge.ps1`、`GlassBoard.NativeMediaBridge.ps1`、`GlassBoard\ControlCenter.ps1` 及 `GlassBoard\Assets\` 下图片资源
+- 嵌入资源：`GlassBoard.MediaBridge.ps1`、`GlassBoard.NativeMediaBridge.ps1` 及 `GlassBoard\Assets\` 下图片资源
 - 发布目录需包含：`lib\NPSMLib.dll`（音乐兼容通道：进度条/拖动/封面补充，缺失时仅系统媒体会话可用）、`data\AppGroups.tsv`（应用自动分组规则）——两者均已随仓库提供，发布时一并复制到程序根目录
 
 ```powershell
@@ -44,6 +44,17 @@ dotnet build src\GlassBoard.csproj -c Release
 
 
 ### v0.9.22.11 更新内容
+
+### v0.9.22.12 更新内容
+
+- 灵动岛：收起态胶囊宽度完全按内容实测自适应（先加完芯片再量宽度，左右等距内边距，随圆角自动加大，不再被切边）
+- 灵动岛：收起态芯片放不下时按低优先级整体隐藏（天气→货架→电池→监控），绝不切半显示
+- 灵动岛：展开/收起弹簧更顺滑，Toast 收回与音乐收回统一走弹簧路径
+- 设置页：勾选框改为自绘样式（蓝底白勾），彻底修复勾号乱码/问号
+- 灵动岛设置页乱码修复（源文件 BOM 编码统一）
+- 控制中心 WiFi/箭头的问号图标修复，应用面板三点按钮乱码修复
+- 专注模式 ☕/🎯 图标乱码修复
+
 
 - 重构：灵动岛尺寸过渡动画——收回改为与展开对称的纯合成动画（窗口矩形一步落位，视觉收缩由内部容器 RenderTransform 等比缩放完成），彻底消除收回时逐帧重排/逐帧裁剪造成的卡顿；Left 居中校正并入主动画（同时长同缓动一次到位）；展开/收回统一时长公式与缓动曲线（回弹缓动只作用于内容缩放，窗口属性用不回弹曲线）；动画期间不逐帧重建圆角裁剪
 - 完善：展开/收回中途快速反向时从当前视觉比例平滑衔接，不跳变、不冻结、不残留缩放/位图缓存/裁剪状态

@@ -29,7 +29,7 @@ public class HotkeyManager
 			}
 			else
 			{
-				list.Add(HotkeyRules.Actions[item.ActionId - 1] + "ï¼ˆ" + HotkeyRules.Label(item) + "ï¼‰");
+				list.Add(HotkeyRules.Actions[item.ActionId - 1] + "£¨" + HotkeyRules.Label(item) + "£©");
 			}
 		}
 		return list;
@@ -60,10 +60,10 @@ public class HotkeyManager
 		}
 		Release();
 		List<string> list2 = Start(keys);
-		error = "æ— æ³•æ³¨å†Œï¼š" + string.Join("ã€", list) + "ã€‚å¯èƒ½è¢«å…¶ä»–è½¯ä»¶æˆ– Windows å ç”¨ï¼ŒåŸè®¾ç½®æœªæ”¹åŠ¨ã€‚";
+		error = "ÎŞ·¨×¢²á£º" + string.Join("¡¢", list) + "¡£¿ÉÄÜ±»ÆäËûÈí¼ş»ò Windows Õ¼ÓÃ£¬Ô­ÉèÖÃÎ´¸Ä¶¯¡£";
 		if (list2.Count > 0)
 		{
-			error = error + "\nåŸå¿«æ·é”®æ¢å¤å¤±è´¥ï¼š" + string.Join("ã€", list2) + "ã€‚å¯¹åº”æ“ä½œå¯ä»æ‰˜ç›˜æ‰§è¡Œã€‚";
+			error = error + "\nÔ­¿ì½İ¼ü»Ö¸´Ê§°Ü£º" + string.Join("¡¢", list2) + "¡£¶ÔÓ¦²Ù×÷¿É´ÓÍĞÅÌÖ´ĞĞ¡£";
 		}
 		return false;
 	}

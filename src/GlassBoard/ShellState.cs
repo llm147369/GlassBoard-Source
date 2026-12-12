@@ -14,11 +14,11 @@ public class ShellState
 	[DataMember]
 	public bool Visible;
 
-	// éšè—æ¡Œé¢å›¾æ ‡æ—¶è®°å½•çš„åŸæ³¨å†Œè¡¨ HideIcons å€¼ï¼ˆå´©æºƒæ¢å¤æ—¶è¿˜åŸï¼‰
+	// Òş²Ø×ÀÃæÍ¼±êÊ±¼ÇÂ¼µÄÔ­×¢²á±í HideIcons Öµ£¨±ÀÀ£»Ö¸´Ê±»¹Ô­£©
 	[DataMember]
 	public int? HideIcons;
 
-	// éšè—ä»»åŠ¡æ æ—¶è®°å½•çš„ AppBar åŸå§‹çŠ¶æ€ï¼ˆå´©æºƒæ¢å¤æ—¶è¿˜åŸå·¥ä½œåŒºå ç”¨ï¼‰
+	// Òş²ØÈÎÎñÀ¸Ê±¼ÇÂ¼µÄ AppBar Ô­Ê¼×´Ì¬£¨±ÀÀ£»Ö¸´Ê±»¹Ô­¹¤×÷ÇøÕ¼ÓÃ£©
 	[DataMember]
 	public uint? AppBarState;
 }

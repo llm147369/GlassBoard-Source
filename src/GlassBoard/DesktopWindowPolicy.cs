@@ -33,7 +33,7 @@ public static class DesktopWindowPolicy
 			SetWindowLong(handle, -20, ToolStyle(GetWindowLong(handle, -20)));
 			if (!SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, 55u))
 			{
-				Store.Log(new Win32Exception(Marshal.GetLastWin32Error(), "åˆ·æ–°æ¡Œé¢çª—å£ç±»å‹å¤±è´¥"));
+				Store.Log(new Win32Exception(Marshal.GetLastWin32Error(), "Ë¢ĞÂ×ÀÃæ´°¿ÚÀàĞÍÊ§°Ü"));
 			}
 		}
 		catch (Exception ex)
@@ -84,8 +84,8 @@ public static class DesktopWindowPolicy
 		}
 	}
 
-	// æŒ‰ç»™å®š DIP åæ ‡å®šä½æ‰€åœ¨å±å¹•å¹¶è¿”å›å…¶å·¥ä½œåŒºï¼šç”¨äºæ¢å¤å·²ä¿å­˜çš„çª—å£ä½ç½®ï¼Œ
-	// å¤šæ˜¾ç¤ºå™¨ä¸‹ä¸å—å¯åŠ¨ç¬é—´é¼ æ ‡æ‰€åœ¨å±å¹•å½±å“ï¼ˆWorkArea çš„ pointer æ¨¡å¼ä¼šæŒ‰é¼ æ ‡å®šä½å±å¹•ï¼‰ã€‚
+	// °´¸ø¶¨ DIP ×ø±ê¶¨Î»ËùÔÚÆÁÄ»²¢·µ»ØÆä¹¤×÷Çø£ºÓÃÓÚ»Ö¸´ÒÑ±£´æµÄ´°¿ÚÎ»ÖÃ£¬
+	// ¶àÏÔÊ¾Æ÷ÏÂ²»ÊÜÆô¶¯Ë²¼äÊó±êËùÔÚÆÁÄ»Ó°Ïì£¨WorkArea µÄ pointer Ä£Ê½»á°´Êó±ê¶¨Î»ÆÁÄ»£©¡£
 	public static Rect WorkAreaAt(Window window, double dipX, double dipY, bool fullScreen = false)
 	{
 		try

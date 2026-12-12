@@ -1,0 +1,44 @@
+﻿42: private IslandOptions O => C.Prefs.Island;
+637: Effect = GlassWindow.BuildShadow(O == null ? 0.0 : Math.Max(0.0, Math.Min(1.0, O.ShadowStrength))),
+1132: FontFamily mono = new FontFamily("Consolas");
+2623: StackPanel info = new StackPanel
+2730: double ratio = Math.Max(0, Math.Min(1, (p.X - 4) / (progressSlider.ActualWidth - 8)));
+3092: NotesRepository repo = C.Notes;
+3093: if (repo == null)
+3168: NotesRepository repo = C.Notes;
+3169: if (repo == null)
+3631: NotesRepository repo = C.Notes;
+3632: if (repo == null || item == null)
+3661: StackPanel remindInfo = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+3815: NotesRepository repo = C.Notes;
+3816: if (repo == null || currentNote == null)
+3863: NotesRepository repo = C.Notes;
+3864: if (repo == null)
+3889: NotesRepository repo = C.Notes;
+3890: if (repo == null)
+3921: NotesRepository repo = C.Notes;
+3922: if (repo == null || !noteNewMode)
+3940: NotesRepository repo = C.Notes;
+3941: if (repo == null || currentNote == null)
+3970: NotesRepository repo = C.Notes;
+3971: if (repo == null)
+3993: NotesRepository repo = C.Notes;
+3994: if (repo == null || noteList == null)
+4011: NotesRepository repo = C.Notes;
+4012: if (repo == null || editingNotes || currentNote == null || noteNewMode)
+4145: outputCombo = new ComboBox { VerticalAlignment = VerticalAlignment.Center, Height = 28, Style = BuildComboStyle(), ItemContainerStyle = BuildComboItemStyle(), Focusable = false };
+6775: Store.Trace("ISLAND radio toggle kind=" + kind + " to=" + (!current ? "on" : "off"));
+8052: double wRatio = fromW > 0.0 ? Math.Max(0.2, Math.Min(5.0, width / fromW)) : 1.0;
+8109: double opTo = crossFade ? 0.0 : 0.55;
+8218: double wRatio = fromW > 0.0 ? Math.Max(0.2, Math.Min(5.0, width / fromW)) : 1.0;
+9118: string prevInfo = "none";
+9127: prevInfo = cls + " | " + title + " | " + prevRect.Left + "," + prevRect.Top + "," + (prevRect.Right - prevRect.Left) + "x" + (prevRect.Bottom - prevRect.Top);
+9150: string pixelInfo = "skip";
+9167: pixelInfo = opaque + "/" + px.Length;
+9171: pixelInfo = "err:" + ex.Message;
+9174: string clipInfo = cgClip == null ? "null" : cgClip.GetType().Name + " " + cgClip.Bounds.Width.ToString("F0") + "x" + cgClip.Bounds.Height.ToString("F0");
+9467: if (o == null)
+9469: o = new IslandOptions();
+9612: + "|" + LightTheme + "|" + (O == null ? "0" : O.OpacityPercent.ToString("0.##"));
+10261: if (wallpaperRedo == null)
+10263: wallpaperRedo = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4.0) };

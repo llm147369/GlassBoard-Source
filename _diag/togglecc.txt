@@ -1,0 +1,13 @@
+﻿91: public ControlCenterWindow ControlCenter;
+346: if (!UiBusy && !Board.IsVisible && ControlCenter == null && settingsWindow == null && (Dock.ContextMenu == null || !Dock.ContextMenu.IsOpen))
+834: public void ToggleControlCenter()
+838: if (ControlCenter == null)
+840: ControlCenter = new ControlCenterWindow(this);
+842: ControlCenter.Toggle();
+2830: ControlCenter?.RefreshAccent();
+3110: func3(stackPanel3, "显示控制中心入口（Wi-Fi / 蓝牙 / 音量 / 亮度）", draft.ShowControlCenter, (bool showControlCenter) =>
+3112: draft.ShowControlCenter = showControlCenter;
+4147: ControlCenter?.Close();
+4151: Store.LogError("Controller.Quit.CloseControlCenter", ex);
+6261: else if (key == DockLayoutRules.ControlCenter)
+6263: Prefs.Dock.ShowControlCenter = false;

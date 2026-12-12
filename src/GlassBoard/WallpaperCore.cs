@@ -5,13 +5,13 @@ using System.Runtime.InteropServices;
 
 namespace GlassBoard;
 
-// é™æ€æ¡Œé¢å£çº¸è®¾ç½®å¼•æ“ï¼š
-// ä¼˜å…ˆç”¨ IDesktopWallpaperï¼ˆWin8+ï¼šé€æ˜¾ç¤ºå™¨è®¾ç½® + æ‘†æ”¾æ–¹å¼ï¼‰ï¼Œ
-// å¤±è´¥æ—¶å›é€€ SystemParametersInfo(SPI_SETDESKWALLPAPER) + æ³¨å†Œè¡¨æ ·å¼ï¼ˆWin7/å—é™ç¯å¢ƒï¼‰ã€‚
-// ä¸ WallpaperSourceï¼ˆåªè¯»å£çº¸åšèƒŒæ™¯æ•è·ï¼‰äº’ä¸ä¾èµ–ï¼Œå„è‡ªæŒæœ‰ COM å°è£…ã€‚
+// ¾²Ì¬×ÀÃæ±ÚÖ½ÉèÖÃÒıÇæ£º
+// ÓÅÏÈÓÃ IDesktopWallpaper£¨Win8+£ºÖğÏÔÊ¾Æ÷ÉèÖÃ + °Ú·Å·½Ê½£©£¬
+// Ê§°ÜÊ±»ØÍË SystemParametersInfo(SPI_SETDESKWALLPAPER) + ×¢²á±íÑùÊ½£¨Win7/ÊÜÏŞ»·¾³£©¡£
+// Óë WallpaperSource£¨Ö»¶Á±ÚÖ½×ö±³¾°²¶»ñ£©»¥²»ÒÀÀµ£¬¸÷×Ô³ÖÓĞ COM ·â×°¡£
 internal static class WallpaperCore
 {
-	// æ ·å¼é¡ºåºä¸è®¾ç½®é¡µä¸‹æ‹‰ä¸€è‡´ï¼š0 å¡«å…… / 1 é€‚åº” / 2 æ‹‰ä¼¸ / 3 å±…ä¸­ / 4 å¹³é“º
+	// ÑùÊ½Ë³ĞòÓëÉèÖÃÒ³ÏÂÀ­Ò»ÖÂ£º0 Ìî³ä / 1 ÊÊÓ¦ / 2 À­Éì / 3 ¾ÓÖĞ / 4 Æ½ÆÌ
 	public const int Fill = 0;
 	public const int Fit = 1;
 	public const int Stretch = 2;
@@ -61,7 +61,7 @@ internal static class WallpaperCore
 
 	private static bool wallpaperTried;
 
-	// ä¸²è¡ŒåŒ–æ‰€æœ‰ COM è°ƒç”¨ï¼šè®¾ç½®é¡µå¤šä¸ªåå°ä»»åŠ¡ï¼ˆåº”ç”¨/è¿˜åŸï¼‰å¹¶å‘æ—¶é¿å…äº¤é”™
+	// ´®ĞĞ»¯ËùÓĞ COM µ÷ÓÃ£ºÉèÖÃÒ³¶à¸öºóÌ¨ÈÎÎñ£¨Ó¦ÓÃ/»¹Ô­£©²¢·¢Ê±±ÜÃâ½»´í
 	private static readonly object Gate = new object();
 
 	private static IDesktopWallpaper EnsureDesktop()
@@ -90,16 +90,16 @@ internal static class WallpaperCore
 	{
 		switch (style)
 		{
-			case 1: return (int)DesktopWallpaperPosition.Fit;      // é€‚åº”
-			case 2: return (int)DesktopWallpaperPosition.Stretch; // æ‹‰ä¼¸
-			case 3: return (int)DesktopWallpaperPosition.Center;  // å±…ä¸­
-			case 4: return (int)DesktopWallpaperPosition.Tile;    // å¹³é“º
-			default: return (int)DesktopWallpaperPosition.Fill;   // å¡«å……
+			case 1: return (int)DesktopWallpaperPosition.Fit;      // ÊÊÓ¦
+			case 2: return (int)DesktopWallpaperPosition.Stretch; // À­Éì
+			case 3: return (int)DesktopWallpaperPosition.Center;  // ¾ÓÖĞ
+			case 4: return (int)DesktopWallpaperPosition.Tile;    // Æ½ÆÌ
+			default: return (int)DesktopWallpaperPosition.Fill;   // Ìî³ä
 		}
 	}
 
-	// åº”ç”¨å£çº¸ï¼šCOM é€æ˜¾ç¤ºå™¨è®¾ç½® + æ‘†æ”¾æ–¹å¼ï¼›ä¸å¯ç”¨æ—¶æ³¨å†Œè¡¨æ ·å¼ + SystemParametersInfoã€‚
-	// æˆåŠŸè¿”å› trueã€‚æ–‡ä»¶å¿…é¡»å·²å­˜åœ¨äºæœ¬åœ°ï¼ˆå£çº¸åº“å†…ï¼‰ã€‚
+	// Ó¦ÓÃ±ÚÖ½£ºCOM ÖğÏÔÊ¾Æ÷ÉèÖÃ + °Ú·Å·½Ê½£»²»¿ÉÓÃÊ±×¢²á±íÑùÊ½ + SystemParametersInfo¡£
+	// ³É¹¦·µ»Ø true¡£ÎÄ¼ş±ØĞëÒÑ´æÔÚÓÚ±¾µØ£¨±ÚÖ½¿âÄÚ£©¡£
 	public static bool Apply(string path, int style)
 	{
 		lock (Gate)
@@ -152,8 +152,8 @@ internal static class WallpaperCore
 		return ok;
 	}
 
-	// è®°å½•å½“å‰ç³»ç»Ÿçš„åŸå§‹å£çº¸ï¼ˆæ˜¾ç¤ºå™¨ID â†’ å£çº¸æ–‡ä»¶ï¼‰ï¼Œç”¨äº"æ¢å¤ç³»ç»Ÿå£çº¸"ã€‚
-	// COM ä¸å¯ç”¨æ—¶é€€åŒ–ä¸ºæ³¨å†Œè¡¨ä¸»å£çº¸ï¼ˆé”® ""ï¼‰ã€‚
+	// ¼ÇÂ¼µ±Ç°ÏµÍ³µÄÔ­Ê¼±ÚÖ½£¨ÏÔÊ¾Æ÷ID ¡ú ±ÚÖ½ÎÄ¼ş£©£¬ÓÃÓÚ"»Ö¸´ÏµÍ³±ÚÖ½"¡£
+	// COM ²»¿ÉÓÃÊ±ÍË»¯Îª×¢²á±íÖ÷±ÚÖ½£¨¼ü ""£©¡£
 	public static Dictionary<string, string> Capture()
 	{
 		lock (Gate)
@@ -196,7 +196,7 @@ internal static class WallpaperCore
 			}
 			if (map.Count > 0)
 			{
-				// åŒæ—¶è®°å½•æ‘†æ”¾æ–¹å¼ï¼ˆå…¨å±€ä¸€ä»½ï¼‰ï¼Œè¿˜åŸæ—¶æ¢å¤åŸæ ·
+				// Í¬Ê±¼ÇÂ¼°Ú·Å·½Ê½£¨È«¾ÖÒ»·İ£©£¬»¹Ô­Ê±»Ö¸´Ô­Ñù
 				try
 				{
 					map["@pos"] = ((int)dw.GetPosition()).ToString();
@@ -217,7 +217,7 @@ internal static class WallpaperCore
 		return map;
 	}
 
-	// è¿˜åŸ Capture() è®°å½•çš„å£çº¸ã€‚ç›®æ ‡æ–‡ä»¶å·²ä¸å­˜åœ¨æ—¶è·³è¿‡ï¼ˆä¿æŒå½“å‰å£çº¸ï¼‰ã€‚
+	// »¹Ô­ Capture() ¼ÇÂ¼µÄ±ÚÖ½¡£Ä¿±êÎÄ¼şÒÑ²»´æÔÚÊ±Ìø¹ı£¨±£³Öµ±Ç°±ÚÖ½£©¡£
 	public static bool Restore(Dictionary<string, string> map)
 	{
 		lock (Gate)
@@ -238,7 +238,7 @@ internal static class WallpaperCore
 		{
 			try
 			{
-				// å…ˆè¿˜åŸæ‘†æ”¾æ–¹å¼ï¼ˆCapture æ—¶è®°å½•çš„ @posï¼‰ï¼Œå†é€æ˜¾ç¤ºå™¨è¿˜åŸå›¾ç‰‡
+				// ÏÈ»¹Ô­°Ú·Å·½Ê½£¨Capture Ê±¼ÇÂ¼µÄ @pos£©£¬ÔÙÖğÏÔÊ¾Æ÷»¹Ô­Í¼Æ¬
 				if (map.TryGetValue("@pos", out string posText) && int.TryParse(posText, out int posValue))
 				{
 					dw.SetPosition((DesktopWallpaperPosition)Math.Max(0, Math.Min(5, posValue)));
@@ -280,7 +280,7 @@ internal static class WallpaperCore
 		}
 	}
 
-	// SystemParametersInfo å›é€€è·¯å¾„çš„æ ·å¼ï¼šå†™å…¥æ³¨å†Œè¡¨ååˆ·æ–°æ¡Œé¢ã€‚
+	// SystemParametersInfo »ØÍËÂ·¾¶µÄÑùÊ½£ºĞ´Èë×¢²á±íºóË¢ĞÂ×ÀÃæ¡£
 	private static void SetRegistryStyle(int style)
 	{
 		try
@@ -289,11 +289,11 @@ internal static class WallpaperCore
 			{
 				switch (style)
 				{
-					case 1: key.SetValue("WallpaperStyle", "6"); key.SetValue("TileWallpaper", "0"); break;  // é€‚åº”
-					case 2: key.SetValue("WallpaperStyle", "2"); key.SetValue("TileWallpaper", "0"); break;  // æ‹‰ä¼¸
-					case 3: key.SetValue("WallpaperStyle", "0"); key.SetValue("TileWallpaper", "0"); break;  // å±…ä¸­
-					case 4: key.SetValue("WallpaperStyle", "0"); key.SetValue("TileWallpaper", "1"); break;  // å¹³é“º
-					default: key.SetValue("WallpaperStyle", "10"); key.SetValue("TileWallpaper", "0"); break; // å¡«å……
+					case 1: key.SetValue("WallpaperStyle", "6"); key.SetValue("TileWallpaper", "0"); break;  // ÊÊÓ¦
+					case 2: key.SetValue("WallpaperStyle", "2"); key.SetValue("TileWallpaper", "0"); break;  // À­Éì
+					case 3: key.SetValue("WallpaperStyle", "0"); key.SetValue("TileWallpaper", "0"); break;  // ¾ÓÖĞ
+					case 4: key.SetValue("WallpaperStyle", "0"); key.SetValue("TileWallpaper", "1"); break;  // Æ½ÆÌ
+					default: key.SetValue("WallpaperStyle", "10"); key.SetValue("TileWallpaper", "0"); break; // Ìî³ä
 				}
 			}
 		}

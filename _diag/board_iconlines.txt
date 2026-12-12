@@ -1,0 +1,3 @@
+﻿871: button.Content = CustomIcons.Settings(18.0, TextBrush);
+2313: // 内置菜单关闭后收起面板（无论点没点项）：回退菜单本身是兜底路径，直接收起最直观
+2347: // 占位用无字体灰块（圆角方块）：? 字符会触发 Segoe UI Symbol 字体 fallback，

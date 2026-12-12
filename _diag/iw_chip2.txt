@@ -1,0 +1,11 @@
+﻿708: AddChipTo(right, ref first, FocusChip(gap));
+710: AddChipTo(right, ref first, BellChip(iconSize, gap));
+738: AddChipTo(right, ref first, extras[k]);
+1128: Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
+1152: private Border ChipShell(Thickness margin)
+1176: Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
+1199: private void AddChipTo(StackPanel host, ref bool first, FrameworkElement chip)
+1217: Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
+1232: Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
+1242: Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
+1634: Border shell = ChipShell(new Thickness(gap, 0, 0, 0));

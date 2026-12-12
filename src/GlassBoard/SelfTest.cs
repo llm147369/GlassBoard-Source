@@ -30,7 +30,7 @@ public static class SelfTest
 			}
 			if (value != 0)
 			{
-				throw new Exception("ç»ç’ƒçª—å£ä»è¢«æ ‡è®°ä¸ºé™åˆ¶å±å¹•æ•è·ï¼š" + value);
+				throw new Exception("²£Á§´°¿ÚÈÔ±»±ê¼ÇÎªÏŞÖÆÆÁÄ»²¶»ñ£º" + value);
 			}
 		}
 
@@ -52,7 +52,7 @@ public static class SelfTest
 
 		public void CheckHandlers()
 		{
-			Button button = Button("ç¼–è¾‘", null, 60.0);
+			Button button = Button("±à¼­", null, 60.0);
 			bool deferredCalled = false;
 			button.ApplyTemplate();
 			button.Click += (object s, RoutedEventArgs e) =>
@@ -61,7 +61,7 @@ public static class SelfTest
 			};
 			button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 			bool inlineCalled = false;
-			Button button2 = Button("æ·»åŠ ", (object s, RoutedEventArgs e) =>
+			Button button2 = Button("Ìí¼Ó", (object s, RoutedEventArgs e) =>
 			{
 				inlineCalled = true;
 			});
@@ -69,7 +69,7 @@ public static class SelfTest
 			button2.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 			if (!deferredCalled || !inlineCalled)
 			{
-				throw new Exception("æŒ‰é’®äº‹ä»¶ç»‘å®šå¤±è´¥");
+				throw new Exception("°´Å¥ÊÂ¼ş°ó¶¨Ê§°Ü");
 			}
 			string[] array = new string[8] { "play", "pause", "next", "previous", "music", "shuffle", "repeat", "sun" };
 			foreach (string text in array)
@@ -81,7 +81,7 @@ public static class SelfTest
 				button3.Arrange(new Rect(0.0, 0.0, 52.0, 52.0));
 				if (button3.DesiredSize.Width <= 0.0)
 				{
-					throw new Exception("ç»„ä»¶å›¾æ ‡å¸ƒå±€å¤±è´¥ï¼š" + text);
+					throw new Exception("×é¼şÍ¼±ê²¼¾ÖÊ§°Ü£º" + text);
 				}
 			}
 			ToggleButton toggleButton = Controller.VisibilitySwitch();
@@ -90,12 +90,12 @@ public static class SelfTest
 			toggleButton.IsChecked = true;
 			if (border.HorizontalAlignment != HorizontalAlignment.Right)
 			{
-				throw new Exception("å¼€å…³å¼€å¯çŠ¶æ€å¤±è´¥");
+				throw new Exception("¿ª¹Ø¿ªÆô×´Ì¬Ê§°Ü");
 			}
 			toggleButton.IsChecked = false;
 			if (border.HorizontalAlignment != HorizontalAlignment.Left)
 			{
-				throw new Exception("å¼€å…³å…³é—­çŠ¶æ€å¤±è´¥");
+				throw new Exception("¿ª¹Ø¹Ø±Õ×´Ì¬Ê§°Ü");
 			}
 			int clicks = 0;
 			toggleButton.Click += (object s, RoutedEventArgs e) =>
@@ -106,12 +106,12 @@ public static class SelfTest
 			toggleButton.IsChecked = false;
 			if (clicks != 0)
 			{
-				throw new Exception("çŠ¶æ€åŒæ­¥è§¦å‘äº†ç”¨æˆ·ç‚¹å‡»");
+				throw new Exception("×´Ì¬Í¬²½´¥·¢ÁËÓÃ»§µã»÷");
 			}
 			toggleButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
 			if (clicks != 1)
 			{
-				throw new Exception("ç»„ä»¶ç‚¹å‡»å‘½ä»¤æ²¡æœ‰æ‰§è¡Œ");
+				throw new Exception("×é¼şµã»÷ÃüÁîÃ»ÓĞÖ´ĞĞ");
 			}
 		}
 	}
@@ -149,7 +149,7 @@ public static class SelfTest
 					StackPanel stackPanel = (StackPanel)(window.Content = new StackPanel());
 					Button button = new Button
 					{
-						Content = "æ ·å¼"
+						Content = "ÑùÊ½"
 					};
 					ComboBox comboBox = new ComboBox();
 					comboBox.ItemsSource = new string[2] { "A", "B" };
@@ -157,7 +157,7 @@ public static class SelfTest
 					ComboBox comboBox2 = comboBox;
 					TextBox textBox = new TextBox
 					{
-						Text = new string('é•¿', 120),
+						Text = new string('³¤', 120),
 						FontSize = 17.0,
 						TextWrapping = TextWrapping.Wrap,
 						MinHeight = 48.0,
@@ -165,7 +165,7 @@ public static class SelfTest
 					};
 					CheckBox checkBox = new CheckBox
 					{
-						Content = "æ˜¾ç¤º",
+						Content = "ÏÔÊ¾",
 						IsChecked = true
 					};
 					Slider slider = new Slider
@@ -194,7 +194,7 @@ public static class SelfTest
 						double fontSize = array3[j];
 						TextBox textBox2 = new TextBox
 						{
-							Text = "é—¹é’Ÿ 08:30 ä¸­æ–‡æµ‹è¯•",
+							Text = "ÄÖÖÓ 08:30 ÖĞÎÄ²âÊÔ",
 							FontSize = fontSize
 						};
 						stackPanel.Children.Add(textBox2);
@@ -212,29 +212,29 @@ public static class SelfTest
 						textBlock.Measure(new Size(360.0, double.PositiveInfinity));
 						if (scrollViewer == null || scrollViewer.ViewportHeight + 0.5 < textBlock.DesiredSize.Height)
 						{
-							throw new Exception("è¾“å…¥æ¡†æ–‡å­—è¢«è£åˆ‡ï¼š" + fontSize);
+							throw new Exception("ÊäÈë¿òÎÄ×Ö±»²ÃÇĞ£º" + fontSize);
 						}
 						stackPanel.Children.Remove(textBox2);
 					}
 					Track track = (Track)slider.Template.FindName("PART_Track", slider);
 					if (track == null || track.Thumb == null)
 					{
-						throw new Exception("æ–°æ»‘å—æ¨¡æ¿æ—  Thumb");
+						throw new Exception("ĞÂ»¬¿éÄ£°åÎŞ Thumb");
 					}
 					slider.Value = 75.0;
 					if (Math.Abs(track.Value - 75.0) > 0.01)
 					{
-						throw new Exception("æ–°æ»‘å—å€¼ç»‘å®šå¤±è´¥");
+						throw new Exception("ĞÂ»¬¿éÖµ°ó¶¨Ê§°Ü");
 					}
 					textBox.Measure(new Size(320.0, double.PositiveInfinity));
 					if (textBox.DesiredSize.Height <= 48.0)
 					{
-						throw new Exception("é•¿ä¾¿ç­¾æ ‡é¢˜æ²¡æœ‰æŒ‰è¡Œå¢é«˜");
+						throw new Exception("³¤±ãÇ©±êÌâÃ»ÓĞ°´ĞĞÔö¸ß");
 					}
 					Border border = (Border)checkBox.Template.FindName("Box", checkBox);
 					if (border == null)
 					{
-						throw new Exception("å‹¾é€‰æ¡†ç¼ºå°‘ç‚¹å‡»åŒºåŸŸ");
+						throw new Exception("¹´Ñ¡¿òÈ±ÉÙµã»÷ÇøÓò");
 					}
 					bool[] array4 = new bool[4] { false, true, false, true };
 					for (int j = 0; j < array4.Length; j++)
@@ -245,18 +245,18 @@ public static class SelfTest
 						Point point = border.TranslatePoint(new Point(border.ActualWidth / 2.0, border.ActualHeight / 2.0), checkBox);
 						if (checkBox.InputHitTest(point) == null)
 						{
-							throw new Exception("å‹¾é€‰æ¡†ä¸­å¿ƒä¸èƒ½ç‚¹å‡»ï¼ŒçŠ¶æ€=" + value);
+							throw new Exception("¹´Ñ¡¿òÖĞĞÄ²»ÄÜµã»÷£¬×´Ì¬=" + value);
 						}
 						FrameworkElement frameworkElement = (FrameworkElement)VisualTreeHelper.GetChild(checkBox, 0);
 						Point point2 = frameworkElement.TranslatePoint(new Point(23.0, frameworkElement.ActualHeight / 2.0), checkBox);
 						if (checkBox.InputHitTest(point2) == null)
 						{
-							throw new Exception("å‹¾é€‰æ¡†ä¸æ–‡å­—é—´éš™ä¸èƒ½ç‚¹å‡»");
+							throw new Exception("¹´Ñ¡¿òÓëÎÄ×Ö¼äÏ¶²»ÄÜµã»÷");
 						}
 					}
 					if (comboBox2.Template.FindName("PART_Popup", comboBox2) == null)
 					{
-						throw new Exception("æ–°ä¸‹æ‹‰æ¨¡æ¿æ—  Popup");
+						throw new Exception("ĞÂÏÂÀ­Ä£°åÎŞ Popup");
 					}
 				}
 				finally
@@ -271,11 +271,11 @@ public static class SelfTest
 				Imported = true,
 				OpacityPercent = 40.0
 			};
-			preferences.Removed.Add("C:\\å·¥å…·.lnk");
+			preferences.Removed.Add("C:\\¹¤¾ß.lnk");
 			preferences.Apps.Add(new Entry
 			{
-				Name = "ä¸­æ–‡ è½¯ä»¶",
-				Path = "C:\\æµ‹è¯•ç›®å½•\\å·¥å…·.lnk",
+				Name = "ÖĞÎÄ Èí¼ş",
+				Path = "C:\\²âÊÔÄ¿Â¼\\¹¤¾ß.lnk",
 				Pinned = true
 			});
 			using (MemoryStream memoryStream = new MemoryStream())
@@ -284,22 +284,22 @@ public static class SelfTest
 				dataContractJsonSerializer.WriteObject((Stream)memoryStream, (object)preferences);
 				memoryStream.Position = 0L;
 				Preferences preferences2 = (Preferences)dataContractJsonSerializer.ReadObject((Stream)memoryStream);
-				if (preferences2.Apps.Count != 1 || preferences2.Apps[0].Name != "ä¸­æ–‡ è½¯ä»¶" || !preferences2.Apps[0].Pinned || preferences2.DockGap != 25.0 || preferences2.OpacityPercent != 40.0 || preferences2.Removed.Count != 1)
+				if (preferences2.Apps.Count != 1 || preferences2.Apps[0].Name != "ÖĞÎÄ Èí¼ş" || !preferences2.Apps[0].Pinned || preferences2.DockGap != 25.0 || preferences2.OpacityPercent != 40.0 || preferences2.Removed.Count != 1)
 				{
-					throw new Exception("é…ç½®å¾€è¿”å¤±è´¥");
+					throw new Exception("ÅäÖÃÍù·µÊ§°Ü");
 				}
 			}
 			if (LayoutRules.Pages(0, 35) != 1 || LayoutRules.Pages(35, 35) != 1 || LayoutRules.Pages(36, 35) != 2 || LayoutRules.Pages(70, 35) != 2)
 			{
-				throw new Exception("åˆ†é¡µè¾¹ç•Œå¤±è´¥");
+				throw new Exception("·ÖÒ³±ß½çÊ§°Ü");
 			}
-			if (!LayoutRules.Matches("Microsoft Visual Studio Code", "code MICROSOFT") || !LayoutRules.Matches("å‰ªæ˜ ä¸“ä¸šç‰ˆ", "å‰ªæ˜ ") || LayoutRules.Matches("Steam", "maya"))
+			if (!LayoutRules.Matches("Microsoft Visual Studio Code", "code MICROSOFT") || !LayoutRules.Matches("¼ôÓ³×¨Òµ°æ", "¼ôÓ³") || LayoutRules.Matches("Steam", "maya"))
 			{
-				throw new Exception("æœç´¢å¤±è´¥");
+				throw new Exception("ËÑË÷Ê§°Ü");
 			}
 			if (LayoutRules.GlassOpacity(-1.0) != 0.0 || LayoutRules.GlassOpacity(100.0) != 100.0 || LayoutRules.GlassOpacity(double.NaN) != 72.0)
 			{
-				throw new Exception("é€æ˜åº¦è¾¹ç•Œå¤±è´¥");
+				throw new Exception("Í¸Ã÷¶È±ß½çÊ§°Ü");
 			}
 			File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "self-test-result.txt"), "PASS: transparent material bounds and widget recovery menu; Dock rendering/order/mouse-capture release and native process path/reuse; light/dark nested menus, submenu open/close, checkmarks, disabled items, header sliders, shortcut overlay cache and legacy configuration; shared theme styles, bounded thumbnails and stream-independent pixels, hidden board release/reopen; recordable glass window affinity before/after backdrop/show/hide; WPF light/dark button/combo/text/check/slider templates, value bindings, button handlers, visibility switch, configuration, removed entries, opacity bounds, pages and search\r\n", Encoding.UTF8);
 			return 0;
@@ -335,7 +335,7 @@ public static class SelfTest
 					Style style = (Style)window.Resources[type];
 					if (!style.IsSealed || style != window2.Resources[type])
 					{
-						throw new Exception("ä¸»é¢˜æ ·å¼æœªå…±äº«ï¼š" + type.Name);
+						throw new Exception("Ö÷ÌâÑùÊ½Î´¹²Ïí£º" + type.Name);
 					}
 				}
 				Polish.Apply(window, light);
@@ -363,7 +363,7 @@ public static class SelfTest
 			BitmapImage bitmapImage = ThumbnailImages.Read(memoryStream.ToArray(), 600);
 			if (!bitmapImage.IsFrozen || bitmapImage.PixelWidth > 600 || bitmapImage.PixelHeight > 600 || bitmapImage.PixelWidth > array4[0] || bitmapImage.PixelHeight > array4[1])
 			{
-				throw new Exception("ç¼©ç•¥å›¾å°ºå¯¸æˆ–å†»ç»“çŠ¶æ€æ— æ•ˆ");
+				throw new Exception("ËõÂÔÍ¼³ß´ç»ò¶³½á×´Ì¬ÎŞĞ§");
 			}
 			int num = (bitmapImage.PixelWidth * bitmapImage.Format.BitsPerPixel + 7) / 8;
 			bitmapImage.CopyPixels(new byte[num * bitmapImage.PixelHeight], num, 0);
@@ -373,31 +373,31 @@ public static class SelfTest
 		{
 			Entry probe = new Entry
 			{
-				Name = "å†…å­˜æ£€æŸ¥",
+				Name = "ÄÚ´æ¼ì²é",
 				Path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "notepad.exe")
 			};
 			controller.Prefs.Apps.Add(probe);
 			controller.Board.Open();
 			if (!controller.Board.HasView || !controller.Board.IsVisible)
 			{
-				throw new Exception("é¢æ¿æœªåˆ›å»º");
+				throw new Exception("Ãæ°åÎ´´´½¨");
 			}
 			controller.Board.HideWithConsent();
 			controller.Board.ModalBusy = true;
 			if (controller.Board.ReleaseHiddenView())
 			{
-				throw new Exception("å¿™ç¢Œæ—¶æ¸…ç†äº†é¢æ¿");
+				throw new Exception("Ã¦ÂµÊ±ÇåÀíÁËÃæ°å");
 			}
 			controller.Board.ModalBusy = false;
 			if (!controller.Board.ReleaseHiddenView() || controller.Board.HasView)
 			{
-				throw new Exception("éšè—é¢æ¿èµ„æºæœªé‡Šæ”¾");
+				throw new Exception("Òş²ØÃæ°å×ÊÔ´Î´ÊÍ·Å");
 			}
 			controller.Board.Render();
 			controller.Board.Open();
 			if (!controller.Board.HasView || !controller.Board.IsVisible || !controller.Prefs.Apps.Contains(probe))
 			{
-				throw new Exception("é¢æ¿é‡å¼€æˆ–é…ç½®ä¿ç•™å¤±è´¥");
+				throw new Exception("Ãæ°åÖØ¿ª»òÅäÖÃ±£ÁôÊ§°Ü");
 			}
 		}
 		finally

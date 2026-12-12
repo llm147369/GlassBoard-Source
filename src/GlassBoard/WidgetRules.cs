@@ -6,65 +6,23 @@ namespace GlassBoard;
 
 public static class WidgetRules
 {
-	public static readonly string[] Kinds = new string[6] { "clock", "weather", "music", "notes", "visualizer", "battery" };
+	public static readonly string[] Kinds = new string[7] { "clock", "weather", "music", "visualizer", "battery", "calendar", "monitor" };
 
-	public static readonly string[] Names = new string[6] { "时钟", "天气", "音乐", "备忘录", "音乐律动", "设备电量" };
-
-	// 律动组件固定专属面板 id：它是独立无框装饰，不参与融合/分离，位置由锚点决定。
-	// 普通组件用 0-3，律动独占 4，天然独立成窗。
-	public const int VisualizerPanelId = 4;
+	public static readonly string[] Names = new string[7] { "ʱ��", "����", "����", "�����ɶ�", "�豸����", "����", "ϵͳ���" };
 
 	public static bool Enabled(WidgetOptions o, string kind)
 	{
 		return kind switch
 		{
-			"notes" => o.Notes, 
 			"music" => o.Music, 
 			"weather" => o.Weather, 
 			"clock" => o.Clock, 
 			"visualizer" => o.Visualizer, 
 			"battery" => o.Battery, 
+			"calendar" => o.Calendar, 
+			"monitor" => o.Monitor, 
 			_ => false, 
 		};
-	}
-
-	public static int Panel(WidgetOptions o, string kind)
-	{
-		return kind switch
-		{
-			"music" => o.MusicPanel, 
-			"weather" => o.WeatherPanel, 
-			"clock" => o.ClockPanel, 
-			"battery" => o.BatteryPanel, 
-			"visualizer" => VisualizerPanelId, 
-			_ => o.NotesPanel, 
-		};
-	}
-
-	public static void Assign(WidgetOptions o, string kind, int panel)
-	{
-		panel = Math.Max(0, Math.Min(3, panel));
-		switch (kind)
-		{
-		case "clock":
-			o.ClockPanel = panel;
-			break;
-		case "weather":
-			o.WeatherPanel = panel;
-			break;
-		case "music":
-			o.MusicPanel = panel;
-			break;
-		case "notes":
-			o.NotesPanel = panel;
-			break;
-		case "battery":
-			o.BatteryPanel = panel;
-			break;
-		case "visualizer":
-			// 律动组件固定专属面板，忽略融合/分离操作。
-			break;
-		}
 	}
 
 	public static void Enable(WidgetOptions o, string kind, bool value)
@@ -89,14 +47,19 @@ public static class WidgetRules
 		case "battery":
 			o.Battery = value;
 			break;
+		case "calendar":
+			o.Calendar = value;
+			break;
+		case "monitor":
+			o.Monitor = value;
+			break;
 		}
 	}
 
 	public static Dictionary<int, List<string>> Layout(WidgetOptions o)
 	{
-		return (from k in Kinds
-			where Enabled(o, k)
-			group k by Panel(o, k)).ToDictionary((IGrouping<int, string> g) => g.Key, (IGrouping<int, string> g) => g.ToList());
+		// 全分离后布局分组已退役：保留空实现仅供编译期过渡（调用点已移除）�?
+		return new Dictionary<int, List<string>>();
 	}
 
 	public static void Recover(WidgetOptions o)
@@ -107,14 +70,6 @@ public static class WidgetRules
 			Enable(o, kind, value: true);
 		}
 		o.Normalize();
-	}
-
-	public static int FreePanel(WidgetOptions o, string kind)
-	{
-		HashSet<int> used = new HashSet<int>(from k in Kinds
-			where k != kind && Enabled(o, k)
-			select Panel(o, k));
-		return Enumerable.Range(0, 4).First((int p) => !used.Contains(p));
 	}
 
 	public static int NextTrack(int current, int count, int repeat, bool shuffle, int random, bool ended)
@@ -158,4 +113,63 @@ public static class WidgetRules
 		}
 		return (int)timeSpan.TotalHours + ":" + timeSpan.Minutes.ToString("00") + ":" + timeSpan.Seconds.ToString("00");
 	}
-}
+	// Compat shim for the retired layout grouping (full-separation model keeps no
+	// per-kind panel id, so panel membership is derived from position proximity).
+	public static int Panel(WidgetOptions o, string kind)
+	{
+		WidgetKindPosition kp = (o == null) ? null : o.KindPos(kind);
+		double kx = ((kp == null || !kp.Left.HasValue) ? double.NaN : kp.Left.Value);
+		double ky = ((kp == null || !kp.Top.HasValue) ? double.NaN : kp.Top.Value);
+		int best = 0;
+		double bestDistance = double.MaxValue;
+		if (o != null && o.Panels != null)
+		{
+			for (int i = 0; i < o.Panels.Count; i++)
+			{
+				WidgetPanelPosition panel = o.Panels[i];
+				if (panel == null || !panel.Left.HasValue || !panel.Top.HasValue)
+				{
+					continue;
+				}
+				double dx = ((double.IsNaN(kx)) ? 0.0 : kx - panel.Left.Value);
+				double dy = ((double.IsNaN(ky)) ? 0.0 : ky - panel.Top.Value);
+				double distance = dx * dx + dy * dy;
+				if (distance < bestDistance)
+				{
+					bestDistance = distance;
+					best = panel.Id;
+				}
+			}
+		}
+		return best;
+	}
+
+	public static void Assign(WidgetOptions o, string kind, int panel)
+	{
+		if (o == null)
+		{
+			return;
+		}
+		WidgetPanelPosition target = o.Position(panel);
+		WidgetKindPosition kp = o.KindPos(kind);
+		if (target == null || kp == null)
+		{
+			return;
+		}
+		if (target.Left.HasValue)
+		{
+			kp.Left = target.Left.Value;
+		}
+		if (target.Top.HasValue)
+		{
+			kp.Top = target.Top.Value;
+		}
+		if (target.Width.HasValue)
+		{
+			kp.Width = target.Width.Value;
+		}
+		if (target.Height.HasValue)
+		{
+			kp.Height = target.Height.Value;
+		}
+	}}

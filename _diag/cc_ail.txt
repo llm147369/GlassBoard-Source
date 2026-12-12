@@ -1,0 +1,51 @@
+﻿885: 	internal void ApplyIslandLive()
+886: 	{
+887: 		try
+888: 		{
+889: 			Prefs.Island?.Normalize();
+890: 			islandHub?.OnPrefsChanged();
+891: 		}
+892: 		catch (Exception ex)
+893: 		{
+894: 			Store.Log(ex);
+895: 		}
+896: 	}
+897: 
+898: 	// 设置页实时应用壁纸（不改 Dock/面板等其它配置）
+899: 	internal void ApplyWallpaperLive()
+900: 	{
+901: 		try
+902: 		{
+903: 			Prefs.Wallpaper?.Normalize();
+904: 			if (Prefs.Wallpaper != null && Prefs.Wallpaper.Enabled && !string.IsNullOrEmpty(Prefs.Wallpaper.Path) && File.Exists(Prefs.Wallpaper.Path))
+905: 			{
+906: 				WallpaperCore.Apply(Prefs.Wallpaper.Path, Prefs.Wallpaper.Style);
+907: 			}
+908: 		}
+909: 		catch (Exception ex)
+910: 		{
+911: 			Store.Log(ex);
+912: 		}
+913: 	}
+914: 
+915: 	public void ApplyGlobalStyle()
+916: 	{
+917: 		GlobalStyleOptions g = Prefs.GlobalStyle;
+918: 		g.Normalize();
+919: 		if (!g.Unify)
+920: 		{
+921: 			return;
+922: 		}
+923: 		Prefs.Dock.Material = g.Material.Copy();
+924: 		Prefs.BoardMaterial = g.Material.Copy();
+925: 		Prefs.Widgets.Material = g.Material.Copy();
+926: 		if (Prefs.Island == null)
+927: 		{
+928: 			Prefs.Island = new IslandOptions();
+929: 		}
+930: 		Prefs.Island.Material = g.Material.Copy();
+931: 		Prefs.Island.OpacityPercent = g.OpacityPercent;
+932: 		Prefs.Dock.OpacityPercent = g.OpacityPercent;
+933: 		// 统一透明度拉到 100%：Dock 全透且无边框；大面板保留 10% 底与边框（留一点边）。
+934: 		// 组件背景走四档预设（BgPreset），不再读透明度。
+935: 		Prefs.OpacityPercent = Math.Max(10.0, g.OpacityPercent);

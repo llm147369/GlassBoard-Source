@@ -1,0 +1,17 @@
+﻿218: private int currentPage = -1;
+1605: if (mode == Mode.Expanded && currentPage == -1)
+5430: private int PickDefaultPage()
+5463: private void SetPage(int page, bool syncSize = true)
+5465: currentPage = page;
+6803: bool want = mode == Mode.Expanded && currentPage == 3;
+7152: if (currentPage == 1 && notifCats != null && notifList != null)
+7169: else if (currentPage == 2 && clipList != null)
+7182: else if (currentPage == 4 && noteList != null)
+9564: if (currentPage == 10)
+9568: if (currentPage == 11)
+9940: if (mode == Mode.Expanded && currentPage == 3)
+9944: if (mode == Mode.Expanded && currentPage == 3)
+9966: if (currentPage == -1)
+10073: if (currentPage == -1)
+10115: if (currentPage == 1)
+10160: if (mode == Mode.Expanded && currentPage == 1)

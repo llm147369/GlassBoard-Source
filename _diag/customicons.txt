@@ -1,0 +1,180 @@
+﻿1: using System;
+2: using System.IO;
+3: using System.Reflection;
+4: using System.Text.RegularExpressions;
+5: using System.Windows;
+6: using System.Windows.Controls;
+7: using System.Windows.Media;
+8: using System.Windows.Media.Imaging;
+9: 
+10: namespace GlassBoard;
+11: 
+12: // 用户定制图标：启动台 PNG（原样显示）与大面板设置 SVG（解析为矢量路径，跟随主题着色）。
+13: // 两个文件都以嵌入资源形式内置（Assets\launchpad.png / Assets\settings.svg），无需外部文件。
+14: public static class CustomIcons
+15: {
+16: 	private static BitmapImage launchpad;
+17: 	private static BitmapImage running;
+18: 	private static GeometryGroup settingsGeometry;
+19: 	private static readonly object Sync = new object();
+20: 
+21: 	public static ImageSource Launchpad()
+22: 	{
+23: 		if (launchpad != null)
+24: 		{
+25: 			return launchpad;
+26: 		}
+27: 		lock (Sync)
+28: 		{
+29: 			if (launchpad == null)
+30: 			{
+31: 				try
+32: 				{
+33: 					using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("GlassBoard.Assets.launchpad.png"))
+34: 					{
+35: 						if (stream == null)
+36: 						{
+37: 							return null;
+38: 						}
+39: 						BitmapImage bitmap = new BitmapImage();
+40: 						bitmap.BeginInit();
+41: 						bitmap.CacheOption = BitmapCacheOption.OnLoad;
+42: 						bitmap.StreamSource = stream;
+43: 						bitmap.EndInit();
+44: 						bitmap.Freeze();
+45: 						launchpad = bitmap;
+46: 					}
+47: 				}
+48: 				catch
+49: 				{
+50: 					return null;
+51: 				}
+52: 			}
+53: 		}
+54: 		return launchpad;
+55: 	}
+56: 
+57: 	// 运行列表入口默认图标（用户提供的 2.5d 图标）：嵌入资源加载，无外部依赖。
+58: 	// 切换图标风格包不影响它（它不属于任何风格包）；用户主动更换/上传后以用户覆盖为准。
+59: 	public static ImageSource Running()
+60: 	{
+61: 		if (running != null)
+62: 		{
+63: 			return running;
+64: 		}
+65: 		lock (Sync)
+66: 		{
+67: 			if (running == null)
+68: 			{
+69: 				running = LoadPng("GlassBoard.Assets.running.png");
+70: 			}
+71: 		}
+72: 		return running;
+73: 	}
+74: 
+75: 	// 文件夹聚合按钮图标（微软 Fluent Emoji「File folder」3D 版，MIT 许可）：
+76: 	// 嵌入资源加载，无外部依赖；Dock 尾部「文件夹」入口用。
+77: 	private static BitmapImage folder;
+78: 
+79: 	public static ImageSource Folder()
+80: 	{
+81: 		if (folder != null)
+82: 		{
+83: 			return folder;
+84: 		}
+85: 		lock (Sync)
+86: 		{
+87: 			if (folder == null)
+88: 			{
+89: 				folder = LoadPng("GlassBoard.Assets.folder.png");
+90: 			}
+91: 		}
+92: 		return folder;
+93: 	}
+94: 
+95: 	private static BitmapImage LoadPng(string resource)
+96: 	{
+97: 		try
+98: 		{
+99: 			using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))
+100: 			{
+101: 				if (stream == null)
+102: 				{
+103: 					return null;
+104: 				}
+105: 				BitmapImage bitmap = new BitmapImage();
+106: 				bitmap.BeginInit();
+107: 				bitmap.CacheOption = BitmapCacheOption.OnLoad;
+108: 				bitmap.StreamSource = stream;
+109: 				bitmap.EndInit();
+110: 				bitmap.Freeze();
+111: 				return bitmap;
+112: 			}
+113: 		}
+114: 		catch
+115: 		{
+116: 			return null;
+117: 		}
+118: 	}
+119: 
+120: 	// 大面板右上角设置图标：解析内嵌 SVG 的 <path d="..."> 为 WPF 几何，按主题色填充。
+121: 	// 几何缓存，元素每次新建（避免同一元素被多个父容器复用，且画刷跟随当前主题）。
+122: 	public static FrameworkElement Settings(double size, Brush brush)
+123: 	{
+124: 		lock (Sync)
+125: 		{
+126: 			if (settingsGeometry == null)
+127: 			{
+128: 				GeometryGroup group = new GeometryGroup
+129: 				{
+130: 					FillRule = FillRule.EvenOdd
+131: 				};
+132: 				string svg = ReadText("GlassBoard.Assets.settings.svg");
+133: 				if (!string.IsNullOrEmpty(svg))
+134: 				{
+135: 					foreach (Match match in Regex.Matches(svg, "<path[^>]*\\bd=\"([^\"]*)\"", RegexOptions.IgnoreCase))
+136: 					{
+137: 						try
+138: 						{
+139: 							Geometry geometry = Geometry.Parse(match.Groups[1].Value);
+140: 							geometry.Freeze();
+141: 							group.Children.Add(geometry);
+142: 						}
+143: 						catch
+144: 						{
+145: 							// 忽略无法解析的路径段，尽量保留其余部分
+146: 						}
+147: 					}
+148: 				}
+149: 				group.Freeze();
+150: 				settingsGeometry = group;
+151: 			}
+152: 			return new System.Windows.Shapes.Path
+153: 			{
+154: 				Data = settingsGeometry,
+155: 				Fill = brush,
+156: 				Stretch = Stretch.Uniform,
+157: 				Width = size,
+158: 				Height = size
+159: 			};
+160: 		}
+161: 	}
+162: 
+163: 	private static string ReadText(string resource)
+164: 	{
+165: 		try
+166: 		{
+167: 			using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))
+168: 			{
+169: 				if (stream == null)
+170: 				{
+171: 					return "";
+172: 				}
+173: 				using (StreamReader reader = new StreamReader(stream, System.Text.Encoding.UTF8))
+174: 				{
+175: 					return reader.ReadToEnd();
+176: 				}
+177: 			}
+178: 		}
+179: 		catch
+180: 		{

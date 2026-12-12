@@ -1,0 +1,57 @@
+﻿2209: 	internal static ToggleButton VisibilitySwitch()
+2210: 	{
+2211: 		ToggleButton toggleButton = new ToggleButton
+2212: 		{
+2213: 			Width = 50.0,
+2214: 			Height = 26.0,
+2215: 			Cursor = System.Windows.Input.Cursors.Hand,
+2216: 			VerticalAlignment = VerticalAlignment.Center
+2217: 		};
+2218: 		FrameworkElementFactory frameworkElementFactory = new FrameworkElementFactory(typeof(Border));
+2219: 		frameworkElementFactory.Name = "Track";
+2220: 		frameworkElementFactory.SetValue(Border.CornerRadiusProperty, new CornerRadius(13.0));
+2221: 		frameworkElementFactory.SetValue(Border.BackgroundProperty, new SolidColorBrush(System.Windows.Media.Color.FromRgb(83, 87, 99)));
+2222: 		FrameworkElementFactory frameworkElementFactory2 = new FrameworkElementFactory(typeof(Border));
+2223: 		frameworkElementFactory2.Name = "Thumb";
+2224: 		frameworkElementFactory2.SetValue(FrameworkElement.WidthProperty, 20.0);
+2225: 		frameworkElementFactory2.SetValue(FrameworkElement.HeightProperty, 20.0);
+2226: 		frameworkElementFactory2.SetValue(FrameworkElement.MarginProperty, new Thickness(3.0));
+2227: 		frameworkElementFactory2.SetValue(FrameworkElement.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Left);
+2228: 		frameworkElementFactory2.SetValue(Border.CornerRadiusProperty, new CornerRadius(10.0));
+2229: 		frameworkElementFactory2.SetValue(Border.BackgroundProperty, System.Windows.Media.Brushes.White);
+2230: 		frameworkElementFactory.AppendChild(frameworkElementFactory2);
+2231: 		ControlTemplate controlTemplate = new ControlTemplate(typeof(ToggleButton))
+2232: 		{
+2233: 			VisualTree = frameworkElementFactory
+2234: 		};
+2235: 		Trigger trigger = new Trigger
+2236: 		{
+2237: 			Property = ToggleButton.IsCheckedProperty,
+2238: 			Value = true
+2239: 		};
+2240: 		trigger.Setters.Add(new Setter(Border.BackgroundProperty, new SolidColorBrush(System.Windows.Media.Color.FromRgb(100, 162, 238)), "Track"));
+2241: 		trigger.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Right, "Thumb"));
+2242: 		controlTemplate.Triggers.Add(trigger);
+2243: 		toggleButton.Template = controlTemplate;
+2244: 		return toggleButton;
+2245: 	}
+2246: 
+2247: 	public void Settings(int selectedPage = -1)
+2248: 	{
+2249: 		if (settingsOpen)
+2250: 		{
+2251: 			if (settingsWindow != null)
+2252: 			{
+2253: 				if (selectedPage >= 0 && settingsTabs != null)
+2254: 				{
+2255: 					settingsTabs.SelectedIndex = Math.Max(0, Math.Min(8, selectedPage));
+2256: 				}
+2257: 				// 与 Dock 其它图标一致：设置窗口在前台时再点 → 最小化；否则恢复并激活。
+2258: 				// 显式指定页面（selectedPage>=0）时总是恢复并激活，不做最小化。
+2259: 				IntPtr handle = new WindowInteropHelper(settingsWindow).Handle;
+2260: 				if (selectedPage < 0 && handle != IntPtr.Zero && RunningWindows.IsForeground(handle))
+2261: 				{
+2262: 					settingsWindow.WindowState = WindowState.Minimized;
+2263: 					Store.Trace("SETTINGS toggle minimize hwnd=" + handle.ToInt64());
+2264: 				}
+2265: 				else

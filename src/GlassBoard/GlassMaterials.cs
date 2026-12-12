@@ -14,11 +14,14 @@ public static class GlassMaterials
 		{
 			return Brushes.Transparent;
 		}
+		// ²ÄÖÊ¹æ·¶ v1£ºTint Î¨Ò»±ê×¼É«¡ª¡ªÉîÉ« rgba(28,30,38) / Ç³É« rgba(240,242,248)£¬
+		// Å¨¶ÈÓÉ GlassPercent Í³Ò»¿ØÖÆ£¨0 = Áã²£Á§²ã£©¡£
+		// ´¿¾»²£Á§£º»ù´¡µ×É«¸ÄÖĞĞÔ»Ò£¨²»´øÀ¶Ïà£©£¬É«Ïà 100% ÓÉµ×Í¼/±ÚÖ½¾ö¶¨¡£
 		Color color;
 		if (string.IsNullOrEmpty(options.Tint))
 		{
-			color = (light ? Color.FromRgb(234, 237, 244) : Color.FromRgb(24, 26, 32));
-			// å¼ºè°ƒè‰² 12% æºå…¥ç»ç’ƒåº•è‰²ï¼šä»…å¤§é¢æ¿ç­‰ä¿ç•™åŒºåŸŸä½¿ç”¨ï¼›Dock / ç»„ä»¶èƒŒæ™¯ä¼  -1 ä¸æºè‰²
+			color = (light ? Color.FromRgb(242, 242, 244) : Color.FromRgb(30, 30, 32));
+			// Ç¿µ÷É« 12% ²ôÈë²£Á§µ×É«£º½ö´óÃæ°åµÈ±£ÁôÇøÓòÊ¹ÓÃ£»Dock / ×é¼ş±³¾°´« -1 ²»²ôÉ«
 			if (accent >= 0)
 			{
 				Color accentColor = IconPacks.AccentColor(accent);
@@ -29,24 +32,20 @@ public static class GlassMaterials
 		{
 			color = (Color)ColorConverter.ConvertFromString(options.Tint);
 		}
-		// Apple ç»ç’ƒè‰²è°ƒå åŠ ï¼šåœ¨åº•è‰²ä¸ŠæŒ‰ TintAlpha å ä¸€å±‚ä¸»é¢˜è‡ªé€‚åº”è‰²è°ƒï¼ˆæµ…è‰²å ç™½ã€æ·±è‰²å æ·±è“ç°ï¼‰ï¼Œ
-		// æ—§æè´¨ TintBlend=false ä¿æŒ"Tint æ•´ä½“æ›¿æ¢åº•è‰²"çš„åŸè¡Œä¸ºä¸å˜ã€‚
+		// Apple ²£Á§É«µ÷µş¼Ó£ºÔÚµ×É«ÉÏ°´ TintAlpha µşÒ»²ãÖ÷Ìâ×ÔÊÊÓ¦É«µ÷£¨Ç³É«µş°×¡¢ÉîÉ«µşÖĞĞÔ»Ò£©£¬
+		// ÖĞĞÔ»ÒµşÉ«£ºtint ²»ÔÙÒıÈëÈÎºÎÉ«Ïà£¨¾ÉÉîÀ¶»Ò»áÈÃ²£Á§ÕûÌåÆ«À¶£©¡£
 		if (options.TintBlend && options.TintAlpha > 0.0)
 		{
-			Color overlay = (light ? Color.FromRgb(byte.MaxValue, byte.MaxValue, byte.MaxValue) : Color.FromRgb(16, 19, 26));
+			Color overlay = (light ? Color.FromRgb(byte.MaxValue, byte.MaxValue, byte.MaxValue) : Color.FromRgb(20, 20, 22));
 			double a = Math.Min(options.TintAlpha, 0.30);
 			color = Color.FromRgb((byte)((double)(int)color.R + ((double)(int)overlay.R - (double)(int)color.R) * a), (byte)((double)(int)color.G + ((double)(int)overlay.G - (double)(int)color.G) * a), (byte)((double)(int)color.B + ((double)(int)overlay.B - (double)(int)color.B) * a));
 		}
 		color.A = (byte)Math.Round(percent * 255.0 / 100.0);
-		// å®æ—¶èƒŒæ™¯æ¨¡ç³Šï¼ˆApple ç»ç’ƒï¼‰æŸ”å…‰ï¼šåº•è‰²é™åˆ°ä½æµ“åº¦ï¼ˆé¡¶éƒ¨ 30% / åº•éƒ¨ 24%ï¼‰ï¼Œ
-		// åº•å›¾ä¿æŒé€šé€ã€‚
+		// ÊµÊ±±³¾°Ä£ºı£¨Apple ²£Á§£©Î¢Í¸£ºµ×É«Æ½ÆÌµÍÅ¨¶È£¨²»ÔÙµş¼Ó¶¥²¿Éî/µ×²¿Ç³µÄ½¥±ä£©£¬
+		// µ×Í¼±£³ÖÍ¨Í¸¡ª¡ª²£Á§Ö»×öÄ£ºı + Î¢Í¸£¬É«µ÷ 100% ¸ú±ÚÖ½×ß¡£
 		if (options.LiveBlur)
 		{
-			Color top = color;
-			top.A = (byte)Math.Round((double)(int)color.A * 0.30);
-			Color bottom = color;
-			bottom.A = (byte)Math.Round((double)(int)color.A * 0.24);
-			return new LinearGradientBrush(top, bottom, 90.0);
+			return new SolidColorBrush(color);
 		}
 		if (options.Kind != 3 && options.Kind != 1)
 		{
@@ -65,8 +64,14 @@ public static class GlassMaterials
 		return new LinearGradientBrush(startColor, endColor, 65.0);
 	}
 
-	// æ·±è‰²è°ƒ tint ç›´æ¥å‹ç»ç’ƒåº•è‰²æ—¶ï¼Œæµ…è‰²ä¸»é¢˜çš„æ·±è‰²æ–‡å­—ä¼šä¸å¯è¯»ï¼šæŒ‰è‰²è°ƒäº®åº¦åˆ¤å®š"æ·±è‰²è¡¨é¢"ï¼Œ
-	// ä¾› GlassWindow.DarkSurfaceï¼ˆæ–‡å­—åˆ·ï¼‰ä¸ MenuThemeï¼ˆèœå•é…è‰²ï¼‰å…±ç”¨ï¼Œè‡ªåŠ¨åˆ‡æµ…è‰²æ–‡å­—ã€‚
+	// ²ÄÖÊ¹æ·¶ v1£º±¥ºÍ¶È¶¨ÒåÓò 1.4¨C1.7£¨ºæ±ºÊ±Ó¦ÓÃÒ»´Î£¬ÔËĞĞÊ±²»²ÎÓë£©¡£
+	public static double ClampSaturation(double s)
+	{
+		return Math.Max(1.4, Math.Min(1.7, s));
+	}
+
+	// ÉîÉ«µ÷ tint Ö±½ÓÑ¹²£Á§µ×É«Ê±£¬Ç³É«Ö÷ÌâµÄÉîÉ«ÎÄ×Ö»á²»¿É¶Á£º°´É«µ÷ÁÁ¶ÈÅĞ¶¨"ÉîÉ«±íÃæ"£¬
+	// ¹© GlassWindow.DarkSurface£¨ÎÄ×ÖË¢£©Óë MenuTheme£¨²Ëµ¥ÅäÉ«£©¹²ÓÃ£¬×Ô¶¯ÇĞÇ³É«ÎÄ×Ö¡£
 	public static bool IsDarkTint(string tint)
 	{
 		if (string.IsNullOrWhiteSpace(tint))
@@ -95,9 +100,9 @@ public static class GlassMaterials
 		{
 			return grain;
 		}
-		// å…ˆæŒ‰ LCG ç”ŸæˆåŸå§‹ç°é˜¶å™ªå£°ï¼Œå†åšä¸€æ¬¡ 3x3 ç›’å¼æ¨¡ç³Šè®©å™ªç‚¹å˜æˆæŸ”å’Œç»†å±‘ï¼š
-		// ä¿®å¤â€œæ›´æ–°å Dock/ç»„ä»¶/é¢æ¿å‡ºç°è„ç™½ç‚¹â€â€”â€”æ—§å™ªç‚¹ 0-255 å…¨ç°åº¦ä¸” alpha=60ï¼Œ
-		// é«˜å¯¹æ¯”ç¡¬é¢—ç²’åœ¨ç»ç’ƒè¡¨é¢è¯»èµ·æ¥å°±æ˜¯è„ç‚¹ã€‚
+		// ÏÈ°´ LCG Éú³ÉÔ­Ê¼»Ò½×ÔëÉù£¬ÔÙ×öÒ»´Î 3x3 ºĞÊ½Ä£ºıÈÃÔëµã±ä³ÉÈáºÍÏ¸Ğ¼£º
+		// ĞŞ¸´¡°¸üĞÂºó Dock/×é¼ş/Ãæ°å³öÏÖÔà°×µã¡±¡ª¡ª¾ÉÔëµã 0-255 È«»Ò¶ÈÇÒ alpha=60£¬
+		// ¸ß¶Ô±ÈÓ²¿ÅÁ£ÔÚ²£Á§±íÃæ¶ÁÆğÀ´¾ÍÊÇÔàµã¡£
 		int size = 32;
 		byte[] src = new byte[size * size * 4];
 		uint num = 912367u;
@@ -122,10 +127,10 @@ public static class GlassMaterials
 					}
 				}
 				int v = sum / 9;
-				byte b = (byte)(208 + v % 48); // æ”¶çª„åˆ° 208-255ï¼šæµ…è‰²ç»†å±‘ï¼Œæ·±è‰²ç»ç’ƒä¸Šæ˜¯ç»†è…»éœœæ„Ÿã€æµ…è‰²ç»ç’ƒä¸Šå‡ ä¹ä¸å¯è§
+				byte b = (byte)(208 + v % 48); // ÊÕÕ­µ½ 208-255£ºÇ³É«Ï¸Ğ¼£¬ÉîÉ«²£Á§ÉÏÊÇÏ¸ÄåËª¸Ğ¡¢Ç³É«²£Á§ÉÏ¼¸ºõ²»¿É¼û
 				int o = (y * size + x) * 4;
 				array[o] = (array[o + 1] = (array[o + 2] = b));
-				array[o + 3] = (byte)(14 + v % 14); // alpha 14-27ï¼Œçº¦ä¸ºæ—§å€¼(60)çš„ä¸€åŠä»¥ä¸‹
+				array[o + 3] = (byte)(14 + v % 14); // alpha 14-27£¬Ô¼Îª¾ÉÖµ(60)µÄÒ»°ëÒÔÏÂ
 			}
 		}
 		BitmapSource bitmapSource = BitmapSource.Create(size, size, 96.0, 96.0, PixelFormats.Bgra32, null, array, size * 4);
@@ -134,9 +139,9 @@ public static class GlassMaterials
 		return bitmapSource;
 	}
 
-	// é«˜è´¨é‡ç¼©å°ï¼šå…ˆæŒ‰ 2 å€æ­¥é•¿é™åˆ°ä¸è¶…è¿‡ç›®æ ‡å°ºå¯¸ 4 å€ï¼Œå†ä¸€æ­¥åˆ°ä½ï¼ˆHighQualityBicubicï¼‰ã€‚
-	// ä¿®å¤â€œåº•å›¾æ±¡æ–‘â€ï¼šå•æ­¥ new Bitmap(src,w,h) ä½¿ç”¨é»˜è®¤ Bilinearï¼Œ8 å€ç¼©å°ä¼šæŠŠå›¾æ ‡/æ–‡å­—
-	// ç­‰é«˜é¢‘è¾¹ç¼˜æ··å æˆæ¡çº¹ï¼ŒStretch.Fill æ‹‰å›æ”¾å¤§å¹¶å åŠ æ¨¡ç³Šåè¯»ä½œè„æ–‘ã€‚
+	// ¸ßÖÊÁ¿ËõĞ¡£ºÏÈ°´ 2 ±¶²½³¤½µµ½²»³¬¹ıÄ¿±ê³ß´ç 4 ±¶£¬ÔÙÒ»²½µ½Î»£¨HighQualityBicubic£©¡£
+	// ĞŞ¸´¡°µ×Í¼ÎÛ°ß¡±£ºµ¥²½ new Bitmap(src,w,h) Ê¹ÓÃÄ¬ÈÏ Bilinear£¬8 ±¶ËõĞ¡»á°ÑÍ¼±ê/ÎÄ×Ö
+	// µÈ¸ßÆµ±ßÔµ»ìµş³ÉÌõÎÆ£¬Stretch.Fill À­»Ø·Å´ó²¢µş¼ÓÄ£ºıºó¶Á×÷Ôà°ß¡£
 	public static System.Drawing.Bitmap Downsample(System.Drawing.Bitmap src, int w, int h)
 	{
 		int cw = src.Width;
@@ -183,8 +188,8 @@ public static class GlassMaterials
 		}
 	}
 
-	// æ•è·æ—¶ä¸€æ¬¡æ€§çƒ˜ç„™çš„å¯åˆ†ç¦»ç›’å¼æ¨¡ç³Šï¼ˆä¸¤éï¼‰ï¼šè§†è§‰ç­‰ä»·é«˜æ–¯æ¨¡ç³Šï¼Œ
-	// æŠŠå¼€é”€ä»â€œæ¯å¸§â€æŒªåˆ°â€œæ•è·ä¸€æ¬¡â€ï¼ˆåŸçµåŠ¨å²›ç§æœ‰å®ç°ï¼Œæå‡ä¸º Dock/é¢æ¿å…±ç”¨ï¼‰ã€‚
+	// ²¶»ñÊ±Ò»´ÎĞÔºæ±ºµÄ¿É·ÖÀëºĞÊ½Ä£ºı£¨Á½±é£©£ºÊÓ¾õµÈ¼Û¸ßË¹Ä£ºı£¬
+	// °Ñ¿ªÏú´Ó¡°Ã¿Ö¡¡±Å²µ½¡°²¶»ñÒ»´Î¡±£¨Ô­Áé¶¯µºË½ÓĞÊµÏÖ£¬ÌáÉıÎª Dock/Ãæ°å¹²ÓÃ£©¡£
 	public static void BoxBlur(System.Drawing.Bitmap bmp, int radius)
 	{
 		try
@@ -260,8 +265,78 @@ public static class GlassMaterials
 		}
 	}
 
-	// é¥±å’Œåº¦å¢å¼ºï¼ˆApple ç»ç’ƒçš„"æµ“éƒæ„Ÿ"ï¼‰ï¼šå¯¹æ¯ä¸ªåƒç´ æŒ‰äº®åº¦è½´ç¼©æ”¾é¥±å’Œåº¦ï¼Œ
-	// ä¸ CSS saturate() åŒå…¬å¼ã€‚åªåœ¨æ•è·çƒ˜ç„™æ—¶è·‘ä¸€æ¬¡ï¼Œè¿è¡Œæ—¶ä¸å‚ä¸ã€‚
+	// tint È¾É«£¨ºæ±º¹ÜÏß×¨ÓÃ£©£º»ÒºıÍ¼Ïò²£Á§»ùÉ«²åÖµ¿¿Â£¡ª¡ª±ÚÖ½Ã÷°µ²ã´Î±£Áô¡¢
+	// É«ÏàÍ³Ò»µ½²£Á§»ùÉ«£¨Óë Fill Í¬Ô´£©£¬Õ¹¿ª/ÊÕÆğ/Dock µ×Í¼Í¬É«Ïµ¡£
+	private static void TintOverlay(System.Drawing.Bitmap bmp, System.Drawing.Color tint, double alpha)
+	{
+		if (tint.IsEmpty || alpha <= 0.0)
+		{
+			return;
+		}
+		try
+		{
+			int w = bmp.Width;
+			int h = bmp.Height;
+			System.Drawing.Imaging.BitmapData data = bmp.LockBits(new System.Drawing.Rectangle(0, 0, w, h), System.Drawing.Imaging.ImageLockMode.ReadWrite, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+			try
+			{
+				int stride = data.Stride;
+				byte[] buf = new byte[stride * h];
+				System.Runtime.InteropServices.Marshal.Copy(data.Scan0, buf, 0, buf.Length);
+				for (int i = 0; i < buf.Length; i += 4)
+				{
+					buf[i + 2] = (byte)(buf[i + 2] + (tint.R - buf[i + 2]) * alpha);
+					buf[i + 1] = (byte)(buf[i + 1] + (tint.G - buf[i + 1]) * alpha);
+					buf[i] = (byte)(buf[i] + (tint.B - buf[i]) * alpha);
+				}
+				System.Runtime.InteropServices.Marshal.Copy(buf, 0, data.Scan0, buf.Length);
+			}
+			finally
+			{
+				bmp.UnlockBits(data);
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	// ²£Á§»ùÉ«£¨ºæ±ºÈ¾É«Óë Surface Ìî³ä¹²ÓÃÍ¬Ò»É«Ô´£©£ºTint Î¨Ò»±ê×¼É«¡ª¡ª
+	// ÉîÉ« rgba(30,30,32) / Ç³É« rgba(242,242,244)£¬TintBlend Ê±µş¼ÓÖ÷Ìâ×ÔÊÊÓ¦É«µ÷¡£
+	public static System.Drawing.Color TintColor(MaterialOptions options, bool light, int accent = -1)
+	{
+		System.Drawing.Color color;
+		if (string.IsNullOrEmpty(options.Tint))
+		{
+			color = (light ? System.Drawing.Color.FromArgb(242, 242, 244) : System.Drawing.Color.FromArgb(30, 30, 32));
+			if (accent >= 0)
+			{
+				System.Windows.Media.Color accentColor = IconPacks.AccentColor(accent);
+				color = System.Drawing.Color.FromArgb((byte)((double)color.R + ((double)accentColor.R - (double)color.R) * 0.12), (byte)((double)color.G + ((double)accentColor.G - (double)color.G) * 0.12), (byte)((double)color.B + ((double)accentColor.B - (double)color.B) * 0.12));
+			}
+		}
+		else
+		{
+			try
+			{
+				color = System.Drawing.ColorTranslator.FromHtml(options.Tint);
+			}
+			catch
+			{
+				color = (light ? System.Drawing.Color.FromArgb(242, 242, 244) : System.Drawing.Color.FromArgb(30, 30, 32));
+			}
+		}
+		if (options.TintBlend && options.TintAlpha > 0.0)
+		{
+			System.Drawing.Color overlay = (light ? System.Drawing.Color.FromArgb(byte.MaxValue, byte.MaxValue, byte.MaxValue) : System.Drawing.Color.FromArgb(20, 20, 22));
+			double a = Math.Min(options.TintAlpha, 0.30);
+			color = System.Drawing.Color.FromArgb((byte)((double)(int)color.R + ((double)(int)overlay.R - (double)color.R) * a), (byte)((double)(int)color.G + ((double)(int)overlay.G - (double)color.G) * a), (byte)((double)(int)color.B + ((double)(int)overlay.B - (double)color.B) * a));
+		}
+		return color;
+	}
+
+	// ±¥ºÍ¶ÈÔöÇ¿£¨Apple ²£Á§µÄ"Å¨Óô¸Ğ"£©£º¶ÔÃ¿¸öÏñËØ°´ÁÁ¶ÈÖáËõ·Å±¥ºÍ¶È£¬
+	// Óë CSS saturate() Í¬¹«Ê½¡£Ö»ÔÚ²¶»ñºæ±ºÊ±ÅÜÒ»´Î£¬ÔËĞĞÊ±²»²ÎÓë¡£
 	public static void Saturate(System.Drawing.Bitmap bmp, double saturation)
 	{
 		if (saturation <= 1.001)
@@ -301,8 +376,8 @@ public static class GlassMaterials
 		}
 	}
 
-	// äº®åº¦ç¼©æ”¾ï¼ˆå°ç±³ç»ç’ƒæŸ”å…‰ bgClrSatBri çš„äº®åº¦åˆ†é‡ï¼‰ï¼šæ¨¡ç³Šåæ•´ä½“æäº®ï¼Œ
-	// è®©é›¾å…‰å±‚æ¯”åŸå§‹æ¡Œé¢æ›´äº®ä¸€æ¡£ï¼Œç»ç’ƒæ„Ÿç«‹åˆ»æ‹‰å¼€ã€‚
+	// ÁÁ¶ÈËõ·Å£¨Ğ¡Ã×²£Á§Èá¹â bgClrSatBri µÄÁÁ¶È·ÖÁ¿£©£ºÄ£ºıºóÕûÌåÌáÁÁ£¬
+	// ÈÃÎí¹â²ã±ÈÔ­Ê¼×ÀÃæ¸üÁÁÒ»µµ£¬²£Á§¸ĞÁ¢¿ÌÀ­¿ª¡£
 	public static void Brighten(System.Drawing.Bitmap bmp, double gain)
 	{
 		if (gain <= 0.0 || Math.Abs(gain - 1.0) < 0.001)
@@ -337,7 +412,7 @@ public static class GlassMaterials
 		}
 	}
 
-	// åŒå›¾ 50/50 æ··åˆï¼šdst = dst*(1-t) + src*tã€‚å¤šå°ºåº¦æ¨¡ç³Šåˆæˆç”¨ã€‚
+	// Ë«Í¼ 50/50 »ìºÏ£ºdst = dst*(1-t) + src*t¡£¶à³ß¶ÈÄ£ºıºÏ³ÉÓÃ¡£
 	private static void Blend(System.Drawing.Bitmap dst, System.Drawing.Bitmap src, double t)
 	{
 		try
@@ -370,7 +445,41 @@ public static class GlassMaterials
 		}
 	}
 
-	// åŒçº¿æ€§é‡‡æ ·ï¼ˆRGBA ç‹¬ç«‹æ’å€¼ï¼‰ï¼ŒæŠ˜å°„é‡é‡‡æ ·ç”¨ã€‚
+	// ´¿»Ò»¯£ºÁÁ¶È±£³Ö¡¢É«¶ÈÇåÁã¡£´¿¾»²£Á§ÓÃ¡ª¡ªÎŞÂÛ±ÚÖ½ÊÇÊ²Ã´ÑÕÉ«£¨À¶»¨/¼«¹â/Å¯É«£©£¬
+	// ºæ±ºµ×Í¼¶¼ÊÇÖĞĞÔ»Ò½×£¬²£Á§²»ÔÙ´øÈÎºÎÉ«Ïà£¨ÓÃ»§Ö¸¶¨"Ö»×öÄ£ºıºÍÎ¢Í¸"µÄ¼«ÖÂ£©¡£
+	private static void Desaturate(System.Drawing.Bitmap bmp)
+	{
+		try
+		{
+			int w = bmp.Width;
+			int h = bmp.Height;
+			System.Drawing.Imaging.BitmapData data = bmp.LockBits(new System.Drawing.Rectangle(0, 0, w, h), System.Drawing.Imaging.ImageLockMode.ReadWrite, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+			try
+			{
+				int stride = data.Stride;
+				byte[] buf = new byte[stride * h];
+				System.Runtime.InteropServices.Marshal.Copy(data.Scan0, buf, 0, buf.Length);
+				for (int i = 0; i < buf.Length; i += 4)
+				{
+					// Rec.601 ÁÁ¶ÈÏµÊı£¬»Ò¶È±£³ÖÓëÔ­Í¼Í¬µÈÃ÷°µ
+					byte l = (byte)((buf[i + 2] * 77 + buf[i + 1] * 150 + buf[i] * 29) >> 8);
+					buf[i] = l;
+					buf[i + 1] = l;
+					buf[i + 2] = l;
+				}
+				System.Runtime.InteropServices.Marshal.Copy(buf, 0, data.Scan0, buf.Length);
+			}
+			finally
+			{
+				bmp.UnlockBits(data);
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	// Ë«ÏßĞÔ²ÉÑù£¨RGBA ¶ÀÁ¢²åÖµ£©£¬ÕÛÉäÖØ²ÉÑùÓÃ¡£
 	private static System.Drawing.Color Bilinear(byte[] buf, int stride, int w, int h, double x, double y)
 	{
 		int x0 = (int)Math.Floor(x);
@@ -400,9 +509,10 @@ public static class GlassMaterials
 		return System.Drawing.Color.FromArgb((byte)(buf[i00 + 3] * b + buf[i10 + 3] * t + buf[i01 + 3] * l + buf[i11 + 3] * r), (byte)(buf[i00 + 2] * b + buf[i10 + 2] * t + buf[i01 + 2] * l + buf[i11 + 2] * r), (byte)(buf[i00 + 1] * b + buf[i10 + 1] * t + buf[i01 + 1] * l + buf[i11 + 1] * r), (byte)(buf[i00] * b + buf[i10] * t + buf[i01] * l + buf[i11] * r));
 	}
 
-	// é™æ€é€é•œæŠ˜å°„ + è‰²æ•£ï¼ˆApple Liquid Glass çš„ refraction + chromatic aberrationï¼‰ï¼š
-	// å‡¸é€é•œæŠŠèƒŒæ™¯å‘ä¸­å¿ƒæ”¶ç¼©â€”â€”ä¸­å¿ƒä¸åŠ¨ï¼Œè¶Šé è¾¹ä½ç§»è¶Šå¤§ï¼ˆstrength ä¸ºæœ€å¤§åƒç´ ä½ç§»ï¼‰ã€‚
-	// R é€šé“å‘ä½ç§»æ–¹å‘ +caã€B é€šé“ -ca é‡‡æ ·é”™ä½ï¼Œè¾¹ç¼˜å¤„å‡ºç° RGB åˆ†ç¦»çš„è‰²æ•£è¾¹ã€‚
+	// Í¸¾µÕÛÉä£¨Apple Liquid Glass µÄ refraction£©£ºÍ¹Í¸¾µ°Ñ±³¾°ÏòÖĞĞÄÊÕËõ¡ª¡ªÖĞĞÄ²»¶¯£¬
+	// Ô½¿¿±ßÎ»ÒÆÔ½´ó£¨strength Îª×î´óÏñËØÎ»ÒÆ£©¡£±ßÔµ´øÄÚÕÛÉäÊÕÁ²µ½ 0£¬´°¿ÚÂÖÀª£¨¶¥½Ç£©
+	// ²»±»À­¶¯¡£ca ÎªÉ«É¢Á¿£ºµ÷ÓÃ´¦´« 0 ×ß´¿¾»Ä£Ê½£¨ÈıÍ¨µÀÍ¬µã²ÉÑù¡¢ÎŞÈÎºÎ²ÊÉ«²ôÈë£©£»
+	// ±£Áô ca>0 ·ÖÖ§½öÎª½«À´¿Éµ÷£¨R Í¨µÀ +ca¡¢B Í¨µÀ -ca ´íÎ»²ÉÑù³ö²Êºç±ß£©¡£
 	private static void Refract(System.Drawing.Bitmap bmp, double strength, double ca)
 	{
 		if (strength <= 0.0 || bmp.Width < 4 || bmp.Height < 4)
@@ -436,16 +546,36 @@ public static class GlassMaterials
 							double dist = Math.Sqrt(dx * dx + dy * dy);
 							double k = dist / Math.Max(1.0, maxR);
 							double pull = strength * k * k;
+							// ±ßÔµÊÕÁ²£º¾à±ßÔ½½üÕÛÉäÔ½Èõ¡ª¡ªÂÖÀª²»±»À­¶¯¡¢¶¥½Ç±£³ÖÖ±½Ç
+							double em = Math.Min(Math.Min(x, w - 1 - x), Math.Min(y, h - 1 - y));
+							double edge = Math.Min(2.5, Math.Min(w, h) / 3.0);
+							if (em < edge)
+							{
+								pull *= em / edge;
+							}
 							double ux = cx + dx * Math.Max(0.0, 1.0 - pull / Math.Max(1.0, dist));
 							double uy = cy + dy * Math.Max(0.0, 1.0 - pull / Math.Max(1.0, dist));
-							System.Drawing.Color cr = Bilinear(srcBuf, stride, w, h, ux + ca, uy);
-							System.Drawing.Color cg = Bilinear(srcBuf, stride, w, h, ux, uy);
-							System.Drawing.Color cb = Bilinear(srcBuf, stride, w, h, ux - ca, uy);
-							int i = y * stride + x * 4;
-							dstBuf[i] = cb.B;
-							dstBuf[i + 1] = cg.G;
-							dstBuf[i + 2] = cr.R;
-							dstBuf[i + 3] = cg.A;
+							if (ca <= 0.0)
+							{
+								// ´¿¾»Ä£Ê½£¨ÎŞÉ«É¢£©£ºÈıÍ¨µÀÍ¬µãµ¥´Î²ÉÑù£¬²»²ôÈÎºÎ²ÊÉ«
+								System.Drawing.Color c = Bilinear(srcBuf, stride, w, h, ux, uy);
+								int i = y * stride + x * 4;
+								dstBuf[i] = c.B;
+								dstBuf[i + 1] = c.G;
+								dstBuf[i + 2] = c.R;
+								dstBuf[i + 3] = c.A;
+							}
+							else
+							{
+								System.Drawing.Color cr = Bilinear(srcBuf, stride, w, h, ux + ca, uy);
+								System.Drawing.Color cg = Bilinear(srcBuf, stride, w, h, ux, uy);
+								System.Drawing.Color cb = Bilinear(srcBuf, stride, w, h, ux - ca, uy);
+								int i = y * stride + x * 4;
+								dstBuf[i] = cb.B;
+								dstBuf[i + 1] = cg.G;
+								dstBuf[i + 2] = cr.R;
+								dstBuf[i + 3] = cg.A;
+							}
 						}
 					}
 					System.Runtime.InteropServices.Marshal.Copy(dstBuf, 0, d.Scan0, dstBuf.Length);
@@ -466,7 +596,7 @@ public static class GlassMaterials
 		}
 	}
 
-	// Apple ç»ç’ƒå†·è°ƒï¼ˆcool glass tintï¼‰ï¼šRGB ä¹˜ (0.97, 1.0, 1.05)ï¼Œ20% å¼ºåº¦çš„è“ç§»ã€‚
+	// Apple ²£Á§Àäµ÷£¨cool glass tint£©£ºRGB ³Ë (0.97, 1.0, 1.05)£¬20% Ç¿¶ÈµÄÀ¶ÒÆ¡£
 	private static void CoolTint(System.Drawing.Bitmap bmp)
 	{
 		try
@@ -497,52 +627,49 @@ public static class GlassMaterials
 		}
 	}
 
-	// ç»Ÿä¸€èƒŒæ™¯çƒ˜ç„™ï¼šæ¨¡ç³Šå…³é—­/å¾ˆå°æ—¶ä¿ç•™åŸåˆ†è¾¨ç‡ï¼›å¦åˆ™ 1/8 é«˜è´¨é‡ç¼©å° + ç›’å¼æ¨¡ç³Šï¼Œ
-	// PNG å¾€è¿”äº§å‡ºå¯å†»ç»“çš„ BitmapImageã€‚è¿è¡Œæ—¶å›¾å±‚ä¸å†æŒ‚ BlurEffectï¼ˆé€æ˜çª—ä¸Šçš„ GPU
-	// é«˜æ–¯æ¨¡ç³Šæ•´å±‚é‡æ¸²æŸ“ï¼šæ—¢æ‹–åŠ¨ç”»åˆäº§ç”Ÿ banding ä¼ªå½±ï¼‰ã€‚åŸºç±»ä¸çµåŠ¨å²›å…±ç”¨ï¼Œä¿è¯
-	// ä»»æ„çª—å£â€œè®¾ç½®çš„æ ·å¼â€ä¸å®é™…æ˜¾ç¤ºå®Œå…¨ä¸€è‡´ã€‚saturation>1 æ—¶å…ˆåšé¥±å’Œåº¦å¢å¼ºã€‚
-	public static BitmapImage Bake(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation = 1.0)
+	// Í³Ò»±³¾°ºæ±º£ºÄ£ºı¹Ø±Õ/ºÜĞ¡Ê±±£ÁôÔ­·Ö±æÂÊ£»·ñÔòÓë BakeLive Í¬Ò»Åä·½
+	// £¨1/8 ¸ßÖÊÁ¿ËõĞ¡ + Ë«°ë¾¶Ä£ºı 50/50 »ìºÏ£©£¬±£Ö¤ÈÎºÎ´°¿Ú¡¢ÈÎºÎºæ±ºÊ±»ú
+	// É«µ÷ÓëÄ£ºı¹Û¸ĞÍêÈ«Ò»ÖÂ¡£²»ÔÙ×ö±¥ºÍ¶ÈÔöÇ¿£º±¥ºÍÍÆÉ«ÊÇ"²£Á§ÉÏÌùÁËÒ»²ã
+	// ²ÊÉ«/Ç³Çà"µÄ¸ùÒò£¬É«µ÷ 100% ¸ú±ÚÖ½×ß£¨ÓÃ»§Ö¸¶¨´¿¾»²£Á§£©¡£
+	public static BitmapImage Bake(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation = 1.0, System.Drawing.Color tint = default(System.Drawing.Color))
 	{
-		using (System.IO.MemoryStream ms = new System.IO.MemoryStream())
+		if (blurRadius < 6.0)
 		{
-			if (blurRadius < 6.0)
+			using (System.IO.MemoryStream ms = new System.IO.MemoryStream())
 			{
-				Saturate(bitmap, saturation);
 				bitmap.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+				ms.Position = 0L;
+				BitmapImage img = new BitmapImage();
+				img.BeginInit();
+				img.CacheOption = BitmapCacheOption.OnLoad;
+				img.StreamSource = ms;
+				img.EndInit();
+				img.Freeze();
+				return img;
 			}
-			else
-			{
-				using (System.Drawing.Bitmap small = Downsample(bitmap, Math.Max(1, bitmap.Width / 8), Math.Max(1, bitmap.Height / 8)))
-				{
-					Saturate(small, saturation);
-					if (blurPx >= 1.0)
-					{
-						BoxBlur(small, Math.Min(8, Math.Max(1, (int)Math.Round(blurPx))));
-					}
-					small.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-				}
-			}
-			ms.Position = 0L;
-			BitmapImage img = new BitmapImage();
-			img.BeginInit();
-			img.CacheOption = BitmapCacheOption.OnLoad;
-			img.StreamSource = ms;
-			img.EndInit();
-			img.Freeze();
-			return img;
 		}
+		return BakeLive(bitmap, blurRadius, blurPx, saturation, tint);
 	}
 
-	// å®æ—¶èƒŒæ™¯çƒ˜ç„™ï¼ˆApple ç»ç’ƒ LiveBlur ä¸“ç”¨ï¼‰ï¼š1/4 åˆ†è¾¨ç‡ + å¤šå°ºåº¦åŒåŠå¾„æ¨¡ç³Š
-	// ï¼ˆå°ç±³ç»ç’ƒæŸ”å…‰é…æ–¹æ€è·¯ï¼šå°åŠå¾„ä¿è¾¹ç¼˜ç»†èŠ‚ + å¤§åŠå¾„é“ºå¼€é›¾å…‰ï¼Œ50/50 æ··åˆï¼‰ï¼Œ
-	// åæ¥æ¶²ä½“ç»ç’ƒä¸‰ä»¶å¥—ï¼šå¾„å‘æŠ˜å°„ï¼ˆå« 0.7px è‰²æ•£é”™ä½ï¼‰â†’ å†·è°ƒï¼ˆcool glass tintï¼‰â†’
-	// è½»å¾®é¥±å’Œåº¦ â†’ æäº®ã€‚
-	public static BitmapImage BakeLive(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation)
+	// ÊµÊ±±³¾°ºæ±º£¨Apple ²£Á§ LiveBlur ×¨ÓÃ£©£º1/8 ¸ßÖÊÁ¿ËõĞ¡ + ¶à³ß¶ÈË«°ë¾¶Ä£ºı
+	// £¨Ğ¡Ã×²£Á§Èá¹âÅä·½Ë¼Â·£ºĞ¡°ë¾¶±£±ßÔµÏ¸½Ú + ´ó°ë¾¶ÆÌ¿ªÎí¹â£¬50/50 »ìºÏ£©¡£
+	// ºæ±ºË³Ğò£º±¥ºÍ 1.4-1.7£¨»Ò»¯Ç°£©¡ú »Ò»¯ ¡ú Ä£ºı ¡ú tint È¾É«¡ª¡ªÉ«ÏàÍ³Ò»µ½
+	// ²£Á§»ùÉ«£¬Ã÷°µ²ã´Î¸ú±ÚÖ½×ß£¬Õ¹¿ª/ÊÕÆğ/Dock Í¬Ò»Åä·½Í¬É«Ïµ¡£
+	public static BitmapImage BakeLive(System.Drawing.Bitmap bitmap, double blurRadius, double blurPx, double saturation, System.Drawing.Color tint = default(System.Drawing.Color))
 	{
 		using (System.IO.MemoryStream ms = new System.IO.MemoryStream())
 		{
-			using (System.Drawing.Bitmap small = Downsample(bitmap, Math.Max(1, bitmap.Width / 4), Math.Max(1, bitmap.Height / 4)))
+			using (System.Drawing.Bitmap small = Downsample(bitmap, Math.Max(1, bitmap.Width / 8), Math.Max(1, bitmap.Height / 8)))
 			{
+				// ±¥ºÍÔöÇ¿£¨1.4-1.7£©ÔÚ»Ò»¯Ç°Ö´ĞĞ£º»Ò»¯ºóÎŞ±¥ºÍ¶È¸ÅÄî£¬±ØĞëÏÈ×ö¡£
+				// ²ÄÖÊ¹æ·¶ v1£º±¥ºÍ¶Èºæ±ºÊ±Ó¦ÓÃÒ»´Î£¬ÔËĞĞÊ±²»²ÎÓë¡£
+				double sat = Math.Max(1.4, Math.Min(1.7, saturation));
+				if (sat > 1.001)
+				{
+					Saturate(small, sat);
+				}
+				// »Ò»¯£º±ÚÖ½É«Ïà²»½ø²£Á§£¬Ö»ÁôÃ÷°µ²ã´Î£¨É«µ÷Í³Ò»µ½ tint£¬²»Óë±ÚÖ½ÇÀÉ«£©¡£
+				Desaturate(small);
 				if (blurPx >= 1.0)
 				{
 					int rWide = Math.Min(64, Math.Max(2, (int)Math.Round(blurPx * 2.0)));
@@ -556,10 +683,11 @@ public static class GlassMaterials
 						Blend(small, fine, 0.5);
 					}
 				}
-				Refract(small, Math.Max(0.5, blurPx * 0.35), 0.7);
-				CoolTint(small);
-				Saturate(small, saturation);
-				Brighten(small, 1.05);
+				// tint È¾É«£º»ÒºıÍ¼Ïò²£Á§»ùÉ«¿¿Â££¬Õ¹¿ª/ÊÕÆğ/Dock µ×Í¼Í¬É«Ïµ
+				// £¨Óë Fill µÄ TintColor Í¬Ô´£»±ÚÖ½Ã÷°µ²ã´Î±£Áô¡¢É«ÏàÍ³Ò»£©¡£
+				// Ç¿¶È 0.45£ºÉîÉ«Ö÷ÌâÏÂ²£Á§³ÊÉî»Ò²£Á§¶ø·Ç°×Îí¡ª¡ª°ëÍ¸Ã÷»ÒÍ¼µşÁÁ±ÚÖ½
+				// ¾ÍÊÇÓÃ»§¿´µ½µÄ°×É«ÎíÕÖ£»È¾É«²»×ãÊ±±ÚÖ½Ï¸½ÚÖ±Í¸¡¢È¾¹ıÍ·Ôò¶ªÊ§²ã´Î¡£
+				TintOverlay(small, tint, 0.45);
 				small.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
 			}
 			ms.Position = 0L;

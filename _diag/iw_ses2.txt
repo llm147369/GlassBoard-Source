@@ -1,0 +1,93 @@
+﻿hits: 1607,3674,3880,3902,4970,5546,6148,6203,6367,6392,6538,6909,7056,7638
+def at 3902
+3902: 		SyncExpandedSize();
+3903: 		if (editStatus != null)
+3904: 		{
+3905: 			editStatus.Text = repo.Status + " · 已清除提醒";
+3906: 		}
+3907: 	}
+3908: 
+3909: 	private void UpdateRemindLabel()
+3910: 	{
+3911: 		if (remindLabel == null)
+3912: 		{
+3913: 			return;
+3914: 		}
+3915: 		long ticks = currentNote != null ? currentNote.RemindAt : pendingRemind;
+3916: 		remindLabel.Text = ticks > 0 ? FormatRemind(ticks) : "未设置";
+3917: 	}
+3918: 
+3919: 	private void SaveNewNote()
+3920: 	{
+3921: 		NotesRepository repo = C.Notes;
+3922: 		if (repo == null || !noteNewMode)
+3923: 		{
+3924: 			return;
+3925: 		}
+3926: 		repo.Add();
+3927: 		currentNote = repo.Book.Selected;
+3928: 		currentNote.Title = (noteTitle.Text ?? "").Trim();
+3929: 		currentNote.Body = noteBody.Text ?? "";
+3930: 		currentNote.RemindAt = pendingRemind;
+3931: 		pendingRemind = 0;
+3932: 		repo.Changed();
+3933: 		repo.Flush();
+3934: 		RefreshNotesPage();
+3935: 		SetPage(4);
+3936: 	}
+3937: 
+3938: 	private void ExportCurrentNote()
+3939: 	{
+3940: 		NotesRepository repo = C.Notes;
+3941: 		if (repo == null || currentNote == null)
+3942: 		{
+3943: 			return;
+3944: 		}
+3945: 		repo.Flush();
+3946: 		try
+3947: 		{
+3948: 			string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+3949: 			string safe = (currentNote.DisplayTitle ?? "随手记").Replace("\\", "_").Replace("/", "_").Replace(":", "_").Replace("*", "_").Replace("?", "_").Replace("\"", "_").Replace("<", "_").Replace(">", "_").Replace("|", "_");
+3950: 			string dest = System.IO.Path.Combine(desktop, safe + "-" + DateTime.Now.ToString("MMdd-HHmm") + ".txt");
+3951: 			repo.Export(dest);
+3952: 			if (editStatus != null)
+3953: 			{
+3954: 				editStatus.Text = "已导出到桌面：" + System.IO.Path.GetFileName(dest);
+3955: 			}
+3956: 		}
+3957: 		catch (Exception ex)
+3958: 		{
+3959: 			Store.LogError("IslandWindow.ExportCurrentNote", ex);
+3960: 			if (editStatus != null)
+3961: 			{
+3962: 				editStatus.Text = "导出失败：" + ex.Message;
+3963: 			}
+3964: 		}
+3965: 	}
+3966: 
+3967: 	// 打开编辑页：isNew=true 时进入新建模式（标题/内容都可不填，保存才落盘）。
+3968: 	private void OpenNoteEditor(NoteItem item, bool isNew = false)
+3969: 	{
+3970: 		NotesRepository repo = C.Notes;
+3971: 		if (repo == null)
+3972: 		{
+3973: 			return;
+3974: 		}
+3975: 		noteNewMode = isNew;
+3976: 		currentNote = isNew ? null : item;
+3977: 		pendingRemind = isNew ? 0 : item.RemindAt;
+3978: 		noteHeading = isNew ? "新建随手记" : "编辑随手记";
+3979: 		editingNotes = true;
+3980: 		noteTitle.Text = isNew ? "" : item.Title;
+3981: 		noteBody.Text = isNew ? "" : item.Body;
+3982: 		editingNotes = false;
+3983: 		UpdateRemindLabel();
+3984: 		remindPanel.Visibility = Visibility.Collapsed;
+3985: 		saveBtn.Visibility = isNew ? Visibility.Visible : Visibility.Collapsed;
+3986: 		editDelBtn.Visibility = isNew ? Visibility.Collapsed : Visibility.Visible;
+3987: 		subBack = 4;
+3988: 		SetPage(12);
+3989: 	}
+3990: 
+3991: 	public void RefreshNotesPage()
+3992: 	{

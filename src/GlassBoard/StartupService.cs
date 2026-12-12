@@ -13,7 +13,7 @@ public static class StartupService
 
 	private const string Name = "GlassBoard";
 
-	// å¯åŠ¨æ–¹å¼ï¼š0=æ³¨å†Œè¡¨ Runï¼ˆç™»å½•åç«‹å³å¯åŠ¨ï¼Œæœ€å¿«ï¼‰ï¼›1=å¯åŠ¨æ–‡ä»¶å¤¹ï¼ˆæ¡Œé¢å°±ç»ªåå¯åŠ¨ï¼Œç¨æ™šï¼‰
+	// Æô¶¯·½Ê½£º0=×¢²á±í Run£¨µÇÂ¼ºóÁ¢¼´Æô¶¯£¬×î¿ì£©£»1=Æô¶¯ÎÄ¼ş¼Ğ£¨×ÀÃæ¾ÍĞ÷ºóÆô¶¯£¬ÉÔÍí£©
 	public static int Mode
 	{
 		get
@@ -54,7 +54,7 @@ public static class StartupService
 			}
 			if (File.Exists(ShortcutPath()))
 			{
-				return "å¯åŠ¨æ–‡ä»¶å¤¹å¿«æ·æ–¹å¼";
+				return "Æô¶¯ÎÄ¼ş¼Ğ¿ì½İ·½Ê½";
 			}
 			return null;
 		}
@@ -81,9 +81,9 @@ public static class StartupService
 		Set(enabled, Mode);
 	}
 
-	// è‡ªæ„ˆï¼šç¨‹åºè¢«ç§»åŠ¨åï¼Œæ³¨å†Œè¡¨ Run é”®ä»æŒ‡å‘æ—§è·¯å¾„ï¼Œä¼šå¯¼è‡´å¼€æœºè‡ªå¯åŠ¨é™é»˜å¤±æ•ˆã€‚
-	// æ¯æ¬¡å¯åŠ¨æ£€æŸ¥ Run é”®ï¼šè‹¥æŒ‡å‘çš„ exe è·¯å¾„ä¸å½“å‰è·¯å¾„ä¸ä¸€è‡´ï¼ˆæˆ–æ–‡ä»¶å·²ä¸å­˜åœ¨ï¼‰ï¼Œ
-	// è‡ªåŠ¨æ›´æ–°ä¸ºå½“å‰è·¯å¾„â€”â€”ç”¨æˆ·ç§»åŠ¨ç¨‹åºååªéœ€æ‰‹åŠ¨å¯åŠ¨ä¸€æ¬¡ï¼Œè‡ªå¯åŠ¨å³æ¢å¤ï¼Œæ— éœ€è¿›è®¾ç½®æ‰‹åŠ¨å…³å¼€ã€‚
+	// ×ÔÓú£º³ÌĞò±»ÒÆ¶¯ºó£¬×¢²á±í Run ¼üÈÔÖ¸Ïò¾ÉÂ·¾¶£¬»áµ¼ÖÂ¿ª»ú×ÔÆô¶¯¾²Ä¬Ê§Ğ§¡£
+	// Ã¿´ÎÆô¶¯¼ì²é Run ¼ü£ºÈôÖ¸ÏòµÄ exe Â·¾¶Óëµ±Ç°Â·¾¶²»Ò»ÖÂ£¨»òÎÄ¼şÒÑ²»´æÔÚ£©£¬
+	// ×Ô¶¯¸üĞÂÎªµ±Ç°Â·¾¶¡ª¡ªÓÃ»§ÒÆ¶¯³ÌĞòºóÖ»ĞèÊÖ¶¯Æô¶¯Ò»´Î£¬×ÔÆô¶¯¼´»Ö¸´£¬ÎŞĞè½øÉèÖÃÊÖ¶¯¹Ø¿ª¡£
 	public static void Ensure()
 	{
 		try
@@ -91,17 +91,17 @@ public static class StartupService
 			string value = RunValue();
 			if (string.IsNullOrEmpty(value))
 			{
-				return; // æœªå¼€å¯è‡ªå¯åŠ¨ï¼Œä¸åŠ¨
+				return; // Î´¿ªÆô×ÔÆô¶¯£¬²»¶¯
 			}
 			string oldPath = StartupRules.TargetOf(value);
 			string exe = Assembly.GetExecutingAssembly().Location;
 			if (oldPath != null && string.Equals(oldPath, exe, StringComparison.OrdinalIgnoreCase))
 			{
-				return; // è·¯å¾„ä¸€è‡´ï¼Œæ— éœ€ä¿®æ­£
+				return; // Â·¾¶Ò»ÖÂ£¬ÎŞĞèĞŞÕı
 			}
 			using RegistryKey registryKey = Registry.CurrentUser.CreateSubKey(RunKeyPath);
 			registryKey.SetValue(Name, StartupRules.Command(exe), RegistryValueKind.String);
-			Store.Trace("STARTUP self-heal old=" + (oldPath ?? "(æ— æ³•è§£æ)") + " new=" + exe);
+			Store.Trace("STARTUP self-heal old=" + (oldPath ?? "(ÎŞ·¨½âÎö)") + " new=" + exe);
 		}
 		catch (Exception ex)
 		{
@@ -112,7 +112,7 @@ public static class StartupService
 	public static void Set(bool enabled, int mode)
 	{
 		string exe = Assembly.GetExecutingAssembly().Location;
-		// å…ˆæ¸…æ‰ä¸¤ç§æ–¹å¼çš„æ—§å¯åŠ¨é¡¹ï¼Œé¿å…åŒå…¥å£åŒæ—¶å¯åŠ¨ï¼ˆå¼€æœºé‡å¤å®ä¾‹æç¤ºçš„æ ¹æºä¹‹ä¸€ï¼‰ã€‚
+		// ÏÈÇåµôÁ½ÖÖ·½Ê½µÄ¾ÉÆô¶¯Ïî£¬±ÜÃâË«Èë¿ÚÍ¬Ê±Æô¶¯£¨¿ª»úÖØ¸´ÊµÀıÌáÊ¾µÄ¸ùÔ´Ö®Ò»£©¡£
 		using (RegistryKey registryKey = Registry.CurrentUser.CreateSubKey(RunKeyPath))
 		{
 			registryKey.DeleteValue(Name, throwOnMissingValue: false);
@@ -132,19 +132,19 @@ public static class StartupService
 		}
 		if (mode == 1)
 		{
-			// å¯åŠ¨æ–‡ä»¶å¤¹æ–¹å¼ï¼šæ¡Œé¢åŠ è½½å®Œæˆåå¯åŠ¨ï¼Œé¿å…ä¸ç™»å½•åˆæœŸçš„ç³»ç»Ÿè´Ÿè½½äº‰æŠ¢ã€‚
+			// Æô¶¯ÎÄ¼ş¼Ğ·½Ê½£º×ÀÃæ¼ÓÔØÍê³ÉºóÆô¶¯£¬±ÜÃâÓëµÇÂ¼³õÆÚµÄÏµÍ³¸ºÔØÕùÇÀ¡£
 			try
 			{
 				Type shellType = Type.GetTypeFromProgID("WScript.Shell");
 				if (shellType == null)
 				{
-					throw new InvalidOperationException("WScript.Shell ä¸å¯ç”¨");
+					throw new InvalidOperationException("WScript.Shell ²»¿ÉÓÃ");
 				}
 				object shell = Activator.CreateInstance(shellType);
 				object shortcut = shellType.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[1] { ShortcutPath() });
 				if (shortcut == null)
 				{
-					throw new InvalidOperationException("æ— æ³•åˆ›å»ºå¿«æ·æ–¹å¼");
+					throw new InvalidOperationException("ÎŞ·¨´´½¨¿ì½İ·½Ê½");
 				}
 				Type shortcutType = shortcut.GetType();
 				shortcutType.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[1] { exe });
@@ -154,7 +154,7 @@ public static class StartupService
 			}
 			catch (Exception ex)
 			{
-				// åˆ›å»ºå¯åŠ¨æ–‡ä»¶å¤¹å¿«æ·æ–¹å¼å¤±è´¥æ—¶é€€å›æ³¨å†Œè¡¨ Runï¼ˆä¿è¯è‡ªå¯åŠ¨ä»ç„¶ç”Ÿæ•ˆï¼‰ã€‚
+				// ´´½¨Æô¶¯ÎÄ¼ş¼Ğ¿ì½İ·½Ê½Ê§°ÜÊ±ÍË»Ø×¢²á±í Run£¨±£Ö¤×ÔÆô¶¯ÈÔÈ»ÉúĞ§£©¡£
 				using RegistryKey registryKey = Registry.CurrentUser.CreateSubKey(RunKeyPath);
 				registryKey.SetValue(Name, StartupRules.Command(exe), RegistryValueKind.String);
 				Store.Log(ex);

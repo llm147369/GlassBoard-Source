@@ -27,6 +27,12 @@ public class WidgetOptions
 	public bool Battery;
 
 	[DataMember]
+	public bool Calendar;
+
+	[DataMember]
+	public bool Monitor;
+
+	[DataMember]
 	public int ClockPanel;
 
 	[DataMember]
@@ -44,20 +50,20 @@ public class WidgetOptions
 	[DataMember]
 	public int BatteryPanel;
 
-	// å¾‹åŠ¨æ ·å¼ï¼š0 æå…‰é•œåƒæŸ± 1 é¢‘è°±æ›²çº¿ 2 åŒèºæ—‹ 3 ç²’å­å–·æ³‰ 4 éŸ³è½¨æ¡å¸¦ 5 å¾„å‘é¢‘è°±
+	// ÂÉ¶¯ÑùÊ½£º0 ¼«¹â¾µÏñÖù 1 ÆµÆ×ÇúÏß 2 Ë«ÂİĞı 3 Á£×ÓÅçÈª 4 Òô¹ìÌõ´ø 5 ¾¶ÏòÆµÆ×
 	[DataMember]
 	public int VisualizerStyle;
 
-	// å¾‹åŠ¨é…è‰²ï¼š0 æå…‰è“ç´« 1 é’ç»¿ 2 ç²‰çº¢ 3 æ©™é‡‘ 4 ç´«çº¢ 5 ç»¿ 6 çº¢ 7 ç™½ 8 å½©è™¹ 9 è·Ÿéšå¼ºè°ƒè‰²
+	// ÂÉ¶¯ÅäÉ«£º0 ¼«¹âÀ¶×Ï 1 ÇàÂÌ 2 ·Ûºì 3 ³È½ğ 4 ×Ïºì 5 ÂÌ 6 ºì 7 °× 8 ²Êºç 9 ¸úËæÇ¿µ÷É«
 	[DataMember]
 	public int VisualizerColor;
 
-	// å¾‹åŠ¨ç»„ä»¶ä½ç½®é”šç‚¹ï¼š0 é¡¶éƒ¨ 1 å·¦ 2 å³ 3 ä¸‹æ–¹ï¼ˆDock æ ä¸Šæ–¹ï¼Œé»˜è®¤ï¼‰ã€‚å¾‹åŠ¨ç»„ä»¶ä¸ºç‹¬ç«‹æ— æ¡†è£…é¥°ï¼Œ
-	// ä¸å‚ä¸æ‹–åŠ¨ï¼Œä½ç½®ç”±æ­¤é”šç‚¹ + åç§»å†³å®šã€‚
+	// ÂÉ¶¯×é¼şÎ»ÖÃÃªµã£º0 ¶¥²¿ 1 ×ó 2 ÓÒ 3 ÏÂ·½£¨Dock À¸ÉÏ·½£¬Ä¬ÈÏ£©¡£ÂÉ¶¯×é¼şÎª¶ÀÁ¢ÎŞ¿ò×°ÊÎ£¬
+	// ²»²ÎÓëÍÏ¶¯£¬Î»ÖÃÓÉ´ËÃªµã + Æ«ÒÆ¾ö¶¨¡£
 	[DataMember]
 	public int VisualizerAnchor = 3;
 
-	// å¾‹åŠ¨ç»„ä»¶é”šç‚¹åç§»ï¼ˆç‰©ç†åƒç´ è¯­ä¹‰ï¼‰ï¼šæ­£=å³/ä¸‹ï¼Œè´Ÿ=å·¦/ä¸Šã€‚
+	// ÂÉ¶¯×é¼şÃªµãÆ«ÒÆ£¨ÎïÀíÏñËØÓïÒå£©£ºÕı=ÓÒ/ÏÂ£¬¸º=×ó/ÉÏ¡£
 	[DataMember]
 	public double VisualizerOffsetX;
 
@@ -96,6 +102,24 @@ public class WidgetOptions
 
 	[DataMember]
 	public List<WidgetPanelPosition> Panels = new List<WidgetPanelPosition>();
+
+	// È«·ÖÀë¸ÄÔì£ºÃ¿¸ö×é¼ş kind Ò»¸ö¶ÀÁ¢´°¿ÚµÄ×ÔÉíÎ»ÖÃ/³ß´ç/Í¸Ã÷¶È¡£
+	// KindLayoutMigrated=false ±íÊ¾¾Éµµ£¨Ãæ°åÖÆ£©´ıÇ¨ÒÆ£»Ç¨ÒÆÍê³ÉºóÖÃ true ²¢ÂäÅÌ¡£
+	[DataMember]
+	public List<WidgetKindPosition> KindPositions = new List<WidgetKindPosition>();
+
+	[DataMember]
+	public bool KindLayoutMigrated;
+
+	// Ç¨ÒÆÊ±¾ÉÃæ°å¸ß¶ÈÔø±»Æ½Ì¯½ø KindPositions.Height¡ª¡ª´Ë±êÖ¾±íÊ¾ÒÑÒ»´ÎĞÔÊÍ·Å
+	// £¨³ıÂÉ¶¯Íâ¸ß¶ÈÈ«²¿»Øµ½ÄÚÈİ×ÔÊÊÓ¦£©£¬±ÜÃâÉı¼¶ÓÃ»§´°¿ÚÏÂ·½Áô³ö´óÆ¬¿Õ°×¡£
+	[DataMember]
+	public bool KindHeightsReleased;
+
+	// Í¸Ã÷¶È ¡ú ËÄµµÔ¤Éè£¨BgPreset£©µÄÒ»´ÎĞÔ¹éµµ±êÖ¾£º°´¾É½âÎöÉúĞ§Å¨¶ÈÂäµµºóÖÃ true£¬
+	// ´Ëºó BgPreset ÊÇÎ¨Ò»±³¾°À´Ô´£¨OpacityPercent ×Ö¶Î±£Áô¼æÈİ¾Éµµ£¬²»ÔÙ¶ÁÈ¡£©¡£
+	[DataMember]
+	public bool BgPresetMigrated;
 
 	[DataMember]
 	public List<ClockAlarm> Alarms = new List<ClockAlarm>();
@@ -141,6 +165,8 @@ public class WidgetOptions
 		VisualizerAnchor = 3;
 		VisualizerOffsetX = 0.0;
 		VisualizerOffsetY = 0.0;
+		Calendar = true;
+		Monitor = false;
 	}
 
 	public void Normalize()
@@ -187,6 +213,14 @@ public class WidgetOptions
 		{
 			panel.Normalize();
 		}
+		KindPositions = (from p in KindPositions ?? new List<WidgetKindPosition>()
+			where p != null && WidgetRules.Kinds.Contains(p.Kind)
+			group p by p.Kind into g
+			select g.First()).ToList();
+		foreach (WidgetKindPosition pos in KindPositions)
+		{
+			pos.Normalize();
+		}
 	}
 
 	private static int Panel(int value)
@@ -204,6 +238,9 @@ public class WidgetOptions
 		widgetOptions.Panels = (from p in Panels ?? new List<WidgetPanelPosition>()
 			where p != null
 			select p.Copy()).ToList();
+		widgetOptions.KindPositions = (from p in KindPositions ?? new List<WidgetKindPosition>()
+			where p != null
+			select p.Copy()).ToList();
 		return widgetOptions;
 	}
 
@@ -219,6 +256,21 @@ public class WidgetOptions
 			Panels.Add(widgetPanelPosition);
 		}
 		return widgetPanelPosition;
+	}
+
+	// È«·ÖÀëºóµÄ per-kind Î»ÖÃ£¨¶èĞÔ´´½¨£¬µ÷ÓÃ·½ÄÃµ½¼´ÂäÅÌ£©¡£
+	public WidgetKindPosition KindPos(string kind)
+	{
+		WidgetKindPosition pos = KindPositions.FirstOrDefault((WidgetKindPosition x) => x.Kind == kind);
+		if (pos == null)
+		{
+			pos = new WidgetKindPosition
+			{
+				Kind = kind
+			};
+			KindPositions.Add(pos);
+		}
+		return pos;
 	}
 
 	public void Separate()

@@ -1,0 +1,75 @@
+﻿226: 	}
+227: 
+228: 	// 设置保存后调用（Controller.Save 前由设置页负责写 Prefs.Island）。
+229: 	public void OnPrefsChanged()
+230: 	{
+231: 		IslandOptions o = C.Prefs.Island ?? new IslandOptions();
+232: 		o.Normalize();
+233: 		Store.Trace("ISLAND prefs changed enabled=" + o.Enabled + " window=" + (window != null));
+234: 		if (window == null || window.IsClosedWindow)
+235: 		{
+236: 			// 窗口引用已失效：清空后按需重建。绝不能对已关闭窗口访问 Visibility/Show，
+237: 			// 否则 WPF 抛 InvalidOperationException 且旧引用残留（“再点开多一个岛”的根因）。
+238: 			window = null;
+239: 			if (o.Enabled)
+240: 			{
+241: 				Start();
+242: 			}
+243: 			return;
+244: 		}
+245: 		window.ApplyStyle(o);
+246: 		IslandSettings.Set(o);
+247: 		if (o.Enabled)
+248: 		{
+249: 			if (window.Visibility != System.Windows.Visibility.Visible)
+250: 			{
+251: 				window.ShowCollapsed();
+252: 			}
+253: 		}
+254: 		else
+255: 		{
+256: 			Store.Trace("ISLAND close by prefs");
+257: 			IslandWindow closing = window;
+258: 			window = null;
+259: 			try
+260: 			{
+261: 				closing.DisposeBridge();
+262: 				closing.Close();
+263: 			}
+264: 			catch
+265: 			{
+266: 				// 关闭失败也不复活引用：watchdog 看到 Enabled=false 不会重建，
+267: 				// 若窗口对象仍有残留，下次启用时 Start() 会先清理再新建。
+268: 			}
+269: 		}
+270: 	}
+271: 
+272: 	private void OnNotificationArrived(IslandNotification n)
+273: 	{
+274: 		window?.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
+275: 		{
+276: 			if (disposed)
+277: 			{
+278: 				return;
+279: 			}
+280: 			window.NotifyArrived(n);
+281: 		}));
+282: 	}
+283: 
+284: 	private void OnNotificationsCleared()
+285: 	{
+286: 		window?.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
+287: 		{
+288: 			if (!disposed)
+289: 			{
+290: 				window.NotifyCleared();
+291: 			}
+292: 		}));
+293: 	}
+294: 
+295: 	private void OnBatteryChanged()
+296: 	{
+297: 		window?.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
+298: 		{
+299: 			if (!disposed)
+300: 			{

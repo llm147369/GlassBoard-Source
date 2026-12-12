@@ -1,0 +1,4 @@
+﻿IslandWindow.cs:2670: Child = new TextBlock { Text = "?", FontSize = 17, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+IslandWindow.cs:3535: TextBlock dot = new TextBlock { Text = "?", FontSize = 12, Foreground = IconBrush(), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 6, 0) };
+IslandWindow.cs:4203: Border powerTile = SmallTile("电源", b => new TextBlock { Text = "?", FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out pst1, out pnm1, (object s, MouseButtonEventArgs e) => OpenPowerMenu());
+IslandWindow.cs:4216: Border settingsTile = SmallTile("设置", b => new TextBlock { Text = "?", FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out pst3, out pnm3, (object s, MouseButtonEventArgs e) =>

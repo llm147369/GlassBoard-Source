@@ -1,0 +1,85 @@
+﻿1011: 		{
+1012: 			adaptTimer.Stop();
+1013: 			RunAdaptWidth();
+1014: 		};
+1015: 	}
+1016: 	adaptTimer.Stop();
+1017: 	adaptTimer.Start();
+1018: }
+1019: 
+1020: private void RunAdaptWidth()
+1021: {
+1022: 	if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || springActive || sizeAnimating)
+1023: 	{
+1024: 		return;
+1025: 	}
+1026: 	// 触发时重新现测：防抖窗口内的连续变化只落一次最终目标
+1027: 	double target = ComputeCollapsedWidth();
+1028: 	if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+1029: 	{
+1030: 		return;
+1031: 	}
+1032: 
+1033: 	BeginAnimation(WidthProperty, null);
+1034: 	BeginAnimation(LeftProperty, null);
+1035: 	Rect wa = MonitorWorkArea();
+1036: 	double fromW = ActualWidth;
+1037: 	double fromL = Left;
+1038: 	double toL = wa.Left + (wa.Width - target) / 2.0;
+1039: 	EasingFunctionBase ease = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
+1040: 	DoubleAnimation aW = new DoubleAnimation(fromW, target, TimeSpan.FromMilliseconds(200.0)) { From = fromW, EasingFunction = ease };
+1041: 	DoubleAnimation aL = new DoubleAnimation(fromL, toL, TimeSpan.FromMilliseconds(200.0)) { From = fromL, EasingFunction = ease };
+1042: 	aW.Completed += (object s, EventArgs e) =>
+1043: 	{
+1044: 		BeginAnimation(WidthProperty, null);
+1045: 		BeginAnimation(LeftProperty, null);
+1046: 		Width = target;
+1047: 		Left = toL;
+1048: 		RefreshClip();
+1049: 		TraceLayerRects("adapt");
+1050: 	};
+1051: 	BeginAnimation(WidthProperty, aW);
+1052: 	BeginAnimation(LeftProperty, aL);
+1053: 	RefreshClip();
+1054: }
+1055: 
+1056: 	// 播放态专用：宽度无动画直达——内容与窗口边界逐帧同步，右侧跳动条/芯片不被裁切。
+1057: 	private void RunAdaptWidthInstant()
+1058: 	{
+1059: 		// R1 双守卫：弹簧动画期窗口锚定几何、普通过渡期 Width/Left 由动画持有——
+1060: 		// 任何宽度直达都会撕开形变，两者任一进行中都不响应。
+1061: 		if (springActive || sizeAnimating)
+1062: 		{
+1063: 			return;
+1064: 		}
+1065: 		double target = ComputeCollapsedWidth();
+1066: 		if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+1067: 		{
+1068: 			return;
+1069: 		}
+1070: 		BeginAnimation(WidthProperty, null);
+1071: 		BeginAnimation(LeftProperty, null);
+1072: 		Rect wa = MonitorWorkArea();
+1073: 		Width = target;
+1074: 		Left = wa.Left + (wa.Width - target) / 2.0;
+1075: 		RefreshClip();
+1076: 		if (CurrentMaterial.LiveBlur)
+1077: 		{
+1078: 			// LiveBlur 100ms 循环按当前窗口矩形重烘，宽度连续变化时自带跟随重捕；
+1079: 			// 此处不重复触发（否则与循环帧叠加成双份烘焙负载）。
+1080: 			return;
+1081: 		}
+1082: 		// 宽度变化后旧烘焙图与窗口不同尺寸（已改为原尺寸锚定裁切显示，不再 Fill 拉伸）。
+1083: 		// 防抖只合并捕获请求：宽度稳定 160ms 后按新宽重烘；
+1084: 		// 播放态宽度连续变化时拉伸态不许成为常态——至少每 500ms 强制重烘一次，一图到底。
+1085: 		if (M != null && M.Playing)
+1086: 		{
+1087: 			DateTime now = DateTime.UtcNow;
+1088: 			if ((now - lastPlayForceBake).TotalMilliseconds >= 500.0)
+1089: 			{
+1090: 				lastPlayForceBake = now;
+1091: 				Store.Trace("ISLAND play-force-bake w=" + target.ToString("0.#"));
+1092: 				CaptureBackdropAllowDark();
+1093: 				TraceLayerRects("play-bake");
+1094: 				return; // 强制重烘已执行，本轮不再排防抖
+1095: 			}

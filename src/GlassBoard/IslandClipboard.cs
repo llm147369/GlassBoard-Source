@@ -11,14 +11,14 @@ using Microsoft.Win32;
 
 namespace GlassBoard;
 
-// çµåŠ¨å²›å‰ªè´´æ¿å†å²ã€‚
+// Áé¶¯µº¼ôÌù°åÀúÊ·¡£
 //
-// - äº‹ä»¶é©±åŠ¨ï¼šAddClipboardFormatListener + WM_CLIPBOARDUPDATEï¼ˆ0x031Dï¼‰ï¼Œç»ä¸è½®è¯¢ã€‚
-// - æ”¯æŒæ–‡æœ¬ä¸å›¾ç‰‡çš„æœ¬åœ°å†å²ï¼›å›¾ç‰‡ä»¥ PNG å­˜äº Store.Folder\island\clipsï¼ˆåº”ç”¨ç®¡ç†ç›®å½•ï¼‰ã€‚
-// - å†…å®¹åªä¿å­˜åœ¨æœ¬æœºï¼šå†…å­˜åˆ—è¡¨ + æœ¬åœ°å›¾ç‰‡æ–‡ä»¶ï¼Œç»ä¸ä¸Šä¼ ã€‚
-// - é”å±ï¼ˆSessionSwitch.SessionLockï¼‰æœŸé—´æš‚åœæ•è·å¹¶è¿›å…¥éšç§æ¨¡å¼ï¼ˆUI éšè—æ­£æ–‡é¢„è§ˆï¼‰ã€‚
-// - æš‚åœã€æ¸…ç©ºã€æ¡æ•°ä¸Šé™ã€ä¿ç•™å¤©æ•°ç”± IslandOptions æ§åˆ¶ï¼›ä¸å†™å†…å®¹åˆ°ä»»ä½•æ—¥å¿—ã€‚
-// - æ— æ³•å¯é è¯†åˆ«æ‰€æœ‰å¯†ç /æ•æ„Ÿæ•°æ®ï¼šåªæŒ‰â€œä¸ä¸Šä¸€æ¡ç›¸åŒåˆ™å»é‡â€çš„è§„åˆ™å»é‡ï¼Œä¸åšæ•æ„Ÿå†…å®¹åˆ¤æ–­ã€‚
+// - ÊÂ¼şÇı¶¯£ºAddClipboardFormatListener + WM_CLIPBOARDUPDATE£¨0x031D£©£¬¾ø²»ÂÖÑ¯¡£
+// - Ö§³ÖÎÄ±¾ÓëÍ¼Æ¬µÄ±¾µØÀúÊ·£»Í¼Æ¬ÒÔ PNG ´æÓÚ Store.Folder\island\clips£¨Ó¦ÓÃ¹ÜÀíÄ¿Â¼£©¡£
+// - ÄÚÈİÖ»±£´æÔÚ±¾»ú£ºÄÚ´æÁĞ±í + ±¾µØÍ¼Æ¬ÎÄ¼ş£¬¾ø²»ÉÏ´«¡£
+// - ËøÆÁ£¨SessionSwitch.SessionLock£©ÆÚ¼äÔİÍ£²¶»ñ²¢½øÈëÒşË½Ä£Ê½£¨UI Òş²ØÕıÎÄÔ¤ÀÀ£©¡£
+// - ÔİÍ£¡¢Çå¿Õ¡¢ÌõÊıÉÏÏŞ¡¢±£ÁôÌìÊıÓÉ IslandOptions ¿ØÖÆ£»²»Ğ´ÄÚÈİµ½ÈÎºÎÈÕÖ¾¡£
+// - ÎŞ·¨¿É¿¿Ê¶±ğËùÓĞÃÜÂë/Ãô¸ĞÊı¾İ£ºÖ»°´¡°ÓëÉÏÒ»ÌõÏàÍ¬ÔòÈ¥ÖØ¡±µÄ¹æÔòÈ¥ÖØ£¬²»×öÃô¸ĞÄÚÈİÅĞ¶Ï¡£
 public static class IslandClipboard
 {
 	[System.Runtime.Serialization.DataContract]
@@ -27,11 +27,11 @@ public static class IslandClipboard
 		[System.Runtime.Serialization.DataMember]
 		public string Kind; // "text" / "image"
 		[System.Runtime.Serialization.DataMember]
-		public string Text; // æˆªæ–­åˆ° 4096 å­—ç¬¦
+		public string Text; // ½Ø¶Ïµ½ 4096 ×Ö·û
 		[System.Runtime.Serialization.DataMember]
-		public string ImagePath; // æœ¬åœ° PNG è·¯å¾„
+		public string ImagePath; // ±¾µØ PNG Â·¾¶
 		[System.Runtime.Serialization.DataMember]
-		public string Hash; // å›¾ç‰‡å†…å®¹ SHA256ï¼ˆhex å°å†™ï¼‰ï¼›æ–‡æœ¬ä¸º nullã€‚ç”¨äºè·¨ä¼šè¯å»é‡ã€‚
+		public string Hash; // Í¼Æ¬ÄÚÈİ SHA256£¨hex Ğ¡Ğ´£©£»ÎÄ±¾Îª null¡£ÓÃÓÚ¿ç»á»°È¥ÖØ¡£
 		[System.Runtime.Serialization.DataMember]
 		public DateTime Stamp;
 	}
@@ -55,7 +55,7 @@ public static class IslandClipboard
 
 	public static string Folder => Path.Combine(Store.Folder, "island", "clips");
 
-	// å½“å‰å…¨éƒ¨æ¡ç›®ï¼ˆæ–°â†’æ—§ï¼‰ã€‚è¿”å›å‰¯æœ¬ï¼Œè°ƒç”¨æ–¹å‹¿ä¿®æ”¹ã€‚
+	// µ±Ç°È«²¿ÌõÄ¿£¨ĞÂ¡ú¾É£©¡£·µ»Ø¸±±¾£¬µ÷ÓÃ·½ÎğĞŞ¸Ä¡£
 	public static List<ClipItem> Items()
 	{
 		lock (Gate)
@@ -74,8 +74,8 @@ public static class IslandClipboard
 			}
 			running = true;
 			Directory.CreateDirectory(Folder);
-			LoadNow(); // æ¢å¤ä¸Šæ¬¡ä¼šè¯çš„å†å²ï¼ˆæ–‡æœ¬ + å›¾ç‰‡ç´¢å¼•ï¼‰ï¼Œå¼€å…³æœº/æ›´æ–°åä¸ä¸¢
-			Prune(); // åº”ç”¨ä¿ç•™å¤©æ•°/æ¡æ•°ï¼Œå¹¶æ¸…ç†ç£ç›˜å­¤å„¿æ–‡ä»¶
+			LoadNow(); // »Ö¸´ÉÏ´Î»á»°µÄÀúÊ·£¨ÎÄ±¾ + Í¼Æ¬Ë÷Òı£©£¬¿ª¹Ø»ú/¸üĞÂºó²»¶ª
+			Prune(); // Ó¦ÓÃ±£ÁôÌìÊı/ÌõÊı£¬²¢ÇåÀí´ÅÅÌ¹Â¶ùÎÄ¼ş
 			HwndSourceParameters p = new HwndSourceParameters("GlassBoard.IslandClipboard")
 			{
 				ParentWindow = new IntPtr(-3), // HWND_MESSAGE
@@ -130,7 +130,7 @@ public static class IslandClipboard
 	{
 		if (e.Reason == SessionSwitchReason.SessionLock)
 		{
-			privacy = true; // é”å±ï¼šæš‚åœæ•è· + éšè—é¢„è§ˆ
+			privacy = true; // ËøÆÁ£ºÔİÍ£²¶»ñ + Òş²ØÔ¤ÀÀ
 			RaisePrivacy();
 		}
 		else if (e.Reason == SessionSwitchReason.SessionUnlock)
@@ -159,7 +159,7 @@ public static class IslandClipboard
 		if (msg == WM_CLIPBOARDUPDATE)
 		{
 			handled = true;
-			// ä»å†å²é¡µç‚¹å‡»â€œå¤åˆ¶â€å›å†™å‰ªè´´æ¿æ—¶è·³è¿‡æœ¬æ¬¡æ›´æ–°ï¼šå›å†™ä¸åº”å†è®°å½•ä¸€æ¡å†å²ã€‚
+			// ´ÓÀúÊ·Ò³µã»÷¡°¸´ÖÆ¡±»ØĞ´¼ôÌù°åÊ±Ìø¹ı±¾´Î¸üĞÂ£º»ØĞ´²»Ó¦ÔÙ¼ÇÂ¼Ò»ÌõÀúÊ·¡£
 			if (TryConsumeSuppression())
 			{
 				return IntPtr.Zero;
@@ -172,7 +172,7 @@ public static class IslandClipboard
 	private static volatile string suppressText;
 	private static volatile string suppressImage;
 
-	// è‡ªå›å†™æŠ‘åˆ¶ï¼šWriteBack è®¾ç½®æŒ‡çº¹ï¼Œä¸‹ä¸€æ¬¡å‰ªè´´æ¿æ›´æ–°è‹¥å†…å®¹åŒ¹é…åˆ™æ¶ˆè´¹æ‰ï¼Œä¸å†è®°å½•ã€‚
+	// ×Ô»ØĞ´ÒÖÖÆ£ºWriteBack ÉèÖÃÖ¸ÎÆ£¬ÏÂÒ»´Î¼ôÌù°å¸üĞÂÈôÄÚÈİÆ¥ÅäÔòÏû·Ñµô£¬²»ÔÙ¼ÇÂ¼¡£
 	private static bool TryConsumeSuppression()
 	{
 		try
@@ -195,7 +195,7 @@ public static class IslandClipboard
 				if (Clipboard.ContainsImage())
 				{
 					suppressImage = null;
-					return true; // å›¾ç‰‡é€å­—èŠ‚æ¯”å¯¹ä»£ä»·é«˜ï¼šè‡ªå›å†™ååªè·³è¿‡ä¸€æ¬¡æ›´æ–°
+					return true; // Í¼Æ¬Öğ×Ö½Ú±È¶Ô´ú¼Û¸ß£º×Ô»ØĞ´ºóÖ»Ìø¹ıÒ»´Î¸üĞÂ
 				}
 				suppressImage = null;
 			}
@@ -219,7 +219,7 @@ public static class IslandClipboard
 		}
 		try
 		{
-			// æ–‡æœ¬ä¼˜å…ˆ
+			// ÎÄ±¾ÓÅÏÈ
 			if (Clipboard.ContainsText())
 			{
 				string text = Clipboard.GetText();
@@ -233,7 +233,7 @@ public static class IslandClipboard
 				}
 				if (lastText == text)
 				{
-					return; // è¿ç»­é‡å¤ä¸è®°å½•
+					return; // Á¬ĞøÖØ¸´²»¼ÇÂ¼
 				}
 				lastText = text;
 				lastImageHash = null;
@@ -280,7 +280,7 @@ public static class IslandClipboard
 		}
 		catch
 		{
-			// å‰ªè´´æ¿è¢«å…¶å®ƒè¿›ç¨‹å ç”¨ç­‰ç¬æ€é”™è¯¯ï¼šå¿½ç•¥ï¼Œç­‰å¾…ä¸‹ä¸€æ¬¡äº‹ä»¶ã€‚
+			// ¼ôÌù°å±»ÆäËü½ø³ÌÕ¼ÓÃµÈË²Ì¬´íÎó£ººöÂÔ£¬µÈ´ıÏÂÒ»´ÎÊÂ¼ş¡£
 		}
 	}
 
@@ -299,13 +299,13 @@ public static class IslandClipboard
 			}
 			if (dup != null)
 			{
-				// å†…å®¹ä¸å†å²ä¸­æŸæ¡ç›¸åŒï¼šä¸æ–°å¢æ¡ç›®ï¼ŒæŠŠæ—§æ¡ç›®æåˆ°æœ€å‰å¹¶æ›´æ–°è®°å½•æ—¶é—´ã€‚
+				// ÄÚÈİÓëÀúÊ·ÖĞÄ³ÌõÏàÍ¬£º²»ĞÂÔöÌõÄ¿£¬°Ñ¾ÉÌõÄ¿Ìáµ½×îÇ°²¢¸üĞÂ¼ÇÂ¼Ê±¼ä¡£
 				ItemsList.Remove(dup);
 				dup.Stamp = item.Stamp;
 				ItemsList.Insert(0, dup);
 				if (dup != item && !string.IsNullOrEmpty(item.ImagePath) && item.ImagePath != dup.ImagePath)
 				{
-					TryDelete(item.ImagePath); // é‡å¤å›¾ç‰‡æ–°å†™çš„æ–‡ä»¶æ²¡æœ‰ä¿ç•™ä»·å€¼
+					TryDelete(item.ImagePath); // ÖØ¸´Í¼Æ¬ĞÂĞ´µÄÎÄ¼şÃ»ÓĞ±£Áô¼ÛÖµ
 				}
 			}
 			else
@@ -367,7 +367,7 @@ public static class IslandClipboard
 				changed = true;
 			}
 		}
-		// æ¸…ç†ç£ç›˜ä¸Šä¸åœ¨åˆ—è¡¨ä¸­çš„å­¤å„¿æ–‡ä»¶
+		// ÇåÀí´ÅÅÌÉÏ²»ÔÚÁĞ±íÖĞµÄ¹Â¶ùÎÄ¼ş
 		try
 		{
 			HashSet<string> live = new HashSet<string>(ItemsList.Where((ClipItem a) => a.ImagePath != null).Select((ClipItem a) => Path.GetFileName(a.ImagePath)), StringComparer.OrdinalIgnoreCase);
@@ -389,8 +389,8 @@ public static class IslandClipboard
 		}
 	}
 
-	// â€”â€” æŒä¹…åŒ–ï¼šå†å²ç´¢å¼•å­˜ %LOCALAPPDATA%\GlassBoard\island\clips\history.json â€”â€”
-	// æ–‡æœ¬æ¡ç›®å…¨éƒ¨è¿› JSONï¼›å›¾ç‰‡æ¡ç›®å­˜ PNG æ–‡ä»¶ + JSON ç´¢å¼•ï¼Œå¼€å…³æœº/åº”ç”¨æ›´æ–°åè‡ªåŠ¨æ¢å¤ã€‚
+	// ¡ª¡ª ³Ö¾Ã»¯£ºÀúÊ·Ë÷Òı´æ %LOCALAPPDATA%\GlassBoard\island\clips\history.json ¡ª¡ª
+	// ÎÄ±¾ÌõÄ¿È«²¿½ø JSON£»Í¼Æ¬ÌõÄ¿´æ PNG ÎÄ¼ş + JSON Ë÷Òı£¬¿ª¹Ø»ú/Ó¦ÓÃ¸üĞÂºó×Ô¶¯»Ö¸´¡£
 	private static string IndexFile => Path.Combine(Folder, "history.json");
 
 	private static void SaveNow()
@@ -413,7 +413,7 @@ public static class IslandClipboard
 		}
 		catch
 		{
-			// ç£ç›˜å†™å…¥å¤±è´¥ä¸æ‰“æ–­å‰ªè´´æ¿åŠŸèƒ½ã€‚
+			// ´ÅÅÌĞ´ÈëÊ§°Ü²»´ò¶Ï¼ôÌù°å¹¦ÄÜ¡£
 		}
 	}
 
@@ -451,7 +451,7 @@ public static class IslandClipboard
 					{
 						if (!File.Exists(item.ImagePath))
 						{
-							continue; // å›¾ç‰‡æ–‡ä»¶ä¸¢å¤±ï¼ˆè¢«å¤–éƒ¨æ¸…ç†ï¼‰ï¼šä¸¢å¼ƒç´¢å¼•
+							continue; // Í¼Æ¬ÎÄ¼ş¶ªÊ§£¨±»Íâ²¿ÇåÀí£©£º¶ªÆúË÷Òı
 						}
 						ItemsList.Add(item);
 					}
@@ -460,7 +460,7 @@ public static class IslandClipboard
 		}
 		catch
 		{
-			// ç´¢å¼•æŸå/ç‰ˆæœ¬ä¸å…¼å®¹ï¼šå½“ä½œç©ºå†å²å¼€å§‹ï¼Œä¸å´©æºƒã€‚
+			// Ë÷ÒıËğ»µ/°æ±¾²»¼æÈİ£ºµ±×÷¿ÕÀúÊ·¿ªÊ¼£¬²»±ÀÀ£¡£
 		}
 	}
 
@@ -478,7 +478,7 @@ public static class IslandClipboard
 		}
 	}
 
-	// ç‚¹å‡»å†å²æ¡ç›®å›å†™å‰ªè´´æ¿ã€‚
+	// µã»÷ÀúÊ·ÌõÄ¿»ØĞ´¼ôÌù°å¡£
 	public static bool WriteBack(ClipItem item)
 	{
 		try
@@ -520,7 +520,7 @@ public static class IslandClipboard
 	private static extern bool RemoveClipboardFormatListener(IntPtr hwnd);
 }
 
-// çµåŠ¨å²›å½“å‰è®¾ç½®çš„è½»é‡è®¿é—®å™¨ï¼šç”± IslandHub åœ¨è®¾ç½®å˜åŒ–æ—¶æ›´æ–°ã€‚
+// Áé¶¯µºµ±Ç°ÉèÖÃµÄÇáÁ¿·ÃÎÊÆ÷£ºÓÉ IslandHub ÔÚÉèÖÃ±ä»¯Ê±¸üĞÂ¡£
 public static class IslandSettings
 {
 	private static volatile IslandOptions current = new IslandOptions();

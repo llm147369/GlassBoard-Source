@@ -1,0 +1,236 @@
+﻿=== 4720-4790 ===
+4720: 		b.Child = sp;
+4721: 		b.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) => SetPage(page);
+4722: 		return b;
+4723: 	}
+4724: 
+4725: 	// —??模式切换 —??
+4726: 	private void EnsureShown()
+4727: 	{
+4728: 		try
+4729: 		{
+4730: // WPF 窗口首次显示必须调用 Show()；只设置 Visibility 不会让它出现??
+4731: 
+4732: 
+4733: if (PresentationSource.FromVisual(this) == null)
+4734: 			{
+4735: 				Show();
+4736: 			}
+4737: 		}
+4738: 		catch
+4739: 		{
+4740: 		}
+4741: 	}
+4742: 
+4743: 	public void ShowCollapsed()
+4744: 	{
+4745: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4746: 		toastTimer.Stop();
+4747: 		mode = Mode.Collapsed;
+4748: 
+4749: 		SetNoActivate(true);
+4750: // 三态互斥：收起态只显示收起条，事件卡与展开面板必须隐藏??
+4751: 
+4752: // 否则多个根节点同时可见会全部重叠在一起??
+4753: 
+4754: expandedRoot.Visibility = Visibility.Collapsed;
+4755: 		toastCard.Visibility = Visibility.Collapsed;
+4756: 		SetChromeVisible(true);
+4757: 		collapsedRoot.Visibility = Visibility.Visible;
+4758: 		EnsureShown();
+4759: 		Visibility = Visibility.Visible;
+4760: 		// 启用/显示后把窗口提到 Z 序最顶（一次性、不置顶）：窗口 Show 后默认可能落
+4761: 		// 在前台窗口（设置窗口/浏览器等）下方，用户看不到会误以为“启用没反应”。
+4762: 		// SetNoActivate 里的 SetWindowPos 在 Show 之前调用、对未显示窗口不生效，
+4763: 		// 这里等窗口真正入屏后再重排一次 Z。置顶与否仍由 AlwaysOnTop/ApplyTopmost 决定。
+4764: 		Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
+4765: 		{
+4766: 			try
+4767: 			{
+4768: 				IntPtr hwnd = new WindowInteropHelper(this).Handle;
+4769: 				SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
+4770: 			}
+4771: 			catch
+4772: 			{
+4773: 			}
+4774: 		}));
+4775: 		progressTimer.Start();
+4776: 		fullscreenTimer.Start();
+4777: 		RebuildCollapsed();
+4778: 		PositionAnimated(CollapseTargetWidth(), O.CollapsedHeight, null, false);
+4779: 		RefreshClip();
+4780: 	}
+4781: 
+4782: 	public void ShowToast(string app, string title, string body, string aumid = null)
+4783: 	{
+4784: 		// 全屏时仅消息弹出：通知到来先结束全屏隐藏、恢复收起态再显示
+4785: 		if (mode == Mode.Hidden && modeBeforeHide != Mode.Hidden && O.NotifyOnFullscreen)
+4786: 		{
+4787: 			RestoreFromFullscreen();
+4788: 		}
+4789: 		if (mode == Mode.Expanded)
+4790: 		{
+=== 4920-4990 ===
+4920: 		}
+4921: 		PositionAnimated(w, h, null, false);
+4922: 		toastTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, O.NotifyDurationSec));
+4923: 		toastTimer.Stop();
+4924: 		toastTimer.Start();
+4925: 	}
+4926: 
+4927: 	public void Expand()
+4928: 	{
+4929: 		Expand(-1);
+4930: 	}
+4931: 
+4932: 	public void Expand(int page)
+4933: 	{
+4934: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4935: 		toastTimer.Stop();
+4936: 		StopEqualizer();
+4937: 		mode = Mode.Expanded;
+4938: 		collapsedContentDirty = true;
+4939: 
+4940: 		// 先切到目标页再测尺寸：展开区域按目标页面的实际宽高截取，底图与面板 1:1 对应。
+4941: 		SetPage(page >= 0 ? page : PickDefaultPage(), false);
+4942: 		// 收起期间底图若被基类管线重捕过（窗口关闭/最小化/壁纸广播），展开底图已过期：
+4943: 		// 面板显示前把展开区域重新截一遍，避免"过期残留/收起条小图拉伸"形成的脏层随展开放大。
+4944: 		// 成功与否由 CaptureExpandedBackdrop 记录 stale 标记：失败保持过期，展开完成后兜底重捕。
+4945: 		if (expandedBackdropStale || expandedBackdropSig != ExpandedBackdropSigNow())
+4946: 		{
+4947: 			RefreshExpandedBackdrop();
+4948: 		}
+4949: 		SetNoActivate(false);
+4950: 		EnsureShown();
+4951: 		// 三态互斥唯一裁决：展开态只显示展开面板（收起胶囊/事件卡一律隐藏）。
+4952: 		EnforceModeVisibility();
+4953: 		if (pagesDirty)
+4954: 		{
+4955: 			pagesDirty = false;
+4956: 			RebuildTabs();
+4957: 			RefreshMusicPage();
+4958: 			RefreshNotificationsPage();
+4959: 			RefreshClipboardPage();
+4960: 			RefreshControlQuick();
+4961: 		}
+4962: 		else
+4963: 		{
+4964: 			RefreshMusicPage();
+4965: 			RefreshControlQuick();
+4966: 		}
+4967: // 展开高度按当前页面内容自适应（SetPage 已先切换到目标页??
+4968: 
+4969: expandEntrance = true;
+4970: 		SyncExpandedSize();
+4971: 		expandEntrance = false;
+4972: 		suppressDeactivate = true;
+4973: 		Activate();
+4974: 		suppressDeactivate = false;
+4975: 	}
+4976: 
+4977: 	public void Collapse()
+4978: 	{
+4979: 		if (mode != Mode.Expanded)
+4980: 		{
+4981: 			return;
+4982: 		}
+4983: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4984: 		mode = Mode.Collapsed;
+4985: 		EnsureControlSyncTimer(); // 收起即停同步定时器
+4986: 
+4987: 		SetNoActivate(true);
+4988: 		// 收起动画期间 expandedRoot 必须保持可见（幕布式收缩，面板从底部被裁掉），
+4989: 		// 因此这里只清事件卡并恢复 chrome，三态唯一裁决延迟到动画完成
+4990: 		// （done2 token 区 / FinishCollapse 的 EnforceModeVisibility 归位）。
+=== 9060-9150 ===
+9060: 	// root. Any new transition strips these first so a mid-flight reversal never leaves a stale
+9061: 	// scale (content frozen half-shrunk) or stale cache/clip behind.
+9062: 	private void ClearPinnedVisuals(FrameworkElement el)
+9063: 	{
+9064: 		if (el == null)
+9065: 		{
+9066: 			return;
+9067: 		}
+9068: 		el.BeginAnimation(OpacityProperty, null);
+9069: 		el.Opacity = 1.0;
+9070: 		if (el.RenderTransform is ScaleTransform pst)
+9071: 		{
+9072: 			pst.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+9073: 			pst.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+9074: 		}
+9075: 		el.RenderTransform = null;
+9076: 		el.RenderTransformOrigin = new Point(0.5, 0.5);
+9077: 		if (el.Clip is RectangleGeometry crg)
+9078: 		{
+9079: 			crg.BeginAnimation(RectangleGeometry.RectProperty, null);
+9080: 		}
+9081: 		el.Clip = null;
+9082: 		el.CacheMode = null;
+9083: 	}
+9084: 	// —— 收回动画结束后的 Win32 窗口层复查与自愈 ——
+9085: 	// 三层动画只动 WPF 视觉树；若窗口在 Win32 层被隐藏 / DWM Cloak / Z 序压住，
+9086: 	// WPF 状态看起来全对但整窗不可见。done2 完成后延迟 800ms 复查并自愈。
+9087: 	private void SchedulePostCheck()
+9088: 	{
+9089: 		DispatcherTimer postTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800.0) };
+9090: 		postTimer.Tick += (object s, EventArgs e) =>
+9091: 		{
+9092: 			((DispatcherTimer)s).Stop();
+9093: 			PostCheckWin32();
+9094: 		};
+9095: 		postTimer.Start();
+9096: 	}
+9097: 	private void PostCheckWin32()
+9098: 	{
+9099: 		try
+9100: 		{
+9101: 			// 全屏抑制/关闭中不复查也不自愈——不许把隐藏中的岛拉出来。
+9102: 			if (mode == Mode.Hidden || _isClosed)
+9103: 			{
+9104: 				return;
+9105: 			}
+9106: 			IntPtr hwnd = new WindowInteropHelper(this).Handle;
+9107: 			bool wpfVis = IsVisible;
+9108: 			Visibility wpfVisState = Visibility;
+9109: 			bool winVis = IsWindowVisible(hwnd);
+9110: 			int cloaked = 0;
+9111: 			DwmGetWindowAttribute(hwnd, 14, out cloaked, sizeof(int));
+9112: 			Native.RECT rect;
+9113: 			Native.GetWindowRect(hwnd, out rect);
+9114: 			IntPtr prev = Native.GetWindow(hwnd, 3u);
+9115: 			string prevInfo = "none";
+9116: 			if (prev != IntPtr.Zero)
+9117: 			{
+9118: 				System.Text.StringBuilder cls = new System.Text.StringBuilder(256);
+9119: 				System.Text.StringBuilder title = new System.Text.StringBuilder(256);
+9120: 				GetClassName(prev, cls, 256);
+9121: 				GetWindowText(prev, title, 256);
+9122: 				Native.RECT prevRect;
+9123: 				Native.GetWindowRect(prev, out prevRect);
+9124: 				prevInfo = cls + " | " + title + " | " + prevRect.Left + "," + prevRect.Top + "," + (prevRect.Right - prevRect.Left) + "x" + (prevRect.Bottom - prevRect.Top);
+9125: 			}
+9126: 			bool topmostBit = (GetWindowLongW(hwnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+9127: 			bool needHeal = mode == Mode.Collapsed && (!winVis || cloaked != 0);
+9128: 			if (needHeal)
+9129: 			{
+9130: 				Store.Trace("ISLAND 3L postcheck BEFORE winVis=" + winVis + " cloaked=" + cloaked + " topmostBit=" + topmostBit);
+9131: 				if (PresentationSource.FromVisual(this) == null)
+9132: 				{
+9133: 					Show();
+9134: 				}
+9135: 				else
+9136: 				{
+9137: 					Visibility = Visibility.Visible;
+9138: 				}
+9139: 				SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
+9140: 				ApplyTopmost();
+9141: 				winVis = IsWindowVisible(hwnd);
+9142: 				cloaked = 0;
+9143: 				DwmGetWindowAttribute(hwnd, 14, out cloaked, sizeof(int));
+9144: 				Store.Trace("ISLAND 3L postcheck AFTER winVis=" + winVis + " cloaked=" + cloaked);
+9145: 			}
+9146: 			// 渲染内容像素自检：区分“窗口在但内容空白/全透明”与“窗口被遮挡”。
+9147: 			string pixelInfo = "skip";
+9148: 			try
+9149: 			{
+9150: 				int wpx = Math.Max(1, (int)Math.Ceiling(ActualWidth));

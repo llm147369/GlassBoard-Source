@@ -1,0 +1,85 @@
+﻿1596: 					{
+1597: 						shelfStack.Children.Add(item);
+1598: 					}
+1599: 				}
+1600: 			}
+1601: 		}
+1602: 		// 收起态芯片显隐只由重建时的 O.ShelfPaths.Count 决定——与岛上其他状态变更
+1603: 		// 走同一条重建路径，不再戳字段引用（字段与视觉树实例会脱节）。
+1604: 		RebuildCollapsed();
+1605: 		if (mode == Mode.Expanded && currentPage == -1)
+1606: 		{
+1607: 			SyncExpandedSize();
+1608: 		}
+1609: 		AdaptiveCollapsedWidth();
+1610: 	}
+1611: 
+1612: 	// 展开首页的暂存架区域：标题 + 文件条目横排；无文件时整卡隐藏
+1613: 	private Border BuildShelfCard()
+1614: 	{
+1615: 		Border card = new Border
+1616: 		{
+1617: 			CornerRadius = new CornerRadius(14),
+1618: 			Background = CardBrush(),
+1619: 			Padding = new Thickness(12, 8, 12, 8),
+1620: 			Margin = new Thickness(0, 0, 0, 10)
+1621: 		};
+1622: 		StackPanel sp = new StackPanel();
+1623: 		sp.Children.Add(new TextBlock { Text = "暂存架", FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = TextBrush, Margin = new Thickness(0, 0, 0, 6) });
+1624: 		shelfStack = new StackPanel { Orientation = Orientation.Horizontal };
+1625: 		sp.Children.Add(shelfStack);
+1626: 		card.Child = sp;
+1627: 		shelfCard = card;
+1628: 		return card;
+1629: 	}
+1630: 
+1631: 	// 收起态数量芯片：有文件才显示（无文件不占位，AddChipTo 由 Visibility 控制）
+1632: 	private FrameworkElement ShelfChip(double gap)
+1633: 	{
+1634: 		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
+1635: 		StackPanel row = new StackPanel { Orientation = Orientation.Horizontal };
+1636: 		row.Children.Add(IslandIcons.Paperclip(IconBrush(), Math.Max(11.0, O.FontSize - 1.5)));
+1637: 		TextBlock chipText = new TextBlock { Text = O.ShelfPaths.Count.ToString(), FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 0, 0, 0) };
+1638: 		row.Children.Add(chipText);
+1639: 		shell.Child = row;
+1640: 		Store.Trace("SHELF chip built: count=" + O.ShelfPaths.Count);
+1641: 		shell.Visibility = (O.ShelfEnabled && O.ShelfPaths.Count > 0) ? Visibility.Visible : Visibility.Collapsed;
+1642: 		return shell;
+1643: 	}
+1644: 
+1645: 	private FrameworkElement ShelfItem(string path)
+1646: 	{
+1647: 		try
+1648: 		{
+1649: 			string name = System.IO.Path.GetFileName(path);
+1650: 			Border item = new Border
+1651: 			{
+1652: 				CornerRadius = new CornerRadius(8),
+1653: 				Background = ChipBrush(),
+1654: 				Padding = new Thickness(7, 4, 7, 4),
+1655: 				Margin = new Thickness(2),
+1656: 				Cursor = Cursors.Hand,
+1657: 				ToolTip = path
+1658: 			};
+1659: 			StackPanel row = new StackPanel { Orientation = Orientation.Horizontal };
+1660: 			Image iconImage = new Image { Width = 18, Height = 18, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center };
+1661: 			ImageSource cachedIcon = Native.IconCached(path);
+1662: 			if (cachedIcon != null)
+1663: 			{
+1664: 				iconImage.Source = cachedIcon;
+1665: 			}
+1666: 			else
+1667: 			{
+1668: 				// IconCached 只查内存缓存、未命中返回 null——未预热过的文件先挂 ?? 兜底，
+1669: 				// 同时在后台线程真实提取；拿到后回 UI 线程换图。元素被重建/移除时静默丢弃。
+1670: 				TextBlock fallbackIcon = new TextBlock { Text = "??", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+1671: 				row.Children.Add(fallbackIcon);
+1672: 				Task.Run(delegate
+1673: 				{
+1674: 					try
+1675: 					{
+1676: 						ImageSource extracted = Native.Icon(path);
+1677: 						if (extracted == null)
+1678: 						{
+1679: 							return;
+1680: 						}

@@ -1,0 +1,24 @@
+﻿334: private readonly DispatcherTimer dockPointerWatch = new DispatcherTimer(DispatcherPriority.Input)
+420: InitDockPointer();
+843: CancelDockPointer(refresh: false);
+4283: FinishDockPointer(point2);
+5897: dockPointerWatch.Start();
+5940: private void FinishDockPointer(System.Windows.Point point)
+5975: dockPointerWatch.Stop();
+6014: CancelDockPointer(refresh: false);
+6022: private void CancelDockPointer(bool refresh = true)
+6123: private void InitDockPointer()
+6162: FinishDockPointer(e.GetPosition(this));
+6170: CancelDockPointer();
+6178: CancelDockPointer();
+6181: dockPointerWatch.Tick += (object s, EventArgs e) =>
+6185: dockPointerWatch.Stop();
+6189: CancelDockPointer();
+6193: CancelDockPointer();
+6199: FinishDockPointer(Mouse.GetPosition(this));
+6207: CancelDockPointer(refresh: false);
+6212: CancelDockPointer(refresh: false);
+6213: dockPointerWatch.Stop();
+6235: FinishDockPointer(point2);
+6251: FinishDockPointer(point2);
+6267: CancelDockPointer();

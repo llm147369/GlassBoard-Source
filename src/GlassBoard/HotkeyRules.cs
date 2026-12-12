@@ -6,7 +6,7 @@ namespace GlassBoard;
 
 public static class HotkeyRules
 {
-	public static readonly string[] Actions = new string[7] { "å±•å¼€ / æ”¶èµ·é¢æ¿", "éšè— / æ˜¾ç¤ºä»»åŠ¡æ ", "éšè— / æ˜¾ç¤ºæ¡Œé¢å›¾æ ‡", "æ·»åŠ è½¯ä»¶", "å¤–è§‚è®¾ç½®", "æ¢å¤ä»»åŠ¡æ ä¸å›¾æ ‡", "Windows ä»»åŠ¡æ è‡ªåŠ¨éšè—" };
+	public static readonly string[] Actions = new string[7] { "Õ¹¿ª / ÊÕÆğÃæ°å", "Òş²Ø / ÏÔÊ¾ÈÎÎñÀ¸", "Òş²Ø / ÏÔÊ¾×ÀÃæÍ¼±ê", "Ìí¼ÓÈí¼ş", "Íâ¹ÛÉèÖÃ", "»Ö¸´ÈÎÎñÀ¸ÓëÍ¼±ê", "Windows ÈÎÎñÀ¸×Ô¶¯Òş²Ø" };
 
 	public static readonly uint[] ModifierValues = new uint[7] { 3u, 6u, 5u, 7u, 2u, 1u, 4u };
 
@@ -54,7 +54,7 @@ public static class HotkeyRules
 	{
 		if (key == null || !key.Enabled)
 		{
-			return "å·²å…³é—­";
+			return "ÒÑ¹Ø±Õ";
 		}
 		int num = Array.IndexOf(ModifierValues, key.Modifiers);
 		string text = Keys().FirstOrDefault((KeyValuePair<string, uint> p) => p.Value == key.Key).Key ?? ("VK " + key.Key);
@@ -65,18 +65,18 @@ public static class HotkeyRules
 	{
 		if (keys == null || keys.Count != Actions.Length || keys.Select((HotkeySetting k) => k?.ActionId ?? 0).Distinct().Count() != Actions.Length || keys.Any((HotkeySetting k) => k == null || k.ActionId < 1 || k.ActionId > Actions.Length))
 		{
-			return "å¿«æ·é”®é…ç½®å¿…é¡»åŒ…å«å…¨éƒ¨ä¸ƒé¡¹åŠŸèƒ½ã€‚";
+			return "¿ì½İ¼üÅäÖÃ±ØĞë°üº¬È«²¿ÆßÏî¹¦ÄÜ¡£";
 		}
 		if (keys.Any((HotkeySetting k) => !ModifierValues.Contains(k.Modifiers) || !Keys().ContainsValue(k.Key)))
 		{
-			return "è¯·é€‰æ‹©æœ‰æ•ˆçš„ç»„åˆé”®å’ŒæŒ‰é”®ã€‚";
+			return "ÇëÑ¡ÔñÓĞĞ§µÄ×éºÏ¼üºÍ°´¼ü¡£";
 		}
 		IGrouping<string, HotkeySetting> grouping = (from k in keys
 			where k.Enabled
 			group k by k.Modifiers + ":" + k.Key).FirstOrDefault((IGrouping<string, HotkeySetting> g) => g.Count() > 1);
 		if (grouping != null)
 		{
-			return "å¿«æ·é”®é‡å¤ï¼š" + string.Join("ã€", grouping.Select((HotkeySetting k) => Actions[k.ActionId - 1])) + "ã€‚è¯·æ¢ä¸€ä¸ªç»„åˆã€‚";
+			return "¿ì½İ¼üÖØ¸´£º" + string.Join("¡¢", grouping.Select((HotkeySetting k) => Actions[k.ActionId - 1])) + "¡£Çë»»Ò»¸ö×éºÏ¡£";
 		}
 		return null;
 	}

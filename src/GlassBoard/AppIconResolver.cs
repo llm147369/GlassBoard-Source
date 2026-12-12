@@ -10,7 +10,7 @@ using System.Windows.Media.Imaging;
 
 namespace GlassBoard;
 
-/// <summary>æŠŠé€šçŸ¥çš„æ¥æºè§£ææˆçœŸå®çš„åº”ç”¨å›¾æ ‡ï¼ˆexe å…³è”å›¾æ ‡ / Dock å…¥å£å›¾æ ‡ï¼‰ï¼Œå¤±è´¥å›é€€åˆ°é¦–å­—ã€‚</summary>
+/// <summary>°ÑÍ¨ÖªµÄÀ´Ô´½âÎö³ÉÕæÊµµÄÓ¦ÓÃÍ¼±ê£¨exe ¹ØÁªÍ¼±ê / Dock Èë¿ÚÍ¼±ê£©£¬Ê§°Ü»ØÍËµ½Ê××Ö¡£</summary>
 public static class AppIconResolver
 {
 	private static readonly object gate = new object();
@@ -55,14 +55,14 @@ public static class AppIconResolver
 		}
 		lock (gate)
 		{
-			cache[key] = result; // å…è®¸ç¼“å­˜ nullï¼šå¤±è´¥æ—¶è°ƒç”¨æ–¹å›é€€é¦–å­—
+			cache[key] = result; // ÔÊĞí»º´æ null£ºÊ§°ÜÊ±µ÷ÓÃ·½»ØÍËÊ××Ö
 		}
 		return result;
 	}
 
 	private static ImageSource FromAumidExe(string aumid)
 	{
-		// AUMID æ²¡æœ‰ Dock å…¥å£æ—¶ï¼Œä»å°¾æ®µæå–å¯æ‰§è¡Œæ–‡ä»¶åå†å–å›¾æ ‡
+		// AUMID Ã»ÓĞ Dock Èë¿ÚÊ±£¬´ÓÎ²¶ÎÌáÈ¡¿ÉÖ´ĞĞÎÄ¼şÃûÔÙÈ¡Í¼±ê
 		try
 		{
 			int i = aumid.LastIndexOf('\\');
@@ -93,7 +93,7 @@ public static class AppIconResolver
 			string[] names = { processName };
 			if (processName.Equals("wechat", StringComparison.OrdinalIgnoreCase) || processName.Equals("weixin", StringComparison.OrdinalIgnoreCase))
 			{
-				names = new[] { "Weixin", "WeChat" }; // å¾®ä¿¡æ–°æ—§ä¸¤ä»£è¿›ç¨‹å
+				names = new[] { "Weixin", "WeChat" }; // Î¢ĞÅĞÂ¾ÉÁ½´ú½ø³ÌÃû
 			}
 			foreach (string name in names)
 			{

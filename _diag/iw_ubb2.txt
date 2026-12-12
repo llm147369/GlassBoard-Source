@@ -1,0 +1,51 @@
+﻿1290: 	private void UpdateBellBadge()
+1291: 	{
+1292: 		int unread = SafeUnread();
+1293: 		// 无通知时整个铃铛芯片隐藏（用户要求：没有通知就不要显示通知图标）
+1294: 		if (bellShell != null)
+1295: 		{
+1296: 			bellShell.Visibility = unread > 0 ? Visibility.Visible : Visibility.Collapsed;
+1297: 		}
+1298: 		if (bellDot != null)
+1299: 		{
+1300: 			bellDot.Visibility = (O.NotifyArrivalStyle != 2 && unread > 0) ? Visibility.Visible : Visibility.Collapsed;
+1301: 		}
+1302: 		// 内容重建后宽度立即直达落位：AdaptiveCollapsedWidth 在非播放态走 120ms 防抖
+1303: 		// +200ms 动画，期间新内容宽 > 窗口宽会被 ContentGrid.Clip 裁掉右侧（用户反馈
+1304: 		// "内存右边被裁剪"正是这个瞬态）。RunAdaptWidthInstant 自带 mode 守卫与
+1305: 		// 播放态 500ms 强制重烘节流，直接调用即安全。
+1306: 		AdaptiveCollapsedWidth();
+1307: 	}
+1308: 
+1309: 	// —— 音量/亮度 HUD ——
+1310: 	// 岛内弹出小条：HudEnabled 关闭时不显示；重复调用刷新倒计时；HudDurationSec 后淡出。
+1311: 	private void ShowHud(string title, double pct, string value)
+1312: 	{
+1313: 		try
+1314: 		{
+1315: 			if (!O.HudEnabled || _isClosed || hudBar == null)
+1316: 			{
+1317: 				return;
+1318: 			}
+1319: 			hudTitle.Text = title;
+1320: 			hudValue.Text = value;
+1321: 			hudFill.Value = Math.Max(0, Math.Min(100, pct));
+1322: 			hudBar.BeginAnimation(OpacityProperty, null);
+1323: 			hudBar.Opacity = 1.0;
+1324: 			hudBar.Visibility = Visibility.Visible;
+1325: 			if (hudTimer == null)
+1326: 			{
+1327: 				hudTimer = new DispatcherTimer();
+1328: 				hudTimer.Tick += delegate
+1329: 				{
+1330: 					hudTimer.Stop();
+1331: 					DoubleAnimation fade = new DoubleAnimation(hudBar.Opacity, 0.0, TimeSpan.FromMilliseconds(280));
+1332: 					fade.Completed += delegate
+1333: 					{
+1334: 						if (hudBar != null)
+1335: 						{
+1336: 							hudBar.Visibility = Visibility.Collapsed;
+1337: 						}
+1338: 					};
+1339: 					hudBar.BeginAnimation(OpacityProperty, fade);
+1340: 				};

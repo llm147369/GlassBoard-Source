@@ -1,0 +1,83 @@
+﻿5463: private void SetPage(int page, bool syncSize = true)
+5464: 	{
+5465: 		currentPage = page;
+5466: 		bool sub = page >= 10;
+5467: 		if (!sub)
+5468: 		{
+5469: 			subBack = 3; // 回到主页面后，二级页面返回键默认回控制中心
+5470: 		}
+5471: 		pageHeading.Visibility = sub ? Visibility.Visible : Visibility.Collapsed;
+5472: 		backBtn.Visibility = sub ? Visibility.Visible : Visibility.Collapsed;
+5473: 		pageHeading.Text = page switch
+5474: 		{
+5475: 			10 => "网络列表",
+5476: 			11 => "蓝牙设备",
+5477: 			12 => noteHeading,
+5478: 			13 => "查看随手记",
+5479: 			_ => ""
+5480: 		};
+5481: 		Grid target = page switch
+5482: 		{
+5483: 			-1 => homePage,
+5484: 			0 => musicPage,
+5485: 			1 => notificationsPage,
+5486: 			2 => clipboardPage,
+5487: 			4 => notesPage,
+5488: 			10 => wifiPage,
+5489: 			11 => btPage,
+5490: 			12 => noteEditPage,
+5491: 			13 => noteViewPage,
+5492: 			_ => controlPage
+5493: 		};
+5494: 		// 页切换直接瞬切（用户要求切页不要动画），切换后按新页面内容重测展开高度
+5495: 		foreach (Grid p in new[] { homePage, musicPage, notificationsPage, clipboardPage, controlPage, wifiPage, btPage, notesPage, noteEditPage, noteViewPage })
+5496: 		{
+5497: 			p.Visibility = Visibility.Collapsed;
+5498: 		}
+5499: 		target.Visibility = Visibility.Visible;
+5500: // 主页面顶部只??8px（原来是 26px，与 pageHost ??6px 叠加后和页签区隔??
+5501: 
+5502: // 一大段空白）；二级页面（网??蓝牙）需要给 pageHeading/backBtn 留位置，维持 26px??
+5503: 
+5504: target.Margin = sub ? new Thickness(0, 36, 0, 0) : new Thickness(0, 8, 0, 0);
+5505: // 页签高亮：只改背景芯片，不换字体权重、不重建图标——权重切换会让文字变宽??
+5506: 
+5507: // 图标重建会整行重绘，那一下瞬时位??重绘读起来就像“标题有动画”??
+5508: 
+5509: foreach (Border b in tabBar.Children.OfType<Border>())
+5510: 		{
+5511: 			int idx = (int)b.Tag;
+5512: 			bool active = idx == page || (sub && idx == 3);
+5513: 			b.Background = active ? ChipBrush() : Brushes.Transparent;
+5514: 		}
+5515: 		if (page == -1)
+5516: 		{
+5517: 			RefreshHomePage();
+5518: 		}
+5519: 		UpdateMonitorActive();
+5520: 		if (page == 1)
+5521: 		{
+5522: 			RefreshNotificationsPage();
+5523: 		}
+5524: 		if (page == 2)
+5525: 		{
+5526: 			RefreshClipboardPage();
+5527: 		}
+5528: 		if (page == 4)
+5529: 		{
+5530: 			RefreshNotesPage();
+5531: 		}
+5532: 		if (page == 3)
+5533: 		{
+5534: 			RefreshControlQuick();
+5535: 		}
+5536: 		if (page == 10)
+5537: 		{
+5538: 			LoadNetworks(false);
+5539: 		}
+5540: 		if (page == 11)
+5541: 		{
+5542: 			LoadBtDevices(false);
+5543: 		}
+5544: // 展开高度随页面内容自适应（用户点击切页时平滑过渡；Expand 内部??syncSize=false??
+5545: 

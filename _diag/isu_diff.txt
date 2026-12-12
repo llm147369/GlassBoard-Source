@@ -1,0 +1,4 @@
+﻿old lines: 466 cur lines: 466
+--- L1
+  old: ﻿using System;
+  cur: 锘縰sing System;

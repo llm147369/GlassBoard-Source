@@ -8,7 +8,7 @@ using System.Xml.Linq;
 
 namespace GlassBoard;
 
-// æŠŠçŸ¢é‡ SVG å›¾æ ‡æ …æ ¼åŒ–ä¸º PNGï¼ˆå›¾æ ‡åº“ä¸‹è½½çš„å¤šä¸º .svgï¼ŒWPF åŸç”Ÿä¸èƒ½è§£ç  SVGï¼‰
+// °ÑÊ¸Á¿ SVG Í¼±êÕ¤¸ñ»¯Îª PNG£¨Í¼±ê¿âÏÂÔØµÄ¶àÎª .svg£¬WPF Ô­Éú²»ÄÜ½âÂë SVG£©
 public static class SvgIconConverter
 {
 	public static string LastError;
@@ -111,7 +111,7 @@ public static class SvgIconConverter
 			{
 				continue;
 			}
-			// Geometry.Parse è¿”å›å†»ç»“å®ä¾‹ï¼Œè®¾ Transform å‰å¿…é¡» Clone
+			// Geometry.Parse ·µ»Ø¶³½áÊµÀı£¬Éè Transform Ç°±ØĞë Clone
 			if (geometry.IsFrozen)
 			{
 				geometry = geometry.Clone();

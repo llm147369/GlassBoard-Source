@@ -27,7 +27,7 @@ public sealed class MenuTheme
 		string accentHex = Hex(IconPacks.AccentColor(accent));
 		Func<string, string> func = (string x) => x.Replace("@BG", background).Replace("@INK", inkHex).Replace("@LINE", lineHex)
 			.Replace("@HOVER", hoverHex).Replace("@ACCENT", accentHex);
-		string arg = "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='MenuItem'>\n<Grid>\n <Border x:Name='Chrome' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Background='{TemplateBinding Background}' CornerRadius='6' Padding='{TemplateBinding Padding}'>\n  <Grid>\n   <Grid.ColumnDefinitions><ColumnDefinition Width='22'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/><ColumnDefinition Width='16'/></Grid.ColumnDefinitions>\n   <ContentPresenter x:Name='Icon' ContentSource='Icon' VerticalAlignment='Center' HorizontalAlignment='Center'/>\n   <TextBlock x:Name='Check' Text='âœ“' Foreground='@ACCENT' Visibility='Collapsed' VerticalAlignment='Center'/>\n   <ContentPresenter Grid.Column='1' ContentSource='Header' RecognizesAccessKey='True' VerticalAlignment='Center' HorizontalAlignment='Left'/>\n   <TextBlock Grid.Column='2' Text='{TemplateBinding InputGestureText}' Foreground='{TemplateBinding Foreground}' Opacity='.7' Margin='18,0,8,0' VerticalAlignment='Center'/>\n   <Path x:Name='Arrow' Grid.Column='3' Data='M 0,0 L 4,4 L 0,8' Stroke='@ACCENT' StrokeThickness='1.6' Visibility='Collapsed' VerticalAlignment='Center' HorizontalAlignment='Right'/>\n  </Grid>\n </Border>\n <Popup x:Name='PART_Popup' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Placement='Right' HorizontalOffset='-1' AllowsTransparency='True' Focusable='False' IsOpen='{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}'>\n  <Border x:Name='SubmenuSurface' Background='@BG' BorderBrush='@LINE' BorderThickness='1' CornerRadius='10' Padding='5' TextElement.Foreground='@INK' SnapsToDevicePixels='True'>\n   <ScrollViewer CanContentScroll='True' MaxHeight='420' VerticalScrollBarVisibility='Hidden' HorizontalScrollBarVisibility='Disabled'>\n    <ItemsPresenter Grid.IsSharedSizeScope='True'/>\n   </ScrollViewer>\n  </Border>\n </Popup>\n</Grid>\n<ControlTemplate.Triggers>\n <Trigger Property='HasItems' Value='True'><Setter TargetName='Arrow' Property='Visibility' Value='Visible'/></Trigger>\n <Trigger Property='IsChecked' Value='True'><Setter TargetName='Check' Property='Visibility' Value='Visible'/><Setter TargetName='Icon' Property='Visibility' Value='Collapsed'/></Trigger>\n <Trigger Property='IsHighlighted' Value='True'><Setter TargetName='Chrome' Property='Background' Value='@HOVER'/></Trigger>\n <Trigger Property='IsSubmenuOpen' Value='True'><Setter TargetName='Chrome' Property='Background' Value='@HOVER'/></Trigger>\n <Trigger Property='IsEnabled' Value='False'><Setter TargetName='Chrome' Property='Opacity' Value='.45'/></Trigger>\n</ControlTemplate.Triggers>\n</ControlTemplate>";
+		string arg = "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='MenuItem'>\n<Grid>\n <Border x:Name='Chrome' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Background='{TemplateBinding Background}' CornerRadius='6' Padding='{TemplateBinding Padding}'>\n  <Grid>\n   <Grid.ColumnDefinitions><ColumnDefinition Width='22'/><ColumnDefinition Width='*'/><ColumnDefinition Width='Auto'/><ColumnDefinition Width='16'/></Grid.ColumnDefinitions>\n   <ContentPresenter x:Name='Icon' ContentSource='Icon' VerticalAlignment='Center' HorizontalAlignment='Center'/>\n   <TextBlock x:Name='Check' Text='?' Foreground='@ACCENT' Visibility='Collapsed' VerticalAlignment='Center'/>\n   <ContentPresenter Grid.Column='1' ContentSource='Header' RecognizesAccessKey='True' VerticalAlignment='Center' HorizontalAlignment='Left'/>\n   <TextBlock Grid.Column='2' Text='{TemplateBinding InputGestureText}' Foreground='{TemplateBinding Foreground}' Opacity='.7' Margin='18,0,8,0' VerticalAlignment='Center'/>\n   <Path x:Name='Arrow' Grid.Column='3' Data='M 0,0 L 4,4 L 0,8' Stroke='@ACCENT' StrokeThickness='1.6' Visibility='Collapsed' VerticalAlignment='Center' HorizontalAlignment='Right'/>\n  </Grid>\n </Border>\n <Popup x:Name='PART_Popup' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Placement='Right' HorizontalOffset='-1' AllowsTransparency='True' Focusable='False' IsOpen='{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}'>\n  <Border x:Name='SubmenuSurface' Background='@BG' BorderBrush='@LINE' BorderThickness='1' CornerRadius='10' Padding='5' TextElement.Foreground='@INK' SnapsToDevicePixels='True'>\n   <ScrollViewer CanContentScroll='True' MaxHeight='420' VerticalScrollBarVisibility='Hidden' HorizontalScrollBarVisibility='Disabled'>\n    <ItemsPresenter Grid.IsSharedSizeScope='True'/>\n   </ScrollViewer>\n  </Border>\n </Popup>\n</Grid>\n<ControlTemplate.Triggers>\n <Trigger Property='HasItems' Value='True'><Setter TargetName='Arrow' Property='Visibility' Value='Visible'/></Trigger>\n <Trigger Property='IsChecked' Value='True'><Setter TargetName='Check' Property='Visibility' Value='Visible'/><Setter TargetName='Icon' Property='Visibility' Value='Collapsed'/></Trigger>\n <Trigger Property='IsHighlighted' Value='True'><Setter TargetName='Chrome' Property='Background' Value='@HOVER'/></Trigger>\n <Trigger Property='IsSubmenuOpen' Value='True'><Setter TargetName='Chrome' Property='Background' Value='@HOVER'/></Trigger>\n <Trigger Property='IsEnabled' Value='False'><Setter TargetName='Chrome' Property='Opacity' Value='.45'/></Trigger>\n</ControlTemplate.Triggers>\n</ControlTemplate>";
 		item = new Style(typeof(MenuItem));
 		item.Setters.Add(new Setter(Control.ForegroundProperty, new SolidColorBrush(ink)));
 		item.Setters.Add(new Setter(Control.BackgroundProperty, Brushes.Transparent));
@@ -80,7 +80,7 @@ public sealed class MenuTheme
 		return contextMenu;
 	}
 
-	// ä¸»é¢˜åˆ‡æ¢æ—¶åˆ·æ–°å·²å­˜åœ¨çš„èœå•ï¼ˆDock èƒŒæ™¯å³é”®èœå•åªåˆ›å»ºä¸€æ¬¡ï¼Œéœ€ç”¨æ­¤æ–¹æ³•é‡åˆ·æ ·å¼ï¼‰
+	// Ö÷ÌâÇĞ»»Ê±Ë¢ĞÂÒÑ´æÔÚµÄ²Ëµ¥£¨Dock ±³¾°ÓÒ¼ü²Ëµ¥Ö»´´½¨Ò»´Î£¬ĞèÓÃ´Ë·½·¨ÖØË¢ÑùÊ½£©
 	public static void Apply(ContextMenu contextMenu, bool light, int accent = 0, string tint = "", int opacityPercent = 100)
 	{
 		if (contextMenu == null)
@@ -93,15 +93,15 @@ public sealed class MenuTheme
 		contextMenu.Resources[(object)typeof(Separator)] = menuTheme.separator;
 	}
 
-	// ä¾› Dock æ‚¬æµ®é¢„è§ˆç­‰å¤ç”¨åŒä¸€å¥—èœå•é…è‰²ï¼ˆè·Ÿéšæµ…è‰²ç»ç’ƒå¼€å…³ã€å¼ºè°ƒè‰²ã€æ‰€åœ¨çª—å£æè´¨è‰²è°ƒä¸é€æ˜åº¦ï¼‰
+	// ¹© Dock Ğü¸¡Ô¤ÀÀµÈ¸´ÓÃÍ¬Ò»Ì×²Ëµ¥ÅäÉ«£¨¸úËæÇ³É«²£Á§¿ª¹Ø¡¢Ç¿µ÷É«¡¢ËùÔÚ´°¿Ú²ÄÖÊÉ«µ÷ÓëÍ¸Ã÷¶È£©
 	public static (Color bg, Color ink, Color line, Color hover) Palette(bool light, int accent = 0, string tint = "", int opacityPercent = 100)
 	{
 		return Colors(light, accent, tint, opacityPercent);
 	}
 
-	// èœå•é…è‰²ï¼šåº•è‰²ç›´æ¥é‡‡ç”¨æ‰€åœ¨çª—å£ç»ç’ƒçš„è‰²è°ƒï¼ˆä¸ GlassMaterials.Fill åŒæºï¼‰ï¼Œ
-	// é€æ˜åº¦è·Ÿéšè¯¥çª—å£çš„ç»ç’ƒé€æ˜åº¦ï¼Œå†æºå…¥å¼ºè°ƒè‰²ï¼›é€‰ä¸­å‹¾ä¸å­èœå•ç®­å¤´ç›´æ¥ç”¨å¼ºè°ƒè‰²ï¼Œ
-	// æ‚¬åœä¿ç•™å¼ºè°ƒè‰²ä½œä¸ºäº¤äº’åé¦ˆï¼ˆæ–‡å­—ä¿æŒä¸é€æ˜ä»¥ä¿è¯å¯è¯»æ€§ï¼‰
+	// ²Ëµ¥ÅäÉ«£ºµ×É«Ö±½Ó²ÉÓÃËùÔÚ´°¿Ú²£Á§µÄÉ«µ÷£¨Óë GlassMaterials.Fill Í¬Ô´£©£¬
+	// Í¸Ã÷¶È¸úËæ¸Ã´°¿ÚµÄ²£Á§Í¸Ã÷¶È£¬ÔÙ²ôÈëÇ¿µ÷É«£»Ñ¡ÖĞ¹´Óë×Ó²Ëµ¥¼ıÍ·Ö±½ÓÓÃÇ¿µ÷É«£¬
+	// ĞüÍ£±£ÁôÇ¿µ÷É«×÷Îª½»»¥·´À¡£¨ÎÄ×Ö±£³Ö²»Í¸Ã÷ÒÔ±£Ö¤¿É¶ÁĞÔ£©
 	private static (Color bg, Color ink, Color line, Color hover) Colors(bool light, int accent, string tint, int opacityPercent)
 	{
 		Color accentColor = IconPacks.AccentColor(accent);
@@ -135,7 +135,7 @@ public sealed class MenuTheme
 
 	private static Color Blend(Color background, Color accentColor, double amount)
 	{
-		// åªæº RGBã€ä¿ç•™èƒŒæ™¯çš„ alphaï¼Œä¿è¯èœå•é€æ˜åº¦ä¸è¢«æºæ··ç ´å
+		// Ö»²ô RGB¡¢±£Áô±³¾°µÄ alpha£¬±£Ö¤²Ëµ¥Í¸Ã÷¶È²»±»²ô»ìÆÆ»µ
 		byte alpha = background.A;
 		return Color.FromArgb(alpha, (byte)((double)background.R + ((double)(int)accentColor.R - (double)background.R) * amount), (byte)((double)background.G + ((double)(int)accentColor.G - (double)background.G) * amount), (byte)((double)background.B + ((double)(int)accentColor.B - (double)background.B) * amount));
 	}

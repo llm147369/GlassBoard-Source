@@ -4,11 +4,11 @@ using Microsoft.VisualBasic.FileIO;
 
 namespace GlassBoard;
 
-// è™šæ‹Ÿå›æ”¶ç«™å…¥å£ï¼šå‡ºç°åœ¨é¢æ¿/Dock ä¸­çš„å›æ”¶ç«™ç£è´´ï¼Œ
-// æ‹–å…¥æ–‡ä»¶å³é€å…¥ç³»ç»Ÿå›æ”¶ç«™ï¼ˆå¯æ¢å¤ï¼‰ï¼Œå•å‡»æ‰“å¼€ç³»ç»Ÿå›æ”¶ç«™çª—å£ã€‚
+// ĞéÄâ»ØÊÕÕ¾Èë¿Ú£º³öÏÖÔÚÃæ°å/Dock ÖĞµÄ»ØÊÕÕ¾´ÅÌù£¬
+// ÍÏÈëÎÄ¼ş¼´ËÍÈëÏµÍ³»ØÊÕÕ¾£¨¿É»Ö¸´£©£¬µ¥»÷´ò¿ªÏµÍ³»ØÊÕÕ¾´°¿Ú¡£
 public static class RecycleBin
 {
-	// å›æ”¶ç«™çš„ Shell å‘½åç©ºé—´ GUID è·¯å¾„ï¼›SHGetFileInfo å¯ç›´æ¥è§£æå‡ºç³»ç»Ÿå›æ”¶ç«™å›¾æ ‡
+	// »ØÊÕÕ¾µÄ Shell ÃüÃû¿Õ¼ä GUID Â·¾¶£»SHGetFileInfo ¿ÉÖ±½Ó½âÎö³öÏµÍ³»ØÊÕÕ¾Í¼±ê
 	public const string Clsid = "::{645FF040-5081-101B-9F08-00AA002F954E}";
 
 	public static bool IsEntry(Entry entry)
@@ -25,13 +25,13 @@ public static class RecycleBin
 	{
 		return new Entry
 		{
-			Name = "å›æ”¶ç«™",
+			Name = "»ØÊÕÕ¾",
 			Path = Clsid,
 			IsFolder = true
 		};
 	}
 
-	// æŠŠæ–‡ä»¶/æ–‡ä»¶å¤¹ç§»å…¥ç³»ç»Ÿå›æ”¶ç«™ï¼ˆå¯æ¢å¤ï¼‰ï¼Œè¿”å›æˆåŠŸå¤„ç†çš„æ•°é‡
+	// °ÑÎÄ¼ş/ÎÄ¼ş¼ĞÒÆÈëÏµÍ³»ØÊÕÕ¾£¨¿É»Ö¸´£©£¬·µ»Ø³É¹¦´¦ÀíµÄÊıÁ¿
 	public static int Delete(string[] paths)
 	{
 		int num = 0;

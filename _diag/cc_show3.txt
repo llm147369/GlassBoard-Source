@@ -1,0 +1,176 @@
+﻿885: 			EasingFunction = easing
+886: 		});
+887: 	}
+888: 
+889: 	public void Toggle()
+890: 	{
+891: 		if (IsVisible)
+892: 		{
+893: 			ClosePanel();
+894: 			return;
+895: 		}
+896: 		ShowPanel();
+897: 	}
+898: 
+899: 	private void ClosePanel()
+900: 	{
+901: 		if (closing || !IsVisible)
+902: 		{
+903: 			return;
+904: 		}
+905: 		closing = true;
+906: 		refreshTimer.Stop();
+907: 		closing = false;
+908: 		HideWithConsent();
+909: 		Close();
+910: 	}
+911: 
+912: 	private void ShowPanel()
+913: 	{
+914: 		RefreshStyle();
+915: 		ShowPage(0);
+916: 		ApplyPageHeight();
+917: 		PositionPanel();
+918: 		closing = false;
+919: 		Show();
+920: 		Backdrop(LightTheme);
+921: 		AnimateOpen();
+922: 		RefreshAll();
+923: 		refreshTimer.Start();
+924: 	}
+925: 
+926: 	// 页面栈切换：0=主页 1=Wi-Fi 2=蓝牙；每次打开默认回主页
+927: 	private void ShowPage(int page)
+928: 	{
+929: 		pageIndex = page;
+930: 		homePage.Visibility = ((page == 0) ? Visibility.Visible : Visibility.Collapsed);
+931: 		wifiPage.Visibility = ((page == 1) ? Visibility.Visible : Visibility.Collapsed);
+932: 		btPage.Visibility = ((page == 2) ? Visibility.Visible : Visibility.Collapsed);
+933: 		HidePasswordPrompt();
+934: 		if (page == 1)
+935: 		{
+936: 			// 进入 Wi-Fi 页自动扫描并加载（无需手动点「重新扫描」）
+937: 			RefreshNetworks(scan: true);
+938: 		}
+939: 		else if (page == 2)
+940: 		{
+941: 			RefreshBluetooth();
+942: 		}
+943: 		ApplyPageHeight();
+944: 		if (IsVisible)
+945: 		{
+946: 			PositionPanel();
+947: 		}
+948: 	}
+949: 
+950: 	// 按当前页内容自适应窗口高度，去掉主页下方的空白（上限 600 与原高度一致）
+951: 	private void ApplyPageHeight()
+952: 	{
+953: 		FrameworkElement page = ((pageIndex == 0) ? (FrameworkElement)homePage : ((pageIndex == 1) ? (FrameworkElement)wifiPage : (FrameworkElement)btPage));
+954: 		page.Measure(new Size(Math.Max(0.0, Width - 28.0), double.PositiveInfinity));
+955: 		Height = Math.Max(240.0, Math.Min(600.0, page.DesiredSize.Height + 28.0));
+956: 	}
+957: 
+958: 	// 用户拖动过标题栏则用保存位置（越界自动回退贴 Dock 右缘）
+959: 	private void PositionPanel()
+960: 	{
+961: 		Rect wa = SystemParameters.WorkArea;
+962: 		double? savedLeft = C.Prefs.Placement.ControlLeft;
+963: 		double? savedTop = C.Prefs.Placement.ControlTop;
+964: 		if (savedLeft.HasValue && savedTop.HasValue)
+965: 		{
+966: 			double sl = savedLeft.Value;
+967: 			double st = savedTop.Value;
+968: 			if (sl >= wa.Left - 40.0 && sl <= wa.Right - 100.0 && st >= wa.Top - 40.0 && st <= wa.Bottom - 100.0)
+969: 			{
+970: 				Left = Math.Max(wa.Left + 8.0, Math.Min(sl, wa.Right - Width - 8.0));
+971: 				Top = Math.Max(wa.Top + 8.0, Math.Min(st, wa.Bottom - Height - 8.0));
+972: 				return;
+973: 			}
+974: 		}
+975: 		double dockTop = C.Dock.Top;
+976: 		double dockLeft = C.Dock.Left;
+977: 		double dockWidth = C.Dock.Width;
+978: 		double dockHeight = C.Dock.Height;
+979: 		double left = Math.Max(wa.Left + 8.0, Math.Min(dockLeft + dockWidth - Width - 8.0, wa.Right - Width - 8.0));
+980: 		double top = dockTop - Height - 10.0;
+981: 		if (top < wa.Top + 8.0)
+982: 		{
+983: 			top = dockTop + dockHeight + 10.0;
+984: 		}
+985: 		Left = left;
+986: 		Top = top;
+987: 	}
+988: 
+989: 	// 拖动结束后保存面板位置（越界/贴边保护：丢弃明显不合法的坐标）
+990: 	private void SavePanelPosition()
+991: 	{
+992: 		try
+993: 		{
+994: 			Rect wa = SystemParameters.WorkArea;
+995: 			if (Left >= wa.Left - 40.0 && Top >= wa.Top - 40.0 && Left + Width <= wa.Right + 40.0)
+996: 			{
+997: 				C.Prefs.Placement.ControlLeft = Left;
+998: 				C.Prefs.Placement.ControlTop = Top;
+999: 				C.Save();
+1000: 			}
+1001: 		}
+1002: 		catch
+1003: 		{
+1004: 		}
+1005: 	}
+1006: 
+1007: 	[DllImport("PowrProf.dll", SetLastError = true)]
+1008: 	[return: MarshalAs(UnmanagedType.U1)]
+1009: 	private static extern bool SetSuspendState([MarshalAs(UnmanagedType.U1)] bool hibernate, [MarshalAs(UnmanagedType.U1)] bool force, [MarshalAs(UnmanagedType.U1)] bool disableWake);
+1010: 
+1011: 	private void OpenPowerMenu()
+1012: 	{
+1013: 		suppressHide = true;
+1014: 		ContextMenu menu = MenuTheme.Create(LightTheme, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
+1015: 		string[] names = new string[3] { "睡眠", "重启", "关机" };
+1016: 		for (int i = 0; i < names.Length; i++)
+1017: 		{
+1018: 			int action = i;
+1019: 			MenuItem item = new MenuItem
+1020: 			{
+1021: 				Header = names[i]
+1022: 			};
+1023: 			item.Click += (object s, RoutedEventArgs e) =>
+1024: 			{
+1025: 				Power(action);
+1026: 			};
+1027: 			menu.Items.Add(item);
+1028: 		}
+1029: 		menu.Closed += (object s, RoutedEventArgs e) =>
+1030: 		{
+1031: 			suppressHide = false;
+1032: 			if (!IsKeyboardFocusWithin && !IsActive)
+1033: 			{
+1034: 				HideWithConsent();
+1035: 			}
+1036: 		};
+1037: 		menu.PlacementTarget = powerCard;
+1038: 		menu.Placement = PlacementMode.Top;
+1039: 		menu.IsOpen = true;
+1040: 	}
+1041: 
+1042: 	private void Power(int action)
+1043: 	{
+1044: 		string text = (new string[3] { "睡眠", "重启", "关机" })[action];
+1045: 		if (System.Windows.MessageBox.Show(this, "确定要" + text + "电脑吗？请先保存正在编辑的内容。", "电源 · " + text, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+1046: 		{
+1047: 			return;
+1048: 		}
+1049: 		try
+1050: 		{
+1051: 			if (action == 0)
+1052: 			{
+1053: 				if (!SetSuspendState(hibernate: false, force: false, disableWake: false))
+1054: 				{
+1055: 					throw new Win32Exception(Marshal.GetLastWin32Error());
+1056: 				}
+1057: 			}
+1058: 			else
+1059: 			{
+1060: 				Process.Start(new ProcessStartInfo("shutdown.exe", (action == 1) ? "/r /t 0" : "/s /t 0")

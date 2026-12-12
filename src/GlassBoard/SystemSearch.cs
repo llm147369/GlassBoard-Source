@@ -16,8 +16,8 @@ public class SystemSearchResult
 }
 
 /// <summary>
-/// ç³»ç»Ÿçº§æœç´¢ï¼šå¼€å§‹èœå•å¿«æ·æ–¹å¼ + æ³¨å†Œè¡¨å·²å®‰è£…åº”ç”¨ + App Pathsï¼ˆå³æ—¶ï¼‰ï¼Œ
-/// ç”¨æˆ·ç›®å½•/ç¨‹åºç›®å½•/å…¶ä»–ç£ç›˜çš„æ·±åº¦æ–‡ä»¶æ‰«æï¼ˆåå°æµå¼ï¼Œå¯å–æ¶ˆï¼‰ã€‚
+/// ÏµÍ³¼¶ËÑË÷£º¿ªÊ¼²Ëµ¥¿ì½İ·½Ê½ + ×¢²á±íÒÑ°²×°Ó¦ÓÃ + App Paths£¨¼´Ê±£©£¬
+/// ÓÃ»§Ä¿Â¼/³ÌĞòÄ¿Â¼/ÆäËû´ÅÅÌµÄÉî¶ÈÎÄ¼şÉ¨Ãè£¨ºóÌ¨Á÷Ê½£¬¿ÉÈ¡Ïû£©¡£
 /// </summary>
 public static class SystemSearch
 {
@@ -180,7 +180,7 @@ public static class SystemSearch
 		}
 	}
 
-	/// <summary>å³æ—¶ç»“æœï¼ˆå¼€å§‹èœå• + æ³¨å†Œè¡¨åº”ç”¨ï¼‰ï¼Œä¸è®¿é—®æ–‡ä»¶ç³»ç»Ÿæ·±å±‚ã€‚</summary>
+	/// <summary>¼´Ê±½á¹û£¨¿ªÊ¼²Ëµ¥ + ×¢²á±íÓ¦ÓÃ£©£¬²»·ÃÎÊÎÄ¼şÏµÍ³Éî²ã¡£</summary>
 	public static List<SystemSearchResult> Instant(string query)
 	{
 		List<SystemSearchResult> list = new List<SystemSearchResult>();
@@ -284,7 +284,7 @@ public static class SystemSearch
 		}
 	}
 
-	/// <summary>æ·±åº¦æ‰«æï¼ˆæµå¼åˆ†æ‰¹å›è°ƒï¼Œæœ€å¤šçº¦ 120 æ¡ï¼›ct å–æ¶ˆå³åœï¼‰ã€‚</summary>
+	/// <summary>Éî¶ÈÉ¨Ãè£¨Á÷Ê½·ÖÅú»Øµ÷£¬×î¶àÔ¼ 120 Ìõ£»ct È¡Ïû¼´Í££©¡£</summary>
 	public static void Deep(string query, Action<List<SystemSearchResult>> batch, CancellationToken ct)
 	{
 		if (string.IsNullOrWhiteSpace(query))
@@ -421,7 +421,7 @@ public static class SystemSearch
 		return PriorityExtensions.Contains(ext) ? 1 : 0;
 	}
 
-	/// <summary>æ‰“å¼€ç»“æœï¼šæ–‡ä»¶å¤¹ç”¨èµ„æºç®¡ç†å™¨ï¼Œæ–‡ä»¶æŒ‰é»˜è®¤ç¨‹åºè¿è¡Œã€‚</summary>
+	/// <summary>´ò¿ª½á¹û£ºÎÄ¼ş¼ĞÓÃ×ÊÔ´¹ÜÀíÆ÷£¬ÎÄ¼ş°´Ä¬ÈÏ³ÌĞòÔËĞĞ¡£</summary>
 	public static void Open(SystemSearchResult r)
 	{
 		if (r == null)

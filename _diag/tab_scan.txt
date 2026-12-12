@@ -1,0 +1,19 @@
+﻿:78: private System.Windows.Controls.TabControl settingsTabs;
+:371: Icon ico = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
+:1005: stored = FeatureUi.StoreIcon(dialog.FileName);
+:2253: if (selectedPage >= 0 && settingsTabs != null)
+:2255: settingsTabs.SelectedIndex = Math.Max(0, Math.Min(8, selectedPage));
+:2300: settingsTabs = null;
+:2399: settingsTabs = tabs;
+:2410: TabItem newItem = new TabItem
+:2614: TabItem islandTab = new TabItem
+:2644: TabItem wallTab = new TabItem
+:5828: icon = FeatureUi.StoreIcon(openFileDialog.FileName);
+:176: public static string StoreIcon(string path)
+:194: public static ImageSource Icon(Entry entry, bool showShortcutOverlays = false, bool sharper = false)
+:199: result = Native.RecycleIcon();
+:203: result = Native.MyComputerIcon();
+:234: result = Native.Icon(entry.Path, showShortcutOverlays, sharper);
+:246: // 返回结果同样经过 IconNormalizer 统一，与 Icon() 视觉一致。
+:256: hit = Native.RecycleIcon();
+:260: hit = Native.MyComputerIcon();

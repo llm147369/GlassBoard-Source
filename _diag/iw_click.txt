@@ -1,0 +1,38 @@
+﻿445: // PreviewMouseLeftButtonDown：按下立即展开。收起态宽度自适应（音乐播放）时窗口逐 tick
+446: // 移动，MouseLeftButtonUp 依赖"按下与松开在同一位置命中"，窗口一动事件就丢，表现为"点击没反应"。
+447: collapsedRoot.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) => Expand();
+545: Expand(1);
+588: toastCard.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
+592: Expand(1); // 点击事件卡→跳到该应用的筛选通知??
+1700: item.MouseLeftButtonDown += (object o, MouseButtonEventArgs e) =>
+1877: ab.MouseLeftButtonUp += delegate
+2672: favBtn.MouseLeftButtonUp += delegate
+2690: sourceSwitchBtn.MouseLeftButtonUp += delegate
+2716: progressSlider.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) => { draggingProgress = true; };
+2717: progressSlider.PreviewMouseLeftButtonUp += (object s, MouseButtonEventArgs e) => { draggingProgress = false; SeekProgress(); };
+3165: del.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
+3199: card.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) => OpenNoteViewer(item);
+3277: homePrevBtn.MouseLeftButtonUp += delegate
+3302: homePlayBtn.MouseLeftButtonUp += delegate
+3331: homeNextBtn.MouseLeftButtonUp += delegate
+3386: notifCard.MouseLeftButtonUp += delegate { SetPage(1); };
+3404: clipCard.MouseLeftButtonUp += delegate { SetPage(2); };
+3430: tile.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
+4105: volumeIconHost.MouseLeftButtonUp += delegate
+4429: arrow.MouseLeftButtonDown += delegate (object s, MouseButtonEventArgs e)
+4433: arrow.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
+4452: b.MouseLeftButtonUp += delegate (object s, MouseButtonEventArgs e)
+4687: b.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) => click();
+4702: b.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) => click();
+4721: b.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) => SetPage(page);
+4930: public void Expand()
+4932: Expand(-1);
+4935: public void Expand(int page)
+4944: SetPage(page >= 0 ? page : PickDefaultPage(), false);
+5430: private int PickDefaultPage()
+6278: chip.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
+6474: pinBtn.MouseLeftButtonUp += delegate
+6482: card.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
+6503: card.MouseLeftButtonDown += (object s, MouseButtonEventArgs e) =>
+6938: card.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) => OnNetworkClick(n, card, saved);
+7070: card.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>

@@ -16,14 +16,14 @@ using System.Windows.Automation;
 namespace GlassBoard;
 
 /// <summary>
-/// å°é¢æ•‘æ´ä¸‰çº§ç®¡çº¿ï¼šç½‘æ˜“äº‘æœ¬åœ° API â†’ æ’­æ”¾å™¨çª—å£ UIA æˆªå›¾ â†’ iTunes æ£€ç´¢ã€‚
-/// ä»»ä¸€å‘½ä¸­å³è½ç›˜ç¼“å­˜ï¼ˆ%LOCALAPPDATA%\GlassBoard\artworkï¼‰ï¼Œæ¢æ­Œå›æ¥ç§’å¼€ã€‚
+/// ·âÃæ¾ÈÔ®Èı¼¶¹ÜÏß£ºÍøÒ×ÔÆ±¾µØ API ¡ú ²¥·ÅÆ÷´°¿Ú UIA ½ØÍ¼ ¡ú iTunes ¼ìË÷¡£
+/// ÈÎÒ»ÃüÖĞ¼´ÂäÅÌ»º´æ£¨%LOCALAPPDATA%\GlassBoard\artwork£©£¬»»¸è»ØÀ´Ãë¿ª¡£
 /// </summary>
 public static class CoverRescue
 {
 	public const int MaxImageBytes = 8388608;
 
-	public static string LastStatus = "å¾…å‘½";
+	public static string LastStatus = "´ıÃü";
 
 	static CoverRescue()
 	{
@@ -36,7 +36,7 @@ public static class CoverRescue
 		}
 	}
 
-	// ---------------- ç£ç›˜ç¼“å­˜ ----------------
+	// ---------------- ´ÅÅÌ»º´æ ----------------
 
 	private static string CacheDir
 	{
@@ -120,7 +120,7 @@ public static class CoverRescue
 		}
 	}
 
-	// ---------------- ä¸»å…¥å£ ----------------
+	// ---------------- Ö÷Èë¿Ú ----------------
 
 	public static Task<byte[]> FetchAsync(MediaSnapshot session, int startTier)
 	{
@@ -133,7 +133,7 @@ public static class CoverRescue
 			byte[] cached = DiskLoad(session.Key) ?? DiskLoad(SoftKey(session));
 			if (cached != null)
 			{
-				LastStatus = "ç£ç›˜ç¼“å­˜å‘½ä¸­";
+				LastStatus = "´ÅÅÌ»º´æÃüÖĞ";
 				return cached;
 			}
 			for (int tier = Math.Max(0, startTier); tier <= 2; tier++)
@@ -162,7 +162,7 @@ public static class CoverRescue
 				}
 				catch (Exception ex)
 				{
-					LastStatus = "ç¬¬" + tier + "å±‚å¼‚å¸¸ï¼š" + ex.GetBaseException().Message;
+					LastStatus = "µÚ" + tier + "²ãÒì³££º" + ex.GetBaseException().Message;
 				}
 			}
 			return null;
@@ -175,43 +175,43 @@ public static class CoverRescue
 		return ((text.Length > 1) ? ("soft:" + text) : "");
 	}
 
-	// ---------------- ç¬¬ 0 å±‚ï¼šç½‘æ˜“äº‘æœ¬åœ° API ----------------
+	// ---------------- µÚ 0 ²ã£ºÍøÒ×ÔÆ±¾µØ API ----------------
 
 	private static byte[] NeteaseLocal(MediaSnapshot session)
 	{
 		string source = session.Source ?? "";
-		if (source.IndexOf("cloudmusic", StringComparison.OrdinalIgnoreCase) < 0 && source.IndexOf("netease", StringComparison.OrdinalIgnoreCase) < 0 && source.IndexOf("ç½‘æ˜“äº‘", StringComparison.OrdinalIgnoreCase) < 0)
+		if (source.IndexOf("cloudmusic", StringComparison.OrdinalIgnoreCase) < 0 && source.IndexOf("netease", StringComparison.OrdinalIgnoreCase) < 0 && source.IndexOf("ÍøÒ×ÔÆ", StringComparison.OrdinalIgnoreCase) < 0)
 		{
 			return null;
 		}
 		string json = HttpGetText("http://127.0.0.1:27232/player/play", 2500);
 		if (json == null)
 		{
-			LastStatus = "ç½‘æ˜“äº‘æœ¬åœ° API æœªå“åº”ï¼ˆ127.0.0.1:27232ï¼‰";
+			LastStatus = "ÍøÒ×ÔÆ±¾µØ API Î´ÏìÓ¦£¨127.0.0.1:27232£©";
 			return null;
 		}
 		int num = json.IndexOf("\"playingTrack\"", StringComparison.Ordinal);
 		if (num < 0)
 		{
-			LastStatus = "ç½‘æ˜“äº‘æœ¬åœ° API æœªæ‰¾åˆ° playingTrack";
+			LastStatus = "ÍøÒ×ÔÆ±¾µØ API Î´ÕÒµ½ playingTrack";
 			return null;
 		}
 		string text = json.Substring(num);
 		string track = RegexField(text, "\"name\"");
 		if (track.Length == 0)
 		{
-			LastStatus = "ç½‘æ˜“äº‘æœ¬åœ° API æ›²ç›®åä¸ºç©º";
+			LastStatus = "ÍøÒ×ÔÆ±¾µØ API ÇúÄ¿ÃûÎª¿Õ";
 			return null;
 		}
 		if (Similarity(track, session.Title ?? "") < 0.75)
 		{
-			LastStatus = "ç½‘æ˜“äº‘æœ¬åœ° API æ›²ç›®ä¸åŒ¹é…ï¼ˆ" + track + "ï¼‰";
+			LastStatus = "ÍøÒ×ÔÆ±¾µØ API ÇúÄ¿²»Æ¥Åä£¨" + track + "£©";
 			return null;
 		}
 		string url = RegexField(text, "\"picUrl\"");
 		if (url.Length == 0)
 		{
-			LastStatus = "ç½‘æ˜“äº‘æœ¬åœ° API æ— å°é¢åœ°å€";
+			LastStatus = "ÍøÒ×ÔÆ±¾µØ API ÎŞ·âÃæµØÖ·";
 			return null;
 		}
 		if (url.StartsWith("//"))
@@ -221,33 +221,33 @@ public static class CoverRescue
 		byte[] bytes = HttpGetBytes(url, 10000);
 		if (bytes == null)
 		{
-			LastStatus = "ç½‘æ˜“äº‘å°é¢ä¸‹è½½å¤±è´¥ï¼š" + url;
+			LastStatus = "ÍøÒ×ÔÆ·âÃæÏÂÔØÊ§°Ü£º" + url;
 			return null;
 		}
-		LastStatus = "ç½‘æ˜“äº‘æœ¬åœ° API å‘½ä¸­ï¼ˆ" + track + "ï¼‰";
+		LastStatus = "ÍøÒ×ÔÆ±¾µØ API ÃüÖĞ£¨" + track + "£©";
 		return bytes;
 	}
 
-	// ---------------- ç¬¬ 1 å±‚ï¼šæ’­æ”¾å™¨çª—å£ UIA æˆªå›¾ ----------------
+	// ---------------- µÚ 1 ²ã£º²¥·ÅÆ÷´°¿Ú UIA ½ØÍ¼ ----------------
 
 	private static byte[] CapturePlayerWindow(string source)
 	{
 		IntPtr hwnd = FindPlayerHwnd(source);
 		if (hwnd == IntPtr.Zero)
 		{
-			LastStatus = "æœªæ‰¾åˆ°æ’­æ”¾å™¨çª—å£";
+			LastStatus = "Î´ÕÒµ½²¥·ÅÆ÷´°¿Ú";
 			return null;
 		}
 		if (!GetWindowRect(hwnd, out RECT rect))
 		{
-			LastStatus = "æ’­æ”¾å™¨çª—å£çŸ©å½¢æ— æ•ˆ";
+			LastStatus = "²¥·ÅÆ÷´°¿Ú¾ØĞÎÎŞĞ§";
 			return null;
 		}
 		int winW = rect.Right - rect.Left;
 		int winH = rect.Bottom - rect.Top;
 		if (winW < 260 || winH < 200)
 		{
-			LastStatus = "æ’­æ”¾å™¨çª—å£è¿‡å°";
+			LastStatus = "²¥·ÅÆ÷´°¿Ú¹ıĞ¡";
 			return null;
 		}
 		Rect best = Rect.Empty;
@@ -306,34 +306,34 @@ public static class CoverRescue
 		}
 		if (best.IsEmpty)
 		{
-			LastStatus = "æ’­æ”¾å™¨çª—å£å†…æœªæ‰¾åˆ°å°é¢æ§ä»¶ï¼ˆUIAï¼‰";
+			LastStatus = "²¥·ÅÆ÷´°¿ÚÄÚÎ´ÕÒµ½·âÃæ¿Ø¼ş£¨UIA£©";
 			return null;
 		}
 		Rectangle crop = new Rectangle(Math.Max(0, (int)Math.Round(best.X - rect.Left)), Math.Max(0, (int)Math.Round(best.Y - rect.Top)), Math.Min((int)Math.Round(best.Width), winW), Math.Min((int)Math.Round(best.Height), winH));
 		crop.Intersect(new Rectangle(0, 0, winW, winH));
 		if (crop.Width < 32 || crop.Height < 32)
 		{
-			LastStatus = "å°é¢è£åˆ‡åŒºåŸŸè¿‡å°";
+			LastStatus = "·âÃæ²ÃÇĞÇøÓò¹ıĞ¡";
 			return null;
 		}
 		byte[] bytes = CaptureViaPrintWindow(hwnd, rect, crop);
 		if (bytes != null)
 		{
-			LastStatus = "UIA çª—å£æˆªå›¾å‘½ä¸­ï¼ˆPrintWindowï¼‰";
+			LastStatus = "UIA ´°¿Ú½ØÍ¼ÃüÖĞ£¨PrintWindow£©";
 			return bytes;
 		}
 		if (IsIconic(hwnd))
 		{
-			LastStatus = "æ’­æ”¾å™¨çª—å£æœ€å°åŒ–ä¸” PrintWindow æ— å†…å®¹";
+			LastStatus = "²¥·ÅÆ÷´°¿Ú×îĞ¡»¯ÇÒ PrintWindow ÎŞÄÚÈİ";
 			return null;
 		}
 		bytes = CaptureViaScreen(rect, crop);
 		if (bytes != null)
 		{
-			LastStatus = "UIA çª—å£æˆªå›¾å‘½ä¸­ï¼ˆå±å¹•æŠ“å–ï¼‰";
+			LastStatus = "UIA ´°¿Ú½ØÍ¼ÃüÖĞ£¨ÆÁÄ»×¥È¡£©";
 			return bytes;
 		}
-		LastStatus = "æ’­æ”¾å™¨çª—å£æˆªå›¾ç©ºç™½ï¼ˆå¯èƒ½è¢«é®æŒ¡ï¼‰";
+		LastStatus = "²¥·ÅÆ÷´°¿Ú½ØÍ¼¿Õ°×£¨¿ÉÄÜ±»ÕÚµ²£©";
 		return null;
 	}
 
@@ -507,13 +507,13 @@ public static class CoverRescue
 		}
 	}
 
-	// ---------------- ç¬¬ 2 å±‚ï¼šiTunes æ£€ç´¢ ----------------
+	// ---------------- µÚ 2 ²ã£ºiTunes ¼ìË÷ ----------------
 
 	private static byte[] ItunesSearch(string title, string artist)
 	{
 		if (string.IsNullOrWhiteSpace(title))
 		{
-			LastStatus = "iTunes æ£€ç´¢æ— æ›²ç›®å";
+			LastStatus = "iTunes ¼ìË÷ÎŞÇúÄ¿Ãû";
 			return null;
 		}
 		string term = string.Join(" ", new string[2] { artist, title }.Where(delegate(string x)
@@ -530,7 +530,7 @@ public static class CoverRescue
 		string json = HttpGetText("https://itunes.apple.com/search?term=" + Uri.EscapeDataString(term) + "&media=music&entity=song&limit=10&country=cn", 9000);
 		if (json == null)
 		{
-			LastStatus = "iTunes æ£€ç´¢ç½‘ç»œä¸å¯ç”¨";
+			LastStatus = "iTunes ¼ìË÷ÍøÂç²»¿ÉÓÃ";
 			return null;
 		}
 		MatchCollection matches = Regex.Matches(json, "\"artworkUrl100\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
@@ -558,11 +558,11 @@ public static class CoverRescue
 			byte[] bytes = DownloadArtwork(match.Groups[1].Value);
 			if (bytes != null)
 			{
-				LastStatus = "iTunes æ£€ç´¢å‘½ä¸­ï¼ˆ" + trackName + "ï¼‰";
+				LastStatus = "iTunes ¼ìË÷ÃüÖĞ£¨" + trackName + "£©";
 				return bytes;
 			}
 		}
-		LastStatus = "iTunes æ£€ç´¢æ— åŒ¹é…";
+		LastStatus = "iTunes ¼ìË÷ÎŞÆ¥Åä";
 		return null;
 	}
 
@@ -673,7 +673,7 @@ public static class CoverRescue
 		return false;
 	}
 
-	// ---------------- æ–‡æœ¬å·¥å…· ----------------
+	// ---------------- ÎÄ±¾¹¤¾ß ----------------
 
 	private static string RegexField(string json, string field)
 	{

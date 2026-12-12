@@ -1,0 +1,91 @@
+﻿893: [T]// 闈㈡澘鍦ㄥ睆鏃朵笉璁告妸绐楀彛鎷夋垚鏀惰捣瀹姐€?
+[T]private void ResizeCollapsedToContent()
+894: [T]{
+895: [T][T]if (_isClosed || collapsedStack == null)
+896: [T][T]{
+897: [T][T][T]return;
+898: [T][T]}
+899: [T][T]if (mode == Mode.Expanded || mode == Mode.Toast)
+900: [T][T]{
+901: [T][T][T]return;
+902: [T][T]}
+903: [T][T]RunAdaptWidth();
+904: [T]}
+905: 
+906: [T]// 鏀惰捣鍔ㄧ敾鐩爣瀹藉害锛氭挱鏀炬€佷繚鎸佽缃搴︼紙闊充箰鍗″竷灞€鑷繁鍋氫富锛屾瓕璇嶉暱搴︽尝鍔ㄤ笉鍙備笌鑷€傚簲锛夛紝
+907: [T]// 闈炴挱鏀炬€佽蛋鍐呭鑷€傚簲锛堟暟鍊肩被 chip 宸插浐瀹氭Ы瀹斤紝CPU/鍐呭瓨鍒锋柊涓嶅啀寮曡捣瀹藉害鎶栧姩锛?
+[T]// 鏀惰捣鍔ㄧ敾鐩爣瀹藉害锛氬畬鍏ㄦ寜鍐呭娴嬮噺锛屼笉鍐嶆湁鍥哄畾瀹?
+[T]private double CollapseTargetWidth()
+908: [T]{
+909: [T][T]double w = MeasureCollapsedWidth();
+910: [T][T]return double.IsNaN(w) ? 320.0 : w;
+911: [T]}
+912: 
+913: private void AdaptiveCollapsedWidth()
+914: {
+915: [T]// 鏀惰捣鎬佸搴﹀畬鍏ㄨ嚜閫傚簲鍐呭锛氭棤鐘舵€佸疄鐜扳€斺€旀瘡娆¤皟鐢ㄧ幇娴嬬洰鏍囧搴︼紝
+916: [T]// 鍙樺寲 <2px 鐩存帴杩斿洖锛涘惁鍒?120ms 闃叉姈鍚堝苟杩炵画璋冪敤锛屽埌鏃朵粠褰撳墠鍊煎钩婊戝姩鐢诲埌鏈€鏂扮洰鏍囥€?
+[T]// 鏃犱换浣曠姸鎬佹爣蹇楋細鍔ㄧ敾琚閮ㄦ帎鎺変笉浼氬崱姝伙紝涓嬫鍐呭鍙樺寲鑷劧閲嶆柊瑙﹀彂銆?
+[T]if (mode != Mode.Collapsed || sizeAnimating || springActive || collapsedStack == null || _isClosed)
+917: [T]{
+918: [T][T]return;
+919: [T]}
+920: [T]// 鎾斁鎬侊細姝岃瘝/鏍囬閫?tick 鍙樺寲锛屽搴﹀繀椤讳笌鍐呭閫愬抚鍚屾鈥斺€斿姩鐢绘湡闂寸獥鍙ｅ < 鍐呭瀹?
+[T]// 浼氭妸鍙充晶鍐呭瑁佹帀锛堢敤鎴峰弽棣?鏈夋椂鍊欐樉绀轰笉鍏?锛夛紝璺宠繃闃叉姈涓庡姩鐢荤洿鎺ュ埌浣嶃€?
+
+921: [T]double target = ComputeCollapsedWidth();
+922: [T]if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+923: [T]{
+924: [T][T]return;
+925: [T]}
+926: [T]if (adaptTimer == null)
+927: [T]{
+928: [T][T]adaptTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120.0) };
+929: [T][T]adaptTimer.Tick += (object s, EventArgs e) =>
+930: [T][T]{
+931: [T][T][T]adaptTimer.Stop();
+932: [T][T][T]RunAdaptWidth();
+933: [T][T]};
+934: [T]}
+935: [T]adaptTimer.Stop();
+936: [T]adaptTimer.Start();
+937: }
+938: 
+939: private void RunAdaptWidth()
+940: {
+941: [T]if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || springActive || sizeAnimating)
+942: [T]{
+943: [T][T]return;
+944: [T]}
+945: [T]// 瑙﹀彂鏃堕噸鏂扮幇娴嬶細闃叉姈绐楀彛鍐呯殑杩炵画鍙樺寲鍙惤涓€娆℃渶缁堢洰鏍?
+[T]double target = ComputeCollapsedWidth();
+946: [T]if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+947: [T]{
+948: [T][T]return;
+949: [T]}
+950: 
+951: [T]BeginAnimation(WidthProperty, null);
+952: [T]BeginAnimation(LeftProperty, null);
+953: [T]Rect wa = MonitorWorkArea();
+954: [T]double fromW = ActualWidth;
+955: [T]double fromL = Left;
+956: [T]double toL = wa.Left + (wa.Width - target) / 2.0;
+957: [T]EasingFunctionBase ease = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
+958: [T]DoubleAnimation aW = new DoubleAnimation(fromW, target, TimeSpan.FromMilliseconds(200.0)) { From = fromW, EasingFunction = ease };
+959: [T]DoubleAnimation aL = new DoubleAnimation(fromL, toL, TimeSpan.FromMilliseconds(200.0)) { From = fromL, EasingFunction = ease };
+960: [T]aW.Completed += (object s, EventArgs e) =>
+961: [T]{
+962: [T][T]BeginAnimation(WidthProperty, null);
+963: [T][T]BeginAnimation(LeftProperty, null);
+964: [T][T]Width = target;
+965: [T][T]Left = toL;
+966: [T][T]RefreshClip();
+967: [T][T]TraceLayerRects("adapt");
+968: [T]};
+969: [T]BeginAnimation(WidthProperty, aW);
+970: [T]BeginAnimation(LeftProperty, aL);
+971: [T]RefreshClip();
+972: }
+973: 
+974: [T]// 鎾斁鎬佷笓鐢細瀹藉害鏃犲姩鐢荤洿杈锯€斺€斿唴瀹逛笌绐楀彛杈圭晫閫愬抚鍚屾锛屽彸渚ц烦鍔ㄦ潯/鑺墖涓嶈瑁佸垏銆?
+[T]private void RunAdaptWidthInstant()

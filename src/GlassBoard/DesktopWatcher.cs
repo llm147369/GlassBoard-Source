@@ -6,7 +6,7 @@ using System.Windows.Threading;
 
 namespace GlassBoard;
 
-// æ¡Œé¢å›¾æ ‡è‡ªåŠ¨è¯†åˆ«ï¼šç›‘è§†ç”¨æˆ·æ¡Œé¢ + å…¬å…±æ¡Œé¢ï¼Œå‡ºç°æ–°çš„å¿«æ·æ–¹å¼/ç¨‹åºæ—¶è‡ªåŠ¨åŠ å…¥å¯åŠ¨å°ï¼ˆå¤§é¢æ¿ï¼‰ã€‚
+// ×ÀÃæÍ¼±ê×Ô¶¯Ê¶±ğ£º¼àÊÓÓÃ»§×ÀÃæ + ¹«¹²×ÀÃæ£¬³öÏÖĞÂµÄ¿ì½İ·½Ê½/³ÌĞòÊ±×Ô¶¯¼ÓÈëÆô¶¯Ì¨£¨´óÃæ°å£©¡£
 public static class DesktopWatcher
 {
 	private static readonly List<FileSystemWatcher> watchers = new List<FileSystemWatcher>();
@@ -19,8 +19,8 @@ public static class DesktopWatcher
 
 	private static bool started;
 
-	// ç¨‹åºç±»æ‰©å±•åèµ°å¸¸è§„å¯¼å…¥ï¼ˆmanual:falseï¼Œä¿ç•™è¾…åŠ©è¿›ç¨‹è¿‡æ»¤ï¼‰ï¼›
-	// å›¾ç‰‡/æ–‡æ¡£/æ–‡ä»¶å¤¹ç­‰éç¨‹åºç±»å¼ºåˆ¶åŠ å…¥ï¼ˆç»•è¿‡ LaunchInfoService.Primary è¿‡æ»¤ï¼‰ã€‚
+	// ³ÌĞòÀàÀ©Õ¹Ãû×ß³£¹æµ¼Èë£¨manual:false£¬±£Áô¸¨Öú½ø³Ì¹ıÂË£©£»
+	// Í¼Æ¬/ÎÄµµ/ÎÄ¼ş¼ĞµÈ·Ç³ÌĞòÀàÇ¿ÖÆ¼ÓÈë£¨ÈÆ¹ı LaunchInfoService.Primary ¹ıÂË£©¡£
 	private static readonly string[] ProgramExtensions = new string[6] { ".lnk", ".url", ".exe", ".appref-ms", ".bat", ".cmd" };
 
 	private static readonly string[] TempExtensions = new string[4] { ".tmp", ".crdownload", ".part", ".partial" };
@@ -76,7 +76,7 @@ public static class DesktopWatcher
 	{
 		try
 		{
-			// ä¸´æ—¶ä¸‹è½½æ–‡ä»¶ä¸æ”¶å½•ï¼Œå…¶ä½™æ–°æ–‡ä»¶/æ–°æ–‡ä»¶å¤¹ä¸€å¾‹æ’é˜Ÿï¼ˆ2.5s é˜²æŠ–ï¼‰
+			// ÁÙÊ±ÏÂÔØÎÄ¼ş²»ÊÕÂ¼£¬ÆäÓàĞÂÎÄ¼ş/ĞÂÎÄ¼ş¼ĞÒ»ÂÉÅÅ¶Ó£¨2.5s ·À¶¶£©
 			string ext = Path.GetExtension(path);
 			if (TempExtensions.Contains(ext, StringComparer.OrdinalIgnoreCase))
 			{
@@ -112,7 +112,7 @@ public static class DesktopWatcher
 		}
 		System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
 		{
-			// å¤§é¢æ¿åˆšæ‰“å¼€ï¼ˆå¼€å¯åŠ¨ç”»è¿›è¡Œä¸­ï¼‰ï¼šæ¨è¿Ÿ 1600msï¼ˆ>1.5s çª—å£æœŸï¼‰ï¼Œç­‰åŠ¨ç”»æ’­å®Œå†åˆ·ï¼Œé¿å…æŠ½å¸§
+			// ´óÃæ°å¸Õ´ò¿ª£¨¿ªÆô¶¯»­½øĞĞÖĞ£©£ºÍÆ³Ù 1600ms£¨>1.5s ´°¿ÚÆÚ£©£¬µÈ¶¯»­²¥ÍêÔÙË¢£¬±ÜÃâ³éÖ¡
 			if (controller.Board.IsVisible && (DateTime.UtcNow - controller.Board.OpenStamp).TotalSeconds < 1.5)
 			{
 				System.Threading.Tasks.Task.Delay(1600).ContinueWith(delegate

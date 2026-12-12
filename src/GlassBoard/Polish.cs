@@ -20,8 +20,8 @@ public static class Polish
 
 	private static readonly FontFamily uiFont = new FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI");
 
-	// å…¨å±€ç•Œé¢å­—ä½“ï¼šç³»ç»Ÿè£…æœ‰è‹¹æ–¹ï¼ˆPingFang SCï¼‰æ—¶ä¼˜å…ˆçœŸè‹¹æ–¹ï¼›å¦åˆ™ç”¨å†…ç½® MiSansï¼ˆéšåŒ…åµŒå…¥ï¼Œè§†è§‰æœ€æ¥è¿‘è‹¹æ–¹ï¼‰ã€‚
-	// å­—ä½“æŒ‰éœ€åŠ è½½å­—å½¢ï¼šå¸¸é©»å†…å­˜å¢é‡æ•° MB çº§ï¼Œå¯åŠ¨æ— æ„Ÿï¼›åŒ…ä½“ç§¯ +7.9MBï¼ˆå•å­—é‡ï¼‰ã€‚
+	// È«¾Ö½çÃæ×ÖÌå£ºÏµÍ³×°ÓĞÆ»·½£¨PingFang SC£©Ê±ÓÅÏÈÕæÆ»·½£»·ñÔòÓÃÄÚÖÃ MiSans£¨Ëæ°üÇ¶Èë£¬ÊÓ¾õ×î½Ó½üÆ»·½£©¡£
+	// ×ÖÌå°´Ğè¼ÓÔØ×ÖĞÎ£º³£×¤ÄÚ´æÔöÁ¿Êı MB ¼¶£¬Æô¶¯ÎŞ¸Ğ£»°üÌå»ı +7.9MB£¨µ¥×ÖÖØ£©¡£
 	public static void ApplyFont(Window w)
 	{
 		w.FontFamily = uiFont;
@@ -168,7 +168,7 @@ public static class Polish
 			return;
 		}
 		w.Resources[typeof(Button)] = ButtonStyle(light);
-		// å…¨å±€éšè—æ»šåŠ¨æ¡ï¼šæ‰€æœ‰æ»šåŠ¨åŒºåŸŸï¼ˆå¯¹è¯æ¡†åˆ—è¡¨ã€è®¾ç½®ç­‰ï¼‰ä¸å†æ˜¾ç¤ºå¯è§æ»šåŠ¨æ¡ï¼Œæ»šè½®/æ‹–æ‹½ä»å¯æ»šåŠ¨
+		// È«¾ÖÒş²Ø¹ö¶¯Ìõ£ºËùÓĞ¹ö¶¯ÇøÓò£¨¶Ô»°¿òÁĞ±í¡¢ÉèÖÃµÈ£©²»ÔÙÏÔÊ¾¿É¼û¹ö¶¯Ìõ£¬¹öÂÖ/ÍÏ×§ÈÔ¿É¹ö¶¯
 		Style scrollStyle = new Style(typeof(ScrollViewer));
 		scrollStyle.Setters.Add(new Setter(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Hidden));
 		scrollStyle.Setters.Add(new Setter(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled));
@@ -236,7 +236,7 @@ public static class Polish
 		frameworkElementFactory6.SetValue(UIElement.IsHitTestVisibleProperty, false);
 		frameworkElementFactory3.AppendChild(frameworkElementFactory6);
 		FrameworkElementFactory frameworkElementFactory7 = new FrameworkElementFactory(typeof(TextBlock));
-		frameworkElementFactory7.SetValue(TextBlock.TextProperty, "âŒ„");
+		frameworkElementFactory7.SetValue(TextBlock.TextProperty, "\u2304");
 		frameworkElementFactory7.SetValue(TextBlock.ForegroundProperty, Muted(light));
 		frameworkElementFactory7.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right);
 		frameworkElementFactory7.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
@@ -341,7 +341,7 @@ public static class Polish
 		style7.Setters.Add(new Setter(FrameworkElement.HeightProperty, 24.0));
 		style7.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)XamlReader.Parse(xamlText)));
 		w.Resources[typeof(Slider)] = style7;
-		string xamlText2 = "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='{x:Type CheckBox}'><StackPanel Orientation='Horizontal' Background='Transparent'><Border Background='Transparent' x:Name='Box' Width='18' Height='18' CornerRadius='5' BorderBrush='#8091AA' BorderThickness='1' VerticalAlignment='Center'><TextBlock x:Name='Mark' IsHitTestVisible='False' Text='âœ“' Foreground='White' FontSize='13' HorizontalAlignment='Center' VerticalAlignment='Center' Visibility='Collapsed'/></Border><ContentPresenter Margin='10,0,0,0' VerticalAlignment='Center' RecognizesAccessKey='True' IsHitTestVisible='False'/></StackPanel><ControlTemplate.Triggers><Trigger Property='IsChecked' Value='True'><Setter TargetName='Box' Property='Background' Value='" + accentHex + "'/><Setter TargetName='Box' Property='BorderBrush' Value='" + accentHex + "'/><Setter TargetName='Mark' Property='Visibility' Value='Visible'/></Trigger><Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.4'/></Trigger></ControlTemplate.Triggers></ControlTemplate>";
+		string xamlText2 = "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='{x:Type CheckBox}'><StackPanel Orientation='Horizontal' Background='Transparent'><Border Background='Transparent' x:Name='Box' Width='18' Height='18' CornerRadius='5' BorderBrush='#8091AA' BorderThickness='1' VerticalAlignment='Center'><TextBlock x:Name='Mark' IsHitTestVisible='False' Text='?' Foreground='White' FontSize='13' HorizontalAlignment='Center' VerticalAlignment='Center' Visibility='Collapsed'/></Border><ContentPresenter Margin='10,0,0,0' VerticalAlignment='Center' RecognizesAccessKey='True' IsHitTestVisible='False'/></StackPanel><ControlTemplate.Triggers><Trigger Property='IsChecked' Value='True'><Setter TargetName='Box' Property='Background' Value='" + accentHex + "'/><Setter TargetName='Box' Property='BorderBrush' Value='" + accentHex + "'/><Setter TargetName='Mark' Property='Visibility' Value='Visible'/></Trigger><Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.4'/></Trigger></ControlTemplate.Triggers></ControlTemplate>";
 		Style style8 = new Style(typeof(CheckBox));
 		style8.Setters.Add(new Setter(Control.ForegroundProperty, Ink(light)));
 		style8.Setters.Add(new Setter(Control.TemplateProperty, (ControlTemplate)XamlReader.Parse(xamlText2)));
@@ -440,4 +440,48 @@ public static class Polish
 			Stretch = Stretch.Uniform
 		};
 	}
-}
+
+
+	// Custom checkbox style: self-drawn box + check path, immune to system theme glyph issues.
+	public static Style CheckStyle()
+	{
+		Style style = new Style(typeof(CheckBox));
+		FrameworkElementFactory gridF = new FrameworkElementFactory(typeof(Grid));
+		FrameworkElementFactory box = new FrameworkElementFactory(typeof(Border));
+		box.Name = "box";
+		box.SetValue(Border.WidthProperty, 18.0);
+		box.SetValue(Border.HeightProperty, 18.0);
+		box.SetValue(Border.CornerRadiusProperty, new CornerRadius(5.0));
+		box.SetValue(Border.BorderBrushProperty, new SolidColorBrush(System.Windows.Media.Color.FromRgb(150, 155, 170)));
+		box.SetValue(Border.BorderThicknessProperty, new Thickness(1.5));
+		box.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+		box.SetValue(Border.HorizontalAlignmentProperty, HorizontalAlignment.Left);
+		box.SetValue(Border.VerticalAlignmentProperty, VerticalAlignment.Center);
+		FrameworkElementFactory check = new FrameworkElementFactory(typeof(Path));
+		check.Name = "check";
+		check.SetValue(Path.DataProperty, Geometry.Parse("M2,9 L7,14 L16,4"));
+		check.SetValue(Path.StrokeProperty, Brushes.White);
+		check.SetValue(Path.StrokeThicknessProperty, 2.0);
+		check.SetValue(Path.StrokeStartLineCapProperty, PenLineCap.Round);
+		check.SetValue(Path.StrokeEndLineCapProperty, PenLineCap.Round);
+		check.SetValue(Path.StretchProperty, Stretch.Fill);
+		check.SetValue(FrameworkElement.WidthProperty, 18.0);
+		check.SetValue(FrameworkElement.HeightProperty, 18.0);
+		check.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
+		check.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+		check.SetValue(Path.VisibilityProperty, Visibility.Collapsed);
+		FrameworkElementFactory content = new FrameworkElementFactory(typeof(ContentPresenter));
+		content.SetValue(FrameworkElement.MarginProperty, new Thickness(26.0, 0.0, 0.0, 0.0));
+		content.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+		gridF.AppendChild(box);
+		gridF.AppendChild(check);
+		gridF.AppendChild(content);
+		ControlTemplate template = new ControlTemplate(typeof(CheckBox)) { VisualTree = gridF };
+		style.Setters.Add(new Setter(Control.TemplateProperty, template));
+		Trigger on = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = true };
+		on.Setters.Add(new Setter(Path.VisibilityProperty, Visibility.Visible, "check"));
+		on.Setters.Add(new Setter(Border.BackgroundProperty, new SolidColorBrush(System.Windows.Media.Color.FromRgb(100, 162, 238)), "box"));
+		on.Setters.Add(new Setter(Border.BorderBrushProperty, new SolidColorBrush(System.Windows.Media.Color.FromRgb(100, 162, 238)), "box"));
+		template.Triggers.Add(on);
+		return style;
+	}}

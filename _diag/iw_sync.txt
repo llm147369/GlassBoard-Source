@@ -1,0 +1,247 @@
+﻿=== 4977-5060 ===
+4977: 	public void Collapse()
+4978: 	{
+4979: 		if (mode != Mode.Expanded)
+4980: 		{
+4981: 			return;
+4982: 		}
+4983: 		sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4984: 		mode = Mode.Collapsed;
+4985: 		EnsureControlSyncTimer(); // 收起即停同步定时器
+4986: 
+4987: 		SetNoActivate(true);
+4988: 		// 收起动画期间 expandedRoot 必须保持可见（幕布式收缩，面板从底部被裁掉），
+4989: 		// 因此这里只清事件卡并恢复 chrome，三态唯一裁决延迟到动画完成
+4990: 		// （done2 token 区 / FinishCollapse 的 EnforceModeVisibility 归位）。
+4991: 		// 被打断路径（token 失效）依赖登记待办 + done 无条件补跑归位。
+4992: 		pendingVisibilityEnforce = true;
+4993: 		toastCard.Visibility = Visibility.Collapsed;
+4994: 		SetChromeVisible(true);
+4995: 		// 收起动画开始前重建收起内容（只建内容不落位，窗口保持展开几何）：
+4996: 		// 新内容直接参与收缩动画，落位后无需重建，FinishCollapse 零重排。
+4997: 		// 重建若触发 StartEqualizer 则延后：跳动条在动画期每帧跑音频回调纯浪费，
+4998: 		// 落位帧（FinishSpring/FinishCollapse）再补启动。
+4999: 		if (collapsedContentDirty)
+5000: 		{
+5001: 			springPendingEq = true;
+5002: 			RebuildCollapsed(true);
+5003: 		}
+5004: 		// 收起时保留展开面板可见：窗口向上收缩，当前分页像幕布一样从底部被裁掉，
+5005: 		// 收缩完成后再切换成收起条（FinishCollapse）——不再出现“下面一大片空白”。
+5006: 		double targetW = CollapseTargetWidth();
+5007: 		if (Math.Abs(ActualWidth - targetW) < 1.0 && Math.Abs(ActualHeight - O.CollapsedHeight) < 1.0)
+5008: 		{
+5009: 			FinishCollapse();
+5010: 			return;
+5011: 		}
+5012: 		PositionAnimated(targetW, O.CollapsedHeight, FinishCollapse);
+5013: 	}
+5014: 
+5015: 	private void FinishCollapse()
+5016: 	{
+5017: 		if (mode != Mode.Collapsed)
+5018: 		{
+5019: 			return;
+5020: 		}
+5021: 		// 跳动条补启动：Collapse() 里 RebuildCollapsed(true) 的 StartEqualizer 被
+5022: 		// springPendingEq 抑制（动画期零音频回调），同尺寸直达/动画收尾都在此补上。
+5023: 		if (springPendingEq)
+5024: 		{
+5025: 			springPendingEq = false;
+5026: 			if (O.EqualizerEnabled)
+5027: 			{
+5028: 				StartEqualizer();
+5029: 			}
+5030: 		}
+5031: 		bool wasVisible = collapsedRoot.Visibility == Visibility.Visible;
+5032: 		bool contentDirty = collapsedContentDirty;
+5033: 		// 收起完成：三态唯一裁决（隐藏展开面板、显示收起胶囊、恢复 chrome）。
+5034: 		EnforceModeVisibility();
+5035: 		// 落位后零重排：收起胶囊已可见且内容未脏时，禁止 RebuildCollapsed、
+5036: 		// 禁止再启动透明度动画、禁止重复 RefreshClip——落位几何已在动画第一帧
+5037: 		// 确定（FinishSpring 里 RefreshClip 已按收起几何重建过），此处任何重建/
+5038: 		// 刷新都会在落位瞬间再触发一次布局（"抖一下"的来源之一）。
+5039: 		if (contentDirty)
+5040: 		{
+5041: 			// 内容重建移到下一空闲帧：动画期间新数据到达时内容已旧，
+5042: 			// 空闲帧重建 + 底图刷新，重建触发的宽度变化由自适应动画接管，不闪。
+5043: 			Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
+5044: 			{
+5045: 				if (mode == Mode.Collapsed && !sizeAnimating && collapsedContentDirty)
+5046: 				{
+5047: 					RebuildCollapsed();
+5048: 					if (!CurrentMaterial.LiveBlur)
+5049: 					{
+5050: 						ScheduleBackdropRefresh(LightTheme, 200);
+5051: 					}
+5052: 				}
+5053: 			}));
+5054: 		}
+5055: 		if (!wasVisible)
+5056: 		{
+5057: 			FadeInContent(collapsedRoot);
+5058: 		}
+5059: 		if (!wasVisible || contentDirty)
+5060: 		{
+=== 9140-9300 ===
+9140: 				ApplyTopmost();
+9141: 				winVis = IsWindowVisible(hwnd);
+9142: 				cloaked = 0;
+9143: 				DwmGetWindowAttribute(hwnd, 14, out cloaked, sizeof(int));
+9144: 				Store.Trace("ISLAND 3L postcheck AFTER winVis=" + winVis + " cloaked=" + cloaked);
+9145: 			}
+9146: 			// 渲染内容像素自检：区分“窗口在但内容空白/全透明”与“窗口被遮挡”。
+9147: 			string pixelInfo = "skip";
+9148: 			try
+9149: 			{
+9150: 				int wpx = Math.Max(1, (int)Math.Ceiling(ActualWidth));
+9151: 				int hpx = Math.Max(1, (int)Math.Ceiling(ActualHeight));
+9152: 				System.Windows.Media.Imaging.RenderTargetBitmap rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(wpx, hpx, 96.0, 96.0, System.Windows.Media.PixelFormats.Pbgra32);
+9153: 				rtb.Render(Root);
+9154: 				int[] px = new int[wpx * hpx];
+9155: 				rtb.CopyPixels(px, wpx * 4, 0);
+9156: 				int opaque = 0;
+9157: 				for (int i = 0; i < px.Length; i++)
+9158: 				{
+9159: 					if ((px[i] & 0xFF000000) != 0)
+9160: 					{
+9161: 						opaque++;
+9162: 					}
+9163: 				}
+9164: 				pixelInfo = opaque + "/" + px.Length;
+9165: 			}
+9166: 			catch (Exception ex)
+9167: 			{
+9168: 				pixelInfo = "err:" + ex.Message;
+9169: 			}
+9170: 			System.Windows.Media.Geometry cgClip = ContentGrid.Clip;
+9171: 			string clipInfo = cgClip == null ? "null" : cgClip.GetType().Name + " " + cgClip.Bounds.Width.ToString("F0") + "x" + cgClip.Bounds.Height.ToString("F0");
+9172: 			// 表面自证：WindowFromPoint 对本进程的玻璃 WPF 层窗口不可靠（Dock 可见也
+9173: 			// 会返回 DefView），改用 PrintWindow 自证——抓窗口实际合成输出是否空白
+9174: 			int pwOpaque = -1;
+9175: 			try
+9176: 			{
+9177: 				System.Drawing.Bitmap pw = new System.Drawing.Bitmap(Math.Max(1, (int)rect.Right - (int)rect.Left), Math.Max(1, (int)rect.Bottom - (int)rect.Top));
+9178: 				using (System.Drawing.Graphics pg = System.Drawing.Graphics.FromImage(pw))
+9179: 				{
+9180: 					IntPtr hdc = pg.GetHdc();
+9181: 					PrintWindow(hwnd, hdc, 2u);
+9182: 					pg.ReleaseHdc(hdc);
+9183: 				}
+9184: 				int op = 0;
+9185: 				for (int y = 0; y < pw.Height; y += 4)
+9186: 				{
+9187: 					for (int x = 0; x < pw.Width; x += 4)
+9188: 					{
+9189: 						if (pw.GetPixel(x, y).A > 8)
+9190: 						{
+9191: 							op++;
+9192: 						}
+9193: 					}
+9194: 				}
+9195: 				pwOpaque = op;
+9196: 				pw.Dispose();
+9197: 			}
+9198: 			catch (Exception ex)
+9199: 			{
+9200: 				pwOpaque = -2;
+9201: 			}
+9202: 			bool surfaceDead = mode == Mode.Collapsed && pwOpaque == 0;
+9203: 			// 无条件防御：窗口级透明度残留 0（firstShow 淡入 HoldEnd 基值 0 被摘除动画触发）
+9204: 			// 会让整窗 alpha=0 而 WPF/Win32 状态一切正常——直接归位。
+9205: 			if (Opacity < 0.05)
+9206: 			{
+9207: 				Store.Trace("ISLAND 3L postcheck winOp=0 -> restore");
+9208: 				BeginAnimation(OpacityProperty, null);
+9209: 				Opacity = 1.0;
+9210: 			}
+9211: 			if (surfaceDead)
+9212: 			{
+9213: 				Store.Trace("ISLAND 3L postcheck SURFACE vacant pwOpaque=0 winOp=" + Opacity.ToString("F3") + " self=0x" + hwnd.ToString("X") + " -> rebuild");
+9214: 				// 先修最可能的根因：Window.Opacity 被动画摘除残留 0（firstShow 淡入被中途摘掉，
+9215: 				// WPF 会回到基值 0）。摘动画 + 回 1，整窗 alpha 即刻恢复。
+9216: 				BeginAnimation(OpacityProperty, null);
+9217: 				Opacity = 1.0;
+9218: 				Surface.BeginAnimation(OpacityProperty, null);
+9219: 				Surface.Opacity = 1.0;
+9220: 				collapsedRoot.BeginAnimation(OpacityProperty, null);
+9221: 				collapsedRoot.Opacity = 1.0;
+9222: 				// 再底层重建：RootVisual 摘挂强制断连 + 窗口尺寸微动，强制 HwndTarget 重建 DWM 重定向表面。
+9223: 				HwndSource src = (HwndSource)PresentationSource.FromVisual(this);
+9224: 				if (src != null)
+9225: 				{
+9226: 					src.RootVisual = null;
+9227: 				}
+9228: 				Width += 1.0;
+9229: 				UpdateLayout();
+9230: 				Width -= 1.0;
+9231: 				UpdateLayout();
+9232: 				if (src != null)
+9233: 				{
+9234: 					src.RootVisual = Root;
+9235: 				}
+9236: 				InvalidateVisual();
+9237: 				// 复检：再次 PrintWindow 验证
+9238: 				pwOpaque = -3;
+9239: 				try
+9240: 				{
+9241: 					System.Drawing.Bitmap pw2 = new System.Drawing.Bitmap(Math.Max(1, (int)rect.Right - (int)rect.Left), Math.Max(1, (int)rect.Bottom - (int)rect.Top));
+9242: 					using (System.Drawing.Graphics pg2 = System.Drawing.Graphics.FromImage(pw2))
+9243: 					{
+9244: 						IntPtr hdc2 = pg2.GetHdc();
+9245: 						PrintWindow(hwnd, hdc2, 2u);
+9246: 						pg2.ReleaseHdc(hdc2);
+9247: 					}
+9248: 					int op2 = 0;
+9249: 					for (int y = 0; y < pw2.Height; y += 4)
+9250: 					{
+9251: 						for (int x = 0; x < pw2.Width; x += 4)
+9252: 						{
+9253: 							if (pw2.GetPixel(x, y).A > 8)
+9254: 							{
+9255: 								op2++;
+9256: 							}
+9257: 						}
+9258: 					}
+9259: 					pwOpaque = op2;
+9260: 					pw2.Dispose();
+9261: 				}
+9262: 				catch
+9263: 				{
+9264: 					pwOpaque = -4;
+9265: 				}
+9266: 				Store.Trace("ISLAND 3L postcheck SURFACE recheck pwOpaque=" + pwOpaque);
+9267: 			}
+9268: 			Store.Trace("ISLAND 3L postcheck wpfVis=" + wpfVis + "/" + wpfVisState + " winVis=" + winVis + " cloaked=" + cloaked
+9269: 				+ " winOp=" + Opacity.ToString("F3") + " surfOp=" + Surface.Opacity.ToString("F3") + " collOp=" + collapsedRoot.Opacity.ToString("F3")
+9270: 				+ " rect=" + rect.Left + "," + rect.Top + "," + (rect.Right - rect.Left) + "x" + (rect.Bottom - rect.Top)
+9271: 				+ " prev=" + prevInfo + " topmostBit=" + topmostBit + " topmostProp=" + Topmost + " healed=" + needHeal
+9272: 				+ " clip=" + clipInfo + " px=" + pixelInfo + " pwOpaque=" + pwOpaque);
+9273: 		}
+9274: 		catch (Exception ex)
+9275: 		{
+9276: 			Store.LogError("IslandWindow.PostCheckWin32", ex);
+9277: 		}
+9278: 	}
+9279: 	private void RefreshClip(bool trace = true)
+9280: 	{
+9281: 		try
+9282: 		{
+9283: 			double w = Math.Max(1, ActualWidth - 28);
+9284: 			double h = Math.Max(1, ActualHeight - (SnapTop() ? 14 : 28));
+9285: 			CornerRadii(out double tl, out double tr, out double br, out double bl);
+9286: 			// v4：形状裁切唯一挂在 ShapeHost（玻璃+材质+底图+阴影+内容一次裁齐）。
+9287: 			// 阴影预渲染层向外扩 8px，Clip 几何同样外扩 8px 并平移，阴影不被裁没。
+9288: 			// RoundedRect 返回 Frozen 几何——Clone 出可变副本再挂 Transform。
+9289: 			Geometry clip = IslandChrome.RoundedRect(w + 16.0, h + 16.0, tl + 8.0, tr + 8.0, br + 8.0, bl + 8.0).Clone();
+9290: 			clip.Transform = new TranslateTransform(-8.0, -8.0);
+9291: 			// v4：形状裁切唯一挂在 ShapeHost（玻璃+材质+底图+阴影+内容一次裁齐）。
+9292: 			// 动画期由 UpdateSpringVisuals 每帧接管 ShapeHost.Clip，这里不碰。
+9293: 			if (!springActive)
+9294: 			{
+9295: 				ShapeHost.Clip = clip;
+9296: 			}
+9297: 			Surface.CornerRadius = new CornerRadius(tl, tr, br, bl);
+9298: 			// 吸附模式（TopGap=0）：Surface 顶边贴屏幕顶。实时模糊（LiveBlur）会在 Surface
+9299: 			// 边缘向外渗色 8–12px，顶角处形成“假圆角”——顶边与左右边齐平裁切，只放行
+9300: 			// 底部（阴影/模糊向下扩散），贴顶时四个顶角就是硬直角。

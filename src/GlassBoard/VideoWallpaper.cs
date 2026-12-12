@@ -11,14 +11,14 @@ using System.Windows.Media;
 
 namespace GlassBoard;
 
-// è‡ªå®šä¹‰è§†é¢‘åŠ¨æ€å£çº¸ï¼š
-// HwndSource åŸç”Ÿ WS_CHILD çª—å£ï¼ˆè·¨è¿›ç¨‹æŒ‚åˆ°æ¡Œé¢å£çº¸ WorkerW å±‚ï¼šå›¾æ ‡ä¹‹ä¸‹ã€å£çº¸ä¹‹ä¸Šï¼‰ï¼Œ
-// RootVisual å†…åµŒ MediaElement å¾ªç¯æ’­æ”¾ï¼Œä¸ç³»ç»Ÿé™æ€å£çº¸äº’ä¸å¹²æ‰°ã€‚
-// è¯´æ˜ï¼šWPF é¡¶å±‚çª—å£ SetParent åˆ°è·¨è¿›ç¨‹ WorkerW åä¼šè¢« WPF è‡ªåŠ¨æ‹‰å›é¡¶å±‚ï¼ˆGetParent å½’é›¶ï¼Œ
-// å¼•å‘æ¯ 2 ç§’ reattach æ­»å¾ªç¯ï¼‰ï¼›WinForms Form å®¿ä¸»åˆ™å› æ—  WinForms æ¶ˆæ¯æ³µå¯¼è‡´ WMP å†…æ ¸
-// å¡åœ¨ Openingï¼ˆMediaOpened æ°¸ä¸è§¦å‘ã€ç™½å±ï¼‰ã€‚HwndSource æ˜¯ WPF ä½“ç³»å†…å”¯ä¸€èƒ½åŸç”Ÿåˆ›å»º
-// WS_CHILD çš„å®¿ä¸»ï¼šæ¶ˆæ¯ç”± WPF Dispatcher æ´¾é€ï¼ŒMediaElement æ­£å¸¸æ’­æ”¾ã€è·¨è¿›ç¨‹æŒ‚è½½ç¨³å®šã€‚
-// ç»ç’ƒæ•è·ï¼ˆDock/çµåŠ¨å²›ï¼‰ç» GlassCapture ç›´æ¥æ‰“å°æœ¬çª—å£æ‹¿è§†é¢‘å¸§ï¼Œæ— éœ€ç‰¹æ®Šé€‚é…ã€‚
+// ×Ô¶¨ÒåÊÓÆµ¶¯Ì¬±ÚÖ½£º
+// HwndSource Ô­Éú WS_CHILD ´°¿Ú£¨¿ç½ø³Ì¹Òµ½×ÀÃæ±ÚÖ½ WorkerW ²ã£ºÍ¼±êÖ®ÏÂ¡¢±ÚÖ½Ö®ÉÏ£©£¬
+// RootVisual ÄÚÇ¶ MediaElement Ñ­»·²¥·Å£¬ÓëÏµÍ³¾²Ì¬±ÚÖ½»¥²»¸ÉÈÅ¡£
+// ËµÃ÷£ºWPF ¶¥²ã´°¿Ú SetParent µ½¿ç½ø³Ì WorkerW ºó»á±» WPF ×Ô¶¯À­»Ø¶¥²ã£¨GetParent ¹éÁã£¬
+// Òı·¢Ã¿ 2 Ãë reattach ËÀÑ­»·£©£»WinForms Form ËŞÖ÷ÔòÒòÎŞ WinForms ÏûÏ¢±Ãµ¼ÖÂ WMP ÄÚºË
+// ¿¨ÔÚ Opening£¨MediaOpened ÓÀ²»´¥·¢¡¢°×ÆÁ£©¡£HwndSource ÊÇ WPF ÌåÏµÄÚÎ¨Ò»ÄÜÔ­Éú´´½¨
+// WS_CHILD µÄËŞÖ÷£ºÏûÏ¢ÓÉ WPF Dispatcher ÅÉËÍ£¬MediaElement Õı³£²¥·Å¡¢¿ç½ø³Ì¹ÒÔØÎÈ¶¨¡£
+// ²£Á§²¶»ñ£¨Dock/Áé¶¯µº£©¾­ GlassCapture Ö±½Ó´òÓ¡±¾´°¿ÚÄÃÊÓÆµÖ¡£¬ÎŞĞèÌØÊâÊÊÅä¡£
 public static class VideoWallpaper
 {
 	private static VideoWindow window;
@@ -50,7 +50,7 @@ public static class VideoWallpaper
 
 	public static string CurrentPath { get; private set; }
 
-	// å¯åŠ¨/åˆ‡æ¢è§†é¢‘å£çº¸ã€‚status å›è°ƒï¼ˆæ’­æ”¾å™¨çº¿ç¨‹ç» Dispatcher å› UI çº¿ç¨‹ï¼‰ç”¨äºå›æŠ¥åŠ è½½ç»“æœã€‚
+	// Æô¶¯/ÇĞ»»ÊÓÆµ±ÚÖ½¡£status »Øµ÷£¨²¥·ÅÆ÷Ïß³Ì¾­ Dispatcher »Ø UI Ïß³Ì£©ÓÃÓÚ»Ø±¨¼ÓÔØ½á¹û¡£
 	public static void Start(string path, double volume, bool muted, Action<string> status = null)
 	{
 		Stop();
@@ -61,15 +61,15 @@ public static class VideoWallpaper
 		}
 		if (IsWallpaperEngineRunning())
 		{
-			// Wallpaper Engine æŒç»­æ¸…ç†å£çº¸ WorkerW å†…çš„å¤–æ¥çª—å£ï¼ˆæ¯å¸§ç§»å‡º/é”€æ¯ï¼‰ï¼Œ
-			// åŒæ—¶è¿è¡Œä¼šå¯¼è‡´è§†é¢‘å£çº¸æ— æ³•ç¨³å®šæ˜¾ç¤ºâ€”â€”äº’æ–¥å¹¶ç»™å‡ºæ˜ç¡®æç¤ºã€‚
-			// åˆ¤å®šä»¥ WorkerW é‡Œçš„å£çº¸çª—å£ä¸ºå‡†ï¼šä»…åå°æœåŠ¡/æ®‹ç•™è¿›ç¨‹ä¸ä¼šè¯¯æŠ¥ã€‚
+			// Wallpaper Engine ³ÖĞøÇåÀí±ÚÖ½ WorkerW ÄÚµÄÍâÀ´´°¿Ú£¨Ã¿Ö¡ÒÆ³ö/Ïú»Ù£©£¬
+			// Í¬Ê±ÔËĞĞ»áµ¼ÖÂÊÓÆµ±ÚÖ½ÎŞ·¨ÎÈ¶¨ÏÔÊ¾¡ª¡ª»¥³â²¢¸ø³öÃ÷È·ÌáÊ¾¡£
+			// ÅĞ¶¨ÒÔ WorkerW ÀïµÄ±ÚÖ½´°¿ÚÎª×¼£º½öºóÌ¨·şÎñ/²ĞÁô½ø³Ì²»»áÎó±¨¡£
 			Store.Trace("VIDEOWALL blocked by Wallpaper Engine");
-			PostStatus(status, "æ£€æµ‹åˆ° Wallpaper Engine çš„å£çº¸æ­£åœ¨è¿è¡Œï¼šä¸¤è€…ä¼šäº‰å¤ºå£çº¸å±‚ï¼Œè¯·åœ¨ WPE ä¸­åœæ­¢å£çº¸ï¼ˆæ‰˜ç›˜å›¾æ ‡é€€å‡ºï¼‰åå†å¼€å¯ã€‚");
+			PostStatus(status, "¼ì²âµ½ Wallpaper Engine µÄ±ÚÖ½ÕıÔÚÔËĞĞ£ºÁ½Õß»áÕù¶á±ÚÖ½²ã£¬ÇëÔÚ WPE ÖĞÍ£Ö¹±ÚÖ½£¨ÍĞÅÌÍ¼±êÍË³ö£©ºóÔÙ¿ªÆô¡£");
 			return;
 		}
-		// Win10/ç²¾ç®€ç³»ç»Ÿå¸¸è§ï¼šæœªè£… WebView2 è¿è¡Œæ—¶ã€‚æå‰æ¢æµ‹å¹¶ç»™å‡ºæ˜ç¡®æŒ‡å¼•ï¼Œ
-		// é¿å…åªæŠ¥"å¯åŠ¨å¤±è´¥ã€æŸ¥çœ‹æ—¥å¿—"è€Œæ—¥å¿—é‡Œåˆæ‰¾ä¸åˆ°å¯¹åº”æ¡ç›®ã€‚
+		// Win10/¾«¼òÏµÍ³³£¼û£ºÎ´×° WebView2 ÔËĞĞÊ±¡£ÌáÇ°Ì½²â²¢¸ø³öÃ÷È·Ö¸Òı£¬
+		// ±ÜÃâÖ»±¨"Æô¶¯Ê§°Ü¡¢²é¿´ÈÕÖ¾"¶øÈÕÖ¾ÀïÓÖÕÒ²»µ½¶ÔÓ¦ÌõÄ¿¡£
 		try
 		{
 			Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString();
@@ -78,7 +78,7 @@ public static class VideoWallpaper
 		{
 			Store.Trace("VIDEOWALL runtime missing: " + rtx.GetType().Name + " " + rtx.Message);
 			Store.LogError("VIDEOWALL runtime missing: " + rtx.GetType().Name + " " + rtx.Message);
-			PostStatus(status, "æœªæ£€æµ‹åˆ° WebView2 è¿è¡Œæ—¶ï¼ˆWin10 æœªå®‰è£…æ—¶ä¸ºå¸¸è§åŸå› ï¼‰ï¼šè¯·åˆ° https://developer.microsoft.com/microsoft-edge/webview2/ ä¸‹è½½å®‰è£…åé‡å¯åº”ç”¨ã€‚");
+			PostStatus(status, "Î´¼ì²âµ½ WebView2 ÔËĞĞÊ±£¨Win10 Î´°²×°Ê±Îª³£¼ûÔ­Òò£©£ºÇëµ½ https://developer.microsoft.com/microsoft-edge/webview2/ ÏÂÔØ°²×°ºóÖØÆôÓ¦ÓÃ¡£");
 			return;
 		}
 		try
@@ -92,8 +92,8 @@ public static class VideoWallpaper
 			currentVolume = Math.Max(0.0, Math.Min(100.0, volume));
 			currentMuted = muted;
 			window.Load(path, currentVolume, currentMuted, FindWallWorkerW(), status);
-			// Load å†…éƒ¨å¤±è´¥ä¼šè°ƒç”¨ Stop() æŠŠ window ç½®ç©ºï¼ˆå¼‚æ­¥ void çš„åŒæ­¥æ®µç›´æ¥æŠ›ï¼‰ï¼Œ
-			// æ­¤å¤„å¿…é¡»å¤æŸ¥ï¼Œå¦åˆ™ç»§ç»­è§£å¼•ç”¨ null äº§ç”Ÿ NullReferenceExceptionã€‚
+			// Load ÄÚ²¿Ê§°Ü»áµ÷ÓÃ Stop() °Ñ window ÖÃ¿Õ£¨Òì²½ void µÄÍ¬²½¶ÎÖ±½ÓÅ×£©£¬
+			// ´Ë´¦±ØĞë¸´²é£¬·ñÔò¼ÌĞø½âÒıÓÃ null ²úÉú NullReferenceException¡£
 			if (window == null || window.IsDisposed || !window.IsHandleCreated)
 			{
 				return;
@@ -118,7 +118,7 @@ public static class VideoWallpaper
 			}
 			window = null;
 			CurrentPath = null;
-			PostStatus(status, "åŠ¨æ€å£çº¸å¯åŠ¨å¤±è´¥ï¼Œè¯¦è§é…ç½®ç›®å½• session.log ä¸ error.logã€‚");
+			PostStatus(status, "¶¯Ì¬±ÚÖ½Æô¶¯Ê§°Ü£¬Ïê¼ûÅäÖÃÄ¿Â¼ session.log Óë error.log¡£");
 		}
 	}
 
@@ -140,7 +140,7 @@ public static class VideoWallpaper
 		CurrentPath = null;
 	}
 
-	// å…¶ä»–å£çº¸è½¯ä»¶ï¼ˆFolia ç­‰ï¼‰æ¥ç®¡å£çº¸å±‚æ—¶ä¸»åŠ¨è®©ä½ï¼šå‘çŠ¶æ€æ¶ˆæ¯ååœæ­¢æ’­æ”¾ã€‚
+	// ÆäËû±ÚÖ½Èí¼ş£¨Folia µÈ£©½Ó¹Ü±ÚÖ½²ãÊ±Ö÷¶¯ÈÃÎ»£º·¢×´Ì¬ÏûÏ¢ºóÍ£Ö¹²¥·Å¡£
 	private static void YieldToExternal(string message)
 	{
 		try
@@ -165,7 +165,7 @@ public static class VideoWallpaper
 		}
 	}
 
-	// ç»ç’ƒæ•è·ç”¨ï¼šè¿”å›è§†é¢‘å£çº¸çª—å£å¥æŸ„ï¼ˆæœªæ¿€æ´»æ—¶ IntPtr.Zeroï¼‰
+	// ²£Á§²¶»ñÓÃ£º·µ»ØÊÓÆµ±ÚÖ½´°¿Ú¾ä±ú£¨Î´¼¤»îÊ± IntPtr.Zero£©
 	internal static IntPtr CaptureHandle()
 	{
 		try
@@ -182,8 +182,8 @@ public static class VideoWallpaper
 		}
 	}
 
-	// ç»ç’ƒæ•è·ç”¨ï¼šè§†é¢‘çª—å£æ¿€æ´»æ—¶å– WebView2 é¢„è§ˆå¸§å‰¯æœ¬ï¼›æ— å¸§/è¿‡æœŸè¿”å› nullï¼Œ
-	// è°ƒç”¨æ–¹å›é€€ç‹¬ç«‹ STA çº¿ç¨‹çš„ PrintWindowã€‚
+	// ²£Á§²¶»ñÓÃ£ºÊÓÆµ´°¿Ú¼¤»îÊ±È¡ WebView2 Ô¤ÀÀÖ¡¸±±¾£»ÎŞÖ¡/¹ıÆÚ·µ»Ø null£¬
+	// µ÷ÓÃ·½»ØÍË¶ÀÁ¢ STA Ïß³ÌµÄ PrintWindow¡£
 	internal static Bitmap PreviewFrame(IntPtr hwnd)
 	{
 		try
@@ -224,9 +224,9 @@ public static class VideoWallpaper
 
 	private static bool IsWallpaperEngineRunning()
 	{
-		// åªæœ‰ WPE çš„å£çº¸çª—å£çœŸæ­£æŒ‚åœ¨ WorkerW é‡Œæ‰ç®—"æ¥ç®¡å£çº¸å±‚"ã€‚
-		// wallpaperservice64/32 æ˜¯å¸¸é©»æœåŠ¡ï¼ˆå¼€æœºè‡ªå¯ã€é€€å‡º WPE åä»åœ¨ï¼‰ï¼Œ
-		// wallpaper64.exe é€€å‡ºåä¹Ÿå¯èƒ½æ®‹ç•™â€”â€”è¿›ç¨‹å­˜åœ¨ä¸ç­‰äºå£çº¸è¢«æ¥ç®¡ï¼ŒæŒ‰çª—å£è¯æ®åˆ¤å®šã€‚
+		// Ö»ÓĞ WPE µÄ±ÚÖ½´°¿ÚÕæÕı¹ÒÔÚ WorkerW Àï²ÅËã"½Ó¹Ü±ÚÖ½²ã"¡£
+		// wallpaperservice64/32 ÊÇ³£×¤·şÎñ£¨¿ª»ú×ÔÆô¡¢ÍË³ö WPE ºóÈÔÔÚ£©£¬
+		// wallpaper64.exe ÍË³öºóÒ²¿ÉÄÜ²ĞÁô¡ª¡ª½ø³Ì´æÔÚ²»µÈÓÚ±ÚÖ½±»½Ó¹Ü£¬°´´°¿ÚÖ¤¾İÅĞ¶¨¡£
 		try
 		{
 			IntPtr wall = FindWallWorkerW();
@@ -259,9 +259,9 @@ public static class VideoWallpaper
 		return false;
 	}
 
-	// ä¿æ´»çœ‹æŠ¤ï¼šWallpaper Engine ç­‰åŠ¨æ€å£çº¸è½¯ä»¶å¯åŠ¨/é‡å¯æ—¶ä¼šæ¸…ç† WorkerW å†…çš„å¤–æ¥çª—å£
-	// ï¼ˆSetParent ç§»å‡ºæˆ–ç›´æ¥é”€æ¯ï¼‰ã€‚æ¯ 2 ç§’æ ¡éªŒçª—å£å¥æŸ„ä¸æŒ‚è½½å±‚çº§ï¼šè¢«ç§»å‡ºåˆ™é‡æŒ‚å¹¶ç½®é¡¶ï¼Œ
-	// è¢«é”€æ¯åˆ™æŒ‰åŸè·¯å¾„/éŸ³é‡/é™éŸ³é‡å»ºï¼›Wallpaper Engine å¯åŠ¨åä¸»åŠ¨è®©ä½ï¼ˆäº’æ–¥ï¼‰ã€‚
+	// ±£»î¿´»¤£ºWallpaper Engine µÈ¶¯Ì¬±ÚÖ½Èí¼şÆô¶¯/ÖØÆôÊ±»áÇåÀí WorkerW ÄÚµÄÍâÀ´´°¿Ú
+	// £¨SetParent ÒÆ³ö»òÖ±½ÓÏú»Ù£©¡£Ã¿ 2 ÃëĞ£Ñé´°¿Ú¾ä±úÓë¹ÒÔØ²ã¼¶£º±»ÒÆ³öÔòÖØ¹Ò²¢ÖÃ¶¥£¬
+	// ±»Ïú»ÙÔò°´Ô­Â·¾¶/ÒôÁ¿/¾²ÒôÖØ½¨£»Wallpaper Engine Æô¶¯ºóÖ÷¶¯ÈÃÎ»£¨»¥³â£©¡£
 	private static DateTime probeDue = DateTime.MinValue;
 
 	private static void EnsureWatchdog()
@@ -285,20 +285,20 @@ public static class VideoWallpaper
 				if (IsWallpaperEngineRunning())
 				{
 					Store.Trace("VIDEOWALL yield to Wallpaper Engine");
-					YieldToExternal("æ£€æµ‹åˆ° Wallpaper Engine æ­£åœ¨è¿è¡Œï¼ŒåŠ¨æ€å£çº¸å·²æš‚åœã€‚");
+					YieldToExternal("¼ì²âµ½ Wallpaper Engine ÕıÔÚÔËĞĞ£¬¶¯Ì¬±ÚÖ½ÒÑÔİÍ£¡£");
 					Stop();
 					return;
 				}
 				IntPtr hwnd = window.IsHandleCreated ? window.Handle : IntPtr.Zero;
 				if (hwnd == IntPtr.Zero || !IsWindow(hwnd))
 				{
-					// çª—å£è¢«å¤–éƒ¨é”€æ¯ï¼ˆå…¶ä»–å£çº¸è½¯ä»¶æ¥ç®¡å£çº¸å±‚æ—¶å¸¸è§ï¼‰ï¼šè¿ç»­å¤šæ¬¡åˆ™ä¸»åŠ¨è®©ä½
+					// ´°¿Ú±»Íâ²¿Ïú»Ù£¨ÆäËû±ÚÖ½Èí¼ş½Ó¹Ü±ÚÖ½²ãÊ±³£¼û£©£ºÁ¬Ğø¶à´ÎÔòÖ÷¶¯ÈÃÎ»
 					kickedCount++;
 					if (kickedCount >= 3)
 					{
 						kickedCount = 0;
 						Store.Trace("VIDEOWALL yield to external wallpaper host");
-						YieldToExternal("æ£€æµ‹åˆ°å…¶ä»–å£çº¸è½¯ä»¶æ¥ç®¡äº†å£çº¸å±‚ï¼ŒåŠ¨æ€å£çº¸å·²æš‚åœã€‚");
+						YieldToExternal("¼ì²âµ½ÆäËû±ÚÖ½Èí¼ş½Ó¹ÜÁË±ÚÖ½²ã£¬¶¯Ì¬±ÚÖ½ÒÑÔİÍ£¡£");
 						Stop();
 						return;
 					}
@@ -315,7 +315,7 @@ public static class VideoWallpaper
 				}
 				if (probeDue != DateTime.MinValue && DateTime.UtcNow > probeDue)
 				{
-					// æŒ‚è½½ 3 ç§’åçš„å»¶è¿Ÿæ¢é’ˆï¼šæ­¤æ—¶ WebView2 å­çª—å£å·²å°±ç»ªï¼Œèƒ½çœ‹å‡ºæœ€ç»ˆæ¸²æŸ“å±‚çº§
+					// ¹ÒÔØ 3 ÃëºóµÄÑÓ³ÙÌ½Õë£º´ËÊ± WebView2 ×Ó´°¿ÚÒÑ¾ÍĞ÷£¬ÄÜ¿´³ö×îÖÕäÖÈ¾²ã¼¶
 					probeDue = DateTime.MinValue;
 					ProbePoint("late", hwnd);
 				}
@@ -345,7 +345,7 @@ public static class VideoWallpaper
 			catch (Exception ex)
 			{
 				Store.Trace("VIDEOWALL watchdog error: " + ex.GetType().Name);
-				// å¥æŸ„è®¿é—®å¼‚å¸¸é€šå¸¸æ„å‘³ç€çª—å£å·²è¢«å¤–éƒ¨é”€æ¯ï¼šæŒ‰åŸé…ç½®é‡å»º
+				// ¾ä±ú·ÃÎÊÒì³£Í¨³£ÒâÎ¶×Å´°¿ÚÒÑ±»Íâ²¿Ïú»Ù£º°´Ô­ÅäÖÃÖØ½¨
 				try
 				{
 					if (window != null)
@@ -370,7 +370,7 @@ public static class VideoWallpaper
 
 	private static bool HasDefViewDeep(IntPtr h)
 	{
-		// EnumChildWindows ä¼šæšä¸¾å…¨éƒ¨åä»£ï¼ˆä¸æ­¢ç›´æ¥å­çª—å£ï¼‰ï¼Œè·¨å®¹å™¨ä¹Ÿèƒ½æ‰¾åˆ° DefView
+		// EnumChildWindows »áÃ¶¾ÙÈ«²¿ºó´ú£¨²»Ö¹Ö±½Ó×Ó´°¿Ú£©£¬¿çÈİÆ÷Ò²ÄÜÕÒµ½ DefView
 		bool found = false;
 		EnumChildWindows(h, delegate (IntPtr c, IntPtr lp)
 		{
@@ -390,8 +390,8 @@ public static class VideoWallpaper
 		return found;
 	}
 
-	// æ¡Œé¢çª—å£æ ‘æ‰«æï¼ˆè¯Šæ–­ç”¨ï¼‰ï¼špc[]=Progman å­çª—å£ï¼ˆè‡ªé¡¶å‘ä¸‹ z åºï¼‰ï¼Œtw[]=ç›¸å…³é¡¶å±‚çª—å£ï¼›
-	// v=å¯è§ h=éšè— dv=å« DefView ç›´æ¥å­çª—å£ dvD=æ·±åº¦å« DefViewã€‚
+	// ×ÀÃæ´°¿ÚÊ÷É¨Ãè£¨Õï¶ÏÓÃ£©£ºpc[]=Progman ×Ó´°¿Ú£¨×Ô¶¥ÏòÏÂ z Ğò£©£¬tw[]=Ïà¹Ø¶¥²ã´°¿Ú£»
+	// v=¿É¼û h=Òş²Ø dv=º¬ DefView Ö±½Ó×Ó´°¿Ú dvD=Éî¶Èº¬ DefView¡£
 	private static void WallScan(System.Text.StringBuilder sb)
 	{
 		IntPtr progman = FindWindow("Progman", null);
@@ -434,9 +434,9 @@ public static class VideoWallpaper
 		WallScan(sb);
 		Store.Trace("VIDEOWALL wallscan " + sb);
 		IntPtr progman = FindWindow("Progman", null);
-		// â‘  é¦–é€‰ï¼šProgman çš„ TOPMOST WorkerW å­çª—å£ï¼ˆEnumChildWindows è‡ªé¡¶å‘ä¸‹æšä¸¾ï¼Œ
-		//    å‘½ä¸­çš„ç¬¬ä¸€ä¸ªå°±æ˜¯ z åºæœ€é«˜è€…=å›¾æ ‡å±‚ä¹‹ä¸‹ã€å£çº¸ç»˜åˆ¶ä¹‹ä¸Šçš„æ ‡å‡†æŒ‚è½½å±‚ï¼›
-		//    0x052C é€ å‡ºçš„ç©ºå±‚åªä¼šåœ¨æ²¡æœ‰ä»»ä½• WorkerW æ—¶æ‰è¢«åˆ›å»ºå¹¶ä½¿ç”¨ï¼‰ã€‚
+		// ¢Ù Ê×Ñ¡£ºProgman µÄ TOPMOST WorkerW ×Ó´°¿Ú£¨EnumChildWindows ×Ô¶¥ÏòÏÂÃ¶¾Ù£¬
+		//    ÃüÖĞµÄµÚÒ»¸ö¾ÍÊÇ z Ğò×î¸ßÕß=Í¼±ê²ãÖ®ÏÂ¡¢±ÚÖ½»æÖÆÖ®ÉÏµÄ±ê×¼¹ÒÔØ²ã£»
+		//    0x052C Ôì³öµÄ¿Õ²ãÖ»»áÔÚÃ»ÓĞÈÎºÎ WorkerW Ê±²Å±»´´½¨²¢Ê¹ÓÃ£©¡£
 		IntPtr topmost = IntPtr.Zero;
 		if (progman != IntPtr.Zero)
 		{
@@ -453,7 +453,7 @@ public static class VideoWallpaper
 			}, IntPtr.Zero);
 			if (topmost == IntPtr.Zero)
 			{
-				// æ—  WorkerWï¼š0x052C è®© explorer åˆ›å»ºï¼ˆå¹‚ç­‰å®‰å…¨ï¼‰åå†å–ç¬¬ä¸€ä¸ª
+				// ÎŞ WorkerW£º0x052C ÈÃ explorer ´´½¨£¨ÃİµÈ°²È«£©ºóÔÙÈ¡µÚÒ»¸ö
 				SendMessageTimeout(progman, 0x052C, IntPtr.Zero, IntPtr.Zero, 0, 1000, out IntPtr _);
 				EnumChildWindows(progman, delegate (IntPtr h, IntPtr lp)
 				{
@@ -472,7 +472,7 @@ public static class VideoWallpaper
 				return topmost;
 			}
 		}
-		// â‘¡ å…œåº•ï¼šé¡¶å±‚ WorkerWâ€”â€”ä¼˜å…ˆå« DefViewï¼ˆå›¾æ ‡å±‚å®¿ä¸»ï¼‰çš„ï¼Œå…¶æ¬¡ z åºæœ€ä½çš„å¯è§ WorkerW
+		// ¢Ú ¶µµ×£º¶¥²ã WorkerW¡ª¡ªÓÅÏÈº¬ DefView£¨Í¼±ê²ãËŞÖ÷£©µÄ£¬Æä´Î z Ğò×îµÍµÄ¿É¼û WorkerW
 		IntPtr withDef = IntPtr.Zero;
 		IntPtr lastVis = IntPtr.Zero;
 		EnumWindows(delegate (IntPtr h, IntPtr lp)
@@ -496,8 +496,8 @@ public static class VideoWallpaper
 		return withDef != IntPtr.Zero ? withDef : lastVis;
 	}
 
-	// å‘½ä¸­æ¢é’ˆï¼ˆè¯Šæ–­ç”¨ï¼‰ï¼šå¯¹å±å¹•è‹¥å¹²ç‚¹åš WindowFromPointï¼Œçœ‹æœ€ä¸Šé¢çš„çª—å£æ˜¯è°ã€‚
-	// M=ç‚¹ä¸­å‘½ä¸­çš„æ˜¯æˆ‘ä»¬è‡ªå·±çš„è§†é¢‘çª—å£ï¼ˆæˆ–å…¶å­çª—å£ï¼‰ï¼ŒX=è¢«åˆ«çš„çª—å£ç›–ä½ã€‚
+	// ÃüÖĞÌ½Õë£¨Õï¶ÏÓÃ£©£º¶ÔÆÁÄ»Èô¸Éµã×ö WindowFromPoint£¬¿´×îÉÏÃæµÄ´°¿ÚÊÇË­¡£
+	// M=µãÖĞÃüÖĞµÄÊÇÎÒÃÇ×Ô¼ºµÄÊÓÆµ´°¿Ú£¨»òÆä×Ó´°¿Ú£©£¬X=±»±ğµÄ´°¿Ú¸Ç×¡¡£
 	private static void ProbePoint(string tag, IntPtr videoHwnd)
 	{
 		try
@@ -559,8 +559,8 @@ public static class VideoWallpaper
 		}
 	}
 
-	// æ‰¾ wall ä¸‹ã€Œå« DefView çš„é‚£ä¸ªç›´æ¥å­çª—å£ã€ã€‚SetWindowPos è¦æ±‚ hwndInsertAfter ä¸
-	// hwnd åŒçˆ¶ï¼šDefView è‹¥åœ¨æ›´æ·±å±‚çº§ï¼Œæ²¿ GetParent å›æº¯åˆ° wall çš„ç›´æ¥å­çª—å£ã€‚
+	// ÕÒ wall ÏÂ¡¸º¬ DefView µÄÄÇ¸öÖ±½Ó×Ó´°¿Ú¡¹¡£SetWindowPos ÒªÇó hwndInsertAfter Óë
+	// hwnd Í¬¸¸£ºDefView ÈôÔÚ¸üÉî²ã¼¶£¬ÑØ GetParent »ØËİµ½ wall µÄÖ±½Ó×Ó´°¿Ú¡£
 	private static IntPtr FindDefViewSibling(IntPtr wall)
 	{
 		IntPtr after = FindWindowEx(wall, IntPtr.Zero, "SHELLDLL_DefView", null);
@@ -591,10 +591,10 @@ public static class VideoWallpaper
 		return dv;
 	}
 
-	// æŒ‚è½½åˆ°å£çº¸ WorkerW å±‚ï¼ˆå›¾æ ‡ä¹‹ä¸‹ã€å£çº¸ä¹‹ä¸Šï¼‰ï¼š
-	// å…³é”®ï¼šWS_POPUP æ ·å¼çš„çª—å£è¢« SetParent åˆ° WorkerW åï¼ŒWin10/11 æ¡Œé¢çª—å£æ ‘ä¼š
-	// åœ¨æ•°ç™¾æ¯«ç§’å†…æŠŠå®ƒæ‹‰å›é¡¶å±‚ï¼ˆGetParent å½’é›¶ï¼‰ï¼Œå¯¼è‡´æ¯ 2 ç§’ reattach æ­»å¾ªç¯ã€‚
-	// å¿…é¡»åŒæ—¶æŠŠæ ·å¼è½¬ä¸º WS_CHILDï¼ˆå»æ‰ WS_POPUPï¼‰æ‰èƒ½ç¨³å®šæŒ‚è½½ã€‚
+	// ¹ÒÔØµ½±ÚÖ½ WorkerW ²ã£¨Í¼±êÖ®ÏÂ¡¢±ÚÖ½Ö®ÉÏ£©£º
+	// ¹Ø¼ü£ºWS_POPUP ÑùÊ½µÄ´°¿Ú±» SetParent µ½ WorkerW ºó£¬Win10/11 ×ÀÃæ´°¿ÚÊ÷»á
+	// ÔÚÊı°ÙºÁÃëÄÚ°ÑËüÀ­»Ø¶¥²ã£¨GetParent ¹éÁã£©£¬µ¼ÖÂÃ¿ 2 Ãë reattach ËÀÑ­»·¡£
+	// ±ØĞëÍ¬Ê±°ÑÑùÊ½×ªÎª WS_CHILD£¨È¥µô WS_POPUP£©²ÅÄÜÎÈ¶¨¹ÒÔØ¡£
 	private static void AttachToWorkerW(IntPtr hwnd)
 	{
 		if (hwnd == IntPtr.Zero)
@@ -606,10 +606,10 @@ public static class VideoWallpaper
 		bool bottom = false;
 		if (wall == IntPtr.Zero)
 		{
-			// Win10 ç²¾ç®€/è‡ªå®šä¹‰ shell å¯èƒ½æ²¡æœ‰ WorkerWï¼ˆæˆ– 0x052C åˆ›å»ºå¤±è´¥ï¼‰ã€‚
-			// å…œåº•æŒ‚åˆ° Progman æœ¬èº«å¹¶æ’åˆ° DefViewï¼ˆå›¾æ ‡å±‚ï¼‰ä¹‹ä¸‹ï¼šè§†é¢‘åœ¨å£çº¸ä¸Šã€
-			// å›¾æ ‡ä¹‹ä¸‹ï¼Œæ•ˆæœç­‰æ•ˆï¼›ä¸å¯å†åˆ›å»º WS_CHILD é¡¶å±‚çª—å£ï¼ˆCreateWindowEx ä¼š
-			// ç›´æ¥å¤±è´¥æŠ¥ã€Œæ— æ³•åˆ›å»ºæœ€ä¸Šå±‚å­çª—å£ã€ï¼‰ã€‚
+			// Win10 ¾«¼ò/×Ô¶¨Òå shell ¿ÉÄÜÃ»ÓĞ WorkerW£¨»ò 0x052C ´´½¨Ê§°Ü£©¡£
+			// ¶µµ×¹Òµ½ Progman ±¾Éí²¢ÅÅµ½ DefView£¨Í¼±ê²ã£©Ö®ÏÂ£ºÊÓÆµÔÚ±ÚÖ½ÉÏ¡¢
+			// Í¼±êÖ®ÏÂ£¬Ğ§¹ûµÈĞ§£»²»¿ÉÔÙ´´½¨ WS_CHILD ¶¥²ã´°¿Ú£¨CreateWindowEx »á
+			// Ö±½ÓÊ§°Ü±¨¡¸ÎŞ·¨´´½¨×îÉÏ²ã×Ó´°¿Ú¡¹£©¡£
 			wall = FindWindow("Progman", null);
 			bottom = true;
 		}
@@ -618,19 +618,19 @@ public static class VideoWallpaper
 			return;
 		}
 		SetParent(hwnd, wall);
-		SetWindowLong(hwnd, -16, (GetWindowLong(hwnd, -16) & 0x7FFFFFFF) | 0x40000000); // å» WS_POPUP åŠ  WS_CHILD
+		SetWindowLong(hwnd, -16, (GetWindowLong(hwnd, -16) & 0x7FFFFFFF) | 0x40000000); // È¥ WS_POPUP ¼Ó WS_CHILD
 		ShowWindow(hwnd, 8);
-		// z åºæ’ä½ï¼šwall è‹¥å«å›¾æ ‡å±‚ï¼ˆDefViewï¼Œç›´æ¥æˆ–æ·±å±‚ï¼‰ï¼ŒæŠŠè§†é¢‘æ’åˆ°å…¶ç›´æ¥å­çª—å£
-		// ä¹‹å=å›¾æ ‡ä¹‹ä¸‹ã€å£çº¸ç»˜åˆ¶ä¹‹ä¸Šâ€”â€”æ—¢ç›–è¿‡å£çº¸å±‚å†…å…¶å®ƒçª—å£ï¼Œåˆä¸é®å›¾æ ‡ã€‚
+		// z ĞòÅÅÎ»£ºwall Èôº¬Í¼±ê²ã£¨DefView£¬Ö±½Ó»òÉî²ã£©£¬°ÑÊÓÆµÅÅµ½ÆäÖ±½Ó×Ó´°¿Ú
+		// Ö®ºó=Í¼±êÖ®ÏÂ¡¢±ÚÖ½»æÖÆÖ®ÉÏ¡ª¡ª¼È¸Ç¹ı±ÚÖ½²ãÄÚÆäËü´°¿Ú£¬ÓÖ²»ÕÚÍ¼±ê¡£
 		IntPtr after = FindDefViewSibling(wall);
-		uint zflags = 0x0004u; // SWP_NOZORDERï¼šä¸åŠ¨ z åºï¼ˆSetParent å·²ç½®é¡¶ï¼‰
+		uint zflags = 0x0004u; // SWP_NOZORDER£º²»¶¯ z Ğò£¨SetParent ÒÑÖÃ¶¥£©
 		if (after != IntPtr.Zero || bottom)
 		{
 			if (after == IntPtr.Zero)
 			{
 				after = (IntPtr)1; // HWND_BOTTOM
 			}
-			zflags = 0u; // çœŸæ­£æ‰§è¡Œ z åºè°ƒæ•´ï¼ˆæ’åœ¨ DefView ç›´æ¥å­çª—å£ä¹‹åï¼‰
+			zflags = 0u; // ÕæÕıÖ´ĞĞ z Ğòµ÷Õû£¨ÅÅÔÚ DefView Ö±½Ó×Ó´°¿ÚÖ®ºó£©
 		}
 		SetWindowPos(hwnd, after, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | zflags);
 		int cloaked = -1;
@@ -744,10 +744,10 @@ public static class VideoWallpaper
 
 	private delegate bool EnumWindowsProc(IntPtr h, IntPtr lp);
 
-	// ç‚¹å‡»å£çº¸å±‚çª—å£æ—¶ï¼ŒWM_MOUSEACTIVATE ä¼šè¢« WorkerW è½¬å‘åˆ°è¢«ç‚¹å‡»çš„æœ€æ·±å­çª—å£
-	// ï¼ˆChrome_RenderWidgetHostHWND ç­‰ï¼Œè·¨è¿›ç¨‹ã€ä¸ç»æˆ‘ä»¬çš„ HwndSource hookï¼‰ï¼Œè¿™äº›çª—å£
-	// é»˜è®¤è¿”å› MA_ACTIVATE â†’ WorkerW è¢«æ¿€æ´» â†’ ç³»ç»Ÿä¸ºå£çº¸é“¾ SetFocus å¤±è´¥ â†’ é»˜è®¤æç¤ºéŸ³ã€‚
-	// ç»™é“¾ä¸Šæ‰€æœ‰ Chromium/å®¿ä¸»çª—å£è¡¥ WS_EX_NOACTIVATEï¼šæ¿€æ´»åœ¨æºå¤´è¢«æ‹’ç»ï¼Œæ— ç„¦ç‚¹è½¬ç§»æ— å£°éŸ³ã€‚
+	// µã»÷±ÚÖ½²ã´°¿ÚÊ±£¬WM_MOUSEACTIVATE »á±» WorkerW ×ª·¢µ½±»µã»÷µÄ×îÉî×Ó´°¿Ú
+	// £¨Chrome_RenderWidgetHostHWND µÈ£¬¿ç½ø³Ì¡¢²»¾­ÎÒÃÇµÄ HwndSource hook£©£¬ÕâĞ©´°¿Ú
+	// Ä¬ÈÏ·µ»Ø MA_ACTIVATE ¡ú WorkerW ±»¼¤»î ¡ú ÏµÍ³Îª±ÚÖ½Á´ SetFocus Ê§°Ü ¡ú Ä¬ÈÏÌáÊ¾Òô¡£
+	// ¸øÁ´ÉÏËùÓĞ Chromium/ËŞÖ÷´°¿Ú²¹ WS_EX_NOACTIVATE£º¼¤»îÔÚÔ´Í·±»¾Ü¾ø£¬ÎŞ½¹µã×ªÒÆÎŞÉùÒô¡£
 	internal static void SilenceChromiumChain(IntPtr root)
 	{
 		try
@@ -784,17 +784,17 @@ public static class VideoWallpaper
 	}
 }
 
-// è§†é¢‘å£çº¸çª—å£ï¼šWinForms æ— è¾¹æ¡†å…¨å±ã€ä¸æŠ¢ç„¦ç‚¹ã€ä¸å ä»»åŠ¡æ ï¼Œ
-// ElementHost å†…åµŒ MediaElementï¼ˆUniformToFillï¼‰å¾ªç¯æ’­æ”¾ã€‚
-// è§†é¢‘å£çº¸çª—å£ï¼šHwndSource åŸç”Ÿå­çª—å£ï¼ˆWS_CHILD ç›´æ¥åˆ›å»ºï¼Œè·¨è¿›ç¨‹ WorkerW ç¨³å®šæŒ‚è½½ï¼‰ï¼Œ
-// RootVisual å†…åµŒ MediaElementï¼ˆUniformToFillï¼‰å¾ªç¯æ’­æ”¾ã€‚
-// è¯´æ˜ï¼šWPF é¡¶å±‚ Window ä¸ WinForms Form æŒ‚è½½ WorkerW å‡æœ‰ç¼ºé™·ï¼ˆWPF æ‹‰å›é¡¶å±‚ /
-// WinForms æ— æ¶ˆæ¯æ³µå¯¼è‡´ WMP å†…æ ¸å¡ Openingï¼‰ï¼ŒHwndSource æ˜¯ WPF ä½“ç³»å†…å”¯ä¸€
-// èƒ½åŸç”Ÿåˆ›å»º WS_CHILD çš„å®¿ä¸»â€”â€”æ¶ˆæ¯ç”± WPF Dispatcher æ´¾é€ï¼ŒMediaElement æ­£å¸¸æ’­æ”¾ã€‚
-// è§†é¢‘å£çº¸çª—å£ï¼šHwndSource åŸç”Ÿå­çª—å£ï¼ˆWS_CHILD ç›´æ¥åˆ›å»ºï¼Œè·¨è¿›ç¨‹ WorkerW ç¨³å®šæŒ‚è½½ï¼‰ã€‚
-// æ’­æ”¾å†…æ ¸ç”¨ WebView2ï¼ˆChromium ç¡¬è§£ï¼‰è€Œé MediaElementâ€”â€”æœ¬æœº WPF MediaElement å…¨é“¾è·¯
-// å¡ Openingï¼ˆè¿ WAV éƒ½ä¸è§¦å‘ MediaOpenedï¼Œæ™®é€šçª—å£/PS/net10 ç¯å¢ƒå‡å¤ç°ï¼Œç³»ç»Ÿçº§æ•…éšœï¼‰ï¼Œ
-// WMP COM å†…æ ¸å´æ­£å¸¸ï¼›WebView2 èµ°ç‹¬ç«‹æ¸²æŸ“è¿›ç¨‹ï¼Œç»•å¼€ WPF åª’ä½“ç®¡çº¿ã€‚
+// ÊÓÆµ±ÚÖ½´°¿Ú£ºWinForms ÎŞ±ß¿òÈ«ÆÁ¡¢²»ÇÀ½¹µã¡¢²»Õ¼ÈÎÎñÀ¸£¬
+// ElementHost ÄÚÇ¶ MediaElement£¨UniformToFill£©Ñ­»·²¥·Å¡£
+// ÊÓÆµ±ÚÖ½´°¿Ú£ºHwndSource Ô­Éú×Ó´°¿Ú£¨WS_CHILD Ö±½Ó´´½¨£¬¿ç½ø³Ì WorkerW ÎÈ¶¨¹ÒÔØ£©£¬
+// RootVisual ÄÚÇ¶ MediaElement£¨UniformToFill£©Ñ­»·²¥·Å¡£
+// ËµÃ÷£ºWPF ¶¥²ã Window Óë WinForms Form ¹ÒÔØ WorkerW ¾ùÓĞÈ±Ïİ£¨WPF À­»Ø¶¥²ã /
+// WinForms ÎŞÏûÏ¢±Ãµ¼ÖÂ WMP ÄÚºË¿¨ Opening£©£¬HwndSource ÊÇ WPF ÌåÏµÄÚÎ¨Ò»
+// ÄÜÔ­Éú´´½¨ WS_CHILD µÄËŞÖ÷¡ª¡ªÏûÏ¢ÓÉ WPF Dispatcher ÅÉËÍ£¬MediaElement Õı³£²¥·Å¡£
+// ÊÓÆµ±ÚÖ½´°¿Ú£ºHwndSource Ô­Éú×Ó´°¿Ú£¨WS_CHILD Ö±½Ó´´½¨£¬¿ç½ø³Ì WorkerW ÎÈ¶¨¹ÒÔØ£©¡£
+// ²¥·ÅÄÚºËÓÃ WebView2£¨Chromium Ó²½â£©¶ø·Ç MediaElement¡ª¡ª±¾»ú WPF MediaElement È«Á´Â·
+// ¿¨ Opening£¨Á¬ WAV ¶¼²»´¥·¢ MediaOpened£¬ÆÕÍ¨´°¿Ú/PS/net10 »·¾³¾ù¸´ÏÖ£¬ÏµÍ³¼¶¹ÊÕÏ£©£¬
+// WMP COM ÄÚºËÈ´Õı³££»WebView2 ×ß¶ÀÁ¢äÖÈ¾½ø³Ì£¬ÈÆ¿ª WPF Ã½Ìå¹ÜÏß¡£
 public class VideoWindow
 {
 	private HwndSource source;
@@ -809,9 +809,9 @@ public class VideoWindow
 
 	private bool muted;
 
-	// CapturePreviewAsync é¢„è§ˆå¸§ç¼“å­˜ï¼šåå°æ¯ 400ms ä» WebView2 åˆæˆå™¨æŠ“ä¸€å¸§ JPEGï¼Œ
-	// ä¾› GlassCapture ç»ç’ƒæ•è·ç”¨ï¼ˆPrintWindow å¯¹ Chromium çª—å£èµ° WM_PRINT åŒæ­¥
-	// è½¯æ¸²æŸ“ï¼Œä¼šæŠŠ UI çº¿ç¨‹å¡ä½æ•°ç§’ï¼‰ã€‚çª—å£è‡ªäº§è‡ªé”€ï¼ŒClose æ—¶æ¸…ç©ºã€‚
+	// CapturePreviewAsync Ô¤ÀÀÖ¡»º´æ£ººóÌ¨Ã¿ 400ms ´Ó WebView2 ºÏ³ÉÆ÷×¥Ò»Ö¡ JPEG£¬
+	// ¹© GlassCapture ²£Á§²¶»ñÓÃ£¨PrintWindow ¶Ô Chromium ´°¿Ú×ß WM_PRINT Í¬²½
+	// ÈíäÖÈ¾£¬»á°Ñ UI Ïß³Ì¿¨×¡ÊıÃë£©¡£´°¿Ú×Ô²ú×ÔÏú£¬Close Ê±Çå¿Õ¡£
 	private static readonly object previewLock = new object();
 
 	private static Bitmap cachedPreview;
@@ -880,8 +880,8 @@ public class VideoWindow
 		this.muted = mutedFlag;
 		try
 		{
-			// WM_MOUSEACTIVATE ç”± WorkerW é€å±‚è½¬å‘ç»™è¢«ç‚¹å‡»çš„å­çª—å£ï¼›è¿”å› MA_NOACTIVATE
-			// é˜»æ­¢æ•´æ¡é“¾ï¼ˆå« WorkerWï¼‰æ¿€æ´»â€”â€”ç‚¹å‡»è§†é¢‘å£çº¸ä¸æŠ¢ç„¦ç‚¹ã€æ— ç³»ç»Ÿæç¤ºéŸ³ã€‚
+			// WM_MOUSEACTIVATE ÓÉ WorkerW Öğ²ã×ª·¢¸ø±»µã»÷µÄ×Ó´°¿Ú£»·µ»Ø MA_NOACTIVATE
+			// ×èÖ¹ÕûÌõÁ´£¨º¬ WorkerW£©¼¤»î¡ª¡ªµã»÷ÊÓÆµ±ÚÖ½²»ÇÀ½¹µã¡¢ÎŞÏµÍ³ÌáÊ¾Òô¡£
 			IntPtr MouseActivateHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
 			{
 				if (msg == 0x0021)
@@ -892,20 +892,20 @@ public class VideoWindow
 				return IntPtr.Zero;
 			}
 
-			// ç”¨ GetSystemMetrics å–è™šæ‹Ÿå±ç‰©ç†åƒç´ ï¼ˆ76/77/78/79ï¼‰ï¼Œä¸è¦ç”¨ WPF SystemParameters.VirtualScreen*ï¼š
-			// åè€…è¿”å› DIPï¼Œåœ¨ 125%/150% ç¼©æ”¾ä¸‹ä¸ HwndSource/MoveWindow æœŸæœ›çš„ç‰©ç†åƒç´ ä¸ä¸€è‡´ï¼Œ
-			// çª—å£ä¼šè¢«ç¼©åˆ°å·¦ä¸Šè§’ä¸”ç›–ä¸æ»¡å…¨å±ã€‚
+			// ÓÃ GetSystemMetrics È¡ĞéÄâÆÁÎïÀíÏñËØ£¨76/77/78/79£©£¬²»ÒªÓÃ WPF SystemParameters.VirtualScreen*£º
+			// ºóÕß·µ»Ø DIP£¬ÔÚ 125%/150% Ëõ·ÅÏÂÓë HwndSource/MoveWindow ÆÚÍûµÄÎïÀíÏñËØ²»Ò»ÖÂ£¬
+			// ´°¿Ú»á±»Ëõµ½×óÉÏ½ÇÇÒ¸Ç²»ÂúÈ«ÆÁ¡£
 			Rect vs = new Rect(VideoWallpaper.GetSystemMetrics(76), VideoWallpaper.GetSystemMetrics(77), VideoWallpaper.GetSystemMetrics(78), VideoWallpaper.GetSystemMetrics(79));
 			IntPtr parent = wall;
 			if (parent == IntPtr.Zero)
 			{
-				// Win10 ç²¾ç®€/è‡ªå®šä¹‰ shell æ—  WorkerWï¼šç›´æ¥æŒ‚ Progmanï¼ˆAttachToWorkerW ä¼šæ’åˆ°å›¾æ ‡å±‚ä¹‹ä¸‹ï¼‰ã€‚
+				// Win10 ¾«¼ò/×Ô¶¨Òå shell ÎŞ WorkerW£ºÖ±½Ó¹Ò Progman£¨AttachToWorkerW »áÅÅµ½Í¼±ê²ãÖ®ÏÂ£©¡£
 				parent = VideoWallpaper.FindWindow("Progman", null);
 			}
 			if (parent == IntPtr.Zero)
 			{
 				Store.Trace("VIDEOWALL no desktop host window");
-				DispatcherSafe(status, "æœªæ‰¾åˆ°æ¡Œé¢å£çº¸å±‚ï¼ˆProgman/WorkerW ç¼ºå¤±ï¼‰ï¼Œæ— æ³•åˆ›å»ºè§†é¢‘å£çº¸çª—å£ã€‚");
+				DispatcherSafe(status, "Î´ÕÒµ½×ÀÃæ±ÚÖ½²ã£¨Progman/WorkerW È±Ê§£©£¬ÎŞ·¨´´½¨ÊÓÆµ±ÚÖ½´°¿Ú¡£");
 				VideoWallpaper.Stop();
 				return;
 			}
@@ -917,15 +917,15 @@ public class VideoWindow
 				Height = (int)vs.Height,
 				ParentWindow = parent,
 				WindowStyle = 0x40000000 | 0x10000000 | 0x04000000 | 0x02000000,
-				// WS_EX_NOACTIVATEï¼šç‚¹å‡»å£çº¸å±‚çª—å£æ—¶æ‹¦æˆª WM_MOUSEACTIVATE å†’æ³¡ï¼Œé˜²æ­¢
-				// WorkerW è¢«æ¿€æ´»å SetFocus æ‰¾ä¸åˆ°ç„¦ç‚¹çª—å£è€Œè§¦å‘ç³»ç»Ÿæç¤ºéŸ³ã€‚
+				// WS_EX_NOACTIVATE£ºµã»÷±ÚÖ½²ã´°¿ÚÊ±À¹½Ø WM_MOUSEACTIVATE Ã°Åİ£¬·ÀÖ¹
+				// WorkerW ±»¼¤»îºó SetFocus ÕÒ²»µ½½¹µã´°¿Ú¶ø´¥·¢ÏµÍ³ÌáÊ¾Òô¡£
 				ExtendedWindowStyle = 0x08000000
 			};
 			source = new HwndSource(p);
 			source.AddHook(MouseActivateHook);
 
-			// WebView2 æ§ä»¶ä¸ç»è¿‡ WPF è§†è§‰æ ‘ï¼ˆairspace åˆæˆåœ¨ WS_CHILD WorkerW é“¾ä¸‹ä¼šé»‘å±ï¼‰ï¼Œ
-			// ç›´æ¥ CreateControl åæŠŠæ§ä»¶å¥æŸ„æŒ‚åˆ°è£¸çª—å£å¥æŸ„ä¸‹ï¼Œçº¯ Win32 çˆ¶å­é“¾ã€‚
+			// WebView2 ¿Ø¼ş²»¾­¹ı WPF ÊÓ¾õÊ÷£¨airspace ºÏ³ÉÔÚ WS_CHILD WorkerW Á´ÏÂ»áºÚÆÁ£©£¬
+			// Ö±½Ó CreateControl ºó°Ñ¿Ø¼ş¾ä±ú¹Òµ½Âã´°¿Ú¾ä±úÏÂ£¬´¿ Win32 ¸¸×ÓÁ´¡£
 			web = new Microsoft.Web.WebView2.WinForms.WebView2
 			{
 				DefaultBackgroundColor = System.Drawing.Color.Black
@@ -935,16 +935,16 @@ public class VideoWindow
 			VideoWallpaper.MoveWindow(web.Handle, 0, 0, (int)vs.Width, (int)vs.Height, true);
 			web.Visible = true;
 
-			// æŒ‚ WorkerW çš„çª—å£é“¾å¤„äºæ¡Œé¢ z åºåº•å±‚ï¼ŒChromium çš„é®æŒ¡æ£€æµ‹ä¼šæŠŠæ¸²æŸ“è¿›ç¨‹å½“åå°
-			// å¤„ç†æš‚åœåˆæˆï¼ˆé»‘å±ï¼‰ã€‚ç¦ç”¨åŸç”Ÿé®æŒ¡è®¡ç®—/åå°åŒ–/èŠ‚æµï¼›ä¿ç•™ GPU åˆæˆâ€”â€”
-			// è½¯ä»¶æ¸²æŸ“ä¼šæŠŠæ¯å¸§ä½å›¾ blit åˆ° UI çº¿ç¨‹ï¼ˆ2560Ã—1440 å…¨å±ï¼‰ï¼ŒæŒç»­å ç”¨ Dispatcherï¼Œ
-			// å¯¼è‡´å…¨å±€ä½çº§é¼ æ ‡é’©å­è¶…æ—¶è¢«ç³»ç»Ÿæ‘˜é™¤ï¼ˆå¤§é¢æ¿ç‚¹å‡»å¤–éƒ¨æ”¶ä¸èµ·æ¥çš„æ ¹å› ï¼‰ã€‚
-			// å¼€å…³åŒä¿é™©ï¼šå®˜æ–¹ APIï¼ˆCoreWebView2EnvironmentOptions.AdditionalBrowserArgumentsï¼‰
-			// æ¯æ¬¡ CreateAsync éƒ½æ˜¾å¼ä¼ å…¥ã€ä¿è¯æ‰“è¿›æµè§ˆå™¨è¿›ç¨‹å‘½ä»¤è¡Œâ€”â€”ä»…è®¾ç¯å¢ƒå˜é‡
-			// WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS åœ¨æµè§ˆå™¨è¿›ç¨‹å¤ç”¨æ—¶ä¸ä¼šé‡æ–°è¯»å–
-			//ï¼ˆissue #21 å®æµ‹å¼€å…³å®Œå…¨æ²¡è¿›å‘½ä»¤è¡Œã€é®æŒ¡åˆæˆè¢«åœã€è§†é¢‘åªæœ‰é¦–å¸§ï¼‰ï¼›
-			// ç¯å¢ƒå˜é‡ä¿ç•™ç»™è€ç‰ˆæœ¬è¿è¡Œæ—¶/å…¶ä»–è¿›ç¨‹å…œåº•ã€‚åŒä¸€ user data folder æ¢äº†å‚æ•°æ—¶
-			// WebView2 ä¼šè‡ªå·±é‡å¯æµè§ˆå™¨è¿›ç¨‹åº”ç”¨æ–°å¼€å…³ï¼Œå±é¢„æœŸè¡Œä¸ºã€‚
+			// ¹Ò WorkerW µÄ´°¿ÚÁ´´¦ÓÚ×ÀÃæ z Ğòµ×²ã£¬Chromium µÄÕÚµ²¼ì²â»á°ÑäÖÈ¾½ø³Ìµ±ºóÌ¨
+			// ´¦ÀíÔİÍ£ºÏ³É£¨ºÚÆÁ£©¡£½ûÓÃÔ­ÉúÕÚµ²¼ÆËã/ºóÌ¨»¯/½ÚÁ÷£»±£Áô GPU ºÏ³É¡ª¡ª
+			// Èí¼şäÖÈ¾»á°ÑÃ¿Ö¡Î»Í¼ blit µ½ UI Ïß³Ì£¨2560¡Á1440 È«ÆÁ£©£¬³ÖĞøÕ¼ÓÃ Dispatcher£¬
+			// µ¼ÖÂÈ«¾ÖµÍ¼¶Êó±ê¹³×Ó³¬Ê±±»ÏµÍ³Õª³ı£¨´óÃæ°åµã»÷Íâ²¿ÊÕ²»ÆğÀ´µÄ¸ùÒò£©¡£
+			// ¿ª¹ØË«±£ÏÕ£º¹Ù·½ API£¨CoreWebView2EnvironmentOptions.AdditionalBrowserArguments£©
+			// Ã¿´Î CreateAsync ¶¼ÏÔÊ½´«Èë¡¢±£Ö¤´ò½øä¯ÀÀÆ÷½ø³ÌÃüÁîĞĞ¡ª¡ª½öÉè»·¾³±äÁ¿
+			// WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS ÔÚä¯ÀÀÆ÷½ø³Ì¸´ÓÃÊ±²»»áÖØĞÂ¶ÁÈ¡
+			//£¨issue #21 Êµ²â¿ª¹ØÍêÈ«Ã»½øÃüÁîĞĞ¡¢ÕÚµ²ºÏ³É±»Í£¡¢ÊÓÆµÖ»ÓĞÊ×Ö¡£©£»
+			// »·¾³±äÁ¿±£Áô¸øÀÏ°æ±¾ÔËĞĞÊ±/ÆäËû½ø³Ì¶µµ×¡£Í¬Ò» user data folder »»ÁË²ÎÊıÊ±
+			// WebView2 »á×Ô¼ºÖØÆôä¯ÀÀÆ÷½ø³ÌÓ¦ÓÃĞÂ¿ª¹Ø£¬ÊôÔ¤ÆÚĞĞÎª¡£
 			const string browserArgs = "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling";
 			try
 			{
@@ -965,7 +965,7 @@ public class VideoWindow
 			if (await System.Threading.Tasks.Task.WhenAny(envTask, System.Threading.Tasks.Task.Delay(20000)) != envTask)
 			{
 				Store.Trace("VIDEOWALL env init timeout");
-				DispatcherSafe(status, "WebView2 åˆå§‹åŒ–è¶…æ—¶ï¼šè¿è¡Œæ—¶å¯èƒ½åˆšå®‰è£…æœªé‡å¯ç”µè„‘ï¼Œè¯·é‡å¯ç”µè„‘åå†å¼€å¯åŠ¨æ€å£çº¸ã€‚");
+				DispatcherSafe(status, "WebView2 ³õÊ¼»¯³¬Ê±£ºÔËĞĞÊ±¿ÉÄÜ¸Õ°²×°Î´ÖØÆôµçÄÔ£¬ÇëÖØÆôµçÄÔºóÔÙ¿ªÆô¶¯Ì¬±ÚÖ½¡£");
 				VideoWallpaper.Stop();
 				return;
 			}
@@ -979,7 +979,7 @@ public class VideoWindow
 			if (await System.Threading.Tasks.Task.WhenAny(ensureTask, System.Threading.Tasks.Task.Delay(20000)) != ensureTask)
 			{
 				Store.Trace("VIDEOWALL ensure timeout");
-				DispatcherSafe(status, "WebView2 åˆå§‹åŒ–è¶…æ—¶ï¼šè¿è¡Œæ—¶å¯èƒ½åˆšå®‰è£…æœªé‡å¯ç”µè„‘ï¼Œè¯·é‡å¯ç”µè„‘åå†å¼€å¯åŠ¨æ€å£çº¸ã€‚");
+				DispatcherSafe(status, "WebView2 ³õÊ¼»¯³¬Ê±£ºÔËĞĞÊ±¿ÉÄÜ¸Õ°²×°Î´ÖØÆôµçÄÔ£¬ÇëÖØÆôµçÄÔºóÔÙ¿ªÆô¶¯Ì¬±ÚÖ½¡£");
 				VideoWallpaper.Stop();
 				return;
 			}
@@ -1018,7 +1018,7 @@ public class VideoWindow
 					if (status != null)
 					{
 						Action<string> cb = status;
-						DispatcherSafe(cb, "è§†é¢‘æ— æ³•è§£ç ï¼šè¯·æ¢ä¸€ä¸ª MP4/H.264 ç¼–ç çš„è§†é¢‘æ–‡ä»¶ã€‚");
+						DispatcherSafe(cb, "ÊÓÆµÎŞ·¨½âÂë£ºÇë»»Ò»¸ö MP4/H.264 ±àÂëµÄÊÓÆµÎÄ¼ş¡£");
 					}
 					VideoWallpaper.Stop();
 				}
@@ -1028,7 +1028,7 @@ public class VideoWindow
 					if (status != null)
 					{
 						Action<string> cb = status;
-						DispatcherSafe(cb, "åŠ¨æ€å£çº¸å·²å¯ç”¨ã€‚");
+						DispatcherSafe(cb, "¶¯Ì¬±ÚÖ½ÒÑÆôÓÃ¡£");
 					}
 					ApplyVolume();
 				}
@@ -1046,14 +1046,14 @@ public class VideoWindow
 				"<script>var v=document.getElementById('v');v.muted=true;v.onerror=function(){window.chrome.webview.postMessage('error:'+(v.error?(v.error.code||0):0));};v.onloadeddata=function(){window.chrome.webview.postMessage('ready');};var reported=false;v.onplaying=function(){if(!reported){reported=true;window.chrome.webview.postMessage('playing');}};v.addEventListener('timeupdate',function(){try{if(v.duration-v.currentTime<=0.25){v.currentTime=0;}}catch(e){}});v.addEventListener('ended',function(){try{v.currentTime=0;v.play();}catch(e){}});var p=v.play();if(p&&p.catch){p.catch(function(e){window.chrome.webview.postMessage('playfail:'+e.name);});}</script></body></html>";
 			Store.Trace("VIDEOWALL loading(webview2): " + path);
 			web.CoreWebView2.NavigateToString(html);
-			// é¢„è§ˆå¸§å¾ªç¯ï¼ˆç»ç’ƒæ•è·ç”¨ï¼‰ï¼š2 ç§’åå¼€å§‹ï¼Œæ¯ 400ms æŠ“ä¸€å¸§åˆæˆç»“æœè¿›ç¼“å­˜ï¼›
-			// åˆæˆè¢«åœçš„æ•…éšœæœºä¸Šä¹Ÿèƒ½æ‹¿åˆ°è§£ç å¸§ã€‚
+			// Ô¤ÀÀÖ¡Ñ­»·£¨²£Á§²¶»ñÓÃ£©£º2 Ãëºó¿ªÊ¼£¬Ã¿ 400ms ×¥Ò»Ö¡ºÏ³É½á¹û½ø»º´æ£»
+			// ºÏ³É±»Í£µÄ¹ÊÕÏ»úÉÏÒ²ÄÜÄÃµ½½âÂëÖ¡¡£
 			previewTimer = new Timer(delegate { TryCapturePreview(); }, null, TimeSpan.FromSeconds(2.0), TimeSpan.FromMilliseconds(400.0));
-			// æ¸²æŸ“è¿›ç¨‹çª—å£ï¼ˆChrome_RenderWidgetHostHWNDï¼‰å¼‚æ­¥åˆ›å»ºï¼Œå…ˆé™éŸ³ä¸€æ¬¡ï¼Œä¹‹å
-			// æ¯ 2 ç§’è¡¥æ‰«æœ€å¤š 30 ç§’ï¼ˆ15 è½®ï¼‰ï¼Œé˜²æ­¢ Chromium é‡å»ºçª—å£åæ ·å¼å›é€€ã€‚
-			// è¡¥æ‰«æ”¾åå°çº¿ç¨‹ï¼šSilenceChromiumChain å¯¹æ¯ä¸ª Chromium å­çª—å£åšè·¨è¿›ç¨‹
-			// Get/SetWindowLongï¼ŒåŒæ­¥å‘æ¶ˆæ¯åœ¨ UI çº¿ç¨‹ä¸Šç§¯ç´¯æˆå¡é¡¿ï¼›æ ·å¼æœ€è¿Ÿåœ¨
-			// 30 ç§’å†…ç¨³å®šï¼Œä¹‹åæ— éœ€å†æ‰«ã€‚
+			// äÖÈ¾½ø³Ì´°¿Ú£¨Chrome_RenderWidgetHostHWND£©Òì²½´´½¨£¬ÏÈ¾²ÒôÒ»´Î£¬Ö®ºó
+			// Ã¿ 2 Ãë²¹É¨×î¶à 30 Ãë£¨15 ÂÖ£©£¬·ÀÖ¹ Chromium ÖØ½¨´°¿ÚºóÑùÊ½»ØÍË¡£
+			// ²¹É¨·ÅºóÌ¨Ïß³Ì£ºSilenceChromiumChain ¶ÔÃ¿¸ö Chromium ×Ó´°¿Ú×ö¿ç½ø³Ì
+			// Get/SetWindowLong£¬Í¬²½·¢ÏûÏ¢ÔÚ UI Ïß³ÌÉÏ»ıÀÛ³É¿¨¶Ù£»ÑùÊ½×î³ÙÔÚ
+			// 30 ÃëÄÚÎÈ¶¨£¬Ö®ºóÎŞĞèÔÙÉ¨¡£
 			System.Threading.ThreadPool.QueueUserWorkItem(delegate
 			{
 				try
@@ -1102,15 +1102,15 @@ public class VideoWindow
 			if (status != null)
 			{
 				Action<string> cb = status;
-				DispatcherSafe(cb, "åŠ¨æ€å£çº¸å¯åŠ¨å¤±è´¥ï¼Œè¯¦è§é…ç½®ç›®å½• session.log ä¸ error.logã€‚");
+				DispatcherSafe(cb, "¶¯Ì¬±ÚÖ½Æô¶¯Ê§°Ü£¬Ïê¼ûÅäÖÃÄ¿Â¼ session.log Óë error.log¡£");
 			}
 			VideoWallpaper.Stop();
 		}
 	}
 
-	// åå°æŠ“ä¸€å¸§ WebView2 åˆæˆç»“æœè¿›ç¼“å­˜ã€‚CapturePreviewAsync èµ°æµè§ˆå™¨è¿›ç¨‹åˆæˆå™¨
-	//ï¼ˆä¸ç»è¿‡ WM_PRINT/DWM å‘ˆç°ï¼‰ï¼Œè¢«é®æŒ¡/æœªå‘ˆç°ä¹Ÿèƒ½å‡ºå¸§ï¼›JPEG ç¼–è§£ç å¿«ï¼Œ
-	// 400ms ä¸€æ‹çº¦å  1/20 å•æ ¸ã€‚busy é”é˜²æ‹å¸§ä»»åŠ¡å †ç§¯ã€‚
+	// ºóÌ¨×¥Ò»Ö¡ WebView2 ºÏ³É½á¹û½ø»º´æ¡£CapturePreviewAsync ×ßä¯ÀÀÆ÷½ø³ÌºÏ³ÉÆ÷
+	//£¨²»¾­¹ı WM_PRINT/DWM ³ÊÏÖ£©£¬±»ÕÚµ²/Î´³ÊÏÖÒ²ÄÜ³öÖ¡£»JPEG ±à½âÂë¿ì£¬
+	// 400ms Ò»ÅÄÔ¼Õ¼ 1/20 µ¥ºË¡£busy Ëø·ÀÅÄÖ¡ÈÎÎñ¶Ñ»ı¡£
 	private async void TryCapturePreview()
 	{
 		if (Interlocked.Exchange(ref previewBusy, 1) != 0)
@@ -1156,7 +1156,7 @@ public class VideoWindow
 		}
 	}
 
-	// å– 1.5 ç§’å†…æœ€æ–°é¢„è§ˆå¸§çš„å‰¯æœ¬ï¼›æ— å¸§/è¿‡æœŸè¿”å› nullï¼ˆè°ƒç”¨æ–¹å›é€€ PrintWindowï¼‰ã€‚
+	// È¡ 1.5 ÃëÄÚ×îĞÂÔ¤ÀÀÖ¡µÄ¸±±¾£»ÎŞÖ¡/¹ıÆÚ·µ»Ø null£¨µ÷ÓÃ·½»ØÍË PrintWindow£©¡£
 	internal Bitmap TakePreviewSnapshot()
 	{
 		lock (previewLock)

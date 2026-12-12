@@ -1,0 +1,14 @@
+﻿149: private Border headerDivider;
+454: headerDivider = new Border { BorderThickness = new Thickness(0, 0, 0, 1), BorderBrush = LineBrush() };
+455: Grid.SetRow(headerDivider, 0);
+468: headerDivider.Child = headerGrid;
+469: expandedRoot.Children.Add(headerDivider);
+781: weatherText = new TextBlock { Text = wtext, FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(gap, 0, 0, 0), MaxWidth = 132, TextTrimming = TextTrimming.CharacterEllipsis };
+1122: TextBlock sep = new TextBlock { Text = " · ", FontSize = fs, Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+1179: private FrameworkElement SegmentDivider()
+1196: host.Children.Add(SegmentDivider());
+1221: weatherText = new TextBlock { Text = wtext, FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = TextBrush, Margin = new Thickness(2, 0, 0, 0), MaxWidth = 132, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+1683: row.Children.Add(new TextBlock { Text = name, FontSize = 11, Foreground = TextBrush, MaxWidth = 110, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+1743: menu.Items.Add(new Separator());
+9531: if (headerDivider != null)
+9533: headerDivider.BorderBrush = LineBrush();

@@ -1,0 +1,69 @@
+﻿1262: bellShell = badgeGrid; // UpdateBellBadge 通过 bellShell 控制整个 chip（含占位）显隐
+1286: UpdateBellBadge();
+1290: private void UpdateBellBadge()
+10082: UpdateBellBadge();
+10144: UpdateBellBadge();
+=== rebuild tail 885-905 ===
+885: 			string firstSuggestion = (suggestionPool.Length == 0) ? "" : suggestionPool[0];
+886: 			refreshText = new TextBlock { Text = firstSuggestion, FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = muted, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 300 };
+887: 			collapsedStack.Children.Add(refreshText);
+888: 		}
+889: 		collapsedStack.LastChildFill = haveTitle || refreshText != null;
+890: 
+891: 		
+892: 		// 全部内容开关关闭或都没有有效数据：显示最小占位图标，避免出现空白胶囊
+893: 		if (collapsedStack.Children.Count == 0)
+894: 		{
+895: 			collapsedStack.Children.Add(IslandIcons.Gear(muted, iconSize));
+896: 			collapsedStack.LastChildFill = false;
+897: 		}
+898: 		if (!skipResize)
+899: 		{
+900: 			ResizeCollapsedToContent();
+901: 		}
+902: 		UpdateMonitorActive();
+903: 		collapsedContentDirty = false;
+904: 	}
+905: 
+=== rebuild head 650-690 ===
+650: 		ApplyStyle(O);
+651: 	}
+652: 
+653: 	// —??收起态内??—??
+654: 	// skipResize：收起动画开始前预重建内容用 true（只建内容不落位，窗口仍保持
+655: 	// 展开几何，新内容直接参与收缩动画）；常规路径 false（重建后按内容落位宽度）。
+656: 	private void RebuildCollapsed(bool skipResize = false)
+657: 	{
+658: 		collapsedStack.Children.Clear();
+659: 		collapsedTime = null;
+660: 		collapsedDate = null;
+661: 		weatherText = null;
+662: 		refreshText = null;
+663: 		bellBadge = null;
+664: 		bellDot = null;
+665: 		bellShell = null;
+666: 		focusChipText = null;
+667: 		bool light = LightTheme;
+668: 		Brush text = TextBrush;
+669: 		Brush muted = MutedBrush;
+670: 		double iconSize = O.IconSize;
+671: 		double gap = O.ItemGap;
+672: 		int layout = Math.Max(0, Math.Min(2, O.CollapsedLayout));
+673: 		bool playing = M != null && M.Playing;
+674: 		bool focusing = !playing && focusTimer != null && focusTimer.IsEnabled && focusRemainingSec > 0;
+675: 		// 三段分区胶囊（布局 0）：封面 | 主信息 ┊ 时钟/天气/电量芯片（细分隔线 + 独立底衬）；
+676: 		// 布局 1=极简；布局 2=信息优先（旧形态）。
+677: 		if (playing)
+678: 		{
+679: 			// Unified capsule shell: playing & idle share one dock layout
+680: 			// (same alignment, same margin, same width rule).
+681: 			collapsedStack.HorizontalAlignment = HorizontalAlignment.Center;
+682: 			collapsedStack.Margin = new Thickness(0);
+683: 		}
+684: 		else
+685: 		{
+686: 			StopEqualizer();
+687: 			if (layout == 0)
+688: 			{
+689: 				// 三段：时间块 ┊ 眼睛 ┊ 天气 电量 铃铛
+690: 				StackPanel timeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };

@@ -1,0 +1,89 @@
+﻿906: 	// 收起态宽度自适应：以设置宽度为基准，内容（角标数字/天气文本/专注倒计时）变多时
+907: 	// 自动加宽，上限 +160px；内容变少收回。轻量直接落位，不走长缩放动画。
+908: 	// 收起态实际需要的宽度（只算不改窗口）：供收起动画开始前一次算好目标矩形。
+909: 	// 收起态宽度自适应：以内容实际宽度为准（自定义宽度只作加宽上限基准），
+910: 	// 内容（角标数/天气文本/专注倒计时）变多自动加宽，变少自动收回。
+911: 	// 轻量直接落位，不走长缩放动画。
+912: 	// 收起态实际需要的宽度（只算不改窗口）：供收起动画开始前一次算好目标矩形。
+913: 	private double ComputeCollapsedWidth()
+914: 	{
+915: 		// 收起态宽度完全自适应内容：播放/非播放都按实际测量
+916: 		if (mode != Mode.Collapsed || collapsedStack == null || _isClosed)
+917: 		{
+918: 			return double.NaN;
+919: 		}
+920: 		return MeasureCollapsedWidth();
+921: 	}
+922: 
+923: 	// 无模式守卫的测量版：ShowCollapsed 收起动画入口直接拿目标宽度
+924: 	private double MeasureCollapsedWidth()
+925: 	{
+1007: private void RunAdaptWidth()
+1008: {
+1009: 	if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || springActive || sizeAnimating)
+1010: 	{
+1011: 		return;
+1012: 	}
+1013: 	// 触发时重新现测：防抖窗口内的连续变化只落一次最终目标
+1014: 	double target = ComputeCollapsedWidth();
+1015: 	if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+1016: 	{
+1017: 		return;
+1018: 	}
+1019: 
+1020: 	BeginAnimation(WidthProperty, null);
+1021: 	BeginAnimation(LeftProperty, null);
+1022: 	Rect wa = MonitorWorkArea();
+1023: 	double fromW = ActualWidth;
+1024: 	double fromL = Left;
+1025: 	double toL = wa.Left + (wa.Width - target) / 2.0;
+1026: 	EasingFunctionBase ease = new SoftBezierEase { EasingMode = EasingMode.EaseOut };
+1027: 	DoubleAnimation aW = new DoubleAnimation(fromW, target, TimeSpan.FromMilliseconds(200.0)) { From = fromW, EasingFunction = ease };
+1028: 	DoubleAnimation aL = new DoubleAnimation(fromL, toL, TimeSpan.FromMilliseconds(200.0)) { From = fromL, EasingFunction = ease };
+1029: 	aW.Completed += (object s, EventArgs e) =>
+1030: 	{
+1031: 		BeginAnimation(WidthProperty, null);
+1032: 		BeginAnimation(LeftProperty, null);
+1033: 		Width = target;
+1034: 		Left = toL;
+1035: 		RefreshClip();
+1036: 		TraceLayerRects("adapt");
+1037: 	};
+1038: 	BeginAnimation(WidthProperty, aW);
+1039: 	BeginAnimation(LeftProperty, aL);
+1040: 	RefreshClip();
+1041: }
+1042: 
+1043: 	// 播放态专用：宽度无动画直达——内容与窗口边界逐帧同步，右侧跳动条/芯片不被裁切。
+1044: 	private void RunAdaptWidthInstant()
+1045: 	{
+1046: 		// R1 双守卫：弹簧动画期窗口锚定几何、普通过渡期 Width/Left 由动画持有——
+1047: 		// 任何宽度直达都会撕开形变，两者任一进行中都不响应。
+1048: 		if (springActive || sizeAnimating)
+1049: 		{
+1050: 			return;
+1051: 		}
+1052: 		double target = ComputeCollapsedWidth();
+1053: 		if (double.IsNaN(target) || Math.Abs(target - ActualWidth) < 2.0)
+1054: 		{
+1055: 			return;
+1056: 		}
+1057: 		BeginAnimation(WidthProperty, null);
+1058: 		BeginAnimation(LeftProperty, null);
+1059: 		Rect wa = MonitorWorkArea();
+1060: 		Width = target;
+1061: 		Left = wa.Left + (wa.Width - target) / 2.0;
+1062: 		RefreshClip();
+1063: 		if (CurrentMaterial.LiveBlur)
+1064: 		{
+1065: 			// LiveBlur 100ms 循环按当前窗口矩形重烘，宽度连续变化时自带跟随重捕；
+1066: 			// 此处不重复触发（否则与循环帧叠加成双份烘焙负载）。
+1067: 			return;
+1068: 		}
+1069: 		// 宽度变化后旧烘焙图与窗口不同尺寸（已改为原尺寸锚定裁切显示，不再 Fill 拉伸）。
+1070: 		// 防抖只合并捕获请求：宽度稳定 160ms 后按新宽重烘；
+1071: 		// 播放态宽度连续变化时拉伸态不许成为常态——至少每 500ms 强制重烘一次，一图到底。
+1072: 		if (M != null && M.Playing)
+1073: 		{
+1074: 			DateTime now = DateTime.UtcNow;
+1075: 			if ((now - lastPlayForceBake).TotalMilliseconds >= 500.0)

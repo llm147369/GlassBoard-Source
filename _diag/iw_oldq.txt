@@ -1,0 +1,23 @@
+﻿L2729 [Child = new TextBlock { Text = "]: Child = new TextBlock { Text = "?", FontSize = 17, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+L2747 [Child = new TextBlock { Text = "]: Child = new TextBlock { Text = "����", FontSize = 11, Foreground = TextBrush, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+L3093 [Child = new TextBlock { Text = "]: Child = new TextBlock { Text = "���Ƴɹ� ?", FontSize = 11, Foreground = TextBrush }
+L3223 [Child = new TextBlock { Text = "]: del.Child = new TextBlock { Text = "ɾ��", FontSize = 11.5, Foreground = TextBrush, Margin = new Thickness(8, 3, 8, 3) };
+L6490 [Child = new TextBlock { Text = "]: Border typeChip = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(9), Background = ChipBrush(), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Child = new TextBlock { Text = "??", FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+L3594 [TextBlock dot = new TextBlock { Text = "]: TextBlock dot = new TextBlock { Text = "?", FontSize = 12, Foreground = IconBrush(), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 6, 0) };
+L1729 [Text = "?]: TextBlock fallbackIcon = new TextBlock { Text = "??", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+L1880 [Text = "?]: TextBlock title = new TextBlock { Text = "?? רע", FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = TextBrush };
+L2729 [Text = "?]: Child = new TextBlock { Text = "?", FontSize = 17, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+L3418 [Text = "?]: Border hFocus = HomeTile("רע", new TextBlock { Text = "??", FontSize = 14 }, homeFocusText = new TextBlock { Text = "�����ʼ", FontSize = 10, Foreground = MutedBrush }, delegate { OpenFocusPanel(); });
+L3594 [Text = "?]: TextBlock dot = new TextBlock { Text = "?", FontSize = 12, Foreground = IconBrush(), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 6, 0) };
+L3867 [Text = "?]: noteBody.SelectedText = "? ";
+L4137 [Text = "?]: focusTile = SmallTile("רע", b => new TextBlock { Text = "??", FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out focusStatus, out focusName, delegate { ToggleFocus(); });
+L4262 [Text = "?]: Border powerTile = SmallTile("��Դ", b => new TextBlock { Text = "?", FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out pst1, out pnm1, (object s, MouseButtonEventArgs e) => OpenPowerMenu());
+L4263 [Text = "?]: Border lockTile = SmallTile("����", b => new TextBlock { Text = "??", FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out pst2, out pnm2, (object s, MouseButtonEventArgs e) =>
+L4275 [Text = "?]: Border settingsTile = SmallTile("����", b => new TextBlock { Text = "?", FontSize = 16, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center }, out pst3, out pnm3, (object s, MouseButtonEventArgs e) =>
+L4951 [Text = "?]: toastIconText.Text = "??";
+L6490 [Text = "?]: Border typeChip = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(9), Background = ChipBrush(), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Child = new TextBlock { Text = "??", FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+L4916 [return "?"]: return "?";
+L5727 [favTb.Text = fav ?]: favTb.Text = fav ? "��" : "?";
+L6003 [sub = "?"]: sub = "?";
+L1247 [focusIsBreak ?]: return (focusIsBreak ? "? " : "?? ") + m.ToString("00") + ":" + s.ToString("00");
+L2165 [focusIsBreak ?]: focusName.Text = focusIsBreak ? "��Ϣ��" : "רע��";

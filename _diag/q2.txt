@@ -1,0 +1,15 @@
+﻿src\GlassBoard\IslandPreview.cs:33: 		bool light = IslandChrome.EffectiveLight(o, C != null ? C.Prefs.Light : true);
+src\GlassBoard\IslandPreview.cs:49: 		bool textLight = C != null ? C.Prefs.Light : true;
+src\GlassBoard\IslandPreview.cs:52: 		Brush chip = new SolidColorBrush(textLight ? Color.FromArgb(26, 0, 0, 0) : Color.FromArgb(28, 255, 255, 255));
+src\GlassBoard\IslandPreview.cs:54: 		host.Children.Add(expanded ? BuildExpanded(o, light, text, muted, chip) : BuildCollapsed(o, light, text, muted, chip));
+src\GlassBoard\IslandPreview.cs:60: 		double viewH = snap ? Math.Max(24, o.CollapsedHeight - 14.0) : Math.Max(24, o.CollapsedHeight);
+src\GlassBoard\IslandPreview.cs:81: 			ws = C?.Weather?.Snapshot;
+src\GlassBoard\IslandPreview.cs:98: 			book = C.Notes?.Book;
+src\GlassBoard\IslandPreview.cs:104: 		string first = (pool.Length == 0) ? "" : pool[0];
+src\GlassBoard\IslandPreview.cs:153: 		MusicEngine m = C?.Music;
+src\GlassBoard\IslandPreview.cs:168: 			Text = m != null && !string.IsNullOrEmpty(m.Title) ? m.Title : "示例曲目",
+src\GlassBoard\IslandPreview.cs:176: 			Text = m != null && !string.IsNullOrEmpty(m.Artist) ? m.Artist : "示例歌手",
+src\GlassBoard\IslandPreview.cs:193: 			Background = active ? chip : Brushes.Transparent,
+src\GlassBoard\IslandPreview.cs:202: 			FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal
+src\GlassBoard\BoardWindow.cs:809: 			Text = "搜索系统应用、文件、文件夹…",
+src\GlassBoard\BoardWindow.cs:2118: 					Text = "预览加载中…",

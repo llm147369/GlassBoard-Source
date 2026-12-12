@@ -1,0 +1,48 @@
+﻿62: // sizeAnimStart 记录主过渡动画起始时刻，防动画令牌作废后 sizeAnimating 卡死（跳动条永久冻结）。
+224: // 展开态高度随当前页面内容自适应；sizeAnimating 防止动画进行中被“无变化”判定提前终??
+227: private bool sizeAnimating;
+334: if (!sizeAnimating)
+900: ResizeCollapsedToContent();
+955: private void ResizeCollapsedToContent()
+982: if (mode != Mode.Collapsed || sizeAnimating || springActive || collapsedStack == null || _isClosed)
+1009: if (mode != Mode.Collapsed || collapsedStack == null || _isClosed || springActive || sizeAnimating)
+1048: if (springActive || sizeAnimating)
+2400: // 或动画令牌作废让 sizeAnimating 卡死。音频回调约每 100ms 一次，防抖 2s 重建一次；
+2408: // 看护只在普通过渡路径（非弹簧）判超时，弹簧期绝不误杀 sizeAnimating。
+2409: if (sizeAnimating && !springActive && nowTicks - sizeAnimStart > 1500)
+2411: sizeAnimating = false; // 主过渡最长 600ms；超时说明完成回调被令牌作废，强制复位防永久冻结
+2422: if (sizeAnimating)
+4728: sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4779: sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4876: sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4920: sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+4970: sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+5032: if (mode == Mode.Collapsed && !sizeAnimating && collapsedContentDirty)
+5057: if (mode == Mode.Collapsed && !sizeAnimating)
+5106: // crossFade 维护中间态；所有 done 回调在动画对象完成、sizeAnimating 清位后调用
+5110: if (sizeAnimating || expandEntrance)
+5115: Store.Trace("ISLAND visibility enforce deferred mode=" + mode + " anim=" + sizeAnimating + " entrance=" + expandEntrance);
+5151: if (!pendingVisibilityEnforce || _isClosed || sizeAnimating || expandEntrance)
+5184: sizeAnimating = false; // 自愈：新过渡开始先复位动画态，防止卡帧
+5825: if (sizeAnimating)
+7263: sizeAnimating = false;
+7278: springActive = true;
+7500: springActive = false;
+7586: sizeAnimating = false;
+7680: sizeAnimating = true;
+7695: sizeAnimating = false;
+7713: if (!sizeAnimating)
+7727: if (!sizeAnimating)
+7759: sizeAnimating = false;
+7873: bool sameTarget = sizeAnimating
+7875: if (!firstShow && (sameTarget || (!sizeAnimating && !double.IsNaN(fromW) && Math.Abs(fromW - width) < 0.5 && Math.Abs(fromH - height) < 0.5 && !double.IsNaN(fromL) && Math.Abs(fromL - left) < 0.5 && Math.Abs(Top - top) < 0.5)))
+7895: sizeAnimating = true;
+7933: sizeAnimating = false;
+7966: sizeAnimating = true;
+8134: sizeAnimating = false;
+8277: sizeAnimating = false;
+8394: sizeAnimating = false;
+8452: sizeAnimating = false;
+8582: if (sizeAnimating || expandEntrance)
+8753: if (sizeAnimating || expandEntrance)
+9632: protected override bool PauseLiveBlur => mode == Mode.Toast || expandEntrance || springActive || (sizeAnimating && !(M != null && M.Playing && mode == Mode.Collapsed));

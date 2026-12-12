@@ -1,0 +1,4 @@
+﻿3290: BindLayoutButton(button, "running:" + item.Key, item.Name, () =>
+3650: private void AddSystemButton(string key, System.Windows.Controls.Button button, Action action)
+3653: BindLayoutButton(button, key, SystemEntryName(key), action);
+4185: private void BindLayoutButton(System.Windows.Controls.Button button, string key, string name, Action action)

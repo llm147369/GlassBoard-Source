@@ -1,0 +1,70 @@
+﻿1891: 		FrameworkElementFactory frameworkElementFactory2 = new FrameworkElementFactory(typeof(ContentPresenter));
+1892: 		frameworkElementFactory2.SetValue(FrameworkElement.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Center);
+1893: 		frameworkElementFactory2.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+1894: 		frameworkElementFactory.AppendChild(frameworkElementFactory2);
+1895: 		button.Template = new ControlTemplate(typeof(System.Windows.Controls.Button))
+1896: 		{
+1897: 			VisualTree = frameworkElementFactory
+1898: 		};
+1899: 		// 点击后按钮会获得焦点，WPF 默认焦点视觉会画一个虚线方块；dock 图标不需要它。
+1900: 		button.FocusVisualStyle = null;
+1901: 		FrameworkElement element;
+1902: 		if (glyphKind != null)
+1903: 		{
+1904: 			element = SystemGlyph(glyphKind, o);
+1905: 		}
+1906: 		else if (text == "\u25A6")
+1907: 		{
+1908: 			// 启动台：用户对 "apps" 的自定义覆盖优先，其次定制 PNG，最后默认图标
+1909: 			bool appsOverride = (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.ContainsKey("apps")) || (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.ContainsKey("apps"));
+1910: 			if (appsOverride)
+1911: 			{
+1912: 				element = SystemGlyph("apps", o);
+1913: 			}
+1914: 			else
+1915: 			{
+1916: 				ImageSource launchpad = CustomIcons.Launchpad();
+1917: 				if (launchpad != null)
+1918: 				{
+1919: 					System.Windows.Controls.Image image2 = new System.Windows.Controls.Image
+1920: 					{
+1921: 						Source = launchpad,
+1922: 						Width = iconSize,
+1923: 						Height = iconSize,
+1924: 						Stretch = Stretch.Uniform
+1925: 					};
+1926: 					RenderOptions.SetBitmapScalingMode(image2, BitmapScalingMode.HighQuality);
+1927: 					element = image2;
+1928: 				}
+1929: 				else
+1930: 				{
+1931: 					element = SystemGlyph("apps", o);
+1932: 				}
+1933: 			}
+1934: 		}
+1935: 		else if (text == "computer")
+1936: 		{
+1937: 			// 此电脑：默认直接用系统官方图标；用户右键更换过图标时尊重自定义
+1938: 			bool computerOverridden = (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.ContainsKey("computer")) || (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.ContainsKey("computer"));
+1939: 			ImageSource official = computerOverridden ? null : Native.MyComputerIcon();
+1940: 			if (official != null)
+1941: 			{
+1942: 				System.Windows.Controls.Image computerImage = new System.Windows.Controls.Image
+1943: 				{
+1944: 					Source = official,
+1945: 					Width = iconSize,
+1946: 					Height = iconSize,
+1947: 					Stretch = Stretch.Uniform
+1948: 				};
+1949: 				RenderOptions.SetBitmapScalingMode(computerImage, BitmapScalingMode.HighQuality);
+1950: 				element = computerImage;
+1951: 			}
+1952: 			else
+1953: 			{
+1954: 				element = SystemGlyph("computer", o);
+1955: 			}
+1956: 		}
+1957: 		else if (text == "recycle")
+1958: 		{
+1959: 			// 回收站：默认直接用系统官方图标；用户右键更换过图标时尊重自定义
+1960: 			bool recycleOverridden = (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.ContainsKey("recycle")) || (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.ContainsKey("recycle"));

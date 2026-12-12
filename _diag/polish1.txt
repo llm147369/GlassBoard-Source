@@ -1,0 +1,120 @@
+﻿1: using System;
+2: using System.Collections;
+3: using System.Collections.Generic;
+4: using System.Windows;
+5: using System.Windows.Controls;
+6: using System.Windows.Controls.Primitives;
+7: using System.Windows.Data;
+8: using System.Windows.Input;
+9: using System.Windows.Markup;
+10: using System.Windows.Media;
+11: using System.Windows.Shapes;
+12: 
+13: namespace GlassBoard;
+14: 
+15: public static class Polish
+16: {
+17: 	private static readonly BoundedCache<string, Brush> brushes = new BoundedCache<string, Brush>(96, StringComparer.OrdinalIgnoreCase);
+18: 
+19: 	private static readonly Dictionary<bool, Dictionary<object, Style>> themes = new Dictionary<bool, Dictionary<object, Style>>();
+20: 
+21: 	private static readonly FontFamily uiFont = new FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI");
+22: 
+23: 	// 全局界面字体：系统装有苹方（PingFang SC）时优先真苹方；否则用内置 MiSans（随包嵌入，视觉最接近苹方）。
+24: 	// 字体按需加载字形：常驻内存增量数 MB 级，启动无感；包体积 +7.9MB（单字重）。
+25: 	public static void ApplyFont(Window w)
+26: 	{
+27: 		w.FontFamily = uiFont;
+28: 	}
+29: 
+30: 	public static int AccentIndex = 0;
+31: 
+32: 	public static Brush Accent => new SolidColorBrush(IconPacks.AccentColor(AccentIndex));
+33: 
+34: 	public static void ResetTheme()
+35: 	{
+36: 		themes.Clear();
+37: 	}
+38: 
+39: 	public static Brush Color(string hex)
+40: 	{
+41: 		if (brushes.TryGet(hex, out var value))
+42: 		{
+43: 			return value;
+44: 		}
+45: 		SolidColorBrush solidColorBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
+46: 		solidColorBrush.Freeze();
+47: 		brushes.Put(hex, solidColorBrush);
+48: 		return solidColorBrush;
+49: 	}
+50: 
+51: 	public static Brush Ink(bool light)
+52: 	{
+53: 		return Color(light ? "#202635" : "#F4F6FC");
+54: 	}
+55: 
+56: 	public static Brush Muted(bool light)
+57: 	{
+58: 		return Color(light ? "#697385" : "#9CA9BF");
+59: 	}
+60: 
+61: 	public static Brush Card(bool light)
+62: 	{
+63: 		return Color(light ? "#A8FFFFFF" : "#70263043");
+64: 	}
+65: 
+66: 	public static Brush Line(bool light)
+67: 	{
+68: 		return Color(light ? "#2A7687A2" : "#24D5E3FF");
+69: 	}
+70: 
+71: 	private static Binding Parent(string path)
+72: 	{
+73: 		return new Binding(path)
+74: 		{
+75: 			RelativeSource = new RelativeSource(RelativeSourceMode.TemplatedParent)
+76: 		};
+77: 	}
+78: 
+79: 	private static FrameworkElementFactory Frame(double radius)
+80: 	{
+81: 		FrameworkElementFactory frameworkElementFactory = new FrameworkElementFactory(typeof(Border), "Chrome");
+82: 		frameworkElementFactory.SetValue(Border.CornerRadiusProperty, new CornerRadius(radius));
+83: 		frameworkElementFactory.SetBinding(Border.BackgroundProperty, Parent("Background"));
+84: 		frameworkElementFactory.SetBinding(Border.BorderBrushProperty, Parent("BorderBrush"));
+85: 		frameworkElementFactory.SetBinding(Border.BorderThicknessProperty, Parent("BorderThickness"));
+86: 		return frameworkElementFactory;
+87: 	}
+88: 
+89: 	private static FrameworkElementFactory Presenter()
+90: 	{
+91: 		FrameworkElementFactory frameworkElementFactory = new FrameworkElementFactory(typeof(ContentPresenter));
+92: 		frameworkElementFactory.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+93: 		frameworkElementFactory.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+94: 		frameworkElementFactory.SetBinding(FrameworkElement.MarginProperty, Parent("Padding"));
+95: 		return frameworkElementFactory;
+96: 	}
+97: 
+98: 	public static Style ButtonStyle(bool light)
+99: 	{
+100: 		Style style = new Style(typeof(Button))
+101: 		{
+102: 			Setters = 
+103: 			{
+104: 				(SetterBase)new Setter(Control.ForegroundProperty, Ink(light)),
+105: 				(SetterBase)new Setter(Control.BackgroundProperty, Card(light)),
+106: 				(SetterBase)new Setter(Control.BorderBrushProperty, Line(light)),
+107: 				(SetterBase)new Setter(Control.BorderThicknessProperty, new Thickness(1.0)),
+108: 				(SetterBase)new Setter(Control.PaddingProperty, new Thickness(13.0, 8.0, 13.0, 8.0)),
+109: 				(SetterBase)new Setter(Control.FontSizeProperty, 13.0),
+110: 				(SetterBase)new Setter(Control.FontWeightProperty, FontWeights.Medium),
+111: 				(SetterBase)new Setter(FrameworkElement.CursorProperty, Cursors.Hand)
+112: 			}
+113: 		};
+114: 		FrameworkElementFactory frameworkElementFactory = Frame(11.0);
+115: 		frameworkElementFactory.AppendChild(Presenter());
+116: 		ControlTemplate controlTemplate = new ControlTemplate(typeof(Button))
+117: 		{
+118: 			VisualTree = frameworkElementFactory
+119: 		};
+120: 		Trigger trigger = new Trigger

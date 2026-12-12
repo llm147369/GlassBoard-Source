@@ -1,0 +1,51 @@
+﻿2556: 					change(control.Value);
+2557: 				};
+2558: 				return control;
+2559: 			};
+2560: 			Func<StackPanel, string, bool, Action<bool>, System.Windows.Controls.CheckBox> func3 = (StackPanel panel, string label, bool value3, Action<bool> change) =>
+2561: 			{
+2562: 				System.Windows.Controls.CheckBox checkBox = new System.Windows.Controls.CheckBox
+2563: 				{
+2564: 					Content = label,
+2565: 					IsChecked = value3,
+2566: 					Foreground = System.Windows.Media.Brushes.White,
+2567: 					Margin = new Thickness(0.0, 10.0, 0.0, 8.0)
+2568: 				};
+2569: 				panel.Children.Add(checkBox);
+2570: 				checkBox.Checked += (object s, RoutedEventArgs e) =>
+2571: 				{
+2572: 					change(obj: true);
+2573: 				};
+2574: 				checkBox.Unchecked += (object s, RoutedEventArgs e) =>
+2575: 				{
+2576: 					change(obj: false);
+2577: 				};
+2578: 				return checkBox;
+2579: 			};
+2580: 			Func<StackPanel, string, string[], int, Action<int>, System.Windows.Controls.ComboBox> func4 = (StackPanel panel, string label, string[] items, int selectedIndex, Action<int> change) =>
+2581: 			{
+2582: 				panel.Children.Add(new TextBlock
+=== 1290-1312 ===
+1290: 			Action fill = () =>
+1291: 			{
+1292: 				list.Items.Clear();
+1293: 				foreach (Entry item in candidates.Where((Entry a) => LayoutRules.Matches(a.Name, query.Text.Trim())))
+1294: 				{
+1295: 					Entry entry = item;
+1296: 					System.Windows.Controls.CheckBox checkBox = new System.Windows.Controls.CheckBox
+1297: 					{
+1298: 						Content = entry.Name + "  路  " + string.Join(" / ", FeatureRules.Memberships(entry)),
+1299: 						IsChecked = selected.Contains(entry.Path),
+1300: 						Margin = new Thickness(7.0),
+1301: 						ToolTip = entry.Path
+1302: 					};
+1303: 					checkBox.Checked += (object ss, RoutedEventArgs ee) =>
+1304: 					{
+1305: 						selected.Add(entry.Path);
+1306: 					};
+1307: 					checkBox.Unchecked += (object ss, RoutedEventArgs ee) =>
+1308: 					{
+1309: 						selected.Remove(entry.Path);
+1310: 					};
+1311: 					list.Items.Add(checkBox);
+1312: 				}

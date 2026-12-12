@@ -1,0 +1,23 @@
+﻿1179: 	private FrameworkElement SegmentDivider()
+1180: 	{
+1181: 		Border d = new Border { Width = 1.0, Height = 18.0, Margin = new Thickness(7, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center };
+1182: 		d.Background = textLight ? (Brush)new SolidColorBrush(Color.FromArgb(46, 0, 0, 0)) : (Brush)new SolidColorBrush(Color.FromArgb(54, 255, 255, 255));
+1183: 		return d;
+1184: 	}
+1185: 
+1186: 	private void AddChipTo(StackPanel host, ref bool first, FrameworkElement chip)
+1187: 	{
+1188: 		// 隐藏的芯片（如无通知时的铃铛）不占位、不加分割线、不消费 first——
+1189: 		// 否则可见芯片前会残留一根“孤儿”分割线。
+1190: 		if (chip.Visibility == Visibility.Collapsed)
+1191: 		{
+1192: 			return;
+1193: 		}
+1194: 		if (!first)
+1195: 		{
+1196: 			host.Children.Add(SegmentDivider());
+1197: 		}
+1198: 		first = false;
+1199: 		host.Children.Add(chip);
+1200: 	}
+1201: 

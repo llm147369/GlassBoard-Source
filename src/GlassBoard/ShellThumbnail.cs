@@ -9,12 +9,12 @@ using System.Windows.Media.Imaging;
 
 namespace GlassBoard;
 
-// Explorer åŒæ¬¾ç¼©ç•¥å›¾ï¼ˆå›¾ç‰‡/è§†é¢‘/æ–‡æ¡£ç­‰ï¼‰ï¼Œå¤ç”¨ç³»ç»Ÿç¼©ç•¥å›¾ç¼“å­˜ï¼Œé€Ÿåº¦å¿«ä¸”ä¸é”æ–‡ä»¶
+// Explorer Í¬¿îËõÂÔÍ¼£¨Í¼Æ¬/ÊÓÆµ/ÎÄµµµÈ£©£¬¸´ÓÃÏµÍ³ËõÂÔÍ¼»º´æ£¬ËÙ¶È¿ìÇÒ²»ËøÎÄ¼ş
 public static class ShellThumbnail
 {
 	private static readonly Dictionary<string, ImageSource> cache = new Dictionary<string, ImageSource>();
 
-	// åå°å›¾æ ‡ç®¡çº¿ä¸ UI çº¿ç¨‹ï¼ˆåª’ä½“æ‚¬æµ®é¢„è§ˆï¼‰ä¼šå¹¶å‘è®¿é—®ç¼©ç•¥å›¾ç¼“å­˜
+	// ºóÌ¨Í¼±ê¹ÜÏßÓë UI Ïß³Ì£¨Ã½ÌåĞü¸¡Ô¤ÀÀ£©»á²¢·¢·ÃÎÊËõÂÔÍ¼»º´æ
 	private static readonly object thumbLock = new object();
 
 	[StructLayout(LayoutKind.Sequential)]
@@ -52,8 +52,8 @@ public static class ShellThumbnail
 	{
 		if (path.StartsWith("::", StringComparison.Ordinal))
 		{
-			// SHCreateItemFromParsingName ä¸æ¥å— "::{GUID}" å‘½åç©ºé—´è·¯å¾„ï¼ˆæŠ› E_INVALIDARGï¼‰ï¼Œ
-			// æ­¤ç±»å›¾æ ‡èµ° Native.ShellNamespaceIcon çš„æ³¨å†Œè¡¨/å›ºå®šèµ„æºé€šé“ã€‚
+			// SHCreateItemFromParsingName ²»½ÓÊÜ "::{GUID}" ÃüÃû¿Õ¼äÂ·¾¶£¨Å× E_INVALIDARG£©£¬
+			// ´ËÀàÍ¼±ê×ß Native.ShellNamespaceIcon µÄ×¢²á±í/¹Ì¶¨×ÊÔ´Í¨µÀ¡£
 			return null;
 		}
 		if (!File.Exists(path))
@@ -94,7 +94,7 @@ public static class ShellThumbnail
 				return hit;
 			}
 		}
-		// æ°¸ä¹…ç£ç›˜ç¼“å­˜ï¼šæå–ä¸€æ¬¡ï¼Œåç»­å¯åŠ¨ç›´æ¥åŠ è½½
+		// ÓÀ¾Ã´ÅÅÌ»º´æ£ºÌáÈ¡Ò»´Î£¬ºóĞøÆô¶¯Ö±½Ó¼ÓÔØ
 		string cacheName = IconDiskCache.Name(key + "|" + IconDiskCache.FileFingerprint(path));
 		ImageSource diskHit = IconDiskCache.Load(cacheName);
 		if (diskHit != null)
@@ -122,7 +122,7 @@ public static class ShellThumbnail
 	}
 }
 
-// åª’ä½“æ–‡ä»¶å…¥å£ï¼šé¢æ¿ç£è´´ç¼©ç•¥å›¾ + æ‚¬æµ®é¢„è§ˆåˆ¤å®š
+// Ã½ÌåÎÄ¼şÈë¿Ú£ºÃæ°å´ÅÌùËõÂÔÍ¼ + Ğü¸¡Ô¤ÀÀÅĞ¶¨
 public static class MediaThumb
 {
 	private static readonly string[] ImageExt = { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".svg" };
@@ -209,19 +209,19 @@ public static class MediaThumb
 		return png;
 	}
 
-	// SVG é¢„è§ˆï¼šå…ˆå…‰æ …åŒ–ä¸º PNG å†è§£ç 
+	// SVG Ô¤ÀÀ£ºÏÈ¹âÕ¤»¯Îª PNG ÔÙ½âÂë
 	public static ImageSource SvgPreview(string path, int width)
 	{
 		string png = SvgRaster(path);
 		return ((png == null) ? null : LoadFile(png, width));
 	}
 
-	// å¤§é¢æ¿æ‚¬æµ®é¢„è§ˆç¼“å­˜ï¼šåŒä¸€æ–‡ä»¶äºŒæ¬¡æ‚¬æµ®ç›´æ¥å‘½ä¸­ï¼Œé¿å…é‡å¤è§£ç å‡  MB ç…§ç‰‡å†»ç»“ UI
+	// ´óÃæ°åĞü¸¡Ô¤ÀÀ»º´æ£ºÍ¬Ò»ÎÄ¼ş¶ş´ÎĞü¸¡Ö±½ÓÃüÖĞ£¬±ÜÃâÖØ¸´½âÂë¼¸ MB ÕÕÆ¬¶³½á UI
 	private static readonly Dictionary<string, ImageSource> previewCache = new Dictionary<string, ImageSource>();
 
 	private static readonly object previewLock = new object();
 
-	// é¢„è§ˆå›¾å¸¦ç¼“å­˜çš„åŠ è½½å…¥å£ï¼šå¯å®‰å…¨åœ°åœ¨åå°çº¿ç¨‹è°ƒç”¨ï¼ˆç»“æœå·² Freezeï¼‰
+	// Ô¤ÀÀÍ¼´ø»º´æµÄ¼ÓÔØÈë¿Ú£º¿É°²È«µØÔÚºóÌ¨Ïß³Ìµ÷ÓÃ£¨½á¹ûÒÑ Freeze£©
 	public static ImageSource LoadPreview(string path, int width)
 	{
 		string key = path.ToLowerInvariant() + "|" + width;
@@ -253,8 +253,8 @@ public static class MediaThumb
 		return string.Equals(Path.GetExtension(path), ".svg", StringComparison.OrdinalIgnoreCase);
 	}
 
-	// ç£è´´å›¾æ ‡ï¼šå›¾ç‰‡/è§†é¢‘ç›´æ¥æ˜¾ç¤ºå†…å®¹ç¼©ç•¥å›¾ï¼Œå…¶ä½™æ–‡ä»¶æ²¿ç”¨åŸæœ‰å›¾æ ‡é€»è¾‘ï¼›
-	// å…¨éƒ¨ç»ç»Ÿä¸€è£åˆ‡ç¼©æ”¾ï¼ˆæ— åº•æ¿ï¼‰ï¼Œè§†è§‰å¤§å°ä¸€è‡´ã€‚
+	// ´ÅÌùÍ¼±ê£ºÍ¼Æ¬/ÊÓÆµÖ±½ÓÏÔÊ¾ÄÚÈİËõÂÔÍ¼£¬ÆäÓàÎÄ¼şÑØÓÃÔ­ÓĞÍ¼±êÂß¼­£»
+	// È«²¿¾­Í³Ò»²ÃÇĞËõ·Å£¨ÎŞµ×°å£©£¬ÊÓ¾õ´óĞ¡Ò»ÖÂ¡£
 	public static ImageSource TileIcon(Entry entry, bool showShortcutOverlays)
 	{
 		string ext = Path.GetExtension(entry.Path);

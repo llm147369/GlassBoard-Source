@@ -1,0 +1,33 @@
+﻿5430: 	private int PickDefaultPage()
+5431: 	{
+5432: 		if (!O.ClassicLayout)
+5433: 		{
+5434: 			return -1; // 卡片化布局：默认进聚合首页
+5435: 		}
+5436: 		if (O.ShowMusicPage)
+5437: 		{
+5438: 			// “正在播放”tab 已删除；ClassicLayout 回退到通知页（若无则控制中心）
+5439: 			if (O.ShowNotificationsPage)
+5440: 			{
+5441: 				return 1;
+5442: 			}
+5443: 			if (O.ShowControlPage)
+5444: 			{
+5445: 				return 3;
+5446: 			}
+5447: 			return 1;
+5448: 		}
+5449: 		if (O.ShowNotificationsPage)
+5450: 		{
+5451: 			return 1;
+5452: 		}
+5453: 		if (O.ShowControlPage)
+5454: 		{
+5455: 			return 3;
+5456: 		}
+5457: 		return 0;
+5458: 	}
+5459: 
+5460: 	// 页面: 0=音乐 1=通知 2=剪贴??3=控制中心 10=Wi-Fi 11=蓝牙
+5461: 	// syncSize：用户点页签/磁贴切换时立即按新页内容重测面板高度（瞬切，不播动画）；
+5462: // 展开流程内部??false，由 Expand 末尾统一做展开过渡??

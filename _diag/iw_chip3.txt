@@ -1,0 +1,65 @@
+﻿1152: 	private Border ChipShell(Thickness margin)
+1153: 	{
+1154: 		Border b = new Border
+1155: 		{
+1156: 			CornerRadius = new CornerRadius(Math.Min(O.CornerRadius, 14.0)),
+1157: 			Background = ChipBrush(),
+1158: 			Padding = new Thickness(9, 3, 9, 3),
+1159: 			VerticalAlignment = VerticalAlignment.Center,
+1160: 			Margin = margin
+1161: 		};
+1162: 		b.MouseEnter += delegate
+1163: 		{
+1164: 			b.Background = new SolidColorBrush(textLight ? Color.FromArgb(64, 0, 0, 0) : Color.FromArgb(82, 255, 255, 255));
+1165: 		};
+1166: 		b.MouseLeave += delegate
+1167: 		{
+1168: 			b.Background = ChipBrush();
+1169: 		};
+1170: 		return b;
+1171: 	}
+1172: 
+1173: 	// 专注芯片（收起态无音乐时显示专注倒计时；图标由 FormatFocusRemain 自带 ??/?）
+1174: 	private FrameworkElement FocusChip(double gap)
+1175: 	{
+1176: 		Border shell = ChipShell(new Thickness(gap, 0, 0, 0));
+1177: 		StackPanel row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+1178: 		focusChipText = new TextBlock { Text = FormatFocusRemain(), FontSize = Math.Max(10.0, O.FontSize - 1.5), Foreground = TextBrush, VerticalAlignment = VerticalAlignment.Center };
+1179: 		row.Children.Add(focusChipText);
+1180: 		shell.Child = row;
+1181: 		return shell;
+1182: 	}
+1183: 
+1184: 	private string FormatFocusRemain()
+1185: 	{
+1186: 		int m = (int)(Math.Max(0, focusRemainingSec) / 60.0);
+1187: 		int s = (int)(Math.Max(0, focusRemainingSec) % 60.0);
+1188: 		return (focusIsBreak ? "? " : "?? ") + m.ToString("00") + ":" + s.ToString("00");
+1189: 	}
+1190: 
+1191: 		// 段间细分隔线
+1192: 	private FrameworkElement SegmentDivider()
+1193: 	{
+1194: 		Border d = new Border { Width = 1.0, Height = 18.0, Margin = new Thickness(7, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center };
+1195: 		d.Background = textLight ? (Brush)new SolidColorBrush(Color.FromArgb(46, 0, 0, 0)) : (Brush)new SolidColorBrush(Color.FromArgb(54, 255, 255, 255));
+1196: 		return d;
+1197: 	}
+1198: 
+1199: 	private void AddChipTo(StackPanel host, ref bool first, FrameworkElement chip)
+1200: 	{
+1201: 		// 隐藏的芯片（如无通知时的铃铛）不占位、不加分割线、不消费 first——
+1202: 		// 否则可见芯片前会残留一根“孤儿”分割线。
+1203: 		if (chip.Visibility == Visibility.Collapsed)
+1204: 		{
+1205: 			return;
+1206: 		}
+1207: 		if (!first)
+1208: 		{
+1209: 			host.Children.Add(SegmentDivider());
+1210: 		}
+1211: 		first = false;
+1212: 		host.Children.Add(chip);
+1213: 	}
+1214: 
+1215: 	private FrameworkElement CollapsedTimeChip(double gap)
+1216: 	{

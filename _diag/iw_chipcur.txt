@@ -1,0 +1,30 @@
+﻿721: 				if (O.ShowBatteryChip)
+722: 				{
+723: 					extras.Add(CollapsedBatteryChip(iconSize, gap, muted));
+724: 				}
+725: 				if (O.ShelfEnabled && O.ShelfPaths.Count > 0)
+726: 				{
+727: 					extras.Add(ShelfChip(gap));
+728: 				}
+729: 				if (O.ShowWeatherChip && SafeWeather() != null && SafeWeather().Current != null)
+730: 				{
+731: 					extras.Add(CollapsedWeatherChip(gap));
+732: 				}
+733: 				StackPanel leftStack = collapsedStack.Children[0] as StackPanel;
+734: 				leftStack.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+735: 				double chipBudget = Math.Min(460.0, MonitorWorkArea().Width - 24.0) - 28.0 - leftStack.DesiredSize.Width - 28.0;
+736: 				for (int k = 0; k < extras.Count; k++)
+737: 				{
+738: 					AddChipTo(right, ref first, extras[k]);
+739: 					right.Measure(new Size(double.PositiveInfinity, O.CollapsedHeight));
+740: 					if (right.DesiredSize.Width > chipBudget)
+741: 					{
+742: 						right.Children.Remove(extras[k]);
+743: 						if (right.Children.Count > 1)
+744: 						{
+745: 							right.Children.RemoveAt(right.Children.Count - 1);
+746: 						}
+747: 						if (right.Children.Count == 1)
+748: 						{
+749: 							first = true;
+750: 						}

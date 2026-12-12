@@ -9,18 +9,20 @@ using System.Text;
 
 namespace GlassBoard;
 
-// èƒŒæ™¯åªå…è®¸æ¥è‡ªå£çº¸æ–‡ä»¶æˆ–ä¸“ç”¨å£çº¸ WorkerWã€‚ç¦æ­¢æ•´å±æˆªå›¾ï¼šé€æ˜æµ®çª—ã€å›¾æ ‡ã€
-// æ¡Œå® å’Œä»»ä½•åº”ç”¨çª—å£éƒ½ä¸å±äºå£çº¸ï¼Œé‡‡è¿›åº•å›¾ä¼šé€ æˆè„å½±ï¼›æ•è·ä¸å¯ä¿¡æ—¶ç”±è°ƒç”¨æ–¹
-// ä¿ç•™ä¸Šä¸€å¼ å¹²å‡€åº•å›¾ï¼Œç»ä¸çŒœæµ‹ã€‚
+// ±³¾°Ö»ÔÊĞíÀ´×Ô±ÚÖ½ÎÄ¼ş»ò×¨ÓÃ±ÚÖ½ WorkerW¡£½ûÖ¹ÕûÆÁ½ØÍ¼£ºÍ¸Ã÷¸¡´°¡¢Í¼±ê¡¢
+// ×À³èºÍÈÎºÎÓ¦ÓÃ´°¿Ú¶¼²»ÊôÓÚ±ÚÖ½£¬²É½øµ×Í¼»áÔì³ÉÔàÓ°£»²¶»ñ²»¿ÉĞÅÊ±ÓÉµ÷ÓÃ·½
+// ±£ÁôÉÏÒ»ÕÅ¸É¾»µ×Í¼£¬¾ø²»²Â²â¡£
 
 internal static class GlassCapture
 {
 	private const uint PW_RENDERFULLCONTENT = 0x2u;
 
-	// ä¼˜å…ˆä» Windows å£çº¸æ–‡ä»¶ç›´æ¥è£åˆ‡ï¼›æ–‡ä»¶ä¸å¯è¯»æ—¶åªè¯»å–ä¸“ç”¨å£çº¸ WorkerWï¼Œ
-	// ä¸è¯»å–å±å¹•åˆæˆç»“æœã€‚
-	// fromFile=true è¡¨ç¤ºç»“æœæ¥è‡ªå£çº¸æ–‡ä»¶ï¼Œè°ƒç”¨æ–¹å¯ä»¥è·³è¿‡é»‘å¸§é‡è¯•ï¼ˆæ–‡ä»¶æºä¸å¯èƒ½æ•åˆ°é»‘å¸§ï¼‰ã€‚
-	public static Bitmap Acquire(Native.RECT rect, out bool fromFile)
+	// ÓÅÏÈ´Ó Windows ±ÚÖ½ÎÄ¼şÖ±½Ó²ÃÇĞ£»ÎÄ¼ş²»¿É¶ÁÊ±Ö»¶ÁÈ¡×¨ÓÃ±ÚÖ½ WorkerW£¬
+	// ²»¶ÁÈ¡ÆÁÄ»ºÏ³É½á¹û¡£
+	// fromFile=true ±íÊ¾½á¹ûÀ´×Ô±ÚÖ½ÎÄ¼ş£¬µ÷ÓÃ·½¿ÉÒÔÌø¹ıºÚÖ¡ÖØÊÔ£¨ÎÄ¼şÔ´²»¿ÉÄÜ²¶µ½ºÚÖ¡£©¡£
+	// allowScreenBlt=false ÓÃÓÚÊµÊ±Ö¡£º±¾´°Î´Òş²ØÊ±½ûÖ¹ÕûÆÁ¶µµ×£¨»á°Ñ×Ô¼Ò²£Á§ÅÄ½øÈ¥£¬
+	// ÖğÖ¡×Ô·´À¡¡úÑÕÉ«Æ¯ÒÆÔöÁÁ£©£»·Ç live µÍÆµÂ·¾¶Òş²Ø±¾´°ºó´« true¡£
+	public static Bitmap Acquire(Native.RECT rect, out bool fromFile, bool allowScreenBlt)
 	{
 		fromFile = false;
 		Bitmap bitmap = WallpaperSource.TryCapture(rect);
@@ -29,15 +31,15 @@ internal static class GlassCapture
 			fromFile = true;
 			return bitmap;
 		}
-		return TryCapture(rect);
+		return TryCapture(rect, allowScreenBlt);
 	}
 
-	// æ¸²æŸ“æŒ‡å®šç‰©ç†åƒç´ çŸ©å½¢å¯¹åº”çš„å£çº¸ WorkerW åŒºåŸŸï¼Œå¹¶åšâ€œçº¯å‡€åº¦æ ¡éªŒâ€ï¼š
-	// æŠŠå€™é€‰ WorkerW çš„æ¸²æŸ“ç»“æœä¸å£çº¸æ–‡ä»¶çš„é™æ€æ¸²æŸ“é€æ ¼å¯¹æ¯”ã€‚æ¡Œé¢å® ç‰©ã€
-	// æ‚¬æµ®çª—ã€åº”ç”¨çª—å£ç”»è¿›å£çº¸å±‚çš„å¤–æ¥å†…å®¹ä¼šç ´åä¸€è‡´æ€§ â†’ ä¸¢å¼ƒè¯¥å±‚ï¼Œ
-	// ç›´æ¥è¿”å›å£çº¸æ–‡ä»¶çš„å¹²å‡€æ¸²æŸ“ã€‚é™æ€å‚è€ƒï¼ˆå£çº¸æ–‡ä»¶ï¼‰ä¸å¯ç”¨æ—¶ä¸€å¾‹æ”¾å¼ƒæ•è·ã€‚
-	// å¤±è´¥/è¿‘é»‘å¸§æ—¶è¿”å› nullï¼ˆè°ƒç”¨æ–¹ä¿ç•™ç°æœ‰åº•å›¾ï¼Œç»ä¸å›é€€æ•´å±æˆªå›¾ï¼‰ã€‚
-	public static Bitmap TryCapture(Native.RECT rect)
+	// äÖÈ¾Ö¸¶¨ÎïÀíÏñËØ¾ØĞÎ¶ÔÓ¦µÄ±ÚÖ½ WorkerW ÇøÓò£¬²¢×ö¡°´¿¾»¶ÈĞ£Ñé¡±£º
+	// °ÑºòÑ¡ WorkerW µÄäÖÈ¾½á¹ûÓë±ÚÖ½ÎÄ¼şµÄ¾²Ì¬äÖÈ¾Öğ¸ñ¶Ô±È¡£×ÀÃæ³èÎï¡¢
+	// Ğü¸¡´°¡¢Ó¦ÓÃ´°¿Ú»­½ø±ÚÖ½²ãµÄÍâÀ´ÄÚÈİ»áÆÆ»µÒ»ÖÂĞÔ ¡ú ¶ªÆú¸Ã²ã£¬
+	// Ö±½Ó·µ»Ø±ÚÖ½ÎÄ¼şµÄ¸É¾»äÖÈ¾¡£¾²Ì¬²Î¿¼£¨±ÚÖ½ÎÄ¼ş£©²»¿ÉÓÃÊ±Ò»ÂÉ·ÅÆú²¶»ñ¡£
+	// Ê§°Ü/½üºÚÖ¡Ê±·µ»Ø null£¨µ÷ÓÃ·½±£ÁôÏÖÓĞµ×Í¼£¬¾ø²»»ØÍËÕûÆÁ½ØÍ¼£©¡£
+	public static Bitmap TryCapture(Native.RECT rect, bool allowScreenBlt)
 	{
 		try
 		{
@@ -50,14 +52,28 @@ internal static class GlassCapture
 			List<IntPtr> candidates = FindWallpaperCandidates();
 			if (candidates.Count == 0)
 			{
+				try
+				{
+					Store.Trace("GC no-cand dyn=" + WallpaperSource.DynamicWallpaperActive() + " vid=" + VideoWallpaper.IsActive);
+				}
+				catch
+				{
+				}
 				return null;
 			}
-			// å£çº¸æ–‡ä»¶çš„é™æ€æ¸²æŸ“ï¼šæ—¢æ˜¯â€œå¹²å‡€æ ‡å‡†â€ï¼Œä¹Ÿæ˜¯å£çº¸å±‚è¢«æ±¡æŸ“æ—¶çš„å›é€€ç»“æœã€‚
-			// é™æ€å‚è€ƒä¸å¯ç”¨æ—¶å£çº¸å±‚ä¸ä»»æ„è‡ªå»º WorkerW / åˆæˆæ‰“å°ç»“æœæ— æ³•åŒºåˆ†ï¼Œ
-			// ç»ä¸çŒœæµ‹ â†’ æ”¾å¼ƒæ•è·ï¼Œè°ƒç”¨æ–¹ä¿ç•™ç°æœ‰å¹²å‡€åº•å›¾
+			// ±ÚÖ½ÎÄ¼şµÄ¾²Ì¬äÖÈ¾£º¼ÈÊÇ¡°¸É¾»±ê×¼¡±£¬Ò²ÊÇ±ÚÖ½²ã±»ÎÛÈ¾Ê±µÄ»ØÍË½á¹û¡£
+			// ¾²Ì¬²Î¿¼²»¿ÉÓÃÊ±±ÚÖ½²ãÓëÈÎÒâ×Ô½¨ WorkerW / ºÏ³É´òÓ¡½á¹ûÎŞ·¨Çø·Ö£¬
+			// ¾ø²»²Â²â ¡ú ·ÅÆú²¶»ñ£¬µ÷ÓÃ·½±£ÁôÏÖÓĞ¸É¾»µ×Í¼
 			Bitmap reference = WallpaperSource.RenderStatic(rect);
 			if (reference == null)
 			{
+				try
+				{
+					Store.Trace("GC no-ref cands=" + candidates.Count + " dyn=" + WallpaperSource.DynamicWallpaperActive());
+				}
+				catch
+				{
+				}
 				return null;
 			}
 			bool dynamic = WallpaperSource.DynamicWallpaperActive();
@@ -71,11 +87,21 @@ internal static class GlassCapture
 				Bitmap crop = CaptureRegion(hwnd, rect);
 				if (crop == null)
 				{
+					try
+					{
+						Store.Trace("GC crop-null hwnd=" + hwnd.ToInt64() + " cls=" + ClassName(hwnd));
+					}
+					catch
+					{
+					}
 					continue;
 				}
 				if (IsBlank(crop))
 				{
-					// è¿‘é»‘å¸§ï¼ˆé”å±/æ˜¾ç¤ºå™¨å…³é—­æ—¶å£çº¸å±‚æ¸²æŸ“ä¸ºé»‘ï¼‰ï¼šè¯¥å€™é€‰ä½œåºŸ
+					// ²ÄÖÊ¹æ·¶ v1 ¡ì3£º½ûÖ¹ÕûÆÁ½ØÍ¼¶µµ×¡£½üºÚÖ¡£¨PrintWindow ¶Ô D3D ±ÚÖ½
+					// ´°¿ÚÈç WPE ºãºÚ£©Ò»ÂÉ·ÅÆú¸ÃºòÑ¡£¬±¾Ö¡±£Áô¾Éµ×Í¼£»µÍÆµÖØ²¶ÔÚËùÓĞ
+					// ºòÑ¡¶¼Ê§°ÜÊ±Ö±½Ó²ÉÄÉ±ÚÖ½ÎÄ¼şµÄ¾²Ì¬äÖÈ¾²Î¿¼£¨¸É¾»Í¬É«Ïµ£¬¾øÎŞ
+					// Ó¦ÓÃ´°¿Ú»­Ãæ£¬Ò²¾ø²»»ØÍËÆÁÄ»ºÏ³É½á¹û£©¡£
 					crop.Dispose();
 					continue;
 				}
@@ -99,13 +125,27 @@ internal static class GlassCapture
 			}
 			if (best == null)
 			{
+				// µÍÆµÖØ²¶£¨Òş²Ø±¾´°Â·¾¶£©£ºËùÓĞºòÑ¡¶¼´ò²»³ö¸É¾»Ö¡£¨D3D ±ÚÖ½²ã£©»ò
+				// ±ÚÖ½²ã±»ÎÛÈ¾Ê±£¬Ö±½Ó²ÉÄÉ±ÚÖ½ÎÄ¼şµÄ¾²Ì¬äÖÈ¾²Î¿¼¡ª¡ª²¶»ñÔ´Ê¼ÖÕÊÇ
+				// "±ÚÖ½ÇøÓò²ÃÇĞ"£¨ÎÄ¼şÇøÓò¶ÁÖ¡ / ±ÚÖ½´°¿Úµ±Ç°Ö¡£©£¬ÕûÆÁ½ØÍ¼Â·¾¶ÒÑÉ¾³ı¡£
+				if (allowScreenBlt && reference != null)
+				{
+					return reference;
+				}
 				reference?.Dispose();
+				try
+				{
+					Store.Trace("GC no-best cands=" + candidates.Count + " dyn=" + dynamic);
+				}
+				catch
+				{
+				}
 				return null;
 			}
 			if (!dynamic)
 			{
-				// é™æ€å£çº¸ï¼šå£çº¸å±‚å¿…é¡»ä¸æ–‡ä»¶æ¸²æŸ“ä¸€è‡´ã€‚ä»»ä½•å±€éƒ¨é«˜åå·®å†…å®¹ï¼ˆå® ç‰©/æ‚¬æµ®å±‚
-				// ç”»è¿›å£çº¸å±‚ï¼‰éƒ½åˆ¤ä¸ºæ±¡æŸ“ â†’ ä¸¢å¼ƒæ•è·ï¼Œç›´æ¥è¿”å›æ–‡ä»¶æ¸²æŸ“çš„å¹²å‡€å£çº¸
+				// ¾²Ì¬±ÚÖ½£º±ÚÖ½²ã±ØĞëÓëÎÄ¼şäÖÈ¾Ò»ÖÂ¡£ÈÎºÎ¾Ö²¿¸ß·´²îÄÚÈİ£¨³èÎï/Ğü¸¡²ã
+				// »­½ø±ÚÖ½²ã£©¶¼ÅĞÎªÎÛÈ¾ ¡ú ¶ªÆú²¶»ñ£¬Ö±½Ó·µ»ØÎÄ¼şäÖÈ¾µÄ¸É¾»±ÚÖ½
 				if (bestRatio <= 0.06 && bestMax <= 24.0)
 				{
 					reference.Dispose();
@@ -114,14 +154,14 @@ internal static class GlassCapture
 				best.Dispose();
 				return reference;
 			}
-			// åŠ¨æ€å£çº¸ï¼ˆLively / Wallpaper Engine / å…ƒæ°” / ç«è¤ç­‰ï¼‰ï¼šæ¥å—å¤§é¢ç§¯å˜åŒ–çš„
-			// å®æ—¶å£çº¸å±‚ï¼Œä¸¤é“é˜²çº¿é˜²è„ï¼š
-			// 1) ä¸é™æ€å‚è€ƒå‡ ä¹ä¸€è‡´çš„å€™é€‰ï¼ˆé™æ­¢å¸§ / é™æ€å«åº•å‰¯æœ¬ / é™ˆæ—§çš„ç³»ç»Ÿå£çº¸
-			//    ç¼“å­˜ï¼‰â†’ ç›´æ¥é‡‡çº³ï¼›
-			// 2) å…¶ä½™åšå—çŠ¶åˆ¤å®šï¼šçª—å£/å›¾æ ‡/æ¡Œå® è¢«å¸¦è¿›å£çº¸å±‚æ—¶ diff èšæˆè¿é€šå—
-			//    â†’ åˆ¤æ±¡æŸ“å›é€€æ–‡ä»¶æ¸²æŸ“ï¼›åŠ¨ç”»å£çº¸ï¼ˆç²’å­/å…‰ç…§/è§†é¢‘ï¼‰diff æ•£å¸ƒå…¨å›¾ â†’ æ”¾è¡Œé‡‡çº³ã€‚
-			// ä¸å†å› ä¸ºâ€œä¸é™æ€å‚è€ƒå…¨åŸŸä¸ç¬¦â€è€Œå›é€€ï¼šå£çº¸è½¯ä»¶çš„æ­£å¸¸ç”»é¢æœ¬æ¥å°±ä¸å£çº¸
-			// æ–‡ä»¶å¤„å¤„ä¸åŒï¼Œé‚£æ­£æ˜¯ç”¨æˆ·è¦çš„åŠ¨æ€ç”»é¢ã€‚
+			// ¶¯Ì¬±ÚÖ½£¨Lively / Wallpaper Engine / ÔªÆø / »ğÓ©µÈ£©£º½ÓÊÜ´óÃæ»ı±ä»¯µÄ
+			// ÊµÊ±±ÚÖ½²ã£¬Á½µÀ·ÀÏß·ÀÔà£º
+			// 1) Óë¾²Ì¬²Î¿¼¼¸ºõÒ»ÖÂµÄºòÑ¡£¨¾²Ö¹Ö¡ / ¾²Ì¬µæµ×¸±±¾ / ³Â¾ÉµÄÏµÍ³±ÚÖ½
+			//    »º´æ£©¡ú Ö±½Ó²ÉÄÉ£»
+			// 2) ÆäÓà×ö¿é×´ÅĞ¶¨£º´°¿Ú/Í¼±ê/×À³è±»´ø½ø±ÚÖ½²ãÊ± diff ¾Û³ÉÁ¬Í¨¿é
+			//    ¡ú ÅĞÎÛÈ¾»ØÍËÎÄ¼şäÖÈ¾£»¶¯»­±ÚÖ½£¨Á£×Ó/¹âÕÕ/ÊÓÆµ£©diff É¢²¼È«Í¼ ¡ú ·ÅĞĞ²ÉÄÉ¡£
+			// ²»ÔÙÒòÎª¡°Óë¾²Ì¬²Î¿¼È«Óò²»·û¡±¶ø»ØÍË£º±ÚÖ½Èí¼şµÄÕı³£»­Ãæ±¾À´¾ÍÓë±ÚÖ½
+			// ÎÄ¼ş´¦´¦²»Í¬£¬ÄÇÕıÊÇÓÃ»§ÒªµÄ¶¯Ì¬»­Ãæ¡£
 			if (bestRatio <= 0.06 && bestMax <= 24.0)
 			{
 				reference.Dispose();
@@ -141,12 +181,12 @@ internal static class GlassCapture
 		}
 	}
 
-	// æ‰“å°å•ä¸ª WorkerW è‡ªèº«çª—å£çŸ©å½¢ï¼ˆä¸ä¾èµ–è™šæ‹Ÿå±å°ºå¯¸ï¼‰å¹¶è£å‡ºç›®æ ‡çŸ©å½¢ã€‚
-	// ç›®æ ‡çŸ©å½¢å¿…é¡»å®Œå…¨è½åœ¨è¯¥ WorkerW å†…ï¼Œå¦åˆ™è·³è¿‡ï¼šå¤šæ˜¾ç¤ºå™¨ä¸‹å£çº¸å±‚å¯èƒ½åªè¦†ç›–
-	// ä¸»å±ï¼ŒæŒ‰è™šæ‹Ÿå±æ‰“å°ä¼šè¢«æ‹‰ä¼¸ã€è£åˆ‡é”™ä½ï¼ŒæŠŠåˆ«çš„å±å¹•å†…å®¹å½“å£çº¸è£è¿›æ¥ã€‚
-	// LiveBlur é™æœ¬ï¼šåŒä¸€ä¸ª tick æ³¢å†…ï¼ˆçº¦ 160msï¼‰å¤šä¸ªç»ç’ƒçª—å£å…±äº«åŒä¸€å¼ æ•´å±‚å¿«ç…§ï¼Œ
-	// æ•´å±‚å¿«ç…§æ¯ tick åªæŠ“ä¸€æ¬¡ï¼ˆè§†é¢‘å£çº¸èµ° WebView2 é¢„è§ˆå¸§ã€å…¶ä½™çª—å£ PrintWindow èµ°ç‹¬ç«‹ STA çº¿ç¨‹ï¼‰ï¼Œå…¶ä½™çª—å£ 1:1 è£åˆ‡ã€‚æŠ“å–è¾“å‡ºå½’ç¼“å­˜æŒæœ‰ï¼Œ
-	// ç¼“å­˜æ›¿æ¢ä¸è£åˆ‡éƒ½åœ¨é”å†…ä¸²è¡Œï¼Œæœç»è·¨çº¿ç¨‹å…±äº« GDI+ å¯¹è±¡çš„å¹¶å‘è¯»å†™ã€‚
+	// ´òÓ¡µ¥¸ö WorkerW ×ÔÉí´°¿Ú¾ØĞÎ£¨²»ÒÀÀµĞéÄâÆÁ³ß´ç£©²¢²Ã³öÄ¿±ê¾ØĞÎ¡£
+	// Ä¿±ê¾ØĞÎ±ØĞëÍêÈ«ÂäÔÚ¸Ã WorkerW ÄÚ£¬·ñÔòÌø¹ı£º¶àÏÔÊ¾Æ÷ÏÂ±ÚÖ½²ã¿ÉÄÜÖ»¸²¸Ç
+	// Ö÷ÆÁ£¬°´ĞéÄâÆÁ´òÓ¡»á±»À­Éì¡¢²ÃÇĞ´íÎ»£¬°Ñ±ğµÄÆÁÄ»ÄÚÈİµ±±ÚÖ½²Ã½øÀ´¡£
+	// LiveBlur ½µ±¾£ºÍ¬Ò»¸ö tick ²¨ÄÚ£¨Ô¼ 160ms£©¶à¸ö²£Á§´°¿Ú¹²ÏíÍ¬Ò»ÕÅÕû²ã¿ìÕÕ£¬
+	// Õû²ã¿ìÕÕÃ¿ tick Ö»×¥Ò»´Î£¨ÊÓÆµ±ÚÖ½×ß WebView2 Ô¤ÀÀÖ¡¡¢ÆäÓà´°¿Ú PrintWindow ×ß¶ÀÁ¢ STA Ïß³Ì£©£¬ÆäÓà´°¿Ú 1:1 ²ÃÇĞ¡£×¥È¡Êä³ö¹é»º´æ³ÖÓĞ£¬
+	// »º´æÌæ»»Óë²ÃÇĞ¶¼ÔÚËøÄÚ´®ĞĞ£¬¶Å¾ø¿çÏß³Ì¹²Ïí GDI+ ¶ÔÏóµÄ²¢·¢¶ÁĞ´¡£
 	private static readonly object snapshotLock = new object();
 
 	private static IntPtr snapshotHwnd;
@@ -159,8 +199,8 @@ internal static class GlassCapture
 
 	private const long SNAPSHOT_TTL = 160L;
 
-	// PrintWindow ç†”æ–­ï¼šæŸæ¬¡æ‰“å°è¶…æ—¶ï¼ˆWM_PRINT å¡æ­»ï¼‰å 30 ç§’å†…ä¸å†å°è¯•ï¼Œ
-	// é˜²æ­¢ UI çº¿ç¨‹è¢«è¿ç¯å¡ä½ã€‚
+	// PrintWindow ÈÛ¶Ï£ºÄ³´Î´òÓ¡³¬Ê±£¨WM_PRINT ¿¨ËÀ£©ºó 30 ÃëÄÚ²»ÔÙ³¢ÊÔ£¬
+	// ·ÀÖ¹ UI Ïß³Ì±»Á¬»·¿¨×¡¡£
 	private static long printBlockUntil;
 
 	private static Bitmap CaptureRegion(IntPtr hwnd, Native.RECT rect)
@@ -185,9 +225,9 @@ internal static class GlassCapture
 		{
 			return null;
 		}
-		// è‡ªå»ºè§†é¢‘å£çº¸çª—å£ï¼šä¼˜å…ˆç”¨ WebView2 åˆæˆå™¨é¢„è§ˆå¸§ï¼ˆCapturePreviewAsync åå°
-		// å¾ªç¯ç»´æŠ¤çš„ç¼“å­˜ï¼‰1:1 è£åˆ‡ã€‚PrintWindow å¯¹ Chromium çª—å£èµ° WM_PRINT åŒæ­¥
-		// è½¯æ¸²æŸ“ï¼Œä¼šæŠŠ UI çº¿ç¨‹å¡ä½æ•°ç§’ï¼ˆå¼€å…³å£çº¸æ—¶æœ€æ˜æ˜¾ï¼‰ã€‚
+		// ×Ô½¨ÊÓÆµ±ÚÖ½´°¿Ú£ºÓÅÏÈÓÃ WebView2 ºÏ³ÉÆ÷Ô¤ÀÀÖ¡£¨CapturePreviewAsync ºóÌ¨
+		// Ñ­»·Î¬»¤µÄ»º´æ£©1:1 ²ÃÇĞ¡£PrintWindow ¶Ô Chromium ´°¿Ú×ß WM_PRINT Í¬²½
+		// ÈíäÖÈ¾£¬»á°Ñ UI Ïß³Ì¿¨×¡ÊıÃë£¨¿ª¹Ø±ÚÖ½Ê±×îÃ÷ÏÔ£©¡£
 		Bitmap preview = VideoWallpaper.PreviewFrame(hwnd);
 		if (preview != null)
 		{
@@ -225,7 +265,7 @@ internal static class GlassCapture
 		}
 	}
 
-	// ä»å…±äº«æ•´å±‚å¿«ç…§ 1:1 è£å‡ºç›®æ ‡çŸ©å½¢ï¼ˆå¿…é¡»åœ¨ snapshotLock å†…è°ƒç”¨ï¼‰ã€‚
+	// ´Ó¹²ÏíÕû²ã¿ìÕÕ 1:1 ²Ã³öÄ¿±ê¾ØĞÎ£¨±ØĞëÔÚ snapshotLock ÄÚµ÷ÓÃ£©¡£
 	private static Bitmap CropFromSnapshot(Native.RECT wr, Native.RECT rect)
 	{
 		int w = rect.Right - rect.Left;
@@ -238,11 +278,11 @@ internal static class GlassCapture
 		return crop;
 	}
 
-	// PrintWindow ç‹¬ç«‹ STA çº¿ç¨‹ + 800ms è¶…æ—¶ + 30s ç†”æ–­ï¼šç¬¬ä¸‰æ–¹å£çº¸çª—å£
-	//ï¼ˆWallpaper Engine / Lively / å…ƒæ°” / ç«è¤ç­‰ï¼‰çš„ WM_PRINT å¯èƒ½åšåŒæ­¥è½¯æ¸²æŸ“ï¼Œ
-	// UI çº¿ç¨‹ç›´è°ƒä¼šå¡æ­»æ•°ç§’åˆ°åå‡ ç§’ã€‚è¶…æ—¶åçº¿ç¨‹æ— æ³•å®‰å…¨ä¸­æ­¢ï¼ˆåŸåœ°æ”¾ç”Ÿä¸ºåå°
-	// çº¿ç¨‹ç­‰å®ƒè‡ªå·±è¿”å›ï¼‰ï¼Œç†”æ–­ 30 ç§’å†…ä¸å†å°è¯•ã€‚GDI+ ä½å›¾æ— çº¿ç¨‹äº²å’Œæ€§ï¼Œ
-	// è·¨çº¿ç¨‹äº¤å› UI ä½¿ç”¨å®‰å…¨ã€‚
+	// PrintWindow ¶ÀÁ¢ STA Ïß³Ì + 800ms ³¬Ê± + 30s ÈÛ¶Ï£ºµÚÈı·½±ÚÖ½´°¿Ú
+	//£¨Wallpaper Engine / Lively / ÔªÆø / »ğÓ©µÈ£©µÄ WM_PRINT ¿ÉÄÜ×öÍ¬²½ÈíäÖÈ¾£¬
+	// UI Ïß³ÌÖ±µ÷»á¿¨ËÀÊıÃëµ½Ê®¼¸Ãë¡£³¬Ê±ºóÏß³ÌÎŞ·¨°²È«ÖĞÖ¹£¨Ô­µØ·ÅÉúÎªºóÌ¨
+	// Ïß³ÌµÈËü×Ô¼º·µ»Ø£©£¬ÈÛ¶Ï 30 ÃëÄÚ²»ÔÙ³¢ÊÔ¡£GDI+ Î»Í¼ÎŞÏß³ÌÇ×ºÍĞÔ£¬
+	// ¿çÏß³Ì½»»Ø UI Ê¹ÓÃ°²È«¡£
 	private static Bitmap PrintWindowOnSta(IntPtr hwnd, int ww, int wh)
 	{
 		if (Environment.TickCount < printBlockUntil)
@@ -299,7 +339,7 @@ internal static class GlassCapture
 	}
 
 
-	// å‡åŒ€é‡‡æ ·åˆ¤å®šè¿‘é»‘å¸§ï¼ˆä¸ GlassWindow.IsBlackFrame åŒå‚æ•°ï¼šé˜ˆå€¼ 4ã€8Ã—8 ç½‘æ ¼ï¼‰
+	// ¾ùÔÈ²ÉÑùÅĞ¶¨½üºÚÖ¡£¨Óë GlassWindow.IsBlackFrame Í¬²ÎÊı£ºãĞÖµ 4¡¢8¡Á8 Íø¸ñ£©
 	private static bool IsBlank(Bitmap bitmap)
 	{
 		int num = bitmap.Width - 1;
@@ -318,9 +358,9 @@ internal static class GlassCapture
 		return true;
 	}
 
-	// 32Ã—32 ç½‘æ ¼å‡å€¼å·®ï¼šmean=å¹³å‡æ ¼å·®ã€changed=æ ¼å·®>24 çš„æ ¼æ•°ï¼ˆå…¨å›¾ 1024 æ ¼ï¼‰ã€maxCell=æœ€å¤§æ ¼å·®ã€
-	// mask=changed æ ¼æ©ç ï¼ˆä¾›å—çŠ¶åˆ¤å®šï¼‰ã€‚çº¯å‡€å£çº¸å±‚ä¸æ–‡ä»¶æ¸²æŸ“æ˜¯åŒä¸€å¼ å›¾ï¼Œæ ¼å·®æ¥è¿‘ 0ï¼›
-	// å® ç‰©/æ‚¬æµ®çª—åªåœ¨å±€éƒ¨åˆ¶é€ é«˜åå·®ï¼ˆmaxCell å¤§ï¼‰ï¼Œè‡ªå»º WorkerW åˆ™æ˜¯å…¨åŸŸä¸ç¬¦ï¼ˆchanged æ¥è¿‘ 1024ï¼‰ã€‚
+	// 32¡Á32 Íø¸ñ¾ùÖµ²î£ºmean=Æ½¾ù¸ñ²î¡¢changed=¸ñ²î>24 µÄ¸ñÊı£¨È«Í¼ 1024 ¸ñ£©¡¢maxCell=×î´ó¸ñ²î¡¢
+	// mask=changed ¸ñÑÚÂë£¨¹©¿é×´ÅĞ¶¨£©¡£´¿¾»±ÚÖ½²ãÓëÎÄ¼şäÖÈ¾ÊÇÍ¬Ò»ÕÅÍ¼£¬¸ñ²î½Ó½ü 0£»
+	// ³èÎï/Ğü¸¡´°Ö»ÔÚ¾Ö²¿ÖÆÔì¸ß·´²î£¨maxCell ´ó£©£¬×Ô½¨ WorkerW ÔòÊÇÈ«Óò²»·û£¨changed ½Ó½ü 1024£©¡£
 	private static void GridDiff(Bitmap a, Bitmap b, out double mean, out int changed, out double maxCell, out bool[] mask)
 	{
 		const int G = 32;
@@ -365,17 +405,17 @@ internal static class GlassCapture
 		}
 	}
 
-	// å£çº¸å±‚å€™é€‰ï¼šåŠ¨æ€å£çº¸æ¿€æ´»æ—¶ä¼˜å…ˆå–å£çº¸è½¯ä»¶è‡ªå·±çš„å¯è§å¤§çª—å£ï¼ˆWallpaper Engine /
-	// Lively / å…ƒæ°” / ç«è¤ç­‰ç”¨è‡ªå·±çš„é¡¶å±‚çª—å£æ¸²æŸ“ï¼Œç³»ç»Ÿå£çº¸ WorkerW åªå‰©é™ˆæ—§çš„é™æ€
-	// å«åº•å›¾ï¼‰ï¼›å¦åˆ™åªè®¤å¸¦ SHELLDLL_DefViewï¼ˆå›¾æ ‡å±‚ï¼‰çš„ WorkerW ä¹‹åç´§è·Ÿçš„ä¸“ç”¨å£çº¸
-	// WorkerWï¼Œå”¯ä¸€å€™é€‰ã€‚ä¸å…œåº•å…¶å®ƒé¡¶å±‚ WorkerWï¼šç¬¬ä¸‰æ–¹è½¯ä»¶ï¼ˆæ¡Œå® ã€æ‚¬æµ®çª—ã€æ¡Œé¢
-	// æ•´ç†ï¼‰è‡ªå»ºçš„ WorkerW å†…å®¹æ­£æ˜¯â€œèƒŒæ™¯é‡Œçš„è„ä¸œè¥¿â€ï¼Œä¸” Win11 ä¸ŠæŸäº› WorkerW çš„
-	// PrintWindow ä¼šæ‰“å°å‡ºæ•´æ¡Œé¢åˆæˆï¼ˆå«çª—å£ï¼‰ã€‚æ‰¾ä¸åˆ°å€™é€‰å°±è¿”å›ç©ºï¼Œ
-	// è°ƒç”¨æ–¹ä¿ç•™ç°æœ‰å¹²å‡€åº•å›¾ã€‚ä¸ä¸»åŠ¨å‘ Progman å‘é€ 0x052Cï¼ˆä¼šæ”¹å˜æ¡Œé¢çª—å£å±‚çº§ï¼‰ã€‚
+	// ±ÚÖ½²ãºòÑ¡£º¶¯Ì¬±ÚÖ½¼¤»îÊ±ÓÅÏÈÈ¡±ÚÖ½Èí¼ş×Ô¼ºµÄ¿É¼û´ó´°¿Ú£¨Wallpaper Engine /
+	// Lively / ÔªÆø / »ğÓ©µÈÓÃ×Ô¼ºµÄ¶¥²ã´°¿ÚäÖÈ¾£¬ÏµÍ³±ÚÖ½ WorkerW Ö»Ê£³Â¾ÉµÄ¾²Ì¬
+	// µæµ×Í¼£©£»·ñÔòÖ»ÈÏ´ø SHELLDLL_DefView£¨Í¼±ê²ã£©µÄ WorkerW Ö®ºó½ô¸úµÄ×¨ÓÃ±ÚÖ½
+	// WorkerW£¬Î¨Ò»ºòÑ¡¡£²»¶µµ×ÆäËü¶¥²ã WorkerW£ºµÚÈı·½Èí¼ş£¨×À³è¡¢Ğü¸¡´°¡¢×ÀÃæ
+	// ÕûÀí£©×Ô½¨µÄ WorkerW ÄÚÈİÕıÊÇ¡°±³¾°ÀïµÄÔà¶«Î÷¡±£¬ÇÒ Win11 ÉÏÄ³Ğ© WorkerW µÄ
+	// PrintWindow »á´òÓ¡³öÕû×ÀÃæºÏ³É£¨º¬´°¿Ú£©¡£ÕÒ²»µ½ºòÑ¡¾Í·µ»Ø¿Õ£¬
+	// µ÷ÓÃ·½±£ÁôÏÖÓĞ¸É¾»µ×Í¼¡£²»Ö÷¶¯Ïò Progman ·¢ËÍ 0x052C£¨»á¸Ä±ä×ÀÃæ´°¿Ú²ã¼¶£©¡£
 	private static List<IntPtr> FindWallpaperCandidates()
 	{
 		List<IntPtr> list = new List<IntPtr>();
-		// æœ¬åº”ç”¨è‡ªå»ºè§†é¢‘å£çº¸çª—å£ï¼šå†…å®¹å³å£çº¸å±‚ï¼Œç›´æ¥ä½œä¸ºå”¯ä¸€å€™é€‰ï¼ˆæœ€ç²¾ç¡®ï¼‰
+		// ±¾Ó¦ÓÃ×Ô½¨ÊÓÆµ±ÚÖ½´°¿Ú£ºÄÚÈİ¼´±ÚÖ½²ã£¬Ö±½Ó×÷ÎªÎ¨Ò»ºòÑ¡£¨×î¾«È·£©
 		IntPtr videoHwnd = VideoWallpaper.CaptureHandle();
 		if (videoHwnd != IntPtr.Zero)
 		{
@@ -387,19 +427,36 @@ internal static class GlassCapture
 			HashSet<int> pids = WallpaperSource.WallpaperProcessIds();
 			if (pids.Count > 0)
 			{
-				EnumWindows(delegate (IntPtr h, IntPtr l)
+				// WPE/Lively µÄ±ÚÖ½äÖÈ¾´°¿Ú¶àÊıÊÇ Progman µÄ×Ó´°¿Ú£¨¶¥²ãÃ¶¾Ù¿´²»µ½£©£¬
+				// ¶¥²ã´ø WS_EX_TOOLWINDOW µÄËŞÖ÷Ò²»á±»ÅÅ³ı¡£¶¥²ã + Progman ×Ó´°¿ÚÁ½Â·
+				// ÊÕ¼¯£¬°´ pid ¹ıÂË + ¿É¼û + ÖÁÉÙ 640x360 ²ÅËãºòÑ¡¡£
+				Action<IntPtr> collect = delegate (IntPtr h)
 				{
 					GetWindowThreadProcessId(h, out uint pid);
-					if (pids.Contains((int)pid) && IsWindowVisible(h) && (GetWindowLong(h, -20) & 0x80u) == 0u)
+					if (!pids.Contains((int)pid) || !IsWindowVisible(h))
 					{
-						Native.RECT r;
-						if (Native.GetWindowRect(h, out r) && r.Right - r.Left >= 640 && r.Bottom - r.Top >= 360)
-						{
-							list.Add(h);
-						}
+						return;
 					}
+					Native.RECT r;
+					if (Native.GetWindowRect(h, out r) && r.Right - r.Left >= 640 && r.Bottom - r.Top >= 360 && !list.Contains(h))
+					{
+						list.Add(h);
+					}
+				};
+				EnumWindows(delegate (IntPtr h, IntPtr l)
+				{
+					collect(h);
 					return true;
 				}, IntPtr.Zero);
+				IntPtr progman = FindWindow("Progman", null);
+				if (progman != IntPtr.Zero)
+				{
+					EnumChildWindows(progman, delegate (IntPtr h, IntPtr l)
+					{
+						collect(h);
+						return true;
+					}, IntPtr.Zero);
+				}
 				if (list.Count > 0)
 				{
 					return list;
@@ -431,10 +488,10 @@ internal static class GlassCapture
 		return list;
 	}
 
-	// 4 è¿é€šå—çŠ¶åˆ¤å®šï¼šchanged æ ¼èšæˆè¿é€šå¤§å— = çª—å£/å›¾æ ‡/æ¡Œå® ç­‰çŸ©å½¢å†…å®¹è¢«å¸¦è¿›
-	// å£çº¸å±‚ï¼ˆè„ä¸œè¥¿çš„ç‰¹å¾æ˜¯å±€éƒ¨æˆå—çš„å°–é” diffï¼‰ï¼›åŠ¨ç”»å£çº¸ï¼ˆç²’å­/å…‰ç…§/æ°´æ³¢ï¼‰çš„
-	// diff æ•£å¸ƒå…¨å›¾ã€å°å—å­¤ç«‹ã€‚æ€»æ•°è¿‡å°‘ï¼ˆ<60ï¼Œå£çº¸æ—¶é’Ÿç±»å°åŠ¨ç”»ï¼‰æˆ–è¿‡å¤šï¼ˆ>700ï¼Œ
-	// å…¨åŸŸé‡ç»˜ï¼‰ä¸åˆ¤å—çŠ¶ã€‚
+	// 4 Á¬Í¨¿é×´ÅĞ¶¨£ºchanged ¸ñ¾Û³ÉÁ¬Í¨´ó¿é = ´°¿Ú/Í¼±ê/×À³èµÈ¾ØĞÎÄÚÈİ±»´ø½ø
+	// ±ÚÖ½²ã£¨Ôà¶«Î÷µÄÌØÕ÷ÊÇ¾Ö²¿³É¿éµÄ¼âÈñ diff£©£»¶¯»­±ÚÖ½£¨Á£×Ó/¹âÕÕ/Ë®²¨£©µÄ
+	// diff É¢²¼È«Í¼¡¢Ğ¡¿é¹ÂÁ¢¡£×ÜÊı¹ıÉÙ£¨<60£¬±ÚÖ½Ê±ÖÓÀàĞ¡¶¯»­£©»ò¹ı¶à£¨>700£¬
+	// È«ÓòÖØ»æ£©²»ÅĞ¿é×´¡£
 	private static bool Blocky(bool[] changed)
 	{
 		const int G = 32;
@@ -518,6 +575,9 @@ internal static class GlassCapture
 	[DllImport("user32.dll")]
 	private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
 
+	[DllImport("user32.dll")]
+	private static extern bool EnumChildWindows(IntPtr hWndParent, EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
 	private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
 
@@ -529,4 +589,5 @@ internal static class GlassCapture
 
 	[DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
 	private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
 }

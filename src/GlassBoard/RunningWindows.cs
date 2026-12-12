@@ -59,8 +59,8 @@ public static class RunningWindows
 	private static readonly List<RunningWindow> windows = new List<RunningWindow>();
 	private static readonly List<RunningWindow> background = new List<RunningWindow>();
 
-	// æ–‡ä»¶èµ„æºç®¡ç†å™¨çª—å£ï¼ˆclass=CabinetWClassï¼‰ï¼šDock å°¾éƒ¨ã€Œæ–‡ä»¶å¤¹ã€èšåˆæŒ‰é’®çš„æ•°æ®æºï¼Œ
-	// æ¯æ¬¡çª—å£æ‰«æé¡ºå¸¦æ”¶é›†ï¼ˆé›¶é¢å¤–æšä¸¾ï¼‰ï¼ŒUI çº¿ç¨‹åªè¯»é”å†…å¿«ç…§ã€‚
+	// ÎÄ¼ş×ÊÔ´¹ÜÀíÆ÷´°¿Ú£¨class=CabinetWClass£©£ºDock Î²²¿¡¸ÎÄ¼ş¼Ğ¡¹¾ÛºÏ°´Å¥µÄÊı¾İÔ´£¬
+	// Ã¿´Î´°¿ÚÉ¨ÃèË³´øÊÕ¼¯£¨Áã¶îÍâÃ¶¾Ù£©£¬UI Ïß³ÌÖ»¶ÁËøÄÚ¿ìÕÕ¡£
 	private static readonly object explorerGate = new object();
 
 	private static readonly List<RunningWindow> explorerFolders = new List<RunningWindow>();
@@ -71,7 +71,7 @@ public static class RunningWindows
 
 	private static readonly BoundedCache<string, long> last = new BoundedCache<string, long>(192, StringComparer.OrdinalIgnoreCase);
 
-	// â€”â€” è¿›ç¨‹å…ƒæ•°æ®ç¼“å­˜ï¼šè·¯å¾„ / AppUserModelID æŒ‰ pid ç¼“å­˜ï¼Œé¿å…æ¯æ¬¡çª—å£æšä¸¾éƒ½ OpenProcess â€”â€”
+	// ¡ª¡ª ½ø³ÌÔªÊı¾İ»º´æ£ºÂ·¾¶ / AppUserModelID °´ pid »º´æ£¬±ÜÃâÃ¿´Î´°¿ÚÃ¶¾Ù¶¼ OpenProcess ¡ª¡ª
 	private struct ProcessMeta
 	{
 		public string Path;
@@ -85,7 +85,7 @@ public static class RunningWindows
 
 	private const int PidMetaTtlMs = 15000;
 
-	// â€”â€” åå°çª—å£ç´¢å¼•ï¼šwindows / background / trayWindows ç”±åå°çº¿ç¨‹ç»´æŠ¤ï¼ŒUI çº¿ç¨‹åªè¯»é”å†…å¿«ç…§ â€”â€”
+	// ¡ª¡ª ºóÌ¨´°¿ÚË÷Òı£ºwindows / background / trayWindows ÓÉºóÌ¨Ïß³ÌÎ¬»¤£¬UI Ïß³ÌÖ»¶ÁËøÄÚ¿ìÕÕ ¡ª¡ª
 	private static readonly object scanGate = new object();
 
 	private static readonly List<RunningWindow> trayWindows = new List<RunningWindow>();
@@ -148,10 +148,10 @@ public static class RunningWindows
 	private static extern bool GetWindowPlacement(IntPtr window, ref WINDOWPLACEMENT placement);
 
 	/// <summary>
-	/// ä¸»çª—å°ºå¯¸åˆ¤å®šï¼šæ’é™¤å¯åŠ¨è¿‡æ¸¡çª—ï¼ˆå¾®ä¿¡ 4.0 çš„ 176x199 ç©ºç™½è¿‡æ¸¡çª—ã€æ‰˜ç›˜å°çª—ç­‰ï¼‰ã€‚
-	/// ä½äº 400x300 çš„å¯è§çª—å£ä¸å½“ä½œå¯æ¿€æ´»çš„ä¸»çª—ã€‚
-	/// æœ€å°åŒ–çª—å£çš„ GetWindowRect ä¼šè¿”å› -32000 å¤„çš„å°çŸ©å½¢ï¼ˆæœ€å°åŒ–å›¾æ ‡ä½ç½®ï¼‰ï¼Œ
-	/// æ­¤æ—¶æ”¹ç”¨ GetWindowPlacement çš„ rcNormalPositionï¼ˆè¿˜åŸå°ºå¯¸ï¼‰åˆ¤å®šã€‚
+	/// Ö÷´°³ß´çÅĞ¶¨£ºÅÅ³ıÆô¶¯¹ı¶É´°£¨Î¢ĞÅ 4.0 µÄ 176x199 ¿Õ°×¹ı¶É´°¡¢ÍĞÅÌĞ¡´°µÈ£©¡£
+	/// µÍÓÚ 400x300 µÄ¿É¼û´°¿Ú²»µ±×÷¿É¼¤»îµÄÖ÷´°¡£
+	/// ×îĞ¡»¯´°¿ÚµÄ GetWindowRect »á·µ»Ø -32000 ´¦µÄĞ¡¾ØĞÎ£¨×îĞ¡»¯Í¼±êÎ»ÖÃ£©£¬
+	/// ´ËÊ±¸ÄÓÃ GetWindowPlacement µÄ rcNormalPosition£¨»¹Ô­³ß´ç£©ÅĞ¶¨¡£
 	/// </summary>
 	public static bool IsMainWindowSize(IntPtr window)
 	{
@@ -180,8 +180,8 @@ public static class RunningWindows
 		return width >= 400 && height >= 300;
 	}
 
-	// å®šå‘æšä¸¾å…¥å£è¿›ç¨‹çš„"éšè—ä¸»çª—"ï¼ˆå¤§é€€åˆ°æ‰˜ç›˜çš„åº”ç”¨ï¼šä¸»çª—éšè—åä¸åœ¨å¸¸è§„å¯è§å¿«ç…§é‡Œï¼Œ
-	// ç‚¹å‡» Dock å›¾æ ‡æ—¶ç”¨æ­¤æ–¹æ³•æ‰¾å›å¹¶å¼ºåˆ¶æ˜¾ç¤ºï¼Œæ¢å¤åŸä¼šè¯è€Œä¸æ˜¯é‡å¼€æ–°çª—ï¼‰ã€‚
+	// ¶¨ÏòÃ¶¾ÙÈë¿Ú½ø³ÌµÄ"Òş²ØÖ÷´°"£¨´óÍËµ½ÍĞÅÌµÄÓ¦ÓÃ£ºÖ÷´°Òş²Øºó²»ÔÚ³£¹æ¿É¼û¿ìÕÕÀï£¬
+	// µã»÷ Dock Í¼±êÊ±ÓÃ´Ë·½·¨ÕÒ»Ø²¢Ç¿ÖÆÏÔÊ¾£¬»Ö¸´Ô­»á»°¶ø²»ÊÇÖØ¿ªĞÂ´°£©¡£
 	public static List<RunningWindow> ForHidden(Entry entry)
 	{
 		List<RunningWindow> hidden = new List<RunningWindow>();
@@ -191,9 +191,9 @@ public static class RunningWindows
 		}
 		Resolve(entry);
 		string[] paths = WindowActivationRules.Executables(entry);
-		// Wallpaper Engineï¼šwallpaper64/wallpaperservice64 çš„çª—å£æ˜¯å£çº¸æ¸²æŸ“/äº‹ä»¶å±‚ï¼ˆæŒ‚ WorkerWï¼Œ
-		// ShowWindow æ‹‰å‡ºæ¥å°±é”™ä½æˆå³ä¸Šè§’ç©ºç™½å—ï¼‰ï¼Œç»ä¸å½“ä½œå¯æ¢å¤ä¸»çª—ã€‚å…¥å£ç‚¹å‡»èµ°å¯åŠ¨è½¬å‘ï¼š
-		// Wallpaper Engine å•å®ä¾‹å†å¯åŠ¨ = æ‰“å¼€è®¾ç½®çª—å£ï¼ˆç­‰æ•ˆæ‰˜ç›˜ç‚¹å‡»ï¼‰ã€‚
+		// Wallpaper Engine£ºwallpaper64/wallpaperservice64 µÄ´°¿ÚÊÇ±ÚÖ½äÖÈ¾/ÊÂ¼ş²ã£¨¹Ò WorkerW£¬
+		// ShowWindow À­³öÀ´¾Í´íÎ»³ÉÓÒÉÏ½Ç¿Õ°×¿é£©£¬¾ø²»µ±×÷¿É»Ö¸´Ö÷´°¡£Èë¿Úµã»÷×ßÆô¶¯×ª·¢£º
+		// Wallpaper Engine µ¥ÊµÀıÔÙÆô¶¯ = ´ò¿ªÉèÖÃ´°¿Ú£¨µÈĞ§ÍĞÅÌµã»÷£©¡£
 		foreach (string p in paths)
 		{
 			string fn = Path.GetFileNameWithoutExtension(p);
@@ -318,9 +318,9 @@ public static class RunningWindows
 	[DllImport("kernel32.dll")]
 	private static extern uint GetCurrentThreadId();
 
-	// WM_MOUSEACTIVATE åˆ°è¾¾æ—¶ï¼ˆDock æ‹’ç»æ¿€æ´»ã€å‰å°è¢«é‡Šæ”¾ä¹‹å‰ï¼‰è®°å½•"ç‚¹å‡»å‰çš„çœŸå®å‰å°çª—å£"ã€‚
-	// ç‚¹å‡» Dock ä¼šå…ˆè®©æ—§å‰å°çª—å£å¤±æ´»ï¼Œä¸” MA_NOACTIVATE ä½¿ Dock ä¸æ¥å—æ¿€æ´»ï¼Œ
-	// å¯¼è‡´ç‚¹å‡»å¤„ç†æ—¶ GetForegroundWindow() è¿”å› 0ï¼Œæ— æ³•åˆ¤æ–­"ç”¨æˆ·æ­£åœ¨çœ‹å“ªä¸ªåº”ç”¨"ã€‚
+	// WM_MOUSEACTIVATE µ½´ïÊ±£¨Dock ¾Ü¾ø¼¤»î¡¢Ç°Ì¨±»ÊÍ·ÅÖ®Ç°£©¼ÇÂ¼"µã»÷Ç°µÄÕæÊµÇ°Ì¨´°¿Ú"¡£
+	// µã»÷ Dock »áÏÈÈÃ¾ÉÇ°Ì¨´°¿ÚÊ§»î£¬ÇÒ MA_NOACTIVATE Ê¹ Dock ²»½ÓÊÜ¼¤»î£¬
+	// µ¼ÖÂµã»÷´¦ÀíÊ± GetForegroundWindow() ·µ»Ø 0£¬ÎŞ·¨ÅĞ¶Ï"ÓÃ»§ÕıÔÚ¿´ÄÄ¸öÓ¦ÓÃ"¡£
 	private static IntPtr pressForeground = IntPtr.Zero;
 	private static int pressForegroundTick = 0;
 
@@ -330,11 +330,11 @@ public static class RunningWindows
 		pressForegroundTick = Environment.TickCount;
 	}
 
-	// ==================== æ‰˜ç›˜æº¢å‡ºåŒºäº‹ä»¶ç›‘å¬ï¼ˆè¢«åŠ¨åˆ·æ–°ï¼‰ ====================
-	// æº¢å‡ºå²›ï¼ˆTopLevelWindowForOverflowXamlIsland / NotifyIconOverflowWindowï¼‰åªåœ¨ç”¨æˆ·
-	// å±•å¼€æ‰˜ç›˜æ—¶åˆ›å»ºã€‚WinEvent ç›‘å¬ EVENT_OBJECT_CREATE/SHOWï¼šæº¢å‡ºåŒºä¸€åˆ›å»ºç«‹å³è§¦å‘
-	// æ‰˜ç›˜åè¯»å–â€”â€”ä¸ç”¨è½®è¯¢ã€ä¸ç”¨ä¸»åŠ¨å¼€åˆæ‰˜ç›˜ï¼Œä¹Ÿæ¶ˆç­"æœºå™¨é‡å¯åæ‰˜ç›˜ä»æœªå±•å¼€è¯»ä¸åˆ°"ã€‚
-	// å›è°ƒè£…åœ¨ä¸“ç”¨æ³µçº¿ç¨‹ï¼ˆOUTOFCONTEXTï¼‰ï¼Œåªå…¥é˜Ÿ hwndï¼›GetClassName/UIA å…¨åœ¨åå°åšï¼ŒUI çº¿ç¨‹é›¶å‚ä¸ã€‚
+	// ==================== ÍĞÅÌÒç³öÇøÊÂ¼ş¼àÌı£¨±»¶¯Ë¢ĞÂ£© ====================
+	// Òç³öµº£¨TopLevelWindowForOverflowXamlIsland / NotifyIconOverflowWindow£©Ö»ÔÚÓÃ»§
+	// Õ¹¿ªÍĞÅÌÊ±´´½¨¡£WinEvent ¼àÌı EVENT_OBJECT_CREATE/SHOW£ºÒç³öÇøÒ»´´½¨Á¢¼´´¥·¢
+	// ÍĞÅÌÃû¶ÁÈ¡¡ª¡ª²»ÓÃÂÖÑ¯¡¢²»ÓÃÖ÷¶¯¿ªºÏÍĞÅÌ£¬Ò²ÏûÃğ"»úÆ÷ÖØÆôºóÍĞÅÌ´ÓÎ´Õ¹¿ª¶Á²»µ½"¡£
+	// »Øµ÷×°ÔÚ×¨ÓÃ±ÃÏß³Ì£¨OUTOFCONTEXT£©£¬Ö»Èë¶Ó hwnd£»GetClassName/UIA È«ÔÚºóÌ¨×ö£¬UI Ïß³ÌÁã²ÎÓë¡£
 	[DllImport("user32.dll")]
 	private static extern bool UnhookWinEvent(IntPtr hook);
 
@@ -371,8 +371,8 @@ public static class RunningWindows
 	private static readonly HashSet<IntPtr> trayEventSeen = new HashSet<IntPtr>();
 	private static int trayEventLastDrain = 0;
 
-	// ä¼šè¯ç»“æŸï¼ˆå…³æœº/æ³¨é”€ï¼‰åœæœºï¼šç½®é€€å‡ºæ ‡å¿—ï¼Œæ³µçº¿ç¨‹ â‰¤300ms å†…è‡ªè¡Œæ‘˜é’©é€€å‡ºã€‚
-	// ç³»ç»Ÿæ‹† RPC å UIA è°ƒç”¨ä¼šæŠ›æœªå¤„ç†å¼‚å¸¸ï¼Œå¿…é¡»è®©äº‹ä»¶çº¿ç¨‹åœ¨å…³æœºå‰åœä¸‹ã€‚
+	// »á»°½áÊø£¨¹Ø»ú/×¢Ïú£©Í£»ú£ºÖÃÍË³ö±êÖ¾£¬±ÃÏß³Ì ¡Ü300ms ÄÚ×ÔĞĞÕª¹³ÍË³ö¡£
+	// ÏµÍ³²ğ RPC ºó UIA µ÷ÓÃ»áÅ×Î´´¦ÀíÒì³££¬±ØĞëÈÃÊÂ¼şÏß³ÌÔÚ¹Ø»úÇ°Í£ÏÂ¡£
 	public static void ShutdownTrayListener()
 	{
 		trayEventQuit = true;
@@ -380,7 +380,7 @@ public static class RunningWindows
 
 	private static readonly WinEventDelegate TrayCreateProc = OnTrayCreateEvent;
 
-	// åªæ”¶çª—å£çº§äº‹ä»¶ï¼ˆidObject==0ï¼‰ï¼Œå›è°ƒè¶Šè½»è¶Šå¥½â€”â€”äº‹ä»¶åœ¨æ³µçº¿ç¨‹æ¶ˆæ¯å¾ªç¯é‡Œæ´¾å‘ã€‚
+	// Ö»ÊÕ´°¿Ú¼¶ÊÂ¼ş£¨idObject==0£©£¬»Øµ÷Ô½ÇáÔ½ºÃ¡ª¡ªÊÂ¼şÔÚ±ÃÏß³ÌÏûÏ¢Ñ­»·ÀïÅÉ·¢¡£
 	private static void OnTrayCreateEvent(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint eventThread, uint eventTime)
 	{
 		if (idObject != 0 || hwnd == IntPtr.Zero)
@@ -396,7 +396,7 @@ public static class RunningWindows
 		}
 	}
 
-	// æ³µçº¿ç¨‹å¯åŠ¨ï¼šè£…é’©å­ + æ¶ˆæ¯æ³µ + æ¯ 300ms æ’ä¸€æ¬¡é˜Ÿåˆ—ã€‚åªå¯åŠ¨ä¸€æ¬¡ï¼ˆå¹‚ç­‰ï¼‰ã€‚
+	// ±ÃÏß³ÌÆô¶¯£º×°¹³×Ó + ÏûÏ¢±Ã + Ã¿ 300ms ÅÅÒ»´Î¶ÓÁĞ¡£Ö»Æô¶¯Ò»´Î£¨ÃİµÈ£©¡£
 	public static void StartTrayEventListener()
 	{
 		lock (trayEventGate)
@@ -443,7 +443,7 @@ public static class RunningWindows
 		thread.Start();
 	}
 
-	// åå°æ£€æŸ¥é˜Ÿåˆ—é‡Œçš„ hwndï¼šç±»åå‘½ä¸­æº¢å‡ºåŒºçª—å£ â†’ è§¦å‘ä¸€æ¬¡æ‰˜ç›˜åè¯»å–ï¼ˆ3 ç§’èŠ‚æµï¼‰ã€‚
+	// ºóÌ¨¼ì²é¶ÓÁĞÀïµÄ hwnd£ºÀàÃûÃüÖĞÒç³öÇø´°¿Ú ¡ú ´¥·¢Ò»´ÎÍĞÅÌÃû¶ÁÈ¡£¨3 Ãë½ÚÁ÷£©¡£
 	private static void DrainTrayEvents()
 	{
 		List<IntPtr> batch = null;
@@ -504,9 +504,9 @@ public static class RunningWindows
 		}
 	}
 
-	// ç¤¾åŒºæ ‡å‡†æ–¹æ¡ˆï¼ˆtaskbar/dock ç±»ç¨‹åºé€šç”¨åšæ³•ï¼‰ï¼š
-	// ç”¨ SetWinEventHook(EVENT_SYSTEM_FOREGROUND) æŒç»­è·Ÿè¸ª"æœ€åä¸€ä¸ªçœŸå®å‰å°çª—å£"ï¼Œ
-	// ç‚¹å‡»æ—¶ä¸å†ä¾èµ–å®æ—¶ GetForegroundWindow()ï¼ˆç‚¹å‡»ç¬é—´å®ƒå¯èƒ½å·²æ˜¯ 0ï¼‰ã€‚
+	// ÉçÇø±ê×¼·½°¸£¨taskbar/dock Àà³ÌĞòÍ¨ÓÃ×ö·¨£©£º
+	// ÓÃ SetWinEventHook(EVENT_SYSTEM_FOREGROUND) ³ÖĞø¸ú×Ù"×îºóÒ»¸öÕæÊµÇ°Ì¨´°¿Ú"£¬
+	// µã»÷Ê±²»ÔÙÒÀÀµÊµÊ± GetForegroundWindow()£¨µã»÷Ë²¼äËü¿ÉÄÜÒÑÊÇ 0£©¡£
 	private delegate void WinEventDelegate(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint eventThread, uint eventTime);
 
 	private static readonly WinEventDelegate ForegroundProc = OnForegroundChanged;
@@ -515,7 +515,7 @@ public static class RunningWindows
 	private static int trackedForegroundTick = 0;
 	private static int ownPid = Process.GetCurrentProcess().Id;
 
-	// å‰å°çª—å£çœŸæ­£å˜åŒ–æ—¶è§¦å‘ï¼ˆUI çº¿ç¨‹ï¼‰ï¼šDock ç”¨å®ƒç«‹å³åˆ·æ–°è¿è¡ŒæŒ‡ç¤ºå™¨ï¼Œä¸å¿…ç­‰å®šæ—¶å™¨ã€‚
+	// Ç°Ì¨´°¿ÚÕæÕı±ä»¯Ê±´¥·¢£¨UI Ïß³Ì£©£ºDock ÓÃËüÁ¢¼´Ë¢ĞÂÔËĞĞÖ¸Ê¾Æ÷£¬²»±ØµÈ¶¨Ê±Æ÷¡£
 	public static event Action ForegroundChanged;
 
 	private static void SetTracked(IntPtr hwnd)
@@ -535,9 +535,9 @@ public static class RunningWindows
 		}
 	}
 
-	// GlassBoard è‡ªå·±çš„è®¾ç½®çª—å£å¥æŸ„ï¼ˆç”± Controller åœ¨çª—å£ Show åå†™å…¥ã€å…³é—­æ—¶æ¸…ç©ºï¼‰ã€‚
-	// å‰å°äº‹ä»¶è·Ÿè¸ªé»˜è®¤å¿½ç•¥æœ¬è¿›ç¨‹çª—å£ï¼Œä½†è®¾ç½®çª—å£éœ€è¦æ”¯æŒ"å†ç‚¹æœ€å°åŒ–"ï¼Œ
-	// æ‰€ä»¥æŠŠå®ƒçš„å¥æŸ„å•åˆ—å‡ºæ¥è®©è·Ÿè¸ªå™¨ç‰¹æ®Šè®°å½•ã€‚
+	// GlassBoard ×Ô¼ºµÄÉèÖÃ´°¿Ú¾ä±ú£¨ÓÉ Controller ÔÚ´°¿Ú Show ºóĞ´Èë¡¢¹Ø±ÕÊ±Çå¿Õ£©¡£
+	// Ç°Ì¨ÊÂ¼ş¸ú×ÙÄ¬ÈÏºöÂÔ±¾½ø³Ì´°¿Ú£¬µ«ÉèÖÃ´°¿ÚĞèÒªÖ§³Ö"ÔÙµã×îĞ¡»¯"£¬
+	// ËùÒÔ°ÑËüµÄ¾ä±úµ¥ÁĞ³öÀ´ÈÃ¸ú×ÙÆ÷ÌØÊâ¼ÇÂ¼¡£
 	public static IntPtr SettingsWindowHandle = IntPtr.Zero;
 
 	public static void InitForegroundTracking()
@@ -550,7 +550,7 @@ public static class RunningWindows
 		Store.Trace("FGTRACK init hook=" + foregroundHook.ToInt64());
 	}
 
-	// è¿è¡Œå®šæ—¶å™¨å…œåº•é‡‡æ ·ï¼ˆä¸‡ä¸€äº‹ä»¶é’©å­æ¼æŠ¥æ—¶ä»èƒ½æ›´æ–°è·Ÿè¸ªå€¼ï¼‰ã€‚
+	// ÔËĞĞ¶¨Ê±Æ÷¶µµ×²ÉÑù£¨ÍòÒ»ÊÂ¼ş¹³×ÓÂ©±¨Ê±ÈÔÄÜ¸üĞÂ¸ú×ÙÖµ£©¡£
 	public static void SampleForeground()
 	{
 		IntPtr foregroundWindow = GetForegroundWindow();
@@ -584,8 +584,8 @@ public static class RunningWindows
 			GetWindowThreadProcessId(hwnd, out num);
 			if (num == (uint)ownPid)
 			{
-				// å¿½ç•¥ GlassBoard è‡ªå·±çš„çª—å£ï¼ˆDock/é¢æ¿ï¼‰ï¼Œä¿ç•™ç”¨æˆ·åº”ç”¨çš„æœ€åå‰å°è®°å½•ï¼›
-				// å”¯ä¸€ä¾‹å¤–æ˜¯è®¾ç½®çª—å£â€”â€”å®ƒè¦æ”¯æŒ"å†ç‚¹æœ€å°åŒ–"ï¼Œéœ€è¦è¢«è·Ÿè¸ªã€‚
+				// ºöÂÔ GlassBoard ×Ô¼ºµÄ´°¿Ú£¨Dock/Ãæ°å£©£¬±£ÁôÓÃ»§Ó¦ÓÃµÄ×îºóÇ°Ì¨¼ÇÂ¼£»
+				// Î¨Ò»ÀıÍâÊÇÉèÖÃ´°¿Ú¡ª¡ªËüÒªÖ§³Ö"ÔÙµã×îĞ¡»¯"£¬ĞèÒª±»¸ú×Ù¡£
 				if (hwnd == SettingsWindowHandle && SettingsWindowHandle != IntPtr.Zero)
 				{
 					if (trackedForeground != hwnd)
@@ -626,8 +626,8 @@ public static class RunningWindows
 		}
 	}
 
-	// å–ã€ŒæŒ‰ä¸‹ç¬é—´æ•è·å€¼ã€ä¸ã€Œäº‹ä»¶è·Ÿè¸ªå€¼ã€ä¸­æ›´æ–°é²œçš„ä¸€ä¸ªï¼ˆç‚¹å‡»ä¸å‰å°äº‹ä»¶å¯èƒ½å…ˆåç©¿æ’ï¼‰ï¼Œ
-	// ä¸¤è€…éƒ½å¤±æ•ˆæ—¶å›é€€å®æ—¶æŸ¥è¯¢ã€‚
+	// È¡¡¸°´ÏÂË²¼ä²¶»ñÖµ¡¹Óë¡¸ÊÂ¼ş¸ú×ÙÖµ¡¹ÖĞ¸üĞÂÏÊµÄÒ»¸ö£¨µã»÷ÓëÇ°Ì¨ÊÂ¼ş¿ÉÄÜÏÈºó´©²å£©£¬
+	// Á½Õß¶¼Ê§Ğ§Ê±»ØÍËÊµÊ±²éÑ¯¡£
 	public static IntPtr EffectiveForeground()
 	{
 		int pressAge = Environment.TickCount - pressForegroundTick;
@@ -649,8 +649,8 @@ public static class RunningWindows
 		return GetForegroundWindow();
 	}
 
-	// æ¿€æ´»æˆåŠŸåç«‹åˆ»æŠŠç›®æ ‡çª—å£è®°ä¸ºå‰å°å€™é€‰ï¼ˆä¹è§‚è·Ÿè¸ªï¼‰ï¼š
-	// ç”¨æˆ·ç´§æ¥ç€å†ç‚¹å›¾æ ‡ï¼ˆæƒ³è¦æœ€å°åŒ–ï¼‰æ—¶ä¸ä¼šå› å‰å°äº‹ä»¶å»¶è¿Ÿè€Œå¤šæŒ‰ä¸€æ¬¡ã€‚
+	// ¼¤»î³É¹¦ºóÁ¢¿Ì°ÑÄ¿±ê´°¿Ú¼ÇÎªÇ°Ì¨ºòÑ¡£¨ÀÖ¹Û¸ú×Ù£©£º
+	// ÓÃ»§½ô½Ó×ÅÔÙµãÍ¼±ê£¨ÏëÒª×îĞ¡»¯£©Ê±²»»áÒòÇ°Ì¨ÊÂ¼şÑÓ³Ù¶ø¶à°´Ò»´Î¡£
 	public static void MarkForeground(IntPtr hwnd)
 	{
 		if (hwnd == IntPtr.Zero || !IsWindowVisible(hwnd) || IsIconic(hwnd))
@@ -786,7 +786,7 @@ public static class RunningWindows
 		}
 	}
 
-	// è¿›ç¨‹ AppUserModelIDï¼ˆWin8+ æ‰“åŒ…åº”ç”¨/è®¾ç½® AppIDï¼›å¤±è´¥è¿”å›ç©ºä¸²ï¼‰ã€‚ä»…ç”± ProcessPath å¡«å……ç¼“å­˜ã€‚
+	// ½ø³Ì AppUserModelID£¨Win8+ ´ò°üÓ¦ÓÃ/ÉèÖÃ AppID£»Ê§°Ü·µ»Ø¿Õ´®£©¡£½öÓÉ ProcessPath Ìî³ä»º´æ¡£
 	private static string AumidOf(IntPtr process)
 	{
 		try
@@ -804,7 +804,7 @@ public static class RunningWindows
 		return "";
 	}
 
-	// åªè¯»è®¿é—®ï¼šAUMID ç”±åå°æ‰«æç» ProcessPath å¡«å……ç¼“å­˜ï¼Œè°ƒç”¨æ–¹ä¸è§¦å‘ä»»ä½•æ–°æŸ¥è¯¢ã€‚
+	// Ö»¶Á·ÃÎÊ£ºAUMID ÓÉºóÌ¨É¨Ãè¾­ ProcessPath Ìî³ä»º´æ£¬µ÷ÓÃ·½²»´¥·¢ÈÎºÎĞÂ²éÑ¯¡£
 	public static string Aumid(uint pid)
 	{
 		lock (pidMeta)
@@ -817,11 +817,11 @@ public static class RunningWindows
 		return "";
 	}
 
-	// UI çº¿ç¨‹å…¥å£ï¼šåªåƒç¼“å­˜æˆ–è§¦å‘åå°åˆ·æ–°ï¼Œç»ä¸åŒæ­¥æšä¸¾çª—å£ã€‚
-	// èƒŒæ™¯ï¼šScanWindowsCore çš„ EnumWindows + GetWindowText ä¼šå¯¹æ¯ä¸ªå¯è§çª—å£è·¨è¿›ç¨‹
-	// åŒæ­¥å‘ WM_GETTEXT ç­‰å¾…ï¼Œä»»ä¸€çª—å£å¿™ç¢Œï¼ˆElectron å†·å¯åŠ¨ã€èµ„æºç®¡ç†å™¨åŠ è½½ç¼©ç•¥å›¾ç­‰ï¼‰
-	// éƒ½ä¼šæŠŠç­‰å¾…æ—¶é—´ç›´æ¥æ‘Šåœ¨ UI çº¿ç¨‹ä¸Šâ€”â€”è¿™æ˜¯"æ—¶ä¸æ—¶å¡ 1 ç§’"çš„å¤´å·æ¥æºã€‚
-	// åˆ·æ–°æ•°æ®ç”± StartMaintenance çš„ 2.5 ç§’åå°çº¿ç¨‹ä¸ RefreshAsync å…œåº•ã€‚
+	// UI Ïß³ÌÈë¿Ú£ºÖ»³Ô»º´æ»ò´¥·¢ºóÌ¨Ë¢ĞÂ£¬¾ø²»Í¬²½Ã¶¾Ù´°¿Ú¡£
+	// ±³¾°£ºScanWindowsCore µÄ EnumWindows + GetWindowText »á¶ÔÃ¿¸ö¿É¼û´°¿Ú¿ç½ø³Ì
+	// Í¬²½·¢ WM_GETTEXT µÈ´ı£¬ÈÎÒ»´°¿ÚÃ¦Âµ£¨Electron ÀäÆô¶¯¡¢×ÊÔ´¹ÜÀíÆ÷¼ÓÔØËõÂÔÍ¼µÈ£©
+	// ¶¼»á°ÑµÈ´ıÊ±¼äÖ±½ÓÌ¯ÔÚ UI Ïß³ÌÉÏ¡ª¡ªÕâÊÇ"Ê±²»Ê±¿¨ 1 Ãë"µÄÍ·ºÅÀ´Ô´¡£
+	// Ë¢ĞÂÊı¾İÓÉ StartMaintenance µÄ 2.5 ÃëºóÌ¨Ïß³ÌÓë RefreshAsync ¶µµ×¡£
 	public static void Scan()
 	{
 		int tick = Environment.TickCount;
@@ -829,13 +829,13 @@ public static class RunningWindows
 		{
 			if (tick - windowsScanTick >= 0 && tick - windowsScanTick < WindowsFreshMs)
 			{
-				return; // 1.2 ç§’å†…ç¼“å­˜æ–°é²œï¼šç›´æ¥åƒ
+				return; // 1.2 ÃëÄÚ»º´æĞÂÏÊ£ºÖ±½Ó³Ô
 			}
 		}
-		RefreshAsync(); // åå°çº¿ç¨‹åˆ·æ–°ï¼ŒUI ç«‹å³è¿”å›
+		RefreshAsync(); // ºóÌ¨Ïß³ÌË¢ĞÂ£¬UI Á¢¼´·µ»Ø
 	}
 
-	// â€”â€” åå°ç»´æŠ¤ï¼š2.5 ç§’ä¸€æ‹çš„çª—å£ç´¢å¼•åˆ·æ–°ï¼ŒUI çº¿ç¨‹æ°¸ä¸å‚ä¸çª—å£æšä¸¾ â€”â€”
+	// ¡ª¡ª ºóÌ¨Î¬»¤£º2.5 ÃëÒ»ÅÄµÄ´°¿ÚË÷ÒıË¢ĞÂ£¬UI Ïß³ÌÓÀ²»²ÎÓë´°¿ÚÃ¶¾Ù ¡ª¡ª
 	public static void StartMaintenance()
 	{
 		lock (scanGate)
@@ -867,11 +867,11 @@ public static class RunningWindows
 		thread.IsBackground = true;
 		thread.Name = "glassboard-windowindex";
 		thread.Start();
-		// æ‰˜ç›˜æº¢å‡ºåŒºäº‹ä»¶ç›‘å¬ï¼ˆä¸“ç”¨æ³µçº¿ç¨‹ï¼‰ï¼šç”¨æˆ·å±•å¼€æ‰˜ç›˜ç¬é—´è¢«åŠ¨åˆ·æ–°æ‰˜ç›˜åï¼ŒUI çº¿ç¨‹é›¶å‚ä¸ã€‚
+		// ÍĞÅÌÒç³öÇøÊÂ¼ş¼àÌı£¨×¨ÓÃ±ÃÏß³Ì£©£ºÓÃ»§Õ¹¿ªÍĞÅÌË²¼ä±»¶¯Ë¢ĞÂÍĞÅÌÃû£¬UI Ïß³ÌÁã²ÎÓë¡£
 		StartTrayEventListener();
 	}
 
-	// å¼‚æ­¥åˆ·æ–°çª—å£ç´¢å¼•ï¼ˆonDone åœ¨åå°çº¿ç¨‹å›è°ƒï¼Œè°ƒç”¨æ–¹è‡ªè¡Œ marshal å› UIï¼‰ã€‚
+	// Òì²½Ë¢ĞÂ´°¿ÚË÷Òı£¨onDone ÔÚºóÌ¨Ïß³Ì»Øµ÷£¬µ÷ÓÃ·½×ÔĞĞ marshal »Ø UI£©¡£
 	public static void RefreshAsync(Action onDone = null)
 	{
 		ThreadPool.QueueUserWorkItem(delegate
@@ -894,7 +894,7 @@ public static class RunningWindows
 		{
 			if (windowsInFlight > 0)
 			{
-				return; // å•é£ï¼šç»´æŠ¤çº¿ç¨‹ä¸å¼‚æ­¥åˆ·æ–°å¹¶å‘è§¦å‘æ—¶åªè·‘ä¸€è½®
+				return; // µ¥·É£ºÎ¬»¤Ïß³ÌÓëÒì²½Ë¢ĞÂ²¢·¢´¥·¢Ê±Ö»ÅÜÒ»ÂÖ
 			}
 			windowsInFlight++;
 		}
@@ -927,7 +927,7 @@ public static class RunningWindows
 		}
 	}
 
-	// ç¬¬ä¸€éï¼šå¯è§çª—å£æšä¸¾ï¼ˆåŸ Scan ä¸»ä½“ï¼›ä¸æ‰˜ç›˜çª—å£åˆå¹¶åæ•´ä½“æ¢å…¥ï¼‰ã€‚
+	// µÚÒ»±é£º¿É¼û´°¿ÚÃ¶¾Ù£¨Ô­ Scan Ö÷Ìå£»ÓëÍĞÅÌ´°¿ÚºÏ²¢ºóÕûÌå»»Èë£©¡£
 	private static void ScanWindowsCore()
 	{
 		List<RunningWindow> next = new List<RunningWindow>();
@@ -985,18 +985,18 @@ public static class RunningWindows
 			{
 				return true;
 			}
-			// è¾“å…¥æ³•è¾…åŠ©çª—å£ï¼ˆæ ‡é¢˜å¯èƒ½ä¸ç±»åä¸åŒï¼‰ï¼šä¸€å¾‹æ’é™¤ï¼Œé¿å…ææƒ/æ— æ³•å–è·¯å¾„çš„ç¨‹åºåœ¨ Dock æ˜¾ç¤ºæˆ "Default IME"
+			// ÊäÈë·¨¸¨Öú´°¿Ú£¨±êÌâ¿ÉÄÜÓëÀàÃû²»Í¬£©£ºÒ»ÂÉÅÅ³ı£¬±ÜÃâÌáÈ¨/ÎŞ·¨È¡Â·¾¶µÄ³ÌĞòÔÚ Dock ÏÔÊ¾³É "Default IME"
 			string titleCheck = stringBuilder.ToString().Trim();
 			if (titleCheck == "Default IME" || titleCheck == "MSCTFIME UI" || titleCheck == "IME")
 			{
 				return true;
 			}
-			// ä¼ ç»Ÿæ§åˆ¶å°çª—å£ï¼ˆcmd/powershell ç­‰ï¼‰ï¼šç»ˆç«¯ä¸æ˜¯ã€Œè¿è¡Œçš„ç¨‹åºã€ï¼Œä¸è¿›è¿è¡Œåˆ—è¡¨ã€‚
+			// ´«Í³¿ØÖÆÌ¨´°¿Ú£¨cmd/powershell µÈ£©£ºÖÕ¶Ë²»ÊÇ¡¸ÔËĞĞµÄ³ÌĞò¡¹£¬²»½øÔËĞĞÁĞ±í¡£
 			if (className == "ConsoleWindowClass")
 			{
 				return true;
 			}
-			// AMD æ˜¾å¡é©±åŠ¨ç»„ä»¶ï¼ˆRadeonSoftware é¢æ¿ç­‰ï¼‰ï¼šé©±åŠ¨åå°/è®¾ç½®ç•Œé¢ä¸ç®—ç”¨æˆ·ç¨‹åºã€‚
+			// AMD ÏÔ¿¨Çı¶¯×é¼ş£¨RadeonSoftware Ãæ°åµÈ£©£ºÇı¶¯ºóÌ¨/ÉèÖÃ½çÃæ²»ËãÓÃ»§³ÌĞò¡£
 			if (!string.IsNullOrEmpty(value3))
 			{
 				string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
@@ -1007,7 +1007,7 @@ public static class RunningWindows
 			}
 			if (className == "CabinetWClass")
 			{
-				// æ–‡ä»¶èµ„æºç®¡ç†å™¨ä¸»çª—ï¼ˆæ‰“å¼€æ–‡ä»¶å¤¹/æ­¤ç”µè„‘ï¼‰ï¼šä¾› Dock æ–‡ä»¶å¤¹èšåˆæŒ‰é’®ä½¿ç”¨ã€‚
+				// ÎÄ¼ş×ÊÔ´¹ÜÀíÆ÷Ö÷´°£¨´ò¿ªÎÄ¼ş¼Ğ/´ËµçÄÔ£©£º¹© Dock ÎÄ¼ş¼Ğ¾ÛºÏ°´Å¥Ê¹ÓÃ¡£
 				folders.Add(new RunningWindow
 				{
 					Handle = handle,
@@ -1046,7 +1046,7 @@ public static class RunningWindows
 		}
 		if (folders.Count > 0)
 		{
-			// åªåœ¨é›†åˆå˜åŒ–æ—¶æ‰“ä¸€æ¡ï¼ˆé›†åˆä¸å˜æ—¶åå°æ¯ 2.5s ä¸€æ‹ï¼Œå…¨é‡åˆ·å±åªä¼šå¾’å¢å†™ç›˜ï¼‰
+			// Ö»ÔÚ¼¯ºÏ±ä»¯Ê±´òÒ»Ìõ£¨¼¯ºÏ²»±äÊ±ºóÌ¨Ã¿ 2.5s Ò»ÅÄ£¬È«Á¿Ë¢ÆÁÖ»»áÍ½ÔöĞ´ÅÌ£©
 			string sig = string.Join(",", folders.Select((RunningWindow w) => w.Handle.ToInt64()));
 			if (!string.Equals(sig, lastFolderTraceSig, StringComparison.Ordinal))
 			{
@@ -1060,7 +1060,7 @@ public static class RunningWindows
 		}
 		if (RenderDiagnostics.Verbose)
 		{
-			// é‡‡æ ·æ—¥å¿—ï¼šåªè®°å½• hwnd/pid/ç¨‹åºè·¯å¾„ï¼ˆä¸è®°çª—å£æ ‡é¢˜ç­‰æ•æ„Ÿå†…å®¹ï¼‰
+			// ²ÉÑùÈÕÖ¾£ºÖ»¼ÇÂ¼ hwnd/pid/³ÌĞòÂ·¾¶£¨²»¼Ç´°¿Ú±êÌâµÈÃô¸ĞÄÚÈİ£©
 			System.Text.StringBuilder sample = new System.Text.StringBuilder();
 			foreach (RunningWindow w in next.Take(3))
 			{
@@ -1071,7 +1071,7 @@ public static class RunningWindows
 		KickTrayRefresh();
 	}
 
-	// æ‰˜ç›˜çª—å£åˆå¹¶è¿›çª—å£åˆ—è¡¨ï¼ˆåŒ pid å»é‡ï¼Œä¸è¦†ç›–å¯è§çª—å£ï¼‰ã€‚
+	// ÍĞÅÌ´°¿ÚºÏ²¢½ø´°¿ÚÁĞ±í£¨Í¬ pid È¥ÖØ£¬²»¸²¸Ç¿É¼û´°¿Ú£©¡£
 	private static void MergeTrayIntoWindows(List<RunningWindow> into, List<RunningWindow> tray)
 	{
 		HashSet<uint> taken = new HashSet<uint>(into.Select((RunningWindow w) => w.ProcessId));
@@ -1084,7 +1084,7 @@ public static class RunningWindows
 		}
 	}
 
-	// æ‰˜ç›˜éšè—çª—å£å•ç‹¬åå°æ‰«æï¼ˆ8 ç§’èŠ‚æµ + å•é£é™åˆ¶ï¼›ç»ä¸å  UI çº¿ç¨‹ï¼‰ã€‚
+	// ÍĞÅÌÒş²Ø´°¿Úµ¥¶ÀºóÌ¨É¨Ãè£¨8 Ãë½ÚÁ÷ + µ¥·ÉÏŞÖÆ£»¾ø²»Õ¼ UI Ïß³Ì£©¡£
 	private static void KickTrayRefresh()
 	{
 		int tick = Environment.TickCount;
@@ -1125,18 +1125,18 @@ public static class RunningWindows
 		});
 	}
 
-	// é™„å±/è¿è¡Œæ—¶è¿›ç¨‹åï¼ˆWindows è‡ªå¸¦ã€æ¡†æ¶è¿è¡Œæ—¶ã€å†…åµŒè§£é‡Šå™¨â€”â€”æ°¸è¿œä¸è¿›è¿è¡Œåˆ—è¡¨ï¼‰ã€‚
+	// ¸½Êô/ÔËĞĞÊ±½ø³ÌÃû£¨Windows ×Ô´ø¡¢¿ò¼ÜÔËĞĞÊ±¡¢ÄÚÇ¶½âÊÍÆ÷¡ª¡ªÓÀÔ¶²»½øÔËĞĞÁĞ±í£©¡£
 	private static readonly HashSet<string> SubprocessExeNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 	{
 		"node", "VBCSCompiler", "WeChatAppEx", "msedge", "msedgewebview2", "nahimicNotifSys", "crashpad_handler", "identity_helper", "StartMenuExperienceHost", "SearchHost", "SearchApp", "ShellExperienceHost", "TextInputHost", "Widgets", "WidgetService", "CrossDeviceService", "PhoneExperienceHost", "MicrosoftStartFeedProvider", "WidgetBoard", "GameBar", "GameBarFTServer", "aha_doctor",
-		// åå°å¼€å‘/æœåŠ¡å·¥å…·ï¼ˆè·¨æœºå™¨é€šç”¨ï¼Œä¸€å¾‹ä¸è¿›è¿è¡Œåˆ—è¡¨ï¼‰
+		// ºóÌ¨¿ª·¢/·şÎñ¹¤¾ß£¨¿ç»úÆ÷Í¨ÓÃ£¬Ò»ÂÉ²»½øÔËĞĞÁĞ±í£©
 		"adb", "windows-mcp",
-		// è„šæœ¬è§£é‡Šå™¨ï¼špython/pythonw æ˜¯é€šç”¨å®¿ä¸»ï¼Œè¿›ç¨‹åæ— ä¿¡æ¯é‡ï¼›çº¯åå°/æ‰˜ç›˜å½¢æ€ä¸€å¾‹è¿‡æ»¤ã€‚
-		// ç”¨æˆ·ä¸»åŠ¨è¿è¡Œçš„ Python GUI åº”ç”¨æœ‰å¯è§ä¸»çª—å£ï¼ˆèµ° ScanWindowsCoreï¼Œä¸å—æ­¤å¤„å½±å“ï¼‰ä»ä¼šæ­£å¸¸æ˜¾ç¤ºã€‚
+		// ½Å±¾½âÊÍÆ÷£ºpython/pythonw ÊÇÍ¨ÓÃËŞÖ÷£¬½ø³ÌÃûÎŞĞÅÏ¢Á¿£»´¿ºóÌ¨/ÍĞÅÌĞÎÌ¬Ò»ÂÉ¹ıÂË¡£
+		// ÓÃ»§Ö÷¶¯ÔËĞĞµÄ Python GUI Ó¦ÓÃÓĞ¿É¼ûÖ÷´°¿Ú£¨×ß ScanWindowsCore£¬²»ÊÜ´Ë´¦Ó°Ïì£©ÈÔ»áÕı³£ÏÔÊ¾¡£
 		"python", "pythonw", "python3"
 	};
 
-	// ç³»ç»Ÿè‡ªå¸¦çš„å®‰è£…åŒºï¼ˆOEM é¢„è£…/é©±åŠ¨/å•†åº—åº”ç”¨åå°â€”â€”æ°¸ä¸è¿›è¿è¡Œåˆ—è¡¨ï¼‰ã€‚
+	// ÏµÍ³×Ô´øµÄ°²×°Çø£¨OEM Ô¤×°/Çı¶¯/ÉÌµêÓ¦ÓÃºóÌ¨¡ª¡ªÓÀ²»½øÔËĞĞÁĞ±í£©¡£
 	private static bool IsSystemArea(string path)
 	{
 		string windowsDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
@@ -1170,7 +1170,7 @@ public static class RunningWindows
 		return false;
 	}
 
-	// ç¬¬ä¸‰éï¼šæ— ä»»ä½•çª—å£ä½†åœ¨è¿è¡Œçš„è½¯ä»¶ï¼ˆä»…ç”¨æˆ·ä¼šè¯ï¼Œæ’é™¤æœåŠ¡/æ›´æ–°å™¨/è¾…åŠ©è¿›ç¨‹ï¼‰ã€‚
+	// µÚÈı±é£ºÎŞÈÎºÎ´°¿Úµ«ÔÚÔËĞĞµÄÈí¼ş£¨½öÓÃ»§»á»°£¬ÅÅ³ı·şÎñ/¸üĞÂÆ÷/¸¨Öú½ø³Ì£©¡£
 	private static void ScanProcessesCore()
 	{
 		List<RunningWindow> next = new List<RunningWindow>();
@@ -1217,13 +1217,13 @@ public static class RunningWindows
 					continue;
 				}
 				string lower = processName.ToLowerInvariant();
-				// è¾…åŠ©è¿›ç¨‹è¿‡æ»¤è¯ï¼šrenderer/update/server/helper ç­‰åœ¨ä»»ä½•æœºå™¨ä¸Šéƒ½æ˜¯è¾…åŠ©è¿›ç¨‹ï¼Œä¸€å¾‹æ’é™¤ï¼ˆä¸è±å…ï¼Œ
-				// å¦åˆ™ wetype_renderer/wetype_update è¿™ç±»è¾“å…¥æ³•è¾…åŠ©è¿›ç¨‹ä¼šå€Ÿå®¿ä¸»çª—å£æ··è¿›è¿è¡ŒåŒºï¼‰ã€‚
+				// ¸¨Öú½ø³Ì¹ıÂË´Ê£ºrenderer/update/server/helper µÈÔÚÈÎºÎ»úÆ÷ÉÏ¶¼ÊÇ¸¨Öú½ø³Ì£¬Ò»ÂÉÅÅ³ı£¨²»»íÃâ£¬
+				// ·ñÔò wetype_renderer/wetype_update ÕâÀàÊäÈë·¨¸¨Öú½ø³Ì»á½èËŞÖ÷´°¿Ú»ì½øÔËĞĞÇø£©¡£
 				if (lower.Contains("update") || lower.Contains("crash") || lower.Contains("install") || lower.Contains("setup") || lower.Contains("helper") || lower.Contains("cef") || lower.Contains("service") || lower.Contains("daemon") || lower.Contains("elevat") || lower.Contains("remoting") || lower.Contains("notifier") || lower.Contains("server") || lower.Contains("renderer") || lower.Contains("notif") || lower.Contains("broker") || lower.Contains("agent") || lower.Contains("companion") || lower.Contains("watcher") || lower.Contains("monitor") || lower.Contains("webview") || lower.Contains("background") || lower.Contains("backend"))
 				{
 					continue;
 				}
-				// "tray" è¯ä¾‹å¤–ï¼šXxxTray.exe é€šå¸¸æ˜¯äº§å“ä¸»æ‰˜ç›˜è¿›ç¨‹ï¼ˆå‰ªæ˜  JianyingProTray ç­‰ï¼‰ï¼Œæœ‰æ‰˜ç›˜å®¿ä¸»çª—å£æ‰æ”¾è¡Œã€‚
+				// "tray" ´ÊÀıÍâ£ºXxxTray.exe Í¨³£ÊÇ²úÆ·Ö÷ÍĞÅÌ½ø³Ì£¨¼ôÓ³ JianyingProTray µÈ£©£¬ÓĞÍĞÅÌËŞÖ÷´°¿Ú²Å·ÅĞĞ¡£
 				if (lower.Contains("tray") && !hostPids.Contains((uint)process.Id))
 				{
 					continue;
@@ -1264,7 +1264,7 @@ public static class RunningWindows
 		}
 	}
 
-	// ç¬¬äºŒéï¼šéšè—çª—å£â€”â€”åªæ”¶"æœ‰æ‰˜ç›˜å›¾æ ‡çš„åº”ç”¨"ï¼ˆæ‰˜ç›˜å›¾æ ‡ååŒ¹é…ï¼Œæˆ–è¯¥è¿›ç¨‹æŒæœ‰æ‰˜ç›˜å®¿ä¸»çª—å£ï¼‰ï¼Œå…¶ä½™éšè—è¾…åŠ©çª—å£ä¸€å¾‹ä¸æ”¶ã€‚
+	// µÚ¶ş±é£ºÒş²Ø´°¿Ú¡ª¡ªÖ»ÊÕ"ÓĞÍĞÅÌÍ¼±êµÄÓ¦ÓÃ"£¨ÍĞÅÌÍ¼±êÃûÆ¥Åä£¬»ò¸Ã½ø³Ì³ÖÓĞÍĞÅÌËŞÖ÷´°¿Ú£©£¬ÆäÓàÒş²Ø¸¨Öú´°¿ÚÒ»ÂÉ²»ÊÕ¡£
 	private static void ScanTrayCore()
 	{
 		List<RunningWindow> found = new List<RunningWindow>();
@@ -1322,10 +1322,10 @@ public static class RunningWindows
 				return true;
 			}
 			string exeName = Path.GetFileNameWithoutExtension(value3);
-			// Wallpaper Engine çš„æ¸²æŸ“/äº‹ä»¶å±‚è¿›ç¨‹ï¼ˆwallpaper64/wallpaperservice64ï¼‰ï¼š
-			// å®ƒä»¬çš„ä¸»çª—æ˜¯å£çº¸æ¸²æŸ“å±‚ï¼ˆæŒ‚ WorkerWï¼Œæ¢å¤æ˜¾ç¤º=é”™ä½çš„ç©ºç™½å—ï¼‰ï¼Œ
-			// ç»ä¸æ”¶è¿›æ‰˜ç›˜çª—å£åˆ—è¡¨â€”â€”å…¥å£ç‚¹å‡»èµ°å¯åŠ¨è½¬å‘ï¼ˆå•å®ä¾‹å†å¯åŠ¨=æ‰“å¼€è®¾ç½®çª—å£ï¼‰ã€‚
-			// è¿è¡Œåœ†ç‚¹ç”± UpdateRunning çš„ TrayMatches æŒ‰æ‰˜ç›˜å›¾æ ‡åå…œåº•ã€‚
+			// Wallpaper Engine µÄäÖÈ¾/ÊÂ¼ş²ã½ø³Ì£¨wallpaper64/wallpaperservice64£©£º
+			// ËüÃÇµÄÖ÷´°ÊÇ±ÚÖ½äÖÈ¾²ã£¨¹Ò WorkerW£¬»Ö¸´ÏÔÊ¾=´íÎ»µÄ¿Õ°×¿é£©£¬
+			// ¾ø²»ÊÕ½øÍĞÅÌ´°¿ÚÁĞ±í¡ª¡ªÈë¿Úµã»÷×ßÆô¶¯×ª·¢£¨µ¥ÊµÀıÔÙÆô¶¯=´ò¿ªÉèÖÃ´°¿Ú£©¡£
+			// ÔËĞĞÔ²µãÓÉ UpdateRunning µÄ TrayMatches °´ÍĞÅÌÍ¼±êÃû¶µµ×¡£
 			if (exeName.Equals("wallpaper64", StringComparison.OrdinalIgnoreCase) || exeName.Equals("wallpaperservice64", StringComparison.OrdinalIgnoreCase))
 			{
 				return true;
@@ -1334,8 +1334,8 @@ public static class RunningWindows
 			{
 				return true;
 			}
-			// è¾…åŠ©è¿›ç¨‹è¿‡æ»¤è¯ï¼ˆä¸è¿›ç¨‹æ‰«æåŒä¸€å¥—é€šç”¨è§„åˆ™ï¼‰ï¼šwetype_renderer/wetype_update ä¹‹ç±»å³ä½¿æœ‰éšè—çª—å£
-			// æˆ–æ ‡é¢˜è¹­ä¸Šæ‰˜ç›˜å›¾æ ‡åä¹Ÿä¸€å¾‹æ’é™¤ï¼›ä»… "tray" è¯åœ¨æœ‰æ‰˜ç›˜å®¿ä¸»çª—å£æ—¶è±å…ã€‚
+			// ¸¨Öú½ø³Ì¹ıÂË´Ê£¨Óë½ø³ÌÉ¨ÃèÍ¬Ò»Ì×Í¨ÓÃ¹æÔò£©£ºwetype_renderer/wetype_update Ö®Àà¼´Ê¹ÓĞÒş²Ø´°¿Ú
+			// »ò±êÌâ²äÉÏÍĞÅÌÍ¼±êÃûÒ²Ò»ÂÉÅÅ³ı£»½ö "tray" ´ÊÔÚÓĞÍĞÅÌËŞÖ÷´°¿ÚÊ±»íÃâ¡£
 			string lowerExe = exeName.ToLowerInvariant();
 			if (lowerExe.Contains("update") || lowerExe.Contains("crash") || lowerExe.Contains("install") || lowerExe.Contains("setup") || lowerExe.Contains("helper") || lowerExe.Contains("cef") || lowerExe.Contains("service") || lowerExe.Contains("daemon") || lowerExe.Contains("elevat") || lowerExe.Contains("remoting") || lowerExe.Contains("notifier") || lowerExe.Contains("server") || lowerExe.Contains("renderer") || lowerExe.Contains("notif") || lowerExe.Contains("broker") || lowerExe.Contains("agent") || lowerExe.Contains("companion") || lowerExe.Contains("watcher") || lowerExe.Contains("monitor") || lowerExe.Contains("webview") || lowerExe.Contains("background") || lowerExe.Contains("backend"))
 			{
@@ -1358,8 +1358,8 @@ public static class RunningWindows
 			{
 				return true;
 			}
-			// æ‰˜ç›˜å½’å±åˆ¤å®šï¼šæ ‡é¢˜/è¿›ç¨‹ååŒ¹é…æ‰˜ç›˜å›¾æ ‡åï¼Œæˆ–è¿›ç¨‹æŒæœ‰æ‰˜ç›˜å®¿ä¸»çª—å£ï¼ˆWS_EX_TOOLWINDOW çš„
-			// æ‰˜ç›˜ä¸»çª—å£ä¹Ÿæ”¾è¡Œâ€”â€”å¤§é€€é©»ç•™çš„ QQ/å¾®ä¿¡/å‰ªæ˜ ç­‰ä¸»éšè—çª—å£å¸¸å¸¦è¯¥æ ·å¼ï¼Œä¹‹å‰è¢«ä¸€ç¥¨å¦å†³å¯¼è‡´"åå°åœ¨è·‘ä½† Dock ä¸æ˜¾ç¤º"ï¼‰ã€‚
+			// ÍĞÅÌ¹éÊôÅĞ¶¨£º±êÌâ/½ø³ÌÃûÆ¥ÅäÍĞÅÌÍ¼±êÃû£¬»ò½ø³Ì³ÖÓĞÍĞÅÌËŞÖ÷´°¿Ú£¨WS_EX_TOOLWINDOW µÄ
+			// ÍĞÅÌÖ÷´°¿ÚÒ²·ÅĞĞ¡ª¡ª´óÍË×¤ÁôµÄ QQ/Î¢ĞÅ/¼ôÓ³µÈÖ÷Òş²Ø´°¿Ú³£´ø¸ÃÑùÊ½£¬Ö®Ç°±»Ò»Æ±·ñ¾öµ¼ÖÂ"ºóÌ¨ÔÚÅÜµ« Dock ²»ÏÔÊ¾"£©¡£
 			if (!MatchesTray(title, exeName, tray) && !hostPids.Contains(id))
 			{
 				return true;
@@ -1383,7 +1383,7 @@ public static class RunningWindows
 		}
 	}
 
-	// æ‰˜ç›˜æ‰«æå®ŒæˆåæŠŠæ‰˜ç›˜çª—å£åˆå¹¶è¿›ä¸»çª—å£åˆ—è¡¨ï¼ˆåŒ pid å»é‡ï¼‰ã€‚
+	// ÍĞÅÌÉ¨ÃèÍê³Éºó°ÑÍĞÅÌ´°¿ÚºÏ²¢½øÖ÷´°¿ÚÁĞ±í£¨Í¬ pid È¥ÖØ£©¡£
 	private static void MergeTrayIntoWindows()
 	{
 		List<RunningWindow> tray;
@@ -1404,9 +1404,9 @@ public static class RunningWindows
 		}
 	}
 
-	// æ‰˜ç›˜å½’å±åˆ¤å®šï¼šè¿›ç¨‹åä¸ä»»ä¸€æ‰˜ç›˜å›¾æ ‡åäº’å«ï¼ˆå¿½ç•¥å¤§å°å†™ï¼‰å³è§†ä¸ºæ‰˜ç›˜åº”ç”¨ï¼›
-	// æ ‡é¢˜åªåšç­‰å€¼åŒ¹é…â€”â€”"å¾®ä¿¡è¾“å…¥æ³•-å…³äº"è¿™ç±»é•¿å°¾æ ‡é¢˜ä¸èƒ½è¹­"å¾®ä¿¡è¾“å…¥æ³•"å›¾æ ‡åï¼ˆè¾“å…¥æ³•è¾…åŠ©çª—å£è¯¯æ”¶æ ¹å› ï¼‰ã€‚
-	// ä¸­è‹±æ–‡åä¸é€šçš„åº”ç”¨ï¼ˆå¾®ä¿¡ Weixinâ†”å¾®ä¿¡ï¼‰ç”± TrayHostPids å®¿ä¸»çª—å£é€šé“å…œåº•ã€‚
+	// ÍĞÅÌ¹éÊôÅĞ¶¨£º½ø³ÌÃûÓëÈÎÒ»ÍĞÅÌÍ¼±êÃû»¥º¬£¨ºöÂÔ´óĞ¡Ğ´£©¼´ÊÓÎªÍĞÅÌÓ¦ÓÃ£»
+	// ±êÌâÖ»×öµÈÖµÆ¥Åä¡ª¡ª"Î¢ĞÅÊäÈë·¨-¹ØÓÚ"ÕâÀà³¤Î²±êÌâ²»ÄÜ²ä"Î¢ĞÅÊäÈë·¨"Í¼±êÃû£¨ÊäÈë·¨¸¨Öú´°¿ÚÎóÊÕ¸ùÒò£©¡£
+	// ÖĞÓ¢ÎÄÃû²»Í¨µÄÓ¦ÓÃ£¨Î¢ĞÅ Weixin?Î¢ĞÅ£©ÓÉ TrayHostPids ËŞÖ÷´°¿ÚÍ¨µÀ¶µµ×¡£
 	private static bool MatchesTray(string title, string exeName, List<string> tray)
 	{
 		if (tray.Count == 0)
@@ -1427,8 +1427,8 @@ public static class RunningWindows
 		return false;
 	}
 
-	// æ‰˜ç›˜å®¿ä¸»çª—å£ï¼šåº”ç”¨è‡ªå»ºçš„æ‰˜ç›˜å›¾æ ‡å®¿ä¸»ï¼ˆQt/Electron/Flutter ç³»ï¼‰ã€‚
-	// ä»»åŠ¡æ è¢«æœ¬åº”ç”¨éšè—æ—¶ explorer æ‰˜ç›˜ç»“æ„ä¸å¯æšä¸¾ï¼Œå®¿ä¸»çª—å£æ˜¯"è¯¥è¿›ç¨‹ç¡®æœ‰æ‰˜ç›˜å›¾æ ‡"çš„æœ€å¯é ä¿¡å·ã€‚
+	// ÍĞÅÌËŞÖ÷´°¿Ú£ºÓ¦ÓÃ×Ô½¨µÄÍĞÅÌÍ¼±êËŞÖ÷£¨Qt/Electron/Flutter Ïµ£©¡£
+	// ÈÎÎñÀ¸±»±¾Ó¦ÓÃÒş²ØÊ± explorer ÍĞÅÌ½á¹¹²»¿ÉÃ¶¾Ù£¬ËŞÖ÷´°¿ÚÊÇ"¸Ã½ø³ÌÈ·ÓĞÍĞÅÌÍ¼±ê"µÄ×î¿É¿¿ĞÅºÅ¡£
 	private static List<uint> trayHostPidsCache = new List<uint>();
 	private static int trayHostPidsTick = 0;
 
@@ -1472,7 +1472,7 @@ public static class RunningWindows
 		return pids;
 	}
 
-	// ç³»ç»Ÿæ‰˜ç›˜å›¾æ ‡åï¼šä¼˜å…ˆ UIAï¼ˆWin10/11 é€šç”¨ï¼Œè¦†ç›– XAML å²›ï¼‰ï¼Œå¤±è´¥é€€å›ç»å…¸ ToolbarWindow32 æ–‡æœ¬ã€‚
+	// ÏµÍ³ÍĞÅÌÍ¼±êÃû£ºÓÅÏÈ UIA£¨Win10/11 Í¨ÓÃ£¬¸²¸Ç XAML µº£©£¬Ê§°ÜÍË»Ø¾­µä ToolbarWindow32 ÎÄ±¾¡£
 	private static List<string> trayNameCache = new List<string>();
 	private static int trayNameCacheTick = 0;
 	private static int trayExpandTick = 0;
@@ -1482,16 +1482,16 @@ public static class RunningWindows
 	private static List<string> TrayNames()
 	{
 		int tick = Environment.TickCount;
-		// 5 ç§’çŸ­èŠ‚æµï¼šæ‰˜ç›˜åè¯»å–æ˜¯è·¨è¿›ç¨‹ UIA è°ƒç”¨ï¼Œç»ä¸é«˜é¢‘æ‰§è¡Œï¼›
-		// åªç”±åå°æ‰«æçº¿ç¨‹é©±åŠ¨ï¼ˆ8s èŠ‚æ‹ï¼‰ï¼Œæº¢å‡ºå²›è¢«ç”¨æˆ·å±•å¼€æ—¶è‡ªç„¶èƒ½è¯»åˆ°åå­—ã€‚
+		// 5 Ãë¶Ì½ÚÁ÷£ºÍĞÅÌÃû¶ÁÈ¡ÊÇ¿ç½ø³Ì UIA µ÷ÓÃ£¬¾ø²»¸ßÆµÖ´ĞĞ£»
+		// Ö»ÓÉºóÌ¨É¨ÃèÏß³ÌÇı¶¯£¨8s ½ÚÅÄ£©£¬Òç³öµº±»ÓÃ»§Õ¹¿ªÊ±×ÔÈ»ÄÜ¶Áµ½Ãû×Ö¡£
 		if (tick - trayNameCacheTick >= 0 && tick - trayNameCacheTick < 5000)
 		{
 			return trayNameCache;
 		}
 		trayNameCacheTick = tick;
 		List<string> names = TrayNamesQuick();
-		// è¿›ç¨‹çº§å…œåº•ï¼ˆâ‘£â‘¤ï¼‰ï¼šUIA è¯»ä¸åˆ°æŒ‰é’®åæ—¶ï¼Œç”¨æ‰˜ç›˜å®¿ä¸»çª—å£è¿›ç¨‹çš„ exe æ–‡ä»¶åè¡¥å……â€”â€”
-		// çº¯æ‰˜ç›˜ç¨‹åºï¼ˆæ— çª—å£æ— æ–‡æœ¬ï¼‰ä¹Ÿæœ‰åå­—ï¼Œç»ä¸å‡ºç°"æœ‰å›¾æ ‡æ²¡åå­—"ã€‚
+		// ½ø³Ì¼¶¶µµ×£¨¢Ü¢İ£©£ºUIA ¶Á²»µ½°´Å¥ÃûÊ±£¬ÓÃÍĞÅÌËŞÖ÷´°¿Ú½ø³ÌµÄ exe ÎÄ¼şÃû²¹³ä¡ª¡ª
+		// ´¿ÍĞÅÌ³ÌĞò£¨ÎŞ´°¿ÚÎŞÎÄ±¾£©Ò²ÓĞÃû×Ö£¬¾ø²»³öÏÖ"ÓĞÍ¼±êÃ»Ãû×Ö"¡£
 		if (names.Count == 0)
 		{
 			foreach (uint pid in TrayHostPids())
@@ -1516,9 +1516,9 @@ public static class RunningWindows
 		}
 		else
 		{
-			// è¯»ä¸åˆ°ä¸”è·ä¸Šæ¬¡å°è¯• â‰¥30 åˆ†é’Ÿã€ç”Ÿå‘½å‘¨æœŸå†…å¤±è´¥ <3 æ¬¡ â†’ ä½é¢‘ä¸»åŠ¨å±•å¼€æ‰˜ç›˜è¯»ä¸€æ¬¡ï¼š
-			// ç‚¹å‡»"æ˜¾ç¤ºéšè—çš„å›¾æ ‡"â†’ è¯»æº¢å‡ºå²› â†’ æ”¶èµ·ã€‚æ¶ˆç­"æœºå™¨é‡å¯åæ‰˜ç›˜ä»æœªå±•å¼€è¯»ä¸åˆ°"ï¼Œ
-			// å…¨ç¨‹åœ¨åå°çº¿ç¨‹ã€30 åˆ†é’Ÿæ‰å¯èƒ½å‘ç”Ÿä¸€æ¬¡ï¼Œä¸æ—§ç‰ˆ 90s å¼€åˆå®Œå…¨ä¸åŒé‡çº§ã€‚
+			// ¶Á²»µ½ÇÒ¾àÉÏ´Î³¢ÊÔ ¡İ30 ·ÖÖÓ¡¢ÉúÃüÖÜÆÚÄÚÊ§°Ü <3 ´Î ¡ú µÍÆµÖ÷¶¯Õ¹¿ªÍĞÅÌ¶ÁÒ»´Î£º
+			// µã»÷"ÏÔÊ¾Òş²ØµÄÍ¼±ê"¡ú ¶ÁÒç³öµº ¡ú ÊÕÆğ¡£ÏûÃğ"»úÆ÷ÖØÆôºóÍĞÅÌ´ÓÎ´Õ¹¿ª¶Á²»µ½"£¬
+			// È«³ÌÔÚºóÌ¨Ïß³Ì¡¢30 ·ÖÖÓ²Å¿ÉÄÜ·¢ÉúÒ»´Î£¬Óë¾É°æ 90s ¿ªºÏÍêÈ«²»Í¬Á¿¼¶¡£
 			if (tick - trayExpandTick >= 1800000 && trayExpandAttempts < 3)
 			{
 				lock (scanGate)
@@ -1550,11 +1550,11 @@ public static class RunningWindows
 				});
 			}
 		}
-		// è¯»ä¸åˆ°æ—¶æ²¿ç”¨æ—§ç¼“å­˜ï¼šè¿è¡Œåœ†ç‚¹ä¸é—ªï¼›å…œåº•åˆ¤å®šç”± TrayMatches çš„å®¿ä¸»è¿›ç¨‹è·¯å¾„åŒ¹é…è¡¥ä½ã€‚
+		// ¶Á²»µ½Ê±ÑØÓÃ¾É»º´æ£ºÔËĞĞÔ²µã²»ÉÁ£»¶µµ×ÅĞ¶¨ÓÉ TrayMatches µÄËŞÖ÷½ø³ÌÂ·¾¶Æ¥Åä²¹Î»¡£
 		return trayNameCache;
 	}
 
-	// ä½é¢‘ä¸»åŠ¨å±•å¼€æº¢å‡ºåŒºè¯»æ‰˜ç›˜åï¼ˆåå°çº¿ç¨‹ï¼›åªç‚¹æ‰˜ç›˜è‡ªå·±çš„ chevron æŒ‰é’®ï¼Œä¸åšå…¨æ¡Œé¢æ ‘éå†ï¼‰ã€‚
+	// µÍÆµÖ÷¶¯Õ¹¿ªÒç³öÇø¶ÁÍĞÅÌÃû£¨ºóÌ¨Ïß³Ì£»Ö»µãÍĞÅÌ×Ô¼ºµÄ chevron °´Å¥£¬²»×öÈ«×ÀÃæÊ÷±éÀú£©¡£
 	private static void TryExpandOverflow()
 	{
 		try
@@ -1570,7 +1570,7 @@ public static class RunningWindows
 			foreach (AutomationElement b in buttons)
 			{
 				string n = b.Current.Name;
-				if (n != null && (n.Contains("æ˜¾ç¤ºéšè—çš„å›¾æ ‡") || n.Contains("Show hidden icons")))
+				if (n != null && (n.Contains("ÏÔÊ¾Òş²ØµÄÍ¼±ê") || n.Contains("Show hidden icons")))
 				{
 					chevron = b;
 					break;
@@ -1584,7 +1584,7 @@ public static class RunningWindows
 			((InvokePattern)chevron.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
 			Thread.Sleep(400);
 			List<string> names = TrayNamesQuick();
-			// è¯»åæ”¶èµ·ï¼ˆæ— è®ºè¯»æ²¡è¯»åˆ°éƒ½æ”¶ï¼Œç»ä¸æŠŠæ‰˜ç›˜å¼€ç€ç•™ç»™ç”¨æˆ·ï¼‰
+			// ¶ÁºóÊÕÆğ£¨ÎŞÂÛ¶ÁÃ»¶Áµ½¶¼ÊÕ£¬¾ø²»°ÑÍĞÅÌ¿ª×ÅÁô¸øÓÃ»§£©
 			try
 			{
 				((InvokePattern)chevron.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
@@ -1608,17 +1608,17 @@ public static class RunningWindows
 	}
 
 
-	// ç³»ç»Ÿå›¾æ ‡/ç³»ç»Ÿ UI åé»‘åå•ï¼ˆâ‘¢ï¼‰ï¼šæº¢å‡ºåŒºé‡Œä¹Ÿå¯èƒ½æ··å…¥ç³»ç»Ÿå›¾æ ‡ï¼Œåå­—å¸¦è¿™äº›ç‰¹å¾çš„ä¸€å¾‹è·³è¿‡ï¼Œ
-	// ç»ä¸æ˜¾ç¤ºç©ºç™½é¡¹æˆ–ç³»ç»Ÿé¡¹ã€‚çœŸå®åº”ç”¨å›¾æ ‡åä¸å—å½±å“ã€‚
-	private static readonly string[] TraySystemNamePrefixes = new string[4] { "æ˜¾ç¤ºéšè—çš„å›¾æ ‡", "Show hidden icons", "è¾“å…¥æŒ‡ç¤º", "è§¦æ‘¸é”®ç›˜" };
+	// ÏµÍ³Í¼±ê/ÏµÍ³ UI ÃûºÚÃûµ¥£¨¢Û£©£ºÒç³öÇøÀïÒ²¿ÉÄÜ»ìÈëÏµÍ³Í¼±ê£¬Ãû×Ö´øÕâĞ©ÌØÕ÷µÄÒ»ÂÉÌø¹ı£¬
+	// ¾ø²»ÏÔÊ¾¿Õ°×Ïî»òÏµÍ³Ïî¡£ÕæÊµÓ¦ÓÃÍ¼±êÃû²»ÊÜÓ°Ïì¡£
+	private static readonly string[] TraySystemNamePrefixes = new string[4] { "ÏÔÊ¾Òş²ØµÄÍ¼±ê", "Show hidden icons", "ÊäÈëÖ¸Ê¾", "´¥Ãş¼üÅÌ" };
 
 	private static List<string> TrayNamesQuick()
 	{
 		List<string> names = new List<string>();
 		try
 		{
-			// åªå–éšè—å›¾æ ‡åŒºï¼ˆæº¢å‡ºåŒºï¼‰ï¼šWin11 æ˜¯é¡¶å±‚ XAML å²›çª—å£ TopLevelWindowForOverflowXamlIslandï¼Œ
-			// ä¸åœ¨ TrayNotifyWnd å­çª—é“¾ä¸Šï¼›Win10 æ˜¯ NotifyIconOverflowWindowã€‚
+			// Ö»È¡Òş²ØÍ¼±êÇø£¨Òç³öÇø£©£ºWin11 ÊÇ¶¥²ã XAML µº´°¿Ú TopLevelWindowForOverflowXamlIsland£¬
+			// ²»ÔÚ TrayNotifyWnd ×Ó´°Á´ÉÏ£»Win10 ÊÇ NotifyIconOverflowWindow¡£
 			IntPtr overflowIsland = FindWindow("TopLevelWindowForOverflowXamlIsland", null);
 			if (overflowIsland != IntPtr.Zero)
 			{
@@ -1628,8 +1628,8 @@ public static class RunningWindows
 					AutomationElementCollection buttons = island.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button));
 					foreach (AutomationElement button in buttons)
 					{
-						// â‘¢ è¿‡æ»¤ï¼šå¯è§åŒºç³»ç»Ÿå›¾æ ‡ï¼ˆSystemTray.NormalButton ä¸” AutomationId=SystemTrayIconï¼Œ
-						// è¾“å…¥æ³•/æ—¶é’Ÿ/éŸ³é‡/ç½‘ç»œç­‰ï¼‰ç»ä¸æ··å…¥ï¼›Name ç©ºè·³è¿‡ï¼›ç³»ç»Ÿåå‰ç¼€è·³è¿‡ã€‚
+						// ¢Û ¹ıÂË£º¿É¼ûÇøÏµÍ³Í¼±ê£¨SystemTray.NormalButton ÇÒ AutomationId=SystemTrayIcon£¬
+						// ÊäÈë·¨/Ê±ÖÓ/ÒôÁ¿/ÍøÂçµÈ£©¾ø²»»ìÈë£»Name ¿ÕÌø¹ı£»ÏµÍ³ÃûÇ°×ºÌø¹ı¡£
 						if (button.Current.ClassName == "SystemTray.NormalButton" && button.Current.AutomationId == "SystemTrayIcon")
 						{
 							continue;
@@ -1671,7 +1671,7 @@ public static class RunningWindows
 				}
 				if (names.Count == 0 && notify != IntPtr.Zero)
 				{
-					// Win10 å…œåº•ï¼šSysPager å†…ç¬¬ 1 ä¸ª ToolbarWindow32 æ˜¯å¯è§åŒºï¼Œç¬¬ 2 ä¸ªèµ·æ˜¯éšè—åŒº
+					// Win10 ¶µµ×£ºSysPager ÄÚµÚ 1 ¸ö ToolbarWindow32 ÊÇ¿É¼ûÇø£¬µÚ 2 ¸öÆğÊÇÒş²ØÇø
 					IntPtr sys = FindWindowEx(notify, IntPtr.Zero, "SysPager", null);
 					IntPtr child = IntPtr.Zero;
 					int index = 0;
@@ -1692,8 +1692,8 @@ public static class RunningWindows
 		return names;
 	}
 
-	// å…¥å£æ˜¯å¦åŒ¹é…æ‰˜ç›˜å¸¸é©»å›¾æ ‡ï¼šæ‰˜ç›˜åä¸å…¥å£å/å¯æ‰§è¡Œåäº’å«ï¼Œæˆ–æ‰˜ç›˜å®¿ä¸»è¿›ç¨‹è·¯å¾„åŒ¹é…å…¥å£å¯æ‰§è¡Œé›†ã€‚
-	// åªè¯»ç¼“å­˜ï¼ˆtrayNameCache/TrayHostPidsï¼‰ï¼Œç»ä¸è§¦å‘ UIA/æšä¸¾â€”â€”ä¾› UpdateRunning å…œåº•åˆ¤å®š"æ‰˜ç›˜ç¨‹åºåœ¨è·‘"ã€‚
+	// Èë¿ÚÊÇ·ñÆ¥ÅäÍĞÅÌ³£×¤Í¼±ê£ºÍĞÅÌÃûÓëÈë¿ÚÃû/¿ÉÖ´ĞĞÃû»¥º¬£¬»òÍĞÅÌËŞÖ÷½ø³ÌÂ·¾¶Æ¥ÅäÈë¿Ú¿ÉÖ´ĞĞ¼¯¡£
+	// Ö»¶Á»º´æ£¨trayNameCache/TrayHostPids£©£¬¾ø²»´¥·¢ UIA/Ã¶¾Ù¡ª¡ª¹© UpdateRunning ¶µµ×ÅĞ¶¨"ÍĞÅÌ³ÌĞòÔÚÅÜ"¡£
 	private sealed class TrayMatchInfo
 	{
 		public bool Result;
@@ -1709,8 +1709,8 @@ public static class RunningWindows
 			return false;
 		}
 		int tick = Environment.TickCount;
-		// 30 ç§’ç»“æœç¼“å­˜ï¼šUpdateRunning æ¯ç§’ tick å¯¹æ¯ä¸ªå›¾æ ‡è°ƒç”¨ï¼Œç¼“å­˜åæ¯å›¾æ ‡æ¯ 30 ç§’
-		// æœ€å¤šç®—ä¸€æ¬¡ï¼ˆå­—ç¬¦ä¸²åŒ¹é… + 3s èŠ‚æµçš„å®¿ä¸»è¿›ç¨‹å¿«ç…§ï¼‰ï¼ŒUI çº¿ç¨‹é›¶å‹åŠ›ã€‚
+		// 30 Ãë½á¹û»º´æ£ºUpdateRunning Ã¿Ãë tick ¶ÔÃ¿¸öÍ¼±êµ÷ÓÃ£¬»º´æºóÃ¿Í¼±êÃ¿ 30 Ãë
+		// ×î¶àËãÒ»´Î£¨×Ö·û´®Æ¥Åä + 3s ½ÚÁ÷µÄËŞÖ÷½ø³Ì¿ìÕÕ£©£¬UI Ïß³ÌÁãÑ¹Á¦¡£
 		lock (trayMatchCache)
 		{
 			if (trayMatchCache.TryGetValue(entry.Path, out TrayMatchInfo cached) && tick - cached.Tick >= 0 && tick - cached.Tick < 30000)
@@ -1737,7 +1737,7 @@ public static class RunningWindows
 			{
 				hostNames.Add(targetName);
 			}
-			// åªè¯»ç¼“å­˜åå•ï¼ˆæ‰˜ç›˜ååªåœ¨æº¢å‡ºå²›å¯è§æ—¶ç”±åå°æ‰«æåˆ·æ–°ï¼ŒUI çº¿ç¨‹é›¶ UIAï¼‰
+			// Ö»¶Á»º´æÃûµ¥£¨ÍĞÅÌÃûÖ»ÔÚÒç³öµº¿É¼ûÊ±ÓÉºóÌ¨É¨ÃèË¢ĞÂ£¬UI Ïß³ÌÁã UIA£©
 			foreach (string tn in trayNameCache)
 			{
 				if (tn.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf(tn, StringComparison.OrdinalIgnoreCase) >= 0 || tn.IndexOf(targetName, StringComparison.OrdinalIgnoreCase) >= 0)
@@ -1904,7 +1904,7 @@ public static class RunningWindows
 			select w).ToList();
 	}
 
-	// å‰å°çª—å£ â†’ è¿›ç¨‹è·¯å¾„ï¼ˆèµ° pidMeta ç¼“å­˜ï¼Œæ— æšä¸¾æ— æ‰«æï¼ŒUI çº¿ç¨‹å¯å®‰å…¨è°ƒç”¨ï¼‰ã€‚
+	// Ç°Ì¨´°¿Ú ¡ú ½ø³ÌÂ·¾¶£¨×ß pidMeta »º´æ£¬ÎŞÃ¶¾ÙÎŞÉ¨Ãè£¬UI Ïß³Ì¿É°²È«µ÷ÓÃ£©¡£
 	public static string PathOfWindow(IntPtr hwnd)
 	{
 		try
@@ -1922,7 +1922,7 @@ public static class RunningWindows
 		}
 	}
 
-	// åˆ¤æ–­æŸå‰å°çª—å£è·¯å¾„æ˜¯å¦å±äºè¯¥å…¥å£ï¼ˆä¸ For çš„åŒ¹é…è§„åˆ™ä¸€è‡´ï¼Œä¾›å‰å°äº‹ä»¶é¢†å…ˆçª—å£å¿«ç…§æ—¶å…œåº•ï¼‰ã€‚
+	// ÅĞ¶ÏÄ³Ç°Ì¨´°¿ÚÂ·¾¶ÊÇ·ñÊôÓÚ¸ÃÈë¿Ú£¨Óë For µÄÆ¥Åä¹æÔòÒ»ÖÂ£¬¹©Ç°Ì¨ÊÂ¼şÁìÏÈ´°¿Ú¿ìÕÕÊ±¶µµ×£©¡£
 	public static bool MatchesPath(Entry entry, string windowPath)
 	{
 		if (entry == null || entry.IsFolder || string.IsNullOrEmpty(windowPath))
@@ -1955,7 +1955,7 @@ public static class RunningWindows
 		}
 	}
 
-	// è¿è¡Œèœå•ä¸“ç”¨ï¼šå¯è§/æ‰˜ç›˜çª—å£ + æ— çª—å£åœ¨è¿è¡Œçš„è½¯ä»¶ï¼ˆä¸å«æœåŠ¡è¿›ç¨‹ï¼‰ã€‚
+	// ÔËĞĞ²Ëµ¥×¨ÓÃ£º¿É¼û/ÍĞÅÌ´°¿Ú + ÎŞ´°¿ÚÔÚÔËĞĞµÄÈí¼ş£¨²»º¬·şÎñ½ø³Ì£©¡£
 	public static List<RunningWindow> SnapshotWithBackground()
 	{
 		lock (scanGate)
@@ -1964,7 +1964,7 @@ public static class RunningWindows
 		}
 	}
 
-	// å½“å‰æ‰“å¼€çš„æ–‡ä»¶èµ„æºç®¡ç†å™¨çª—å£å¿«ç…§ï¼ˆCabinetWClassï¼Œå¯è§çª—å£ï¼›å…¨å…³ä¸ºç©ºåˆ—è¡¨ï¼‰ã€‚
+	// µ±Ç°´ò¿ªµÄÎÄ¼ş×ÊÔ´¹ÜÀíÆ÷´°¿Ú¿ìÕÕ£¨CabinetWClass£¬¿É¼û´°¿Ú£»È«¹ØÎª¿ÕÁĞ±í£©¡£
 	public static List<RunningWindow> ExplorerFolders()
 	{
 		lock (explorerGate)
@@ -1984,8 +1984,8 @@ public static class RunningWindows
 		{
 			return false;
 		}
-		// æ¢å¤ä¸å‰å°æŠ¢å å¯èƒ½è€—æ—¶ï¼ˆæ‰˜ç›˜åº”ç”¨çš„æ¢å¤è½®è¯¢ã€å‰å°é‡è¯•æœ€é•¿æ•°ç™¾æ¯«ç§’ï¼‰ï¼Œ
-		// ç»Ÿä¸€åå°çº¿ç¨‹æ‰§è¡Œï¼šç‚¹å‡»å›¾æ ‡ç«‹å³è¿”å›ï¼ŒUI ä¸å¡ï¼ˆPavise ç±»æ‰˜ç›˜åº”ç”¨åœºæ™¯ï¼‰ã€‚
+		// »Ö¸´ÓëÇ°Ì¨ÇÀÕ¼¿ÉÄÜºÄÊ±£¨ÍĞÅÌÓ¦ÓÃµÄ»Ö¸´ÂÖÑ¯¡¢Ç°Ì¨ÖØÊÔ×î³¤Êı°ÙºÁÃë£©£¬
+		// Í³Ò»ºóÌ¨Ïß³ÌÖ´ĞĞ£ºµã»÷Í¼±êÁ¢¼´·µ»Ø£¬UI ²»¿¨£¨Pavise ÀàÍĞÅÌÓ¦ÓÃ³¡¾°£©¡£
 		Task.Run(delegate
 		{
 			try
@@ -2004,8 +2004,8 @@ public static class RunningWindows
 		if (IsIconic(handle))
 		{
 			ShowWindowAsync(handle, 9);
-			// ç­‰çª—å£å®Œæˆæ¢å¤åŠ¨ç”»å†æŠ¢å‰å°ï¼ˆå¾®ä¿¡/Pavise ç­‰æ¢å¤æ…¢ï¼Œ60ms ä¸å¤Ÿï¼š
-			// æ¢å¤åŠ¨ç”»æœŸé—´ SetForegroundWindow å¿…è¢«æ‹’ï¼‰ã€‚è½®è¯¢ç›´åˆ°æ¢å¤æˆ–è¶…æ—¶ã€‚
+			// µÈ´°¿ÚÍê³É»Ö¸´¶¯»­ÔÙÇÀÇ°Ì¨£¨Î¢ĞÅ/Pavise µÈ»Ö¸´Âı£¬60ms ²»¹»£º
+			// »Ö¸´¶¯»­ÆÚ¼ä SetForegroundWindow ±Ø±»¾Ü£©¡£ÂÖÑ¯Ö±µ½»Ö¸´»ò³¬Ê±¡£
 			int restoreWait = 0;
 			while (IsIconic(handle) && restoreWait < 250)
 			{
@@ -2014,7 +2014,7 @@ public static class RunningWindows
 			}
 			if (IsIconic(handle))
 			{
-				// æ‰˜ç›˜ç±»åº”ç”¨ä¼šæ‹¦æˆª SC_RESTOREï¼ˆçª—å£å§‹ç»ˆåœåœ¨è¢«æ‰˜ç®¡çŠ¶æ€ï¼‰ï¼šæ”¹ SW_SHOWNORMAL å¼ºåˆ¶æ˜¾ç¤ºã€‚
+				// ÍĞÅÌÀàÓ¦ÓÃ»áÀ¹½Ø SC_RESTORE£¨´°¿ÚÊ¼ÖÕÍ£ÔÚ±»ÍĞ¹Ü×´Ì¬£©£º¸Ä SW_SHOWNORMAL Ç¿ÖÆÏÔÊ¾¡£
 				ShowWindowAsync(handle, 1);
 				restoreWait = 0;
 				while (IsIconic(handle) && restoreWait < 250)
@@ -2024,8 +2024,8 @@ public static class RunningWindows
 				}
 				if (IsIconic(handle))
 				{
-					// ä»ç„¶æ— æ•ˆï¼šè¯¥å¥æŸ„åªæ˜¯é—ç•™çš„"æœ€å°åŒ–å£³"ï¼Œåº”ç”¨çœŸæ­£çš„ UI ä¸»çª—ä½“è¢«è‡ªå·±éšè—äº†ã€‚
-					// é€šç”¨å…œåº•ï¼šæ‰¾åŒè¿›ç¨‹æœ€å¤§çš„éå·¥å…·ç±»é¡¶å±‚çª—å£å¼ºåˆ¶æ˜¾ç¤ºï¼ˆPavise åœºæ™¯ï¼‰ã€‚
+					// ÈÔÈ»ÎŞĞ§£º¸Ã¾ä±úÖ»ÊÇÒÅÁôµÄ"×îĞ¡»¯¿Ç"£¬Ó¦ÓÃÕæÕıµÄ UI Ö÷´°Ìå±»×Ô¼ºÒş²ØÁË¡£
+					// Í¨ÓÃ¶µµ×£ºÕÒÍ¬½ø³Ì×î´óµÄ·Ç¹¤¾ßÀà¶¥²ã´°¿ÚÇ¿ÖÆÏÔÊ¾£¨Pavise ³¡¾°£©¡£
 					IntPtr main = FindMainWindowOf(handle);
 					Store.Trace("ACTIVATE_R mainFallback hwnd=" + main.ToInt64());
 					if (main != IntPtr.Zero)
@@ -2046,15 +2046,15 @@ public static class RunningWindows
 		}
 		if (!IsWindowVisible(handle))
 		{
-			// éšè—çª—å£ï¼ˆå¾®ä¿¡ 4.0 "å¤§é€€"=éšè—ä¸»çª—ï¼Œä¸æ˜¯æœ€å°åŒ–ï¼‰ï¼šWin32 å±‚å¯è§ä½†åº”ç”¨æ¡†æ¶çŠ¶æ€æœº
-			// ï¼ˆQt/Electronï¼‰ä»åœ¨"éšè—"æ€ï¼Œå®¢æˆ·åŒºç‚¹å‡»åæ ‡æ˜ å°„é”™ä¹±ï¼ˆ"åŠæ­»çª—å£"ï¼šæ ‡é¢˜æ æŒ‰é’®æ­£å¸¸ã€
-			// èŠå¤©åˆ—è¡¨ç‚¹ä¸åŠ¨ï¼‰ã€‚
-			// å®æµ‹æœ‰æ•ˆå”¤é†’åºåˆ—ï¼ˆç­‰ä»·ç”¨æˆ·æ‰‹åŠ¨æ“ä½œï¼‰ï¼šå…ˆæ˜¾ç¤º â†’ çœŸå®æœ€å°åŒ– â†’ æ¢å¤ã€‚ä¸¤æ¬¡çŠ¶æ€ç¿»è½¬
-			// å¼ºåˆ¶æ¡†æ¶å†…éƒ¨å‡ ä½•ä¸ Win32 å±‚å¯¹é½ã€‚éšè—çª—å£ç›´æ¥ SW_MINIMIZE æ— æ•ˆï¼ˆæ— çŠ¶æ€å˜åŒ–ï¼‰ï¼Œ
-			// å¿…é¡»å…ˆæ˜¾ç¤ºã€‚
-			// æ³¨æ„ï¼šå¿…é¡»ç”¨åŒæ­¥ ShowWindowï¼ˆSendMessage è¯­ä¹‰ï¼‰è€Œé ShowWindowAsyncï¼ˆPostMessage
-			// è¯­ä¹‰ï¼‰â€”â€”å¼‚æ­¥è¿å‘æ—¶ä¸‰ä¸ªå‘½ä»¤åœ¨ç›®æ ‡æ¶ˆæ¯é˜Ÿåˆ—é‡Œè¿ç»­å¤„ç†ï¼Œæ¡†æ¶çŠ¶æ€æœºæ¥ä¸åŠé€çŠ¶æ€
-			// èµ°å®Œï¼Œç­‰æ•ˆäº"åªæ˜¾ç¤º"ï¼Œå”¤é†’ä¸ç”Ÿæ•ˆã€‚
+			// Òş²Ø´°¿Ú£¨Î¢ĞÅ 4.0 "´óÍË"=Òş²ØÖ÷´°£¬²»ÊÇ×îĞ¡»¯£©£ºWin32 ²ã¿É¼ûµ«Ó¦ÓÃ¿ò¼Ü×´Ì¬»ú
+			// £¨Qt/Electron£©ÈÔÔÚ"Òş²Ø"Ì¬£¬¿Í»§Çøµã»÷×ø±êÓ³Éä´íÂÒ£¨"°ëËÀ´°¿Ú"£º±êÌâÀ¸°´Å¥Õı³£¡¢
+			// ÁÄÌìÁĞ±íµã²»¶¯£©¡£
+			// Êµ²âÓĞĞ§»½ĞÑĞòÁĞ£¨µÈ¼ÛÓÃ»§ÊÖ¶¯²Ù×÷£©£ºÏÈÏÔÊ¾ ¡ú ÕæÊµ×îĞ¡»¯ ¡ú »Ö¸´¡£Á½´Î×´Ì¬·­×ª
+			// Ç¿ÖÆ¿ò¼ÜÄÚ²¿¼¸ºÎÓë Win32 ²ã¶ÔÆë¡£Òş²Ø´°¿ÚÖ±½Ó SW_MINIMIZE ÎŞĞ§£¨ÎŞ×´Ì¬±ä»¯£©£¬
+			// ±ØĞëÏÈÏÔÊ¾¡£
+			// ×¢Òâ£º±ØĞëÓÃÍ¬²½ ShowWindow£¨SendMessage ÓïÒå£©¶ø·Ç ShowWindowAsync£¨PostMessage
+			// ÓïÒå£©¡ª¡ªÒì²½Á¬·¢Ê±Èı¸öÃüÁîÔÚÄ¿±êÏûÏ¢¶ÓÁĞÀïÁ¬Ğø´¦Àí£¬¿ò¼Ü×´Ì¬»úÀ´²»¼°Öğ×´Ì¬
+			// ×ßÍê£¬µÈĞ§ÓÚ"Ö»ÏÔÊ¾"£¬»½ĞÑ²»ÉúĞ§¡£
 			PostMessage(handle, 0x0112u, (IntPtr)0xF120, IntPtr.Zero);
 			Thread.Sleep(80);
 			ShowWindow(handle, 1);
@@ -2071,8 +2071,8 @@ public static class RunningWindows
 			Store.Trace("ACTIVATE_R hiddenShown visible=" + IsWindowVisible(handle));
 			Thread.Sleep(60);
 		}
-		// å‡ ä½•æŠ–åŠ¨ï¼š1px ä½ç§»å¼ºåˆ¶ WM_WINDOWPOSCHANGEDï¼Œè®©æ¡†æ¶å†…éƒ¨å‡ ä½•ä¸ Win32 å±‚é‡æ–°å¯¹é½
-		// ï¼ˆéšè—æ¢å¤åçš„çª—å£å®¢æˆ·åŒºåæ ‡æ˜ å°„å¯èƒ½é”™ä¹±ï¼Œ1px æŠ–åŠ¨è‚‰çœ¼æ— æ„Ÿï¼‰ã€‚
+		// ¼¸ºÎ¶¶¶¯£º1px Î»ÒÆÇ¿ÖÆ WM_WINDOWPOSCHANGED£¬ÈÃ¿ò¼ÜÄÚ²¿¼¸ºÎÓë Win32 ²ãÖØĞÂ¶ÔÆë
+		// £¨Òş²Ø»Ö¸´ºóµÄ´°¿Ú¿Í»§Çø×ø±êÓ³Éä¿ÉÄÜ´íÂÒ£¬1px ¶¶¶¯ÈâÑÛÎŞ¸Ğ£©¡£
 		if (GetWindowRect(handle, out RECT shakeRect))
 		{
 			int sw = shakeRect.Right - shakeRect.Left;
@@ -2085,13 +2085,13 @@ public static class RunningWindows
 				Thread.Sleep(60);
 			}
 		}
-		// ä¼ªé€ é¼ æ ‡æ¿€æ´»ï¼šWM_MOUSEACTIVATEï¼ˆHTCLIENT + WM_LBUTTONDOWNï¼‰è®©æ¡†æ¶èµ°åº”ç”¨å±‚æ¿€æ´»è·¯å¾„
-		// ï¼ˆæ‰˜ç›˜ç‚¹å‡»æ¢å¤çš„æœ¬è´¨=çª—å£æ¿€æ´»ï¼Œæ­¤æ¶ˆæ¯ç­‰ä»·äºç”¨æˆ·ç‚¹å‡»å®¢æˆ·åŒºï¼‰ã€‚
+		// Î±ÔìÊó±ê¼¤»î£ºWM_MOUSEACTIVATE£¨HTCLIENT + WM_LBUTTONDOWN£©ÈÃ¿ò¼Ü×ßÓ¦ÓÃ²ã¼¤»îÂ·¾¶
+		// £¨ÍĞÅÌµã»÷»Ö¸´µÄ±¾ÖÊ=´°¿Ú¼¤»î£¬´ËÏûÏ¢µÈ¼ÛÓÚÓÃ»§µã»÷¿Í»§Çø£©¡£
 		PostMessage(handle, 0x0021u, (IntPtr)handle, (IntPtr)((long)0x0201 << 16 | 1));
 		IntPtr lastActivePopup = GetLastActivePopup(handle);
 		IntPtr intPtr = ((lastActivePopup != IntPtr.Zero && IsWindowVisible(lastActivePopup)) ? lastActivePopup : handle);
-		// AttachThreadInput+BringWindowToTop é“¾ï¼šè®©æœ¬çº¿ç¨‹çŸ­æš‚æ‹¥æœ‰å‰å°çº¿ç¨‹çš„è¾“å…¥æƒé™ï¼Œ
-		// ä½¿ SetForegroundWindow ä¸€æ¬¡æˆåŠŸï¼ˆä»… SetForegroundWindow åœ¨æ­¤ç¯å¢ƒå¸¸è¢«å¿½ç•¥ï¼‰ã€‚
+		// AttachThreadInput+BringWindowToTop Á´£ºÈÃ±¾Ïß³Ì¶ÌÔİÓµÓĞÇ°Ì¨Ïß³ÌµÄÊäÈëÈ¨ÏŞ£¬
+		// Ê¹ SetForegroundWindow Ò»´Î³É¹¦£¨½ö SetForegroundWindow ÔÚ´Ë»·¾³³£±»ºöÂÔ£©¡£
 		IntPtr foregroundWindow = GetForegroundWindow();
 		uint num = 0u;
 		if (foregroundWindow != IntPtr.Zero)
@@ -2102,15 +2102,15 @@ public static class RunningWindows
 		bool flag = num != 0 && num != currentThreadId && AttachThreadInput(currentThreadId, num, attachOrDetach: true);
 		BringWindowToTop(intPtr);
 		SetWindowPos(intPtr, IntPtr.Zero, 0, 0, 0, 0, 3u);
-		// Windows å‰å°é”å®šï¼šSetForegroundWindow é€šå¸¸åªå…è®¸å‰å°è¿›ç¨‹è°ƒç”¨ã€‚
-		// é€šç”¨ç ´è§£ï¼šæ¨¡æ‹Ÿä¸€æ¬¡ Alt é”®ï¼Œç³»ç»Ÿä¼šé‡ç½®å‰å°é”å®šçŠ¶æ€ã€‚
+		// Windows Ç°Ì¨Ëø¶¨£ºSetForegroundWindow Í¨³£Ö»ÔÊĞíÇ°Ì¨½ø³Ìµ÷ÓÃ¡£
+		// Í¨ÓÃÆÆ½â£ºÄ£ÄâÒ»´Î Alt ¼ü£¬ÏµÍ³»áÖØÖÃÇ°Ì¨Ëø¶¨×´Ì¬¡£
 		keybd_event(18, 0, 0u, UIntPtr.Zero);
 		keybd_event(18, 0, 2u, UIntPtr.Zero);
 		bool flag2 = Native.SetForegroundWindow(intPtr);
 		int fgTries = 0;
 		while (!flag2 && fgTries < 3)
 		{
-			// éƒ¨åˆ†åº”ç”¨æ¢å¤/åˆ›å»ºçª—å£åçŸ­æ—¶é—´æ‹’ç»å‰å°è¯·æ±‚ï¼ŒBringWindowToTop åé‡è¯•ã€‚
+			// ²¿·ÖÓ¦ÓÃ»Ö¸´/´´½¨´°¿Úºó¶ÌÊ±¼ä¾Ü¾øÇ°Ì¨ÇëÇó£¬BringWindowToTop ºóÖØÊÔ¡£
 			Thread.Sleep(50);
 			keybd_event(18, 0, 0u, UIntPtr.Zero);
 			keybd_event(18, 0, 2u, UIntPtr.Zero);
@@ -2120,14 +2120,14 @@ public static class RunningWindows
 		}
 		if (!flag2)
 		{
-			// æœ€ç»ˆå…œåº•ï¼šä»»åŠ¡æ åŒæ¬¾å¼ºåˆ‡ï¼ˆæœªæ–‡æ¡£åŒ– APIï¼Œå¼ºåˆ¶å‰å°+æ¢å¤ï¼‰ã€‚
+			// ×îÖÕ¶µµ×£ºÈÎÎñÀ¸Í¬¿îÇ¿ÇĞ£¨Î´ÎÄµµ»¯ API£¬Ç¿ÖÆÇ°Ì¨+»Ö¸´£©¡£
 			SwitchToThisWindow(intPtr, true);
 			flag2 = GetForegroundWindow() == intPtr;
 		}
 		if (!flag2)
 		{
-			// å‰å°é”æ— æ³•çªç ´ï¼ˆæ­¤ç¯å¢ƒå‰å°è¿›ç¨‹ä¸ºç¬¬ä¸‰æ–¹æ¡Œé¢å£³ï¼ŒSetForegroundWindow å…¨è¢«æ‹’ï¼‰ï¼š
-			// æŠ•é€’ä¸€æ¬¡æ ‡é¢˜æ  NC ç‚¹å‡»åˆ°ç›®æ ‡çª—å£ï¼ˆä¸ç§»åŠ¨ç‰©ç†é¼ æ ‡ï¼‰ï¼Œè®©ç›®æ ‡è·å¾—æ¿€æ´»+é”®ç›˜ç„¦ç‚¹ã€‚
+			// Ç°Ì¨ËøÎŞ·¨Í»ÆÆ£¨´Ë»·¾³Ç°Ì¨½ø³ÌÎªµÚÈı·½×ÀÃæ¿Ç£¬SetForegroundWindow È«±»¾Ü£©£º
+			// Í¶µİÒ»´Î±êÌâÀ¸ NC µã»÷µ½Ä¿±ê´°¿Ú£¨²»ÒÆ¶¯ÎïÀíÊó±ê£©£¬ÈÃÄ¿±ê»ñµÃ¼¤»î+¼üÅÌ½¹µã¡£
 			ClickToActivate(intPtr);
 			flag2 = GetForegroundWindow() == intPtr;
 		}
@@ -2151,17 +2151,17 @@ public static class RunningWindows
 	}
 
 	/// <summary>
-	/// ç»ˆææ¿€æ´»å…œåº•ï¼šå‰å°é”æ— æ³•çªç ´æ—¶ï¼Œå‘ç›®æ ‡çª—å£æ ‡é¢˜æ æŠ•é€’ä¸€æ¬¡"éå®¢æˆ·åŒºå·¦é”®ç‚¹å‡»"
-	/// ï¼ˆWM_NCLBUTTONDOWN/UP + HT_CAPTIONï¼Œç­‰æ•ˆç‚¹å‡»æ ‡é¢˜æ æ¿€æ´»çª—å£ï¼‰ã€‚
-	/// ä¸å†ä½¿ç”¨ SetCursorPos+mouse_event æ³¨å…¥çœŸå®é¼ æ ‡äº‹ä»¶â€”â€”é‚£ä¼šæŠŠç”¨æˆ·å…‰æ ‡ä»å½“å‰ä½ç½®
-	/// æ‹–åˆ°ç›®æ ‡çª—å£å†æ‹–å›ï¼ˆç”¨æˆ·ä½“æ„Ÿ"é¼ æ ‡è‡ªå·±ä¹±é£"ï¼Œè±†åŒ…ç±» Electron åº”ç”¨æ¢å¤æœŸå°¤ä¸ºæ˜æ˜¾ï¼‰ï¼Œ
-	/// ä¸”è‹¥ç›®æ ‡çª—å£åæ ‡å·²å¤±æ•ˆï¼ŒçœŸå®ç‚¹å‡»ä¼šç‚¹åˆ°åˆ«çš„åº”ç”¨ç•Œé¢ã€‚
+	/// ÖÕ¼«¼¤»î¶µµ×£ºÇ°Ì¨ËøÎŞ·¨Í»ÆÆÊ±£¬ÏòÄ¿±ê´°¿Ú±êÌâÀ¸Í¶µİÒ»´Î"·Ç¿Í»§Çø×ó¼üµã»÷"
+	/// £¨WM_NCLBUTTONDOWN/UP + HT_CAPTION£¬µÈĞ§µã»÷±êÌâÀ¸¼¤»î´°¿Ú£©¡£
+	/// ²»ÔÙÊ¹ÓÃ SetCursorPos+mouse_event ×¢ÈëÕæÊµÊó±êÊÂ¼ş¡ª¡ªÄÇ»á°ÑÓÃ»§¹â±ê´Óµ±Ç°Î»ÖÃ
+	/// ÍÏµ½Ä¿±ê´°¿ÚÔÙÍÏ»Ø£¨ÓÃ»§Ìå¸Ğ"Êó±ê×Ô¼ºÂÒ·É"£¬¶¹°üÀà Electron Ó¦ÓÃ»Ö¸´ÆÚÓÈÎªÃ÷ÏÔ£©£¬
+	/// ÇÒÈôÄ¿±ê´°¿Ú×ø±êÒÑÊ§Ğ§£¬ÕæÊµµã»÷»áµãµ½±ğµÄÓ¦ÓÃ½çÃæ¡£
 	/// </summary>
 	private static void ClickToActivate(IntPtr handle)
 	{
 		try
 		{
-			// ç›®æ ‡çª—å£æœªå“åº”ï¼ˆåº”ç”¨ä¸»çº¿ç¨‹å¿™/å¡æ­»ï¼‰æ—¶æ¶ˆæ¯ç‚¹å‡»æ— æ•ˆâ€”â€”ç›´æ¥æ”¾å¼ƒï¼Œæ”¹ç”±è°ƒç”¨æ–¹é—ªä»»åŠ¡æ æç¤ºã€‚
+			// Ä¿±ê´°¿ÚÎ´ÏìÓ¦£¨Ó¦ÓÃÖ÷Ïß³ÌÃ¦/¿¨ËÀ£©Ê±ÏûÏ¢µã»÷ÎŞĞ§¡ª¡ªÖ±½Ó·ÅÆú£¬¸ÄÓÉµ÷ÓÃ·½ÉÁÈÎÎñÀ¸ÌáÊ¾¡£
 			if (IsHungAppWindow(handle))
 			{
 				Store.Trace("ACTIVATE_R clickToActivate skipped hung hwnd=" + handle.ToInt64());
@@ -2177,7 +2177,7 @@ public static class RunningWindows
 			{
 				return;
 			}
-			// æ ‡é¢˜æ å·¦ 1/4 å¤„é¿å¼€å³ä¾§æŒ‰é’®ï¼›NC æ¶ˆæ¯çš„ lParam æ˜¯å±å¹•åæ ‡ã€‚
+			// ±êÌâÀ¸×ó 1/4 ´¦±Ü¿ªÓÒ²à°´Å¥£»NC ÏûÏ¢µÄ lParam ÊÇÆÁÄ»×ø±ê¡£
 			int x = rect.Left + w / 4;
 			int y = rect.Top + Math.Min(18, h / 4);
 			IntPtr lParam = (IntPtr)(((y & 0xFFFF) << 16) | (x & 0xFFFF));
@@ -2192,8 +2192,8 @@ public static class RunningWindows
 	}
 
 	/// <summary>
-	/// åŒè¿›ç¨‹ä¸»çª—ä½“å…œåº•ï¼šç›®æ ‡çª—å£æ— æ³•æ¢å¤æ—¶ï¼Œæšä¸¾åŒ pid çš„é¡¶å±‚çª—å£ï¼Œ
-	/// æ’é™¤ tooltip/IME/æ¶ˆæ¯å£³ç­‰å·¥å…·ç±»ï¼Œå–é¢ç§¯æœ€å¤§è€…ï¼ˆåº”ç”¨çœŸæ­£çš„ UI ä¸»çª—ä½“ï¼‰ã€‚
+	/// Í¬½ø³ÌÖ÷´°Ìå¶µµ×£ºÄ¿±ê´°¿ÚÎŞ·¨»Ö¸´Ê±£¬Ã¶¾ÙÍ¬ pid µÄ¶¥²ã´°¿Ú£¬
+	/// ÅÅ³ı tooltip/IME/ÏûÏ¢¿ÇµÈ¹¤¾ßÀà£¬È¡Ãæ»ı×î´óÕß£¨Ó¦ÓÃÕæÕıµÄ UI Ö÷´°Ìå£©¡£
 	/// </summary>
 	private static IntPtr FindMainWindowOf(IntPtr handle)
 	{
@@ -2228,7 +2228,7 @@ public static class RunningWindows
 				int hh;
 				if (IsIconic(h))
 				{
-					// æœ€å°åŒ–çª—å£çš„ GetWindowRect æ˜¯ -32000 å¤„çš„å°çŸ©å½¢ï¼Œç”¨è¿˜åŸå°ºå¯¸åˆ¤å®šé¢ç§¯ã€‚
+					// ×îĞ¡»¯´°¿ÚµÄ GetWindowRect ÊÇ -32000 ´¦µÄĞ¡¾ØĞÎ£¬ÓÃ»¹Ô­³ß´çÅĞ¶¨Ãæ»ı¡£
 					WINDOWPLACEMENT placement = default(WINDOWPLACEMENT);
 					placement.length = Marshal.SizeOf(typeof(WINDOWPLACEMENT));
 					if (!GetWindowPlacement(h, ref placement))
@@ -2249,9 +2249,9 @@ public static class RunningWindows
 					return true;
 				}
 				long area = (long)w * (long)hh;
-				// æœ‰æ ‡é¢˜çš„çª—å£ä¼˜å…ˆï¼šä¸»çª—é€šå¸¸æœ‰æ ‡é¢˜ï¼Œè€Œ Electron åº”ç”¨çš„ç©ºå£³çª—/è¾…åŠ©çª—
-				// ï¼ˆå¦‚ QQ NT æœ€å°åŒ–çš„ Chrome_WidgetWin_0ï¼‰æ ‡é¢˜ä¸ºç©ºä½†è¿˜åŸé¢ç§¯å¯èƒ½æ¯”ä¸»çª—æ›´å¤§ï¼Œ
-				// çº¯é¢ç§¯æ’åºä¼šé€‰ä¸­ç©ºå£³ã€‚æ ‡é¢˜ä¼˜å…ˆ + é¢ç§¯é™åºåŒå±‚æ¯”è¾ƒã€‚
+				// ÓĞ±êÌâµÄ´°¿ÚÓÅÏÈ£ºÖ÷´°Í¨³£ÓĞ±êÌâ£¬¶ø Electron Ó¦ÓÃµÄ¿Õ¿Ç´°/¸¨Öú´°
+				// £¨Èç QQ NT ×îĞ¡»¯µÄ Chrome_WidgetWin_0£©±êÌâÎª¿Õµ«»¹Ô­Ãæ»ı¿ÉÄÜ±ÈÖ÷´°¸ü´ó£¬
+				// ´¿Ãæ»ıÅÅĞò»áÑ¡ÖĞ¿Õ¿Ç¡£±êÌâÓÅÏÈ + Ãæ»ı½µĞòË«²ã±È½Ï¡£
 				StringBuilder tb = new StringBuilder(128);
 				GetWindowText(h, tb, 128);
 				long score = (tb.Length > 0 ? (1L << 40) : 0L) + area;
@@ -2270,8 +2270,8 @@ public static class RunningWindows
 	}
 
 	/// <summary>
-	/// çª—å£"è¿˜åŸå°ºå¯¸"é¢ç§¯ï¼šæœ€å°åŒ–çª—å£ GetWindowRect æ˜¯ -32000 å¤„å°çŸ©å½¢ï¼Œ
-	/// ç”¨ GetWindowPlacement çš„ rcNormalPosition è¿˜åŸçœŸå®å°ºå¯¸å‚ä¸æ¯”è¾ƒã€‚
+	/// ´°¿Ú"»¹Ô­³ß´ç"Ãæ»ı£º×îĞ¡»¯´°¿Ú GetWindowRect ÊÇ -32000 ´¦Ğ¡¾ØĞÎ£¬
+	/// ÓÃ GetWindowPlacement µÄ rcNormalPosition »¹Ô­ÕæÊµ³ß´ç²ÎÓë±È½Ï¡£
 	/// </summary>
 	private static long NormalArea(IntPtr h)
 	{
@@ -2295,8 +2295,8 @@ public static class RunningWindows
 		}
 	}
 
-	// çª—å£é€‰æ‹©è¯„åˆ†ï¼šæœ‰æ ‡é¢˜ä¼˜å…ˆï¼ˆä¸»çª—ç‰¹å¾ï¼‰ï¼Œå†æŒ‰è¿˜åŸé¢ç§¯é™åºã€‚ç”¨äºä¸»çª—æ’åº/é€‰æ‹©ï¼Œ
-	// é¿å…é€‰ä¸­ Electron ç©ºå£³çª—ï¼ˆæ ‡é¢˜ä¸ºç©ºä½†è¿˜åŸé¢ç§¯æ›´å¤§çš„æœ€å°åŒ–å£³ï¼‰ã€‚
+	// ´°¿ÚÑ¡ÔñÆÀ·Ö£ºÓĞ±êÌâÓÅÏÈ£¨Ö÷´°ÌØÕ÷£©£¬ÔÙ°´»¹Ô­Ãæ»ı½µĞò¡£ÓÃÓÚÖ÷´°ÅÅĞò/Ñ¡Ôñ£¬
+	// ±ÜÃâÑ¡ÖĞ Electron ¿Õ¿Ç´°£¨±êÌâÎª¿Õµ«»¹Ô­Ãæ»ı¸ü´óµÄ×îĞ¡»¯¿Ç£©¡£
 	private static long WindowScore(IntPtr h)
 	{
 		try
@@ -2311,12 +2311,12 @@ public static class RunningWindows
 		}
 	}
 
-	// Electron æ‰˜ç›˜åº”ç”¨ï¼ˆQQ NT ç­‰ï¼‰"å¤§é€€"æ¢å¤ï¼šä¸»çª—éšè—ååº”ç”¨å±‚é”å®šï¼Œå¤–éƒ¨ ShowWindow
-	// ä¸‰æ®µé“¾åªèƒ½å”¤é†’ Win32 å£³ï¼ˆ"åŠæ­»çª—å£"ï¼Œç‚¹å‡»æ— å“åº”ï¼‰ã€‚å®˜æ–¹ç­‰æ•ˆè·¯å¾„=é‡æ”¾ Electron
-	// æ‰˜ç›˜ç‚¹å‡»æ¶ˆæ¯ï¼šElectron_NotifyIconHostWindow + WM_APP+1(0x8001)ï¼ŒwParam=å›¾æ ‡ ID
-	// ï¼ˆä» 2 èµ·ï¼‰ã€lParam=WM_LBUTTONDOWN(0x201)/UP(0x202)ã€‚åè®®å›ºå®šäº Electron æºç 
-	// shell/browser/ui/win/notify_icon_host.ccï¼ˆkNotifyIconMessage = WM_APP + 1ï¼‰ã€‚
-	// å®æµ‹ QQ NTï¼šä¸»æ‰˜ç›˜å›¾æ ‡ id=3 å‘½ä¸­ï¼Œä¸»çª—å¼¹å‡ºä¸”èŠå¤©åˆ—è¡¨å¯ç‚¹ï¼ˆç­‰æ•ˆæ‰˜ç›˜ç‚¹å‡»ï¼‰ã€‚
+	// Electron ÍĞÅÌÓ¦ÓÃ£¨QQ NT µÈ£©"´óÍË"»Ö¸´£ºÖ÷´°Òş²ØºóÓ¦ÓÃ²ãËø¶¨£¬Íâ²¿ ShowWindow
+	// Èı¶ÎÁ´Ö»ÄÜ»½ĞÑ Win32 ¿Ç£¨"°ëËÀ´°¿Ú"£¬µã»÷ÎŞÏìÓ¦£©¡£¹Ù·½µÈĞ§Â·¾¶=ÖØ·Å Electron
+	// ÍĞÅÌµã»÷ÏûÏ¢£ºElectron_NotifyIconHostWindow + WM_APP+1(0x8001)£¬wParam=Í¼±ê ID
+	// £¨´Ó 2 Æğ£©¡¢lParam=WM_LBUTTONDOWN(0x201)/UP(0x202)¡£Ğ­Òé¹Ì¶¨ÓÚ Electron Ô´Âë
+	// shell/browser/ui/win/notify_icon_host.cc£¨kNotifyIconMessage = WM_APP + 1£©¡£
+	// Êµ²â QQ NT£ºÖ÷ÍĞÅÌÍ¼±ê id=3 ÃüÖĞ£¬Ö÷´°µ¯³öÇÒÁÄÌìÁĞ±í¿Éµã£¨µÈĞ§ÍĞÅÌµã»÷£©¡£
 	private static readonly Dictionary<string, int> TrayIconIdCache = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
 	private static IntPtr FindNotifyIconHost(string exePath)
@@ -2348,8 +2348,8 @@ public static class RunningWindows
 				{
 					return true;
 				}
-				// QQ NT ç­‰å¤šè¿›ç¨‹ Electron åº”ç”¨ï¼šä¸»çª—å¯èƒ½å±äºæ¸²æŸ“å­è¿›ç¨‹ï¼Œæ‰˜ç›˜å®¿ä¸»çª—
-				// å±äº browser ä¸»è¿›ç¨‹â€”â€”æŒ‰ exe æ–‡ä»¶åè·¨è¿›ç¨‹åŒ¹é…ï¼Œä¸èƒ½åªæŸ¥ä¸»çª—çš„ pidã€‚
+				// QQ NT µÈ¶à½ø³Ì Electron Ó¦ÓÃ£ºÖ÷´°¿ÉÄÜÊôÓÚäÖÈ¾×Ó½ø³Ì£¬ÍĞÅÌËŞÖ÷´°
+				// ÊôÓÚ browser Ö÷½ø³Ì¡ª¡ª°´ exe ÎÄ¼şÃû¿ç½ø³ÌÆ¥Åä£¬²»ÄÜÖ»²éÖ÷´°µÄ pid¡£
 				GetWindowThreadProcessId(h, out uint pid);
 				try
 				{
@@ -2380,7 +2380,7 @@ public static class RunningWindows
 		int endId = 8;
 		if (!string.IsNullOrEmpty(cacheKey) && TrayIconIdCache.TryGetValue(cacheKey, out int cachedId))
 		{
-			// å…ˆè¯•ä¸Šæ¬¡æˆåŠŸçš„å›¾æ ‡ IDï¼ˆQQ=3ï¼‰ï¼Œå¤±è´¥å†å…¨é‡éå†ã€‚
+			// ÏÈÊÔÉÏ´Î³É¹¦µÄÍ¼±ê ID£¨QQ=3£©£¬Ê§°ÜÔÙÈ«Á¿±éÀú¡£
 			PostMessage(notifyHost, 0x8001u, (IntPtr)cachedId, (IntPtr)0x0201);
 			Thread.Sleep(60);
 			PostMessage(notifyHost, 0x8001u, (IntPtr)cachedId, (IntPtr)0x0202);
@@ -2401,7 +2401,7 @@ public static class RunningWindows
 		{
 			if (!string.IsNullOrEmpty(cacheKey) && TrayIconIdCache.ContainsKey(cacheKey) && TrayIconIdCache[cacheKey] == iconId)
 			{
-				continue; // ç¼“å­˜ id åˆšè¯•è¿‡æ²¡æˆåŠŸï¼Œè·³è¿‡é¿å…é‡å¤è§¦å‘
+				continue; // »º´æ id ¸ÕÊÔ¹ıÃ»³É¹¦£¬Ìø¹ı±ÜÃâÖØ¸´´¥·¢
 			}
 			PostMessage(notifyHost, 0x8001u, (IntPtr)iconId, (IntPtr)0x0201);
 			Thread.Sleep(60);
@@ -2429,13 +2429,13 @@ public static class RunningWindows
 	public static bool Activate(Entry entry)
 	{
 		Scan();
-		// å¾®ä¿¡ 4.0ï¼ˆQt å¤šè¿›ç¨‹+æ‰˜ç›˜é©»ç•™ï¼‰ç‰¹ä¾‹ï¼šä¸»çª—"å¤§é€€"/éšè—åˆ°æ‰˜ç›˜å Qt åº”ç”¨å±‚è¿›å…¥
-		// é”å®šæ€ï¼Œå¤–éƒ¨ ShowWindow æ¢å¤é“¾åªèƒ½å”¤é†’ Win32 å£³ï¼ˆæ ‡é¢˜æ æŒ‰é’®å¯ç”¨ã€å®¢æˆ·åŒº
-		// èŠå¤©åˆ—è¡¨ç‚¹å‡»æ— å“åº”="åŠæ­»çª—å£"ï¼Œå®æµ‹å¤šè½®ä¿®å¤å‡æ— æ•ˆï¼‰ã€‚å”¯ä¸€å¯é è§£é”è·¯å¾„=
-		// å¾®ä¿¡å•å®ä¾‹å¯åŠ¨è½¬å‘ï¼ˆç­‰æ•ˆæ‰˜ç›˜ç‚¹å‡»ï¼Œå¾®ä¿¡è‡ªå·±èµ°å®Œæ•´æ¢å¤æµç¨‹ï¼‰ã€‚
-		// æ£€æµ‹åˆ°éšè—ä¸»çª—æ—¶æ”¾å¼ƒæ¿€æ´»è¿”å› falseï¼Œè®© Controller.Launch èµ° Process.Startï¼Œ
-		// åç»­ delayed-activate è½®è¯¢ç­‰ä¸»çª—é‡æ–°å‡ºç°å†æ¿€æ´»ï¼ˆIsMainWindowSize å·²è¿‡æ»¤è¿‡æ¸¡å°çª—ï¼‰ã€‚
-		// æœ€å°åŒ–ï¼ˆIsIconicï¼‰çª—å£ä¸å—å½±å“ï¼šèµ°æ­£å¸¸æ¢å¤é“¾å³å¯ã€‚
+		// Î¢ĞÅ 4.0£¨Qt ¶à½ø³Ì+ÍĞÅÌ×¤Áô£©ÌØÀı£ºÖ÷´°"´óÍË"/Òş²Øµ½ÍĞÅÌºó Qt Ó¦ÓÃ²ã½øÈë
+		// Ëø¶¨Ì¬£¬Íâ²¿ ShowWindow »Ö¸´Á´Ö»ÄÜ»½ĞÑ Win32 ¿Ç£¨±êÌâÀ¸°´Å¥¿ÉÓÃ¡¢¿Í»§Çø
+		// ÁÄÌìÁĞ±íµã»÷ÎŞÏìÓ¦="°ëËÀ´°¿Ú"£¬Êµ²â¶àÂÖĞŞ¸´¾ùÎŞĞ§£©¡£Î¨Ò»¿É¿¿½âËøÂ·¾¶=
+		// Î¢ĞÅµ¥ÊµÀıÆô¶¯×ª·¢£¨µÈĞ§ÍĞÅÌµã»÷£¬Î¢ĞÅ×Ô¼º×ßÍêÕû»Ö¸´Á÷³Ì£©¡£
+		// ¼ì²âµ½Òş²ØÖ÷´°Ê±·ÅÆú¼¤»î·µ»Ø false£¬ÈÃ Controller.Launch ×ß Process.Start£¬
+		// ºóĞø delayed-activate ÂÖÑ¯µÈÖ÷´°ÖØĞÂ³öÏÖÔÙ¼¤»î£¨IsMainWindowSize ÒÑ¹ıÂË¹ı¶ÉĞ¡´°£©¡£
+		// ×îĞ¡»¯£¨IsIconic£©´°¿Ú²»ÊÜÓ°Ïì£º×ßÕı³£»Ö¸´Á´¼´¿É¡£
 		string entryPath = entry == null ? "" : entry.Path;
 		string entryTarget = entry == null ? "" : (entry.LaunchTarget ?? "");
 		if (entryPath.IndexOf("Weixin", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -2446,12 +2446,12 @@ public static class RunningWindows
 			List<RunningWindow> wechatHidden = ForHidden(entry);
 			if (wechatHidden.Any((RunningWindow w) => !IsWindowVisible(w.Handle) || IsIconic(w.Handle)))
 			{
-				// å¾®ä¿¡ 4.0"å¤§é€€"åä¸»çª—è¿›å…¥ Qt åº”ç”¨å±‚é”å®šæ€ï¼ˆ"åŠæ­»çª—å£"ï¼‰ï¼šå¤–éƒ¨ ShowWindow
-				// æ¢å¤é“¾åªèƒ½å”¤é†’ Win32 å£³ï¼ˆæ ‡é¢˜æ æŒ‰é’®å¯ç”¨ã€å®¢æˆ·åŒºèŠå¤©åˆ—è¡¨æ— å“åº”ï¼‰ï¼Œ
-				// å®æµ‹å¤šè½®ä¿®å¤æ— æ•ˆã€‚å”¯ä¸€å¯é çš„å®˜æ–¹è·¯å¾„=å¾®ä¿¡å…¨å±€çƒ­é”® Ctrl+Alt+W
-				// ï¼ˆå¾®ä¿¡è‡ªå·±æ³¨å†Œã€è‡ªå·±å¤„ç†=ç­‰æ•ˆæ‰˜ç›˜ç‚¹å‡»ï¼‰ï¼Œçƒ­é”®æ— æ•ˆæ—¶å›é€€å•å®ä¾‹å¯åŠ¨è½¬å‘ã€‚
-				// å…¨ç¨‹åå°çº¿ç¨‹æ‰§è¡Œï¼ŒUI çº¿ç¨‹ç«‹å³è¿”å›ï¼ˆç‚¹å‡»å›¾æ ‡é›¶å¡é¡¿ï¼‰ã€‚
-				Store.Trace("ACTIVATE wechat hidden-main â†’ hotkey restore path");
+				// Î¢ĞÅ 4.0"´óÍË"ºóÖ÷´°½øÈë Qt Ó¦ÓÃ²ãËø¶¨Ì¬£¨"°ëËÀ´°¿Ú"£©£ºÍâ²¿ ShowWindow
+				// »Ö¸´Á´Ö»ÄÜ»½ĞÑ Win32 ¿Ç£¨±êÌâÀ¸°´Å¥¿ÉÓÃ¡¢¿Í»§ÇøÁÄÌìÁĞ±íÎŞÏìÓ¦£©£¬
+				// Êµ²â¶àÂÖĞŞ¸´ÎŞĞ§¡£Î¨Ò»¿É¿¿µÄ¹Ù·½Â·¾¶=Î¢ĞÅÈ«¾ÖÈÈ¼ü Ctrl+Alt+W
+				// £¨Î¢ĞÅ×Ô¼º×¢²á¡¢×Ô¼º´¦Àí=µÈĞ§ÍĞÅÌµã»÷£©£¬ÈÈ¼üÎŞĞ§Ê±»ØÍËµ¥ÊµÀıÆô¶¯×ª·¢¡£
+				// È«³ÌºóÌ¨Ïß³ÌÖ´ĞĞ£¬UI Ïß³ÌÁ¢¼´·µ»Ø£¨µã»÷Í¼±êÁã¿¨¶Ù£©¡£
+				Store.Trace("ACTIVATE wechat hidden-main ¡ú hotkey restore path");
 				string launchTarget = entryTarget;
 				System.Threading.Tasks.Task.Run(delegate
 				{
@@ -2466,17 +2466,17 @@ public static class RunningWindows
 				return true;
 			}
 		}
-		// è±†åŒ…ï¼ˆElectron æ‰˜ç›˜åº”ç”¨ï¼‰ç‰¹ä¾‹ï¼šä¸»çª—éšè—ï¼ˆå…³é—­åˆ°æ‰˜ç›˜/å¤§é€€ï¼‰æ—¶ï¼Œå¤–éƒ¨ ShowWindow
-		// æ¢å¤é“¾åªèƒ½å”¤é†’ Win32 å£³ï¼ŒElectron å®¢æˆ·åŒºç‚¹å‡»æ— å“åº”ï¼ˆä¸å¾®ä¿¡ 4.0"åŠæ­»çª—å£"åŒç—…ï¼Œ
-		// å®æµ‹æ¢å¤ä¸€ä¸ªåˆšæ”¶åˆ° WM_CLOSE çš„é”€æ¯æœŸçª—å£æ›´æ˜¯ç›´æ¥é¡¶å‡ºåƒµå°¸çª—ï¼‰ã€‚
-		// å¯é è·¯å¾„=æ‰˜ç›˜ç‚¹å‡»é‡æ”¾ï¼Œå¤±è´¥åˆ™å•å®ä¾‹å¯åŠ¨è½¬å‘ï¼ˆç­‰æ•ˆæ‰˜ç›˜ç‚¹å‡»ï¼Œè±†åŒ…è‡ªå·±èµ°å®Œæ•´æ¢å¤ï¼‰ã€‚
+		// ¶¹°ü£¨Electron ÍĞÅÌÓ¦ÓÃ£©ÌØÀı£ºÖ÷´°Òş²Ø£¨¹Ø±Õµ½ÍĞÅÌ/´óÍË£©Ê±£¬Íâ²¿ ShowWindow
+		// »Ö¸´Á´Ö»ÄÜ»½ĞÑ Win32 ¿Ç£¬Electron ¿Í»§Çøµã»÷ÎŞÏìÓ¦£¨ÓëÎ¢ĞÅ 4.0"°ëËÀ´°¿Ú"Í¬²¡£¬
+		// Êµ²â»Ö¸´Ò»¸ö¸ÕÊÕµ½ WM_CLOSE µÄÏú»ÙÆÚ´°¿Ú¸üÊÇÖ±½Ó¶¥³ö½©Ê¬´°£©¡£
+		// ¿É¿¿Â·¾¶=ÍĞÅÌµã»÷ÖØ·Å£¬Ê§°ÜÔòµ¥ÊµÀıÆô¶¯×ª·¢£¨µÈĞ§ÍĞÅÌµã»÷£¬¶¹°ü×Ô¼º×ßÍêÕû»Ö¸´£©¡£
 		if (entryPath.IndexOf("Doubao", StringComparison.OrdinalIgnoreCase) >= 0 ||
 			entryTarget.IndexOf("Doubao", StringComparison.OrdinalIgnoreCase) >= 0)
 		{
 			List<RunningWindow> doubaoHidden = ForHidden(entry);
 			if (doubaoHidden.Any((RunningWindow w) => !IsWindowVisible(w.Handle)))
 			{
-				Store.Trace("ACTIVATE doubao hidden-main â†’ tray/launch-forward path");
+				Store.Trace("ACTIVATE doubao hidden-main ¡ú tray/launch-forward path");
 				string launchTarget3 = entryTarget;
 				Task.Run(delegate
 				{
@@ -2495,7 +2495,7 @@ public static class RunningWindows
 								return;
 							}
 						}
-						Store.Trace("ACTIVATE doubao tray wake failed â†’ launch forward");
+						Store.Trace("ACTIVATE doubao tray wake failed ¡ú launch forward");
 						string target = string.IsNullOrEmpty(launchTarget3) ? entryPath : launchTarget3;
 						if (!string.IsNullOrEmpty(target))
 						{
@@ -2512,17 +2512,17 @@ public static class RunningWindows
 		List<RunningWindow> list = For(entry);
 		if (list.Count == 0)
 		{
-			// launcher å…¥å£ï¼ˆæ±½æ°´éŸ³ä¹ç­‰ï¼‰ï¼šå…¥å£è·¯å¾„ä¸ä¸»ç¨‹åºçª—å£è·¯å¾„ä¸ä¸€è‡´ï¼Œ
-			// ç”¨æœ¬ Dock çš„å¯åŠ¨è®°å½•æ‰¾å›çª—å£ï¼Œè®©ç‚¹å‡»è¡Œä¸ºä¸æ™®é€šåº”ç”¨å®Œå…¨ä¸€è‡´ã€‚
+			// launcher Èë¿Ú£¨ÆûË®ÒôÀÖµÈ£©£ºÈë¿ÚÂ·¾¶ÓëÖ÷³ÌĞò´°¿ÚÂ·¾¶²»Ò»ÖÂ£¬
+			// ÓÃ±¾ Dock µÄÆô¶¯¼ÇÂ¼ÕÒ»Ø´°¿Ú£¬ÈÃµã»÷ĞĞÎªÓëÆÕÍ¨Ó¦ÓÃÍêÈ«Ò»ÖÂ¡£
 			List<RunningWindow> launchWins = LaunchedWindows(entry == null ? "" : entry.Path);
 			if (launchWins.Count > 0)
 			{
 				list = launchWins;
 				Store.Trace("ACTIVATE launch-window fallback count=" + list.Count);
 			}
-			// å¿«ç…§åªæ”¶å¯è§ä¸”æœªè¢« DWM cloaked çš„çª—å£ï¼šå¤§é€€/æœ€å°åŒ–åˆ°æ‰˜ç›˜çš„åº”ç”¨
-			// ï¼ˆå¾®ä¿¡ 4.0 å…³ä¸»çª—=æœ€å°åŒ–åˆ° -32000ï¼Œcloaked è¢«å¿«ç…§æ’é™¤ï¼‰ä¸»çª—ä¸åœ¨å¿«ç…§é‡Œï¼Œ
-			// å®šå‘æšä¸¾è¯¥å…¥å£è¿›ç¨‹çš„éšè—/æœ€å°åŒ–ä¸»çª—æ‰¾å›ï¼Œç‚¹å‡»å›¾æ ‡æ¢å¤åŸçª—å£è€Œä¸æ˜¯é‡å¼€ã€‚
+			// ¿ìÕÕÖ»ÊÕ¿É¼ûÇÒÎ´±» DWM cloaked µÄ´°¿Ú£º´óÍË/×îĞ¡»¯µ½ÍĞÅÌµÄÓ¦ÓÃ
+			// £¨Î¢ĞÅ 4.0 ¹ØÖ÷´°=×îĞ¡»¯µ½ -32000£¬cloaked ±»¿ìÕÕÅÅ³ı£©Ö÷´°²»ÔÚ¿ìÕÕÀï£¬
+			// ¶¨ÏòÃ¶¾Ù¸ÃÈë¿Ú½ø³ÌµÄÒş²Ø/×îĞ¡»¯Ö÷´°ÕÒ»Ø£¬µã»÷Í¼±ê»Ö¸´Ô­´°¿Ú¶ø²»ÊÇÖØ¿ª¡£
 			if (list.Count == 0)
 			{
 				list = ForHidden(entry);
@@ -2534,27 +2534,27 @@ public static class RunningWindows
 		}
 		if (list.Count > 0)
 		{
-			// å¤šè¿›ç¨‹åº”ç”¨ï¼ˆå¾®ä¿¡ 4.0ï¼‰ï¼šä¸»çª—å¤§é€€/æœ€å°åŒ–åˆ° -32000 åè¢« DWM cloaked ç§»å‡ºå¿«ç…§ï¼Œ
-			// ä½†åŒç¨‹åºå­è¿›ç¨‹çš„å¯è§å°çª—ï¼ˆç™»å½•çª—/è¿‡æ¸¡çª—ï¼‰ä»åœ¨å¿«ç…§é‡Œä¼š matchâ€”â€”
-			// ç›´æ¥æ¿€æ´»å®ƒç”¨æˆ·çœ‹åˆ°çš„æ˜¯"æ–°çš„çª—å£"ã€‚è¿™é‡ŒæŠŠéšè—/æœ€å°åŒ–çš„ä¸»çª—æ‰¾å›æ¥ä¼˜å…ˆæ¢å¤ã€‚
+			// ¶à½ø³ÌÓ¦ÓÃ£¨Î¢ĞÅ 4.0£©£ºÖ÷´°´óÍË/×îĞ¡»¯µ½ -32000 ºó±» DWM cloaked ÒÆ³ö¿ìÕÕ£¬
+			// µ«Í¬³ÌĞò×Ó½ø³ÌµÄ¿É¼ûĞ¡´°£¨µÇÂ¼´°/¹ı¶É´°£©ÈÔÔÚ¿ìÕÕÀï»á match¡ª¡ª
+			// Ö±½Ó¼¤»îËüÓÃ»§¿´µ½µÄÊÇ"ĞÂµÄ´°¿Ú"¡£ÕâÀï°ÑÒş²Ø/×îĞ¡»¯µÄÖ÷´°ÕÒ»ØÀ´ÓÅÏÈ»Ö¸´¡£
 			List<RunningWindow> hiddenMain = ForHidden(entry).Where((RunningWindow w) => !IsWindowVisible(w.Handle) || IsIconic(w.Handle)).ToList();
 			if (hiddenMain.Count > 0)
 			{
-				// æ ‡é¢˜ä¼˜å…ˆ + é¢ç§¯é™åºï¼šä¸»çª—é€šå¸¸æœ‰æ ‡é¢˜ï¼ŒElectron ç©ºå£³çª—æ ‡é¢˜ä¸ºç©ºï¼ˆè§ FindMainWindowOf æ³¨é‡Šï¼‰ã€‚
+				// ±êÌâÓÅÏÈ + Ãæ»ı½µĞò£ºÖ÷´°Í¨³£ÓĞ±êÌâ£¬Electron ¿Õ¿Ç´°±êÌâÎª¿Õ£¨¼û FindMainWindowOf ×¢ÊÍ£©¡£
 				hiddenMain.Sort((RunningWindow a, RunningWindow b) => WindowScore(b.Handle).CompareTo(WindowScore(a.Handle)));
 				list = hiddenMain;
 				Store.Trace("ACTIVATE hidden-main prefer count=" + hiddenMain.Count + " first=" + hiddenMain[0].Handle.ToInt64());
 			}
-			// åªè¿‡æ»¤ä¸å¯è§çª—å£ï¼ˆDDE æœåŠ¡çª—ã€éšè—çš„ Chrome_WidgetWin_0 ç­‰è¢«è¯¯å½“å€™é€‰æ—¶ï¼Œ
-			// ç‚¹å‡»ä¼šå»"æ¿€æ´»"ä¸€ä¸ªçœ‹ä¸è§çš„çª—å£ï¼‰ã€‚æœ€å°åŒ–çª—å£å¿…é¡»ä¿ç•™ï¼šç‚¹å‡»=æ¢å¤æœ€å¤§åŒ–ã€‚
+			// Ö»¹ıÂË²»¿É¼û´°¿Ú£¨DDE ·şÎñ´°¡¢Òş²ØµÄ Chrome_WidgetWin_0 µÈ±»Îóµ±ºòÑ¡Ê±£¬
+			// µã»÷»áÈ¥"¼¤»î"Ò»¸ö¿´²»¼ûµÄ´°¿Ú£©¡£×îĞ¡»¯´°¿Ú±ØĞë±£Áô£ºµã»÷=»Ö¸´×î´ó»¯¡£
 			list = list.Where((RunningWindow w) => IsWindowVisible(w.Handle)).ToList();
 			if (list.Count == 0)
 			{
-				// åº”ç”¨"å¤§é€€"åˆ°æ‰˜ç›˜ï¼ˆå¦‚å¾®ä¿¡ï¼šå…³é—­ä¸»çª—åè¿›ç¨‹é©»ç•™ï¼Œä¸»çª—è¢«éšè—ï¼‰ï¼š
-				// å…¨éƒ¨çª—å£ä¸å¯è§æ—¶ï¼Œå®šå‘æšä¸¾è¯¥å…¥å£è¿›ç¨‹çš„éšè—ä¸»çª—å¼ºåˆ¶æ˜¾ç¤ºï¼Œ
-				// ç‚¹å‡» Dock å›¾æ ‡å³æ¢å¤çª—å£ï¼›å¦åˆ™ä¼šèµ°åˆ° Process.Start é‡å¼€ï¼Œ
-				// å•å®ä¾‹åº”ç”¨ä¼šå¼¹å‡ºå…¨æ–°çª—å£è€Œä¸æ˜¯æ¢å¤åŸä¼šè¯ã€‚
-				// æ³¨æ„ï¼šFor(entry) çš„çª—å£å¿«ç…§åªæ”¶å¯è§çª—å£ï¼Œéšè—çª—å¿…é¡»ç”¨ ForHidden å®šå‘æšä¸¾ã€‚
+				// Ó¦ÓÃ"´óÍË"µ½ÍĞÅÌ£¨ÈçÎ¢ĞÅ£º¹Ø±ÕÖ÷´°ºó½ø³Ì×¤Áô£¬Ö÷´°±»Òş²Ø£©£º
+				// È«²¿´°¿Ú²»¿É¼ûÊ±£¬¶¨ÏòÃ¶¾Ù¸ÃÈë¿Ú½ø³ÌµÄÒş²ØÖ÷´°Ç¿ÖÆÏÔÊ¾£¬
+				// µã»÷ Dock Í¼±ê¼´»Ö¸´´°¿Ú£»·ñÔò»á×ßµ½ Process.Start ÖØ¿ª£¬
+				// µ¥ÊµÀıÓ¦ÓÃ»áµ¯³öÈ«ĞÂ´°¿Ú¶ø²»ÊÇ»Ö¸´Ô­»á»°¡£
+				// ×¢Òâ£ºFor(entry) µÄ´°¿Ú¿ìÕÕÖ»ÊÕ¿É¼û´°¿Ú£¬Òş²Ø´°±ØĞëÓÃ ForHidden ¶¨ÏòÃ¶¾Ù¡£
 				List<RunningWindow> hidden = ForHidden(entry);
 				if (hidden.Count == 0)
 				{
@@ -2562,12 +2562,12 @@ public static class RunningWindows
 				}
 				if (hidden.Count > 0)
 				{
-					// Electron æ‰˜ç›˜åº”ç”¨ï¼ˆQQ NT ç­‰ï¼‰ä¼˜å…ˆèµ°æ‰˜ç›˜ç‚¹å‡»é‡æ”¾ï¼ˆåº”ç”¨è‡ªå·±è§£é”ï¼Œ
-					// ç­‰æ•ˆç”¨æˆ·ç‚¹æ‰˜ç›˜å›¾æ ‡ï¼‰ï¼›å¤±è´¥å†èµ°ä¸‰æ®µå”¤é†’é“¾ã€‚
-					// å…¨ç¨‹åå°çº¿ç¨‹æ‰§è¡Œï¼šTrayWakeElectron ä¼šé€ä¸ªè½®è¯¢æ‰˜ç›˜å›¾æ ‡ IDï¼ˆæœ€é•¿çº¦ 13 ç§’ï¼‰ï¼Œ
-					// åŒæ­¥æ‰§è¡Œä¼šæŠŠ UI çº¿ç¨‹å¡æ­» 13 ç§’ï¼ˆHealthMonitor æŠ¥"ç•Œé¢çº¿ç¨‹å·²åœæ»"ï¼Œ
-					// ç”¨æˆ·ç‚¹å¼€è±†åŒ…/DSH Desktop ç­‰ Electron åº”ç”¨æ—¶çš„"é•¿å¡é¡¿"å³æ¥æºäºæ­¤ï¼‰ã€‚
-					// ä¸å¾®ä¿¡å¤§é€€è·¯å¾„ä¸€è‡´ï¼šç‚¹å‡»ç«‹å³è¿”å›ï¼Œæ‰˜ç›˜å”¤é†’/ä¸»çª—æ¢å¤/å‰å°æŠ¢å å…¨éƒ¨åå°å®Œæˆã€‚
+					// Electron ÍĞÅÌÓ¦ÓÃ£¨QQ NT µÈ£©ÓÅÏÈ×ßÍĞÅÌµã»÷ÖØ·Å£¨Ó¦ÓÃ×Ô¼º½âËø£¬
+					// µÈĞ§ÓÃ»§µãÍĞÅÌÍ¼±ê£©£»Ê§°ÜÔÙ×ßÈı¶Î»½ĞÑÁ´¡£
+					// È«³ÌºóÌ¨Ïß³ÌÖ´ĞĞ£ºTrayWakeElectron »áÖğ¸öÂÖÑ¯ÍĞÅÌÍ¼±ê ID£¨×î³¤Ô¼ 13 Ãë£©£¬
+					// Í¬²½Ö´ĞĞ»á°Ñ UI Ïß³Ì¿¨ËÀ 13 Ãë£¨HealthMonitor ±¨"½çÃæÏß³ÌÒÑÍ£ÖÍ"£¬
+					// ÓÃ»§µã¿ª¶¹°ü/DSH Desktop µÈ Electron Ó¦ÓÃÊ±µÄ"³¤¿¨¶Ù"¼´À´Ô´ÓÚ´Ë£©¡£
+					// ÓëÎ¢ĞÅ´óÍËÂ·¾¶Ò»ÖÂ£ºµã»÷Á¢¼´·µ»Ø£¬ÍĞÅÌ»½ĞÑ/Ö÷´°»Ö¸´/Ç°Ì¨ÇÀÕ¼È«²¿ºóÌ¨Íê³É¡£
 					string launchPath = entry == null ? "" : entry.Path;
 					string launchTarget2 = entry == null ? "" : entry.LaunchTarget;
 					Task.Run(delegate
@@ -2597,7 +2597,7 @@ public static class RunningWindows
 							}
 							if (main == IntPtr.Zero && trayWoke)
 							{
-								// æ‰˜ç›˜å”¤é†’æˆåŠŸï¼šä¸»çª—å·²å¯è§ï¼Œç›´æ¥ç”¨å®ƒä½œä¸ºæ¿€æ´»ç›®æ ‡ã€‚
+								// ÍĞÅÌ»½ĞÑ³É¹¦£ºÖ÷´°ÒÑ¿É¼û£¬Ö±½ÓÓÃËü×÷Îª¼¤»îÄ¿±ê¡£
 								foreach (RunningWindow w in hidden)
 								{
 									if (IsWindowVisible(w.Handle) && !IsIconic(w.Handle))
@@ -2609,8 +2609,8 @@ public static class RunningWindows
 							}
 						if (main != IntPtr.Zero)
 						{
-							// æ´»æ€§æ ¡éªŒï¼šä¸æ¢å¤å‚æ­»çª—å£ï¼ˆWM_CLOSE é”€æ¯æœŸ / è¿›ç¨‹å·²é€€å‡º / æœªå“åº”ï¼‰ï¼Œ
-							// å¦åˆ™ä¼šé¡¶å‡ºä¸€ä¸ªæ˜¾ç¤ºä½†æ— æ³•äº¤äº’çš„åƒµå°¸çª—å£ã€‚æ ¡éªŒå¤±è´¥èµ°å¯åŠ¨è½¬å‘ã€‚
+							// »îĞÔĞ£Ñé£º²»»Ö¸´´¹ËÀ´°¿Ú£¨WM_CLOSE Ïú»ÙÆÚ / ½ø³ÌÒÑÍË³ö / Î´ÏìÓ¦£©£¬
+							// ·ñÔò»á¶¥³öÒ»¸öÏÔÊ¾µ«ÎŞ·¨½»»¥µÄ½©Ê¬´°¿Ú¡£Ğ£ÑéÊ§°Ü×ßÆô¶¯×ª·¢¡£
 							uint pidCheck = 0u;
 							GetWindowThreadProcessId(main, out pidCheck);
 							bool alive = IsWindow(main) && pidCheck != 0u;
@@ -2634,12 +2634,12 @@ public static class RunningWindows
 						if (main != IntPtr.Zero)
 						{
 							Store.Trace("ACTIVATE hidden-main restore hwnd=" + main.ToInt64());
-							// RestoreAndForeground è‡ªå¸¦éšè—çª—æ˜¾ç¤ºé“¾+å‰å°æŠ¢å é“¾ï¼ˆåŸ inline ä¸‰æ®µé“¾åˆå¹¶äºæ­¤ï¼‰ã€‚
+							// RestoreAndForeground ×Ô´øÒş²Ø´°ÏÔÊ¾Á´+Ç°Ì¨ÇÀÕ¼Á´£¨Ô­ inline Èı¶ÎÁ´ºÏ²¢ÓÚ´Ë£©¡£
 							RestoreAndForeground(main);
 						}
 						else
 						{
-							// æ‰¾ä¸åˆ°å¯æ¢å¤ä¸»çª—ï¼šé€€å›å¯åŠ¨è½¬å‘ï¼ˆç­‰æ•ˆæ—§ä»£ç è¿”å› false â†’ è°ƒç”¨æ–¹ Process.Startï¼‰ã€‚
+							// ÕÒ²»µ½¿É»Ö¸´Ö÷´°£ºÍË»ØÆô¶¯×ª·¢£¨µÈĞ§¾É´úÂë·µ»Ø false ¡ú µ÷ÓÃ·½ Process.Start£©¡£
 							string target = string.IsNullOrEmpty(launchTarget2) ? launchPath : launchTarget2;
 							if (!string.IsNullOrEmpty(target))
 							{
@@ -2660,8 +2660,8 @@ public static class RunningWindows
 		IntPtr foregroundWindow = EffectiveForeground();
 		GetWindowThreadProcessId(foregroundWindow, out var id);
 		Store.Trace("ACTIVATE foreground=" + foregroundWindow.ToInt64() + " pid=" + id + " path=" + ProcessPath(id) + " own=" + (id == (uint)Process.GetCurrentProcess().Id));
-		// å‰å°è¢«ç½®é¡¶å·¥å…·ï¼ˆDSH Desktop ç­‰ï¼‰æŠ¢å æ—¶ EffectiveForeground ä¸å±äºæœ¬åº”ç”¨ï¼Œ
-		// ä½†ç”¨æˆ·çœ¼å‰å¯èƒ½æ­£æ˜¯è¯¥åº”ç”¨çš„çª—å£ï¼šç”¨ Z åºæœ€ä¸Šå±‚å¯è§çª—å£å…œåº•åˆ¤å®š"å·²åœ¨æœ€ä¸Šå±‚"ã€‚
+		// Ç°Ì¨±»ÖÃ¶¥¹¤¾ß£¨DSH Desktop µÈ£©ÇÀÕ¼Ê± EffectiveForeground ²»ÊôÓÚ±¾Ó¦ÓÃ£¬
+		// µ«ÓÃ»§ÑÛÇ°¿ÉÄÜÕıÊÇ¸ÃÓ¦ÓÃµÄ´°¿Ú£ºÓÃ Z Ğò×îÉÏ²ã¿É¼û´°¿Ú¶µµ×ÅĞ¶¨"ÒÑÔÚ×îÉÏ²ã"¡£
 		if (foregroundWindow == IntPtr.Zero || !list.Any((RunningWindow w) => w.Handle == foregroundWindow))
 		{
 			IntPtr topVisible = TopVisibleOf(list);
@@ -2672,8 +2672,8 @@ public static class RunningWindows
 			}
 		}		if (list.Any((RunningWindow w) => w.Handle == foregroundWindow))
 		{
-			// å‰å°çª—å£å±äºè¯¥åº”ç”¨ï¼šæ²¿ Z åºå‘ä¸‹æ‰¾åŒä¸€åº”ç”¨çš„ä¸‹ä¸€ä¸ªå¯è§çª—å£å¹¶æåˆ°ä¸Šå±‚
-			//ï¼ˆä¸¤ä¸ªçª—å£æ—¶ç‚¹ Dock æŠŠä¸‹é¢çš„æ¢ä¸Šæ¥ï¼‰ï¼›åªæœ‰ä¸€ä¸ªå¯è§çª—å£æ‰èµ°"å†ç‚¹æœ€å°åŒ–"ã€‚
+			// Ç°Ì¨´°¿ÚÊôÓÚ¸ÃÓ¦ÓÃ£ºÑØ Z ĞòÏòÏÂÕÒÍ¬Ò»Ó¦ÓÃµÄÏÂÒ»¸ö¿É¼û´°¿Ú²¢Ìáµ½ÉÏ²ã
+			//£¨Á½¸ö´°¿ÚÊ±µã Dock °ÑÏÂÃæµÄ»»ÉÏÀ´£©£»Ö»ÓĞÒ»¸ö¿É¼û´°¿Ú²Å×ß"ÔÙµã×îĞ¡»¯"¡£
 			IntPtr below = NextVisibleBelow(foregroundWindow, list);
 			if (below != IntPtr.Zero)
 			{
@@ -2686,8 +2686,8 @@ public static class RunningWindows
 		}
 		if (list.Count == 0)
 		{
-			// è·¯å¾„åŒ¹é…å¤±è´¥ï¼ˆææƒ / UWP / å¯åŠ¨å™¨â†’å­è¿›ç¨‹ç­‰ï¼‰æ—¶ï¼Œç”¨"æœ¬ Dock å¯åŠ¨è¿‡çš„è¿›ç¨‹"å…œåº•ï¼š
-			// å‰å°çª—å£å±äºæ­¤å‰ä»è¯¥å…¥å£å¯åŠ¨çš„è¿›ç¨‹ï¼ˆæˆ–å…¶å­å­™è¿›ç¨‹ï¼‰â†’ åŒæ ·æ‰§è¡Œ"å†ç‚¹æœ€å°åŒ–"ã€‚
+			// Â·¾¶Æ¥ÅäÊ§°Ü£¨ÌáÈ¨ / UWP / Æô¶¯Æ÷¡ú×Ó½ø³ÌµÈ£©Ê±£¬ÓÃ"±¾ Dock Æô¶¯¹ıµÄ½ø³Ì"¶µµ×£º
+			// Ç°Ì¨´°¿ÚÊôÓÚ´ËÇ°´Ó¸ÃÈë¿ÚÆô¶¯µÄ½ø³Ì£¨»òÆä×ÓËï½ø³Ì£©¡ú Í¬ÑùÖ´ĞĞ"ÔÙµã×îĞ¡»¯"¡£
 			if (foregroundWindow != IntPtr.Zero && id != 0u && MatchesLaunch(entry.Path, (int)id))
 			{
 				Store.Trace("ACTIVATE launch-track minimize");
@@ -2703,17 +2703,17 @@ public static class RunningWindows
 		{
 			return false;
 		}
-		// ä¹è§‚è·Ÿè¸ªï¼šæ¿€æ´»æˆåŠŸåç«‹å³æŠŠç›®æ ‡çª—å£è®°ä¸ºå‰å°å€™é€‰ï¼Œ
-		// ç”¨æˆ·ç´§æ¥ç€å†ç‚¹å›¾æ ‡ï¼ˆæƒ³è¦æœ€å°åŒ–ï¼‰æ—¶ä¸ä¼šå› å‰å°äº‹ä»¶å»¶è¿Ÿè€Œå¤šæŒ‰ä¸€æ¬¡ã€‚
+		// ÀÖ¹Û¸ú×Ù£º¼¤»î³É¹¦ºóÁ¢¼´°ÑÄ¿±ê´°¿Ú¼ÇÎªÇ°Ì¨ºòÑ¡£¬
+		// ÓÃ»§½ô½Ó×ÅÔÙµãÍ¼±ê£¨ÏëÒª×îĞ¡»¯£©Ê±²»»áÒòÇ°Ì¨ÊÂ¼şÑÓ³Ù¶ø¶à°´Ò»´Î¡£
 		SetTracked(new IntPtr(value2));
 		last.Put(entry.Path, value2);
 		return true;
 	}
 
-	// å¾®ä¿¡ 4.0 å¤§é€€ä¸»çª—æ¢å¤ï¼šé¦–é€‰ weixin:// åè®®ï¼ˆå¾®ä¿¡å®˜æ–¹å¤–éƒ¨å”¤èµ·è·¯å¾„ï¼Œå®æµ‹ç­‰æ•ˆæ‰˜ç›˜ç‚¹å‡»ï¼Œ
-	// å¤§é€€çŠ¶æ€ä¸‹æ¢å¤ä¸»çª—ä¸”èŠå¤©åˆ—è¡¨ç›´æ¥å¯ç‚¹ï¼‰ã€‚æ›¾ç”¨å…¨å±€çƒ­é”® Ctrl+Alt+Wï¼Œä½†å¾®ä¿¡è¾“å…¥æ³• WeType
-	// æ³¨å†Œäº†åŒä¸€çƒ­é”®ï¼ˆè¯­éŸ³è¾“å…¥ï¼‰ï¼Œæ³¨å…¥ä¼šä¸€å¹¶å”¤é†’è¯­éŸ³é¢æ¿â€”â€”çƒ­é”®é™çº§ä¸ºåè®®å¤±è´¥æ—¶çš„å…œåº•ï¼Œ
-	// ä¸”ä»…åœ¨ WeType æœªè¿è¡Œæ—¶ä½¿ç”¨ã€‚å…¨ç¨‹åå°çº¿ç¨‹æ‰§è¡Œã€‚
+	// Î¢ĞÅ 4.0 ´óÍËÖ÷´°»Ö¸´£ºÊ×Ñ¡ weixin:// Ğ­Òé£¨Î¢ĞÅ¹Ù·½Íâ²¿»½ÆğÂ·¾¶£¬Êµ²âµÈĞ§ÍĞÅÌµã»÷£¬
+	// ´óÍË×´Ì¬ÏÂ»Ö¸´Ö÷´°ÇÒÁÄÌìÁĞ±íÖ±½Ó¿Éµã£©¡£ÔøÓÃÈ«¾ÖÈÈ¼ü Ctrl+Alt+W£¬µ«Î¢ĞÅÊäÈë·¨ WeType
+	// ×¢²áÁËÍ¬Ò»ÈÈ¼ü£¨ÓïÒôÊäÈë£©£¬×¢Èë»áÒ»²¢»½ĞÑÓïÒôÃæ°å¡ª¡ªÈÈ¼ü½µ¼¶ÎªĞ­ÒéÊ§°ÜÊ±µÄ¶µµ×£¬
+	// ÇÒ½öÔÚ WeType Î´ÔËĞĞÊ±Ê¹ÓÃ¡£È«³ÌºóÌ¨Ïß³ÌÖ´ĞĞ¡£
 	private static bool WeTypeRunning()
 	{
 		try
@@ -2734,7 +2734,7 @@ public static class RunningWindows
 
 	private static void WechatHotkeyRestore(Entry entry, string launchTarget)
 	{
-		// 1) weixin:// åè®®å”¤èµ·
+		// 1) weixin:// Ğ­Òé»½Æğ
 		Store.Trace("ACTIVATE wechat protocol wake");
 		try
 		{
@@ -2743,7 +2743,7 @@ public static class RunningWindows
 		catch (Exception)
 		{
 		}
-		// 2) è½®è¯¢ 2.5s ç­‰ä¸»çª—æ¢å¤ï¼ˆå¾®ä¿¡å¤„ç†åè®®å”¤èµ·éœ€è¦å‡ ç™¾ msï¼‰
+		// 2) ÂÖÑ¯ 2.5s µÈÖ÷´°»Ö¸´£¨Î¢ĞÅ´¦ÀíĞ­Òé»½ÆğĞèÒª¼¸°Ù ms£©
 		for (int i = 0; i < 25; i++)
 		{
 			Thread.Sleep(100);
@@ -2756,10 +2756,10 @@ public static class RunningWindows
 				return;
 			}
 		}
-		// 3) åè®®å¤±è´¥ï¼šWeType æœªè¿è¡Œæ—¶å›é€€çƒ­é”® Ctrl+Alt+Wï¼ˆWeType è¿è¡Œæ—¶çƒ­é”®ä¼šè¯¯è§¦è¯­éŸ³è¾“å…¥ï¼Œè·³è¿‡ï¼‰
+		// 3) Ğ­ÒéÊ§°Ü£ºWeType Î´ÔËĞĞÊ±»ØÍËÈÈ¼ü Ctrl+Alt+W£¨WeType ÔËĞĞÊ±ÈÈ¼ü»áÎó´¥ÓïÒôÊäÈë£¬Ìø¹ı£©
 		if (!WeTypeRunning())
 		{
-			Store.Trace("ACTIVATE wechat protocol failed â†’ hotkey fallback");
+			Store.Trace("ACTIVATE wechat protocol failed ¡ú hotkey fallback");
 			keybd_event(0x11, 0, 0u, UIntPtr.Zero);
 			keybd_event(0x12, 0, 0u, UIntPtr.Zero);
 			Thread.Sleep(30);
@@ -2781,8 +2781,8 @@ public static class RunningWindows
 				}
 			}
 		}
-		// 4) å…¨å¤±è´¥ï¼šå•å®ä¾‹å¯åŠ¨è½¬å‘å…œåº•
-		Store.Trace("ACTIVATE wechat protocol/hotkey failed â†’ single-instance launch fallback");
+		// 4) È«Ê§°Ü£ºµ¥ÊµÀıÆô¶¯×ª·¢¶µµ×
+		Store.Trace("ACTIVATE wechat protocol/hotkey failed ¡ú single-instance launch fallback");
 		try
 		{
 			string target = string.IsNullOrEmpty(launchTarget) ? entry.Path : launchTarget;
@@ -2798,7 +2798,7 @@ public static class RunningWindows
 		return EffectiveForeground() == handle;
 	}
 
-	// â€”â€” ä»»åŠ¡æ å¼çª—å£æ“ä½œï¼ˆå³é”®èœå•ç”¨ï¼‰ï¼šå…¨éƒ¨ O(1) çŠ¶æ€åˆ¤å®š + å•æ¡ Win32 è°ƒç”¨ â€”â€”
+	// ¡ª¡ª ÈÎÎñÀ¸Ê½´°¿Ú²Ù×÷£¨ÓÒ¼ü²Ëµ¥ÓÃ£©£ºÈ«²¿ O(1) ×´Ì¬ÅĞ¶¨ + µ¥Ìõ Win32 µ÷ÓÃ ¡ª¡ª
 	public static bool IsMinimized(IntPtr handle)
 	{
 		return IsWindow(handle) && IsIconic(handle);
@@ -2825,7 +2825,7 @@ public static class RunningWindows
 		}
 	}
 
-	// ä»»åŠ¡æ å¼ã€Œå…³é—­æ‰€æœ‰çª—å£ã€ï¼šé€ä¸ªå‘ WM_CLOSEï¼Œä¼˜é›…å…³é—­ä¼˜å…ˆã€‚
+	// ÈÎÎñÀ¸Ê½¡¸¹Ø±ÕËùÓĞ´°¿Ú¡¹£ºÖğ¸ö·¢ WM_CLOSE£¬ÓÅÑÅ¹Ø±ÕÓÅÏÈ¡£
 	public static void CloseAll(Entry entry)
 	{
 		foreach (RunningWindow w in For(entry))
@@ -2834,7 +2834,7 @@ public static class RunningWindows
 		}
 	}
 
-	// å†ç‚¹ Dock å›¾æ ‡æ—¶æŠŠå‰å°çª—å£æœ€å°åŒ–ï¼ˆä»»åŠ¡æ å¼åˆ‡æ¢ï¼›è¿›ç¨‹ä¿ç•™ï¼Œå†ç‚¹æ¢å¤ï¼‰ã€‚
+	// ÔÙµã Dock Í¼±êÊ±°ÑÇ°Ì¨´°¿Ú×îĞ¡»¯£¨ÈÎÎñÀ¸Ê½ÇĞ»»£»½ø³Ì±£Áô£¬ÔÙµã»Ö¸´£©¡£
 	public static void Close(IntPtr handle)
 	{
 		PostMessage(handle, 16u, IntPtr.Zero, IntPtr.Zero);
@@ -2847,8 +2847,8 @@ public static class RunningWindows
 		if (flag)
 		{
 			ShowWindowAsync(handle, 6);
-			// ææƒçª—å£ï¼ˆå¦‚ç®¡ç†å‘˜æƒé™çš„ä»»åŠ¡ç®¡ç†å™¨ï¼‰å— UIPI æ‹¦æˆªï¼ŒShowWindowAsync é™é»˜å¤±è´¥ã€‚
-			// å…œåº•ï¼šç¨åæ£€æŸ¥è‹¥çª—å£ä»åœ¨å‰å°ä¸”æœªæœ€å°åŒ–ï¼Œç”¨ç‰©ç†é”®ç›˜è¾“å…¥ Win+Down æœ€å°åŒ–ã€‚
+			// ÌáÈ¨´°¿Ú£¨Èç¹ÜÀíÔ±È¨ÏŞµÄÈÎÎñ¹ÜÀíÆ÷£©ÊÜ UIPI À¹½Ø£¬ShowWindowAsync ¾²Ä¬Ê§°Ü¡£
+			// ¶µµ×£ºÉÔºó¼ì²éÈô´°¿ÚÈÔÔÚÇ°Ì¨ÇÒÎ´×îĞ¡»¯£¬ÓÃÎïÀí¼üÅÌÊäÈë Win+Down ×îĞ¡»¯¡£
 			Task.Run(delegate
 			{
 				Thread.Sleep(160);
@@ -2872,8 +2872,8 @@ public static class RunningWindows
 		}
 	}
 
-	// ä» Z åºé¡¶ç«¯å‘ä¸‹æ‰¾ç¬¬ä¸€ä¸ªå¯è§ä¸”éç½®é¡¶çš„çª—å£ï¼›è‹¥å®ƒå±äº list åˆ™è§†ä¸º"å·²åœ¨æœ€ä¸Šå±‚"
-	//ï¼ˆå‰å°è¢«ç½®é¡¶å·¥å…·æŠ¢å æ—¶ EffectiveForeground ä¸å¯é ï¼Œæ­¤å…œåº•ä¿è¯å†ç‚¹æœ€å°åŒ–ä»ç”Ÿæ•ˆï¼‰ã€‚
+	// ´Ó Z Ğò¶¥¶ËÏòÏÂÕÒµÚÒ»¸ö¿É¼ûÇÒ·ÇÖÃ¶¥µÄ´°¿Ú£»ÈôËüÊôÓÚ list ÔòÊÓÎª"ÒÑÔÚ×îÉÏ²ã"
+	//£¨Ç°Ì¨±»ÖÃ¶¥¹¤¾ßÇÀÕ¼Ê± EffectiveForeground ²»¿É¿¿£¬´Ë¶µµ×±£Ö¤ÔÙµã×îĞ¡»¯ÈÔÉúĞ§£©¡£
 	private static IntPtr TopVisibleOf(List<RunningWindow> list)
 	{
 		HashSet<long> candidates = new HashSet<long>(list.Select((RunningWindow w) => w.Handle.ToInt64()));
@@ -2893,7 +2893,7 @@ public static class RunningWindows
 		return IntPtr.Zero;
 	}
 
-	// ä» start æ²¿ Z åºå‘ä¸‹ï¼ˆGW_HWNDNEXTï¼‰æ‰¾ list ä¸­ç¬¬ä¸€ä¸ªå¯è§ä¸”æœªæœ€å°åŒ–çš„å…¶ä»–çª—å£ã€‚
+	// ´Ó start ÑØ Z ĞòÏòÏÂ£¨GW_HWNDNEXT£©ÕÒ list ÖĞµÚÒ»¸ö¿É¼ûÇÒÎ´×îĞ¡»¯µÄÆäËû´°¿Ú¡£
 	private static IntPtr NextVisibleBelow(IntPtr start, List<RunningWindow> list)
 	{
 		HashSet<long> candidates = new HashSet<long>(list.Where((RunningWindow w) => w.Handle != start).Select((RunningWindow w) => w.Handle.ToInt64()));
@@ -2909,7 +2909,7 @@ public static class RunningWindows
 		return IntPtr.Zero;
 	}
 
-	// â€”â€” å¯åŠ¨è·Ÿè¸ªï¼šè·¯å¾„åŒ¹é…å¤±è´¥æ—¶çš„"å†ç‚¹æœ€å°åŒ–"å…œåº• â€”â€”
+	// ¡ª¡ª Æô¶¯¸ú×Ù£ºÂ·¾¶Æ¥ÅäÊ§°ÜÊ±µÄ"ÔÙµã×îĞ¡»¯"¶µµ× ¡ª¡ª
 
 	private sealed class LaunchInfo
 	{
@@ -2922,8 +2922,8 @@ public static class RunningWindows
 
 	private static readonly Dictionary<string, List<LaunchInfo>> launched = new Dictionary<string, List<LaunchInfo>>(StringComparer.OrdinalIgnoreCase);
 
-	// å¯åŠ¨å™¨â†’ä¸»ç¨‹åºå¸¸è§å‘½åï¼ˆSodaMusicLauncherâ†’SodaMusicï¼‰ï¼šè¿›ç¨‹åå»æ‰è¿™äº›åç¼€å
-	// å†ä¸è¿è¡Œè¿›ç¨‹åŒ¹é…ï¼Œä¿è¯"ç‚¹å¯åŠ¨å™¨å›¾æ ‡"èƒ½æ‰¾åˆ°çœŸæ­£çš„ä¸»ç¨‹åºçª—å£ã€‚
+	// Æô¶¯Æ÷¡úÖ÷³ÌĞò³£¼ûÃüÃû£¨SodaMusicLauncher¡úSodaMusic£©£º½ø³ÌÃûÈ¥µôÕâĞ©ºó×ººó
+	// ÔÙÓëÔËĞĞ½ø³ÌÆ¥Åä£¬±£Ö¤"µãÆô¶¯Æ÷Í¼±ê"ÄÜÕÒµ½ÕæÕıµÄÖ÷³ÌĞò´°¿Ú¡£
 	private static string RootName(string processName)
 	{
 		if (string.IsNullOrEmpty(processName))
@@ -2942,9 +2942,9 @@ public static class RunningWindows
 		return text;
 	}
 
-	// è¿”å›è¯¥å…¥å£"æœ¬ Dock å¯åŠ¨è¿‡"çš„å½“å‰å­˜æ´»è¿›ç¨‹ id é›†åˆï¼š
-	// â‘  è®°å½• pid æœ¬èº«ä»å­˜æ´»ï¼›â‘¡ è®°å½•è¿›ç¨‹å / å»åç¼€æ ¹å ä»èƒ½æšä¸¾åˆ°è¿›ç¨‹ï¼ˆå¯åŠ¨å™¨é€€å‡ºã€
-	// ä¸»ç¨‹åºç‹¬ç«‹è¿è¡Œçš„åœºæ™¯ï¼‰ã€‚æ‰€æœ‰è¿›ç¨‹æšä¸¾éƒ½åŒ… try/catchï¼Œå¤±è´¥ä¸å½±å“ç‚¹å‡»ã€‚
+	// ·µ»Ø¸ÃÈë¿Ú"±¾ Dock Æô¶¯¹ı"µÄµ±Ç°´æ»î½ø³Ì id ¼¯ºÏ£º
+	// ¢Ù ¼ÇÂ¼ pid ±¾ÉíÈÔ´æ»î£»¢Ú ¼ÇÂ¼½ø³ÌÃû / È¥ºó×º¸ùÃû ÈÔÄÜÃ¶¾Ùµ½½ø³Ì£¨Æô¶¯Æ÷ÍË³ö¡¢
+	// Ö÷³ÌĞò¶ÀÁ¢ÔËĞĞµÄ³¡¾°£©¡£ËùÓĞ½ø³ÌÃ¶¾Ù¶¼°ü try/catch£¬Ê§°Ü²»Ó°Ïìµã»÷¡£
 	public static HashSet<int> ActiveLaunchPids(string path)
 	{
 		HashSet<int> result = new HashSet<int>();
@@ -2988,8 +2988,8 @@ public static class RunningWindows
 		return result;
 	}
 
-	// è·¯å¾„åŒ¹é…å¤±è´¥æ—¶ç”¨"å¯åŠ¨è®°å½•"æ‰¾å›çª—å£ï¼šæ±½æ°´éŸ³ä¹è¿™ç±» launcher å…¥å£ï¼Œ
-	// ä¸»ç¨‹åºçª—å£è·¯å¾„ä¸å…¥å£ä¸åŒï¼Œé å®ƒå®ç°ç»Ÿä¸€çš„"ç‚¹å‡»æ‰“å¼€ / å†ç‚¹æœ€å°åŒ–"ã€‚
+	// Â·¾¶Æ¥ÅäÊ§°ÜÊ±ÓÃ"Æô¶¯¼ÇÂ¼"ÕÒ»Ø´°¿Ú£ºÆûË®ÒôÀÖÕâÀà launcher Èë¿Ú£¬
+	// Ö÷³ÌĞò´°¿ÚÂ·¾¶ÓëÈë¿Ú²»Í¬£¬¿¿ËüÊµÏÖÍ³Ò»µÄ"µã»÷´ò¿ª / ÔÙµã×îĞ¡»¯"¡£
 	private static List<RunningWindow> LaunchedWindows(string path)
 	{
 		HashSet<int> pids = ActiveLaunchPids(path);
@@ -3003,7 +3003,7 @@ public static class RunningWindows
 			select w).ToList();
 	}
 
-	// æœ€è¿‘ä¸€æ¬¡ä»è¯¥å…¥å£å¯åŠ¨æ˜¯å¦å‘ç”Ÿåœ¨å†·å´æœŸå†…ï¼ˆé¿å… launcher åº”ç”¨è¢«åå¤æ‹‰èµ·ï¼‰ã€‚
+	// ×î½üÒ»´Î´Ó¸ÃÈë¿ÚÆô¶¯ÊÇ·ñ·¢ÉúÔÚÀäÈ´ÆÚÄÚ£¨±ÜÃâ launcher Ó¦ÓÃ±»·´¸´À­Æğ£©¡£
 	public static bool RecentlyLaunched(string path)
 	{
 		if (string.IsNullOrEmpty(path) || !launched.TryGetValue(path, out var list) || list.Count == 0)

@@ -7,10 +7,10 @@ using System.Windows.Media;
 
 namespace GlassBoard;
 
-// 渲染环境诊断：启动时后台采集一次 OS / CLR / 渲染层级 / 显示器 / DPI / GPU，
-// 用于排查不同设备上的渲染与层级兼容问题（如动态壁纸冲突、混合 DPI 错位）。
-// 仅记录系统环境信息，不含任何用户内容。详细日志默认关闭：
-// 在 %LOCALAPPDATA%\GlassBoard 下创建一个名为 diag.on 的空文件即开启（删除即关闭）。
+// ��Ⱦ������ϣ�����ʱ��̨�ɼ�һ�� OS / CLR / ��Ⱦ�㼶 / ��ʾ�� / DPI / GPU��
+// �����Ų鲻ͬ�豸�ϵ���Ⱦ��㼶�������⣨�綯̬��ֽ��ͻ����� DPI ��λ����
+// ����¼ϵͳ������Ϣ�������κ��û����ݡ���ϸ��־Ĭ�Ϲرգ�
+// �� %LOCALAPPDATA%\GlassBoard �´���һ����Ϊ diag.on �Ŀ��ļ���������ɾ�����رգ���
 public static class RenderDiagnostics
 {
 	private static bool? verbose;
@@ -55,7 +55,7 @@ public static class RenderDiagnostics
 	{
 		try
 		{
-			// 基础环境行始终记录（无隐私内容），用于快速区分"部分设备异常"的环境差异
+			// ����������ʼ�ռ�¼������˽���ݣ������ڿ�������"�����豸�쳣"�Ļ�������
 			Store.Trace("RENDER env os=" + Environment.OSVersion.VersionString + " clr=" + Environment.Version + " tier=" + RenderCapability.Tier + " 64bit=" + Environment.Is64BitProcess);
 			try
 			{

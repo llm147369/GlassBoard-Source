@@ -1,0 +1,54 @@
+﻿2026-12-11T23:46:40 [0.9.22.11] ISLAND spring-frames ms=49 frames=2 avgMs=27.9 maxMs=39.1 dir=expand
+2026-12-11T23:46:40 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:46:40 [0.9.22.11] ISLAND spring-frames ms=373 frames=2 avgMs=27.9 maxMs=39.1 dir=expand
+2026-12-11T23:46:40 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:46:40 [0.9.22.11] ISLAND spring-frames ms=12 frames=2 avgMs=16.1 maxMs=16.7 dir=expand
+2026-12-11T23:46:40 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x306 backdrop=0,0 435x306 material=0,0 435x306 clip=0,0 435x306 radii=0,0,40,40
+2026-12-11T23:46:41 [0.9.22.11] ISLAND spring-frames ms=316 frames=2 avgMs=16.1 maxMs=16.7 dir=expand
+2026-12-11T23:46:41 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x306 backdrop=0,0 435x306 material=0,0 435x306 clip=0,0 435x306 radii=0,0,40,40
+2026-12-11T23:46:41 [0.9.22.11] ISLAND spring-frames ms=773 frames=34 avgMs=19.4 maxMs=50.0 dir=collapse
+2026-12-11T23:46:41 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,40,40
+2026-12-11T23:46:43 [0.9.22.11] ISLAND spring-frames ms=611 frames=35 avgMs=16.8 maxMs=50.0 dir=expand
+2026-12-11T23:46:43 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x626 backdrop=0,0 435x626 material=0,0 435x626 clip=0,0 435x626 radii=0,0,40,40
+2026-12-11T23:46:43 [0.9.22.11] ISLAND spring-frames ms=36 frames=2 avgMs=23.5 maxMs=30.3 dir=expand
+2026-12-11T23:46:43 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:46:43 [0.9.22.11] ISLAND spring-frames ms=236 frames=2 avgMs=23.5 maxMs=30.3 dir=expand
+2026-12-11T23:46:43 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:46:44 [0.9.22.11] ISLAND spring-frames ms=748 frames=31 avgMs=18.4 maxMs=50.0 dir=collapse
+2026-12-11T23:46:44 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,40,40
+2026-12-11T23:46:46 [0.9.22.11] ISLAND spring-frames ms=620 frames=30 avgMs=18.2 maxMs=50.0 dir=expand
+2026-12-11T23:46:46 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x626 backdrop=0,0 435x626 material=0,0 435x626 clip=0,0 435x626 radii=0,0,40,40
+2026-12-11T23:46:46 [0.9.22.11] ISLAND spring-frames ms=37 frames=2 avgMs=23.1 maxMs=29.5 dir=expand
+2026-12-11T23:46:46 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:46:47 [0.9.22.11] ISLAND spring-frames ms=369 frames=2 avgMs=23.1 maxMs=29.5 dir=expand
+2026-12-11T23:46:47 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:46:48 [0.9.22.11] ISLAND spring-frames ms=738 frames=32 avgMs=18.4 maxMs=50.0 dir=collapse
+2026-12-11T23:46:48 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,40,40
+2026-12-11T23:46:50 [0.9.22.11] ISLAND spring-frames ms=612 frames=34 avgMs=16.7 maxMs=50.0 dir=expand
+2026-12-11T23:46:50 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x626 backdrop=0,0 435x626 material=0,0 435x626 clip=0,0 435x626 radii=0,0,40,40
+2026-12-11T23:46:50 [0.9.22.11] ISLAND spring-frames ms=33 frames=2 avgMs=20.0 maxMs=23.4 dir=expand
+2026-12-11T23:46:50 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:46:50 [0.9.22.11] ISLAND spring-frames ms=353 frames=2 avgMs=20.0 maxMs=23.4 dir=expand
+2026-12-11T23:46:50 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:46:50 [0.9.22.11] ISLAND spring-frames ms=10 frames=2 avgMs=13.6 maxMs=16.7 dir=expand
+2026-12-11T23:46:50 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x306 backdrop=0,0 435x306 material=0,0 435x306 clip=0,0 435x306 radii=0,0,40,40
+2026-12-11T23:46:51 [0.9.22.11] ISLAND spring-frames ms=297 frames=2 avgMs=13.6 maxMs=16.7 dir=expand
+2026-12-11T23:46:51 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x306 backdrop=0,0 435x306 material=0,0 435x306 clip=0,0 435x306 radii=0,0,40,40
+2026-12-11T23:46:52 [0.9.22.11] ISLAND spring-frames ms=729 frames=35 avgMs=17.8 maxMs=50.0 dir=collapse
+2026-12-11T23:46:52 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,40,40
+2026-12-11T23:46:53 [0.9.22.11] ISLAND spring-frames ms=665 frames=38 avgMs=16.0 maxMs=50.0 dir=expand
+2026-12-11T23:46:53 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x626 backdrop=0,0 435x626 material=0,0 435x626 clip=0,0 435x626 radii=0,0,40,40
+2026-12-11T23:46:53 [0.9.22.11] ISLAND spring-frames ms=35 frames=2 avgMs=19.0 maxMs=21.3 dir=expand
+2026-12-11T23:46:53 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:46:53 [0.9.22.11] ISLAND spring-frames ms=355 frames=2 avgMs=19.0 maxMs=21.3 dir=expand
+2026-12-11T23:46:53 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:46:54 [0.9.22.11] ISLAND spring-frames ms=849 frames=34 avgMs=18.0 maxMs=50.0 dir=collapse
+2026-12-11T23:46:54 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,40,40
+2026-12-11T23:46:55 [0.9.22.11] ISLAND spring-frames ms=598 frames=40 avgMs=14.7 maxMs=50.0 dir=expand
+2026-12-11T23:46:55 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x626 backdrop=0,0 435x626 material=0,0 435x626 clip=0,0 435x626 radii=0,0,40,40
+2026-12-11T23:47:57 [0.9.22.11] ISLAND spring-frames ms=35 frames=2 avgMs=20.2 maxMs=23.7 dir=expand
+2026-12-11T23:47:57 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:47:57 [0.9.22.11] ISLAND spring-frames ms=364 frames=2 avgMs=20.2 maxMs=23.7 dir=expand
+2026-12-11T23:47:57 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,40,40
+2026-12-11T23:47:58 [0.9.22.11] ISLAND spring-frames ms=678 frames=37 avgMs=16.1 maxMs=50.0 dir=collapse
+2026-12-11T23:47:58 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,40,40

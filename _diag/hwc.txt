@@ -1,0 +1,130 @@
+﻿99: 
+100: 	// 窗口正在关闭（Close 流程会先走 WM_SHOWWINDOW(hide)）；此状态下外部隐藏拦截放行，
+101: 	// 否则控制中心这类“关闭即销毁”的面板会关不掉。
+102: 	private bool windowClosing;
+103: 
+104: 	internal void HideWithConsent()
+105: 	{
+106: 		ExternalHideAllowed = true;
+107: 		Hide();
+108: 	}
+109: 
+110: 	protected double MotionLevel = 1.0;
+111: 
+112: 	// 材质规范 v1：烘焙模糊定义域 28–36（底图烘焙时一次性模糊，运行时不挂 BlurEffect）。
+113: 	protected double BlurRadius = 32.0;
+114: 
+115: 	protected double EdgeStrength = 1.0;
+116: 
+117: 	protected MaterialOptions CurrentMaterial = new MaterialOptions();
+118: 
+119: 	protected int AccentIndex;
+120: 
+121: 	// 背景填充是否掺入强调色（12% 混色）：Dock / 大面板 / 组件背景均不掺色（统一模式下三处外观一致），
+122: 	// 强调色只用于文字、图标与大面板内界面元素
+123: 	protected virtual int AccentForFill => AccentIndex;
+124: 
+125: 	protected double MaterialBlur
+126: 	{
+127: 		get
+128: 		{
+129: 			// 材质规范 v1：任意路径的烘焙模糊半径收敛到定义域 28–36
+130: 			// （Apple 预设 BlurOverride 越界值、种类×窗口默认计算一律 clamp）。
+131: 			double raw;
+132: 			if (CurrentMaterial.BlurOverride > 0.0)
+133: 			{
+134: 				raw = CurrentMaterial.BlurOverride;
+135: 			}
+136: 			else if (CurrentMaterial.Kind == 2)
+137: 			{
+138: 				raw = BlurRadius * 1.3;
+139: 			}
+140: 			else if (CurrentMaterial.Kind == 1)
+=====SourceInitialized 270=====
+265: 		Surface.CornerRadius = new CornerRadius(radius);
+266: 		Surface.BorderThickness = new Thickness(1.0);
+267: 		surfaceShadow = BuildShadow(1.0);
+268: 		Surface.Effect = surfaceShadow;
+269: if (UseShapeHost)
+{
+ShapeHost = new Grid();
+Root.Children.Add(ShapeHost);
+ShapeHost.Children.Add(Surface);
+ShapeHost.Children.Add(ContentGrid);
+}
+else
+{
+Root.Children.Add(Surface);
+Root.Children.Add(ContentGrid);
+}
+270: 		SourceInitialized += (object s, EventArgs e) =>
+271: 		{
+272: 			// Win11 顶角圆角：透明玻璃窗全部自绘圆角，禁止 DWM 强制圆角裁切
+273: 			//（TopGap=0 吸附态顶角被 DWM 裁圆 = 顶角圆角透出壁纸的根因）。
+274: 			DisableDwmCornerRounding();
+275: 			if (this is DockWindow || this is WidgetWindow || this is BoardWindow || this is ControlCenterWindow)
+276: 			{
+277: 				DesktopWindowPolicy.Apply(this);
+278: 			}
+279: 			// 窗口生命周期诊断：记录首次句柄创建的相对时刻，用于对照黑屏发生前的操作时序。
+280: 			Store.Trace("WINDOW init cls=" + GetType().Name + " ms=" + (Environment.TickCount - Program.ProcessStartTick));
+281: 			try
+282: 			{
+283: 				if (!Native.SetWindowDisplayAffinity(new WindowInteropHelper(this).Handle, 0u))
+284: 				{
+285: 					Store.Log(new Win32Exception(Marshal.GetLastWin32Error(), "SetWindowDisplayAffinity: allow desktop capture"));
+286: 				}
+287: 			}
+288: 			catch (Exception ex)
+289: 			{
+290: 				Store.Log(ex);
+291: 			}
+292: 			// 屏蔽「显示桌面」的最小化广播：Dock 与组件保持可见（与系统任务栏同等待遇）。
+293: 			// 不校验 lParam：键盘触发（Win+D / Win+M）时 lParam=0，点击任务栏右侧
+294: 			// 「显示桌面」竖条触发时 lParam 为鼠标坐标——两种都要拦，且本窗口没有
+295: 			// 最小化按钮，任何外部 SC_MINIMIZE 都是广播而非用户主动操作。
+296: 			HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook((IntPtr hwnd, int msg, IntPtr wp, IntPtr lp, ref bool handled) =>
+297: 			{
+298: 				if (msg == 274 && ((wp.ToInt64() & 0xFFF0) == 0xF020))
+299: 				{
+300: 					handled = true;
+301: 					return IntPtr.Zero;
+302: 				}
+303: 				// 拦截外部隐藏：显示桌面若以 ShowWindow(SW_HIDE) 方式收起工具窗口
+304: 				// （toolwindow 不参与最小化流程），会在 WM_SHOWWINDOW(wParam=0) 出现。
+305: 				// 只有带通行证的主动 Hide()（游戏模式等）放行，其余一律拦下。
+306: 				if (msg == 24 && wp == IntPtr.Zero)
+307: 				{
+308: 					if (ExternalHideAllowed)
+309: 					{
+310: 						ExternalHideAllowed = false;
+311: 					}
+312: 					else if (!windowClosing)
+313: 					{
+314: 						handled = true;
+315: 						return IntPtr.Zero;
+316: 					}
+317: 				}
+318: 				if (this is WidgetWindow widget && msg == 22 && wp != IntPtr.Zero)
+319: 				{
+320: 					widget.MarkSessionEnding();
+321: 				}
+322: 				// 壁纸切换（SPI_SETDESKWALLPAPER 广播，含 Wallpaper Engine 切换场景/壁纸）、
+323: 				// 显示器变化、DPI 变化 → 背景缓存失效并延迟重捕，避免 Dock 上残留旧壁纸底图。
+324: 				if (msg == 0x001A && wp.ToInt64() == 0x14)
+325: 				{
+326: 					Store.Trace("RENDER wallpaper change → backdrop refresh");
+327: 					ScheduleBackdropRefresh(LightTheme);
+328: 				}
+329: 				else if (msg == 0x007E)
+330: 				{
+331: 					Store.Trace("RENDER display change → backdrop refresh");
+332: 					ScheduleBackdropRefresh(LightTheme);
+333: 				}
+334: 				else if (msg == 0x02E0)
+335: 				{
+336: 					Store.Trace("RENDER dpi change → backdrop refresh");
+337: 					ScheduleBackdropRefresh(LightTheme);
+338: 				}
+339: 				return IntPtr.Zero;
+340: 			});

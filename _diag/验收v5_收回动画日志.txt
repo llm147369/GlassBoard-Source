@@ -1,0 +1,131 @@
+﻿2026-12-11T23:31:01 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:01 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:01 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:01 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:01 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:01 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:01 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:01 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:04 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=380x626 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=47x78
+2026-12-11T23:31:04 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:04 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:04 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:04 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 435x626 backdrop=0,0 435x626 material=0,0 435x626 clip=0,0 435x626 radii=0,0,13,13
+2026-12-11T23:31:04 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 435x626 backdrop=0,0 435x626 material=0,0 435x626 clip=0,0 435x626 radii=0,0,13,13
+2026-12-11T23:31:05 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=54x78
+2026-12-11T23:31:06 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Collapsed collapsed=Collapsed expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;Image;]
+2026-12-11T23:31:06 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Collapsed collapsed=Collapsed expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;Image;]
+2026-12-11T23:31:07 [0.9.22.11] ISLAND collapse-frames ms=426 frames=52 avgMs=7.5 maxMs=33.3
+2026-12-11T23:31:07 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:07 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:07 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:07 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:07 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:07 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:07 [0.9.22.11] ISLAND done-vis tag=collapse-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:07 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:09 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=54x78
+2026-12-11T23:31:09 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:09 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:09 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:09 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:10 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=620x444 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=77x55
+2026-12-11T23:31:10 [0.9.22.11] ISLAND collapse-frames ms=412 frames=44 avgMs=8.8 maxMs=33.3
+2026-12-11T23:31:10 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:10 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:10 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:10 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:10 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:10 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:10 [0.9.22.11] ISLAND done-vis tag=collapse-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:10 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:11 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=54x78
+2026-12-11T23:31:11 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:11 [0.9.22.11] ISLAND collapse-frames ms=380 frames=80 avgMs=4.6 maxMs=25.2
+2026-12-11T23:31:11 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:11 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:11 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:11 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:11 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:12 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:12 [0.9.22.11] ISLAND done-vis tag=collapse-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:12 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:12 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:12 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:12 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:12 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:12 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=620x444 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=77x55
+2026-12-11T23:31:13 [0.9.22.11] ISLAND collapse-frames ms=370 frames=43 avgMs=8.4 maxMs=33.3
+2026-12-11T23:31:13 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:13 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:13 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:13 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:13 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:13 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:13 [0.9.22.11] ISLAND done-vis tag=collapse-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:13 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:14 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=54x78
+2026-12-11T23:31:14 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:14 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:14 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:14 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:14 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=620x444 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=77x55
+2026-12-11T23:31:15 [0.9.22.11] ISLAND collapse-frames ms=384 frames=71 avgMs=5.2 maxMs=25.2
+2026-12-11T23:31:15 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:15 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:15 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:15 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:15 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:15 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:15 [0.9.22.11] ISLAND done-vis tag=collapse-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:15 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:15 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=54x78
+2026-12-11T23:31:16 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:16 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:16 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:16 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:16 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=620x444 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=77x55
+2026-12-11T23:31:16 [0.9.22.11] ISLAND collapse-frames ms=386 frames=75 avgMs=4.6 maxMs=24.9
+2026-12-11T23:31:16 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:16 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:16 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:16 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:16 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:17 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:17 [0.9.22.11] ISLAND done-vis tag=collapse-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:17 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:17 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=54x78
+2026-12-11T23:31:17 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:17 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:17 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:17 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:18 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=620x444 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=77x55
+2026-12-11T23:31:18 [0.9.22.11] ISLAND collapse-frames ms=383 frames=48 avgMs=7.8 maxMs=33.3
+2026-12-11T23:31:18 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:18 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:18 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:18 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:18 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:18 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:18 [0.9.22.11] ISLAND done-vis tag=collapse-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:18 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:19 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=54x78
+2026-12-11T23:31:19 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:19 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:19 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:19 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=620x444 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=77x55
+2026-12-11T23:31:20 [0.9.22.11] ISLAND collapse-frames ms=387 frames=77 avgMs=4.9 maxMs=25.2
+2026-12-11T23:31:20 [0.9.22.11] LAYERS collapse-done IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:20 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:20 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 80x52 backdrop=0,0 80x52 material=0,0 80x52 clip=0,0 80x52 radii=0,0,13,13
+2026-12-11T23:31:20 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:20 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:20 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:20 [0.9.22.11] ISLAND done-vis tag=collapse-done mode=Collapsed collapsed=Visible expanded=Collapsed toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:20 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 398x52 backdrop=0,0 398x52 material=0,0 398x52 clip=0,0 398x52 radii=0,0,13,13
+2026-12-11T23:31:37 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=436x626 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=54x78
+2026-12-11T23:31:38 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:38 [0.9.22.11] ISLAND done-vis tag=syncexp-done mode=Expanded collapsed=Collapsed expanded=Visible toast=Collapsed surface=Visible kids=[Border;Grid;Border;Grid;]
+2026-12-11T23:31:38 [0.9.22.11] LAYERS clip IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:38 [0.9.22.11] LAYERS expand-done IslandWindow surface=0,0 621x444 backdrop=0,0 621x444 material=0,0 621x444 clip=0,0 621x444 radii=0,0,13,13
+2026-12-11T23:31:38 [0.9.22.11] ISLAND bake ok cls=IslandWindow src=620x444 blur=28 sat=1.4 tint=FF1E1E20 kind=2 live=True img=77x55

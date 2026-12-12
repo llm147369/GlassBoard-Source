@@ -1,0 +1,7 @@
+﻿ControlCenterWindow.cs:908: HideWithConsent();
+ControlCenterWindow.cs:1034: HideWithConsent();
+ControlCenterWindow.cs:1691: HideWithConsent();
+ControlCenterWindow.cs:1807: HideWithConsent();
+GlassWindow.cs:104: internal void HideWithConsent()
+GlassWindow.cs:270: SourceInitialized += (object s, EventArgs e) =>
+BoardWindow.cs:184: IsVisibleChanged += (object s, DependencyPropertyChangedEventArgs e) =>

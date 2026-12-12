@@ -20,13 +20,13 @@ public static class SchemeStore
 	{
 		if (new FileInfo(path).Length > 5242880)
 		{
-			throw new InvalidDataException("æ–¹æ¡ˆæ–‡ä»¶è¶…è¿‡ 5 MB");
+			throw new InvalidDataException("·½°¸ÎÄ¼þ³¬¹ý 5 MB");
 		}
 		using FileStream stream = File.OpenRead(path);
 		AppearanceScheme appearanceScheme = (AppearanceScheme)new DataContractJsonSerializer(typeof(AppearanceScheme)).ReadObject((Stream)stream);
 		if (appearanceScheme == null || appearanceScheme.Version != 1 || appearanceScheme.Dock == null)
 		{
-			throw new InvalidDataException("æ–¹æ¡ˆæ ¼å¼ä¸æ”¯æŒ");
+			throw new InvalidDataException("·½°¸¸ñÊ½²»Ö§³Ö");
 		}
 		return appearanceScheme;
 	}
@@ -51,7 +51,7 @@ public static class SchemeStore
 				item.IconPath = "[asset]" + text;
 			}
 		}
-		// çµåŠ¨å²›è‡ªå®šä¹‰èƒŒæ™¯å›¾ç‰‡ï¼šåµŒå…¥æ–¹æ¡ˆå†…ï¼Œå¯¼å‡º/å¯¼å…¥ä¸ä¾èµ–å¯èƒ½å¤±æ•ˆçš„æœ¬åœ°è·¯å¾„ã€‚
+		// Áé¶¯µº×Ô¶¨Òå±³¾°Í¼Æ¬£ºÇ¶Èë·½°¸ÄÚ£¬µ¼³ö/µ¼Èë²»ÒÀÀµ¿ÉÄÜÊ§Ð§µÄ±¾µØÂ·¾¶¡£
 		if (data.Island != null && !string.IsNullOrWhiteSpace(data.Island.CustomImage) && File.Exists(data.Island.CustomImage))
 		{
 			byte[] array = File.ReadAllBytes(data.Island.CustomImage);
@@ -80,14 +80,14 @@ public static class SchemeStore
 			byte[] array = Convert.FromBase64String(value);
 			if (array.Length > 524288)
 			{
-				throw new InvalidDataException("æ–¹æ¡ˆå›¾æ ‡è¿‡å¤§");
+				throw new InvalidDataException("·½°¸Í¼±ê¹ý´ó");
 			}
 			Directory.CreateDirectory(Path.Combine(Store.Folder, "icons"));
 			string text = Path.Combine(Store.Folder, "icons", Guid.NewGuid().ToString("N") + ".png");
 			File.WriteAllBytes(text, array);
 			item.IconPath = text;
 		}
-		// çµåŠ¨å²›èƒŒæ™¯å›¾ç‰‡ç‰©åŒ–åˆ°åº”ç”¨ç®¡ç†çš„æœ¬åœ°ç›®å½•ã€‚
+		// Áé¶¯µº±³¾°Í¼Æ¬Îï»¯µ½Ó¦ÓÃ¹ÜÀíµÄ±¾µØÄ¿Â¼¡£
 		if (data.Island != null && data.Island.CustomImage != null && data.Island.CustomImage.StartsWith("[asset]", StringComparison.Ordinal))
 		{
 			string key = data.Island.CustomImage.Substring(7);
@@ -96,7 +96,7 @@ public static class SchemeStore
 				byte[] array = Convert.FromBase64String(value);
 				if (array.Length > 524288)
 				{
-					throw new InvalidDataException("æ–¹æ¡ˆèƒŒæ™¯å›¾ç‰‡è¿‡å¤§");
+					throw new InvalidDataException("·½°¸±³¾°Í¼Æ¬¹ý´ó");
 				}
 				string dir = Path.Combine(Store.Folder, "island");
 				Directory.CreateDirectory(dir);

@@ -1,0 +1,106 @@
+﻿9465: 	public void ApplyStyle(IslandOptions o)
+9466: 	{
+9467: 		if (o == null)
+9468: 		{
+9469: 			o = new IslandOptions();
+9470: 		}
+9471: 		bool light = IslandChrome.EffectiveLight(o, C.Prefs.Light);
+9472: 		LightTheme = light;
+9473: 		ApplyTopmost();
+9474: 		AccentIndex = o.Accent;
+9475: 		BlurRadius = o.BlurRadius;
+9476: 		EdgeStrength = 1.0;
+9477: // 顶部吸附模式：Root 顶边距为 0，窗口顶缘与屏幕边缘齐平??
+9478: 
+9479: // 其余模式保持基类 14px 边距（背景快??裁切都按它对齐）??
+9480: 
+9481: Root.Margin = SnapTop() ? new Thickness(14, 0, 14, 14) : new Thickness(14);
+9482: // 灵动岛只用单层扁平底色：强制 Kind=0（纯色，无渐变）并去??
+9483: 
+9484: // 基类玻璃方案的高光渐??Gloss)与颗粒噪??Grain)覆盖层—??
+9485: 
+9486: // 那层噪点就是“磨砂质感”，高光+噪点叠在半透明底色上形成“两层背景”??
+9487: 
+9488: MaterialOptions m = FollowMaterial(o);
+9489: 		// 全局材质统一（且岛跟随系统主题）时不再强制扁平填充：跟随 Dock/大面板/组件同一材质；
+9490: 		// 未统一时保持历史行为——单层扁平底色（Kind=0 纯色，去高光与噪点）。
+9491: 		bool unified = o.FollowSystemTheme && C.Prefs.GlobalStyle != null && C.Prefs.GlobalStyle.Unify;
+9492: 		if (!unified)
+9493: 		{
+9494: 			m.Kind = 0;
+9495: 			m.Gloss = 0.0;
+9496: 			m.Grain = 0.0;
+9497: 		}
+9498: 		SetMaterial(m);
+9499: 		string matSigNow = MaterialSig(m);
+9500: 		if (matSigNow != lastMaterialSig)
+9501: 		{
+9502: 			// 材质签名变化（种类/模糊/饱和度/不透明度/主题）→ 展开底图立即过期，
+9503: 			// 不依赖异步刷新回调：收起态切材质后马上展开也能拿到新材质的底图。
+9504: 			lastMaterialSig = matSigNow;
+9505: 			expandedBackdropStale = true;
+9506: 		}
+9507: 		SetGlassOpacity(o.OpacityPercent);
+9508: 		IslandChrome.Apply(Surface, o, light, unified);
+9509: 		// v4：Surface 自身不挂阴影（DropShadowEffect 每帧光栅化子树是动画卡顿来源），
+9510: 		// 阴影由 ShapeHost 内 shadowBorder 预渲染承载，ApplyStyle 同步强度与圆角。
+9511: 		Surface.Effect = null;
+9512: 		if (shadowBorder != null)
+9513: 		{
+9514: 			shadowBorder.Effect = (SnapTop() ? null : IslandChrome.Shadow(o));
+9515: 			shadowBorder.CornerRadius = new CornerRadius(ModeCorner());
+9516: 		}
+9517: // 吸附模式：完全无边框线（顶边贴屏、两侧和底边都由玻璃填充和阴影界定形状）??
+9518: 
+9519: // 悬浮模式四边 1px??
+9520: 
+9521: Surface.BorderThickness = new Thickness(0); // 吸附与非吸附都不显示边框
+9522: 		// 文字/图标颜色按实际背景亮度自适应（底??× 不透明??+ 壁纸亮度混合）；
+9523: // 对比度变化时对整棵可视树重着色，保证收起态与展开态用色一致??
+9524: 
+9525: bool textBefore = textLight;
+9526: 		UpdateTextContrast();
+9527: // 全岛文字颜色统一：窗口级 Foreground 让所有未显式指定画刷的元素继承同一主题文字??
+9528: 
+9529: // （此前页签等元素继承的是默认黑色，深色模式下仍是黑字）??
+9530: 
+9531: Foreground = TextBrush;
+9532: 		if (textLight != textBefore)
+9533: 		{
+9534: 			RecolorTree(ContentGrid);
+9535: 		}
+9536: 		// 构建期静态元素的主题重着色（LightTheme 变化后必须更新）
+9537: 		RestyleStatic();
+9538: // 内边距：展开面板固定 24；收起态两侧固??8（标题填满中间，两侧自然紧凑）??
+9539: 
+9540: collapsedStack.Margin = new Thickness(8, 4, 8, 4);
+9541: 		tabBar.Margin = new Thickness(24, 0, 6, 0);
+9542: 		if (headerDivider != null)
+9543: 		{
+9544: 			headerDivider.BorderBrush = LineBrush();
+9545: 		}
+9546: 		pageHost.Margin = new Thickness(24, 8, 24, 4);
+9547: 		pageHeading.Margin = new Thickness(56, 10, 24, 6);
+9548: 		backBtn.Margin = new Thickness(16, 6, 0, 0);
+9549: // 事件卡样式完全跟随皮肤（圆角/字号/图标/间距/颜色），??RestyleStatic→RestyleToast 统一处理??
+9550: 
+9551: RestyleToast();
+9552: // 收起态按新样式重??
+9553: 
+9554: RebuildCollapsed();
+9555: 		// 展开面板页面刷新按需执行：展开态即时刷新；收起态只置脏标记，
+9556: 		// Expand 时再统一刷新（收起态反复改设置不触发整页重建，杜绝弹跳闪烁）。
+9557: 		if (mode == Mode.Expanded)
+9558: 		{
+9559: 			RebuildTabs();
+9560: 			RefreshMusicPage();
+9561: 			RefreshNotificationsPage();
+9562: 			RefreshClipboardPage();
+9563: 			RefreshControlQuick();
+9564: 			if (currentPage == 10)
+9565: 			{
+9566: 				LoadNetworks(false);
+9567: 			}
+9568: 			if (currentPage == 11)
+9569: 			{
+9570: 				LoadBtDevices(false);
