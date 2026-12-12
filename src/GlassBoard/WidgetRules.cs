@@ -8,7 +8,7 @@ public static class WidgetRules
 {
 	public static readonly string[] Kinds = new string[7] { "clock", "weather", "music", "visualizer", "battery", "calendar", "monitor" };
 
-	public static readonly string[] Names = new string[7] { "??????", "??????", "??????", "????????????", "????????????", "??????", "????????????" };
+	public static readonly string[] Names = new string[7] { "时钟", "天气", "音乐", "音乐律动", "设备电量", "日历", "系统监控" };
 
 	public static bool Enabled(WidgetOptions o, string kind)
 	{
@@ -58,7 +58,7 @@ public static class WidgetRules
 
 	public static Dictionary<int, List<string>> Layout(WidgetOptions o)
 	{
-		// ???????????????????????????????????????????????????????????????????????????????????????????????????
+		// 全分离后布局分组已退役：保留空实现仅供编译期过渡（调用点已移除）�?
 		return new Dictionary<int, List<string>>();
 	}
 
@@ -113,16 +113,63 @@ public static class WidgetRules
 		}
 		return (int)timeSpan.TotalHours + ":" + timeSpan.Minutes.ToString("00") + ":" + timeSpan.Seconds.ToString("00");
 	}
-	// Legacy panel-slot mapping for the settings routing UI after per-kind separation:
-	// a stable 0-3 slot keeps the combo readable; assignment has no layout effect anymore.
- public static int Panel(WidgetOptions o, string kind)
+	// Compat shim for the retired layout grouping (full-separation model keeps no
+	// per-kind panel id, so panel membership is derived from position proximity).
+	public static int Panel(WidgetOptions o, string kind)
 	{
-	 return Math.Abs(kind.GetHashCode()) % 4;
+		WidgetKindPosition kp = (o == null) ? null : o.KindPos(kind);
+		double kx = ((kp == null || !kp.Left.HasValue) ? double.NaN : kp.Left.Value);
+		double ky = ((kp == null || !kp.Top.HasValue) ? double.NaN : kp.Top.Value);
+		int best = 0;
+		double bestDistance = double.MaxValue;
+		if (o != null && o.Panels != null)
+		{
+			for (int i = 0; i < o.Panels.Count; i++)
+			{
+				WidgetPanelPosition panel = o.Panels[i];
+				if (panel == null || !panel.Left.HasValue || !panel.Top.HasValue)
+				{
+					continue;
+				}
+				double dx = ((double.IsNaN(kx)) ? 0.0 : kx - panel.Left.Value);
+				double dy = ((double.IsNaN(ky)) ? 0.0 : ky - panel.Top.Value);
+				double distance = dx * dx + dy * dy;
+				if (distance < bestDistance)
+				{
+					bestDistance = distance;
+					best = panel.Id;
+				}
+			}
+		}
+		return best;
 	}
 
- public static void Assign(WidgetOptions o, string kind, int panelIndex)
+	public static void Assign(WidgetOptions o, string kind, int panel)
 	{
-		// Layout grouping retired after per-kind separation; kept for settings UI compatibility.
-	}
-
-}
+		if (o == null)
+		{
+			return;
+		}
+		WidgetPanelPosition target = o.Position(panel);
+		WidgetKindPosition kp = o.KindPos(kind);
+		if (target == null || kp == null)
+		{
+			return;
+		}
+		if (target.Left.HasValue)
+		{
+			kp.Left = target.Left.Value;
+		}
+		if (target.Top.HasValue)
+		{
+			kp.Top = target.Top.Value;
+		}
+		if (target.Width.HasValue)
+		{
+			kp.Width = target.Width.Value;
+		}
+		if (target.Height.HasValue)
+		{
+			kp.Height = target.Height.Value;
+		}
+	}}
