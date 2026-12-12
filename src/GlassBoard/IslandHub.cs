@@ -40,6 +40,12 @@ public sealed class IslandHub : IDisposable
 		o.Normalize();
 		C.Prefs.Island = o;
 		IslandSettings.Set(o);
+		if (!o.Enabled)
+		{
+			// Lazy: disabled island builds no window, starts no battery/clipboard/theme subsystem, no watchdog.
+			// On enable, OnPrefsChanged -> Start() performs the full build.
+			return;
+		}
 		// 创建新窗口前先清理任何残留旧实例（正在销毁中/已失效的引用），
 		// 并在 Closed 后自动置空引用——杜绝新旧两个灵动岛并存。
 		IslandWindow oldWindow = window;
