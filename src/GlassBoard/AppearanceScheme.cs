@@ -57,7 +57,7 @@ public class AppearanceScheme
 	[DataMember(EmitDefaultValue = false)]
 	public List<string> DockOrder;
 
-	// çµåŠ¨å²›å¤–è§‚ï¼ˆå¯ç©ºï¼‰ï¼šæ—§æ–¹æ¡ˆæ²¡æœ‰è¯¥å­—æ®µï¼ŒApply æ—¶ä¿æŒå½“å‰è®¾ç½®ä¸å˜ã€‚
+	// Áé¶¯µºÍâ¹Û£¨¿É¿Õ£©£º¾É·½°¸Ã»ÓĞ¸Ã×Ö¶Î£¬Apply Ê±±£³Öµ±Ç°ÉèÖÃ²»±ä¡£
 	[DataMember(EmitDefaultValue = false)]
 	public IslandOptions Island;
 

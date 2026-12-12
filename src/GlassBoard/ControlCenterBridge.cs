@@ -7,18 +7,18 @@ using Windows.Devices.Radios;
 
 namespace GlassBoard;
 
-// æ§åˆ¶ä¸­å¿ƒ WinRT è¿›ç¨‹å†…ç›´è°ƒï¼šWiFi/è“ç‰™æ— çº¿ç”µå¼€å…³ã€å·²é…å¯¹è“ç‰™åˆ—è¡¨ã€å–æ¶ˆé…å¯¹ã€‚
-// åŸå®ç°å¸¸é©»ä¸€ä¸ª powershell.exe å­è¿›ç¨‹æ‰§è¡Œå†…ç½® ControlCenter.ps1ï¼Œèµ° stdin/stdout çš„
-// JSON è¡Œåè®®ï¼›ç°æ”¹ä¸ºè¿›ç¨‹å†…ç›´è°ƒ Windows.Devices.*ï¼Œè¿è¡Œæ—¶ä¸äº§ç”Ÿä»»ä½• powershell.exe
-// å­è¿›ç¨‹ï¼Œè¡Œä¸ºä¸æ—§è„šæœ¬é€é¡¹å¯¹é½ï¼ˆabsent è¯­ä¹‰ã€é”™è¯¯æ–‡æ¡ˆã€åˆ—è¡¨è¡Œæ ¼å¼å®Œå…¨ä¸€è‡´ï¼‰ã€‚
+// ¿ØÖÆÖĞĞÄ WinRT ½ø³ÌÄÚÖ±µ÷£ºWiFi/À¶ÑÀÎŞÏßµç¿ª¹Ø¡¢ÒÑÅä¶ÔÀ¶ÑÀÁĞ±í¡¢È¡ÏûÅä¶Ô¡£
+// Ô­ÊµÏÖ³£×¤Ò»¸ö powershell.exe ×Ó½ø³ÌÖ´ĞĞÄÚÖÃ ControlCenter.ps1£¬×ß stdin/stdout µÄ
+// JSON ĞĞĞ­Òé£»ÏÖ¸ÄÎª½ø³ÌÄÚÖ±µ÷ Windows.Devices.*£¬ÔËĞĞÊ±²»²úÉúÈÎºÎ powershell.exe
+// ×Ó½ø³Ì£¬ĞĞÎªÓë¾É½Å±¾ÖğÏî¶ÔÆë£¨absent ÓïÒå¡¢´íÎóÎÄ°¸¡¢ÁĞ±íĞĞ¸ñÊ½ÍêÈ«Ò»ÖÂ£©¡£
 //
-// çº¿ç¨‹æ¨¡å‹ï¼šè°ƒç”¨æ–¹ï¼ˆControlCenterWindow.cs / IslandWindow.csï¼‰å…¨éƒ¨åœ¨ Task.Run åå°çº¿ç¨‹
-// è°ƒè¿™å››ä¸ªåŒæ­¥æ–¹æ³•ï¼Œæ–¹æ³•å†…ç”¨ AsTask().GetAwaiter().GetResult() åŒæ­¥ç­‰å¾…ï¼ˆAsTask æ‰©å±•
-// æ¥è‡ª System.Runtime.WindowsRuntimeï¼Œå†™æ³•ä¸ NotificationCenter.cs ä¸€è‡´ï¼‰ã€‚Radio /
-// BluetoothDevice / DeviceInformation çš„ WinRT å…ƒæ•°æ®å£°æ˜ä¸º Both çº¿ç¨‹æ¨¡å‹ï¼Œçº¿ç¨‹æ± 
-// MTA ç›´è°ƒå¯ç”¨ï¼ˆä¸ UserNotificationListener é‚£ç§çº¿ç¨‹ä»¿å°„å¯¹è±¡ä¸åŒï¼Œæ— éœ€ STA åŒ…è£…ï¼‰ï¼›
-// è‹¥ä¸ªåˆ«ç¯å¢ƒå®æµ‹æŠ› COM çº¿ç¨‹æ¨¡å‹å¼‚å¸¸ï¼Œå†ä»¿ NotificationCenter.OnSta
-// ï¼ˆNotificationCenter.cs:106 é™„è¿‘ï¼‰åŠ  STA è¾…åŠ©æ‰§è¡Œã€‚
+// Ïß³ÌÄ£ĞÍ£ºµ÷ÓÃ·½£¨ControlCenterWindow.cs / IslandWindow.cs£©È«²¿ÔÚ Task.Run ºóÌ¨Ïß³Ì
+// µ÷ÕâËÄ¸öÍ¬²½·½·¨£¬·½·¨ÄÚÓÃ AsTask().GetAwaiter().GetResult() Í¬²½µÈ´ı£¨AsTask À©Õ¹
+// À´×Ô System.Runtime.WindowsRuntime£¬Ğ´·¨Óë NotificationCenter.cs Ò»ÖÂ£©¡£Radio /
+// BluetoothDevice / DeviceInformation µÄ WinRT ÔªÊı¾İÉùÃ÷Îª Both Ïß³ÌÄ£ĞÍ£¬Ïß³Ì³Ø
+// MTA Ö±µ÷¿ÉÓÃ£¨Óë UserNotificationListener ÄÇÖÖÏß³Ì·ÂÉä¶ÔÏó²»Í¬£¬ÎŞĞè STA °ü×°£©£»
+// Èô¸ö±ğ»·¾³Êµ²âÅ× COM Ïß³ÌÄ£ĞÍÒì³££¬ÔÙ·Â NotificationCenter.OnSta
+// £¨NotificationCenter.cs:106 ¸½½ü£©¼Ó STA ¸¨ÖúÖ´ĞĞ¡£
 [DataContract]
 public sealed class CcReply
 {
@@ -43,8 +43,8 @@ public sealed class ControlCenterBridge : IDisposable
 		stopped = true;
 	}
 
-	// æ¯æ¬¡è°ƒç”¨ç°å–åˆ—è¡¨ï¼ˆæ¯”æ—§è„šæœ¬å¯åŠ¨æ—¶ç¼“å­˜ä¸€æ¬¡æ›´å‡†ï¼‰ï¼›ä»»ä½•å¼‚å¸¸æŒ‰ absent è¯­ä¹‰åæ‰ï¼Œ
-	// ä¸è„šæœ¬ Get-Radio çš„ try/catch è¿”å› null ä¸€è‡´ã€‚
+	// Ã¿´Îµ÷ÓÃÏÖÈ¡ÁĞ±í£¨±È¾É½Å±¾Æô¶¯Ê±»º´æÒ»´Î¸ü×¼£©£»ÈÎºÎÒì³£°´ absent ÓïÒåÍÌµô£¬
+	// Óë½Å±¾ Get-Radio µÄ try/catch ·µ»Ø null Ò»ÖÂ¡£
 	private static Radio FindRadioSafe(RadioKind kind)
 	{
 		try
@@ -77,7 +77,7 @@ public sealed class ControlCenterBridge : IDisposable
 		return r.State == RadioState.On ? "on" : "off";
 	}
 
-	// æ— çº¿çŠ¶æ€ï¼šValue = "wifi:on|bt:off"ï¼ˆabsent è¡¨ç¤ºç³»ç»Ÿæ— è¯¥è®¾å¤‡ï¼Œä¸æŠ¥é”™ï¼‰
+	// ÎŞÏß×´Ì¬£ºValue = "wifi:on|bt:off"£¨absent ±íÊ¾ÏµÍ³ÎŞ¸ÃÉè±¸£¬²»±¨´í£©
 	public CcReply State()
 	{
 		lock (gate)
@@ -86,7 +86,7 @@ public sealed class ControlCenterBridge : IDisposable
 			{
 				return new CcReply
 				{
-					Error = "æ¡¥æ¥å·²å…³é—­"
+					Error = "ÇÅ½ÓÒÑ¹Ø±Õ"
 				};
 			}
 			try
@@ -115,7 +115,7 @@ public sealed class ControlCenterBridge : IDisposable
 			{
 				return new CcReply
 				{
-					Error = "æ¡¥æ¥å·²å…³é—­"
+					Error = "ÇÅ½ÓÒÑ¹Ø±Õ"
 				};
 			}
 			try
@@ -133,7 +133,7 @@ public sealed class ControlCenterBridge : IDisposable
 				{
 					return new CcReply
 					{
-						Error = "æ— çº¿ç”µè®¾å¤‡ä¸å­˜åœ¨æˆ–ä¸å—æ”¯æŒ"
+						Error = "ÎŞÏßµçÉè±¸²»´æÔÚ»ò²»ÊÜÖ§³Ö"
 					};
 				}
 				Radio radio = FindRadioSafe(target);
@@ -141,7 +141,7 @@ public sealed class ControlCenterBridge : IDisposable
 				{
 					return new CcReply
 					{
-						Error = "æ— çº¿ç”µè®¾å¤‡ä¸å­˜åœ¨æˆ–ä¸å—æ”¯æŒ"
+						Error = "ÎŞÏßµçÉè±¸²»´æÔÚ»ò²»ÊÜÖ§³Ö"
 					};
 				}
 				RadioAccessStatus status = radio.SetStateAsync(on ? RadioState.On : RadioState.Off).AsTask().GetAwaiter().GetResult();
@@ -149,7 +149,7 @@ public sealed class ControlCenterBridge : IDisposable
 				{
 					return new CcReply
 					{
-						Error = "ç³»ç»Ÿæ‹’ç»æ›´æ”¹æ— çº¿ç”µçŠ¶æ€ï¼ˆ" + status + "ï¼‰"
+						Error = "ÏµÍ³¾Ü¾ø¸ü¸ÄÎŞÏßµç×´Ì¬£¨" + status + "£©"
 					};
 				}
 				return new CcReply
@@ -167,7 +167,7 @@ public sealed class ControlCenterBridge : IDisposable
 		}
 	}
 
-	// Value = æ¯è¡Œ "è®¾å¤‡Id\tåç§°\tæ˜¯å¦å·²è¿æ¥"ï¼Œå¤šè¡Œä»¥ \n è¿æ¥
+	// Value = Ã¿ĞĞ "Éè±¸Id\tÃû³Æ\tÊÇ·ñÒÑÁ¬½Ó"£¬¶àĞĞÒÔ \n Á¬½Ó
 	public CcReply BluetoothDevices()
 	{
 		lock (gate)
@@ -176,7 +176,7 @@ public sealed class ControlCenterBridge : IDisposable
 			{
 				return new CcReply
 				{
-					Error = "æ¡¥æ¥å·²å…³é—­"
+					Error = "ÇÅ½ÓÒÑ¹Ø±Õ"
 				};
 			}
 			try
@@ -197,12 +197,12 @@ public sealed class ControlCenterBridge : IDisposable
 					}
 					catch
 					{
-						// å•å°è¯»å–å¤±è´¥è·³è¿‡ï¼Œä¸å½±å“æ•´è¡¨ï¼ˆä¸åŸè„šæœ¬ä¸€è‡´ï¼‰
+						// µ¥Ì¨¶ÁÈ¡Ê§°ÜÌø¹ı£¬²»Ó°ÏìÕû±í£¨ÓëÔ­½Å±¾Ò»ÖÂ£©
 					}
 					string name = d.Name;
 					if (string.IsNullOrWhiteSpace(name))
 					{
-						name = "(æœªå‘½åè®¾å¤‡)";
+						name = "(Î´ÃüÃûÉè±¸)";
 					}
 					if (sb.Length > 0)
 					{
@@ -234,7 +234,7 @@ public sealed class ControlCenterBridge : IDisposable
 			{
 				return new CcReply
 				{
-					Error = "æ¡¥æ¥å·²å…³é—­"
+					Error = "ÇÅ½ÓÒÑ¹Ø±Õ"
 				};
 			}
 			try
@@ -244,17 +244,17 @@ public sealed class ControlCenterBridge : IDisposable
 				{
 					return new CcReply
 					{
-						Error = "è®¾å¤‡ä¸å­˜åœ¨"
+						Error = "Éè±¸²»´æÔÚ"
 					};
 				}
-				// å–æ¶ˆé…å¯¹èµ°æ­£å¼ APIï¼šè®¾å¤‡ä¿¡æ¯çš„ Pairing å¥æŸ„ï¼ˆå¥‘çº¦åŒ…å†…ç½®ï¼‰ï¼Œ
-				// ä¸ç…§æ¬æ—§è„šæœ¬å¯¹ BluetoothDevice ç›´æ¥è°ƒ UnpairAsync çš„åŠ¨æ€å·§åˆå†™æ³•ã€‚
+				// È¡ÏûÅä¶Ô×ßÕıÊ½ API£ºÉè±¸ĞÅÏ¢µÄ Pairing ¾ä±ú£¨ÆõÔ¼°üÄÚÖÃ£©£¬
+				// ²»ÕÕ°á¾É½Å±¾¶Ô BluetoothDevice Ö±½Óµ÷ UnpairAsync µÄ¶¯Ì¬ÇÉºÏĞ´·¨¡£
 				DeviceUnpairingResult result = bd.DeviceInformation.Pairing.UnpairAsync().AsTask().GetAwaiter().GetResult();
 				if (result.Status != DeviceUnpairingResultStatus.Unpaired)
 				{
 					return new CcReply
 					{
-						Error = "ç³»ç»Ÿæœªèƒ½å–æ¶ˆé…å¯¹ï¼ˆ" + result.Status + "ï¼‰"
+						Error = "ÏµÍ³Î´ÄÜÈ¡ÏûÅä¶Ô£¨" + result.Status + "£©"
 					};
 				}
 				return new CcReply

@@ -8,22 +8,22 @@ using System.Windows.Interop;
 
 namespace GlassBoard
 {
-	// 微信桌面版（Weixin 4.x，Qt）专用通知检测。
+	// ΢������棨Weixin 4.x��Qt��ר��֪ͨ��⡣
 	//
-	// 原理：微信不在前台时，新消息会弹一个短暂的通知气泡（屏幕右上角、无标题栏的
-	// 小窗，几秒后自动消失）。这里用 WinEvent Hook 事件驱动地观察该类窗口的
-	// 显示/隐藏与微信主窗口的前台切换，不轮询窗口、不注入进程、不读窗口文字。
+	// ԭ����΢�Ų���ǰ̨ʱ������Ϣ�ᵯһ�����ݵ�֪ͨ���ݣ���Ļ���Ͻǡ��ޱ�������
+	// С����������Զ���ʧ���������� WinEvent Hook �¼������ع۲���ര�ڵ�
+	// ��ʾ/������΢�������ڵ�ǰ̨�л�������ѯ���ڡ���ע����̡������������֡�
 	//
-	// 备用信号：注册 Shell Hook 窗口，观察 HSHELL_FLASH（任务栏闪烁）——微信在后台
-	// 收到消息若触发任务栏闪烁，也能点亮红点。两条路径互补。
+	// �����źţ�ע�� Shell Hook ���ڣ��۲� HSHELL_FLASH����������˸������΢���ں�̨
+	// �յ���Ϣ��������������˸��Ҳ�ܵ�����㡣����·��������
 	//
-	// 点亮：检测到气泡出现 → Dock 微信入口亮红点 + 一次轻弹跳（2 秒防抖）。
-	// 熄灭：气泡被点击（气泡消失后微信进入前台）或用户在微信主窗口持续停留 1.5 秒，
-	// 或微信进程退出。气泡超时自动消失（用户没理）不熄灭。
+	// ��������⵽���ݳ��� �� Dock ΢���������� + һ���ᵯ����2 ���������
+	// Ϩ�����ݱ������������ʧ��΢�Ž���ǰ̨�����û���΢�������ڳ���ͣ�� 1.5 �룬
+	// ��΢�Ž����˳������ݳ�ʱ�Զ���ʧ���û�û������Ϩ��
 	//
-	// 诊断：全链路分阶段日志（hook 初始化/原始事件计数/窗口-进程关联/特征识别/
-	// 状态判定/UI 交付），事件节流防刷屏。日志只记窗口类名/位置/尺寸与状态，
-	// 不记标题或聊天内容。
+	// ��ϣ�ȫ��·�ֽ׶���־��hook ��ʼ��/ԭʼ�¼�����/����-���̹���/����ʶ��/
+	// ״̬�ж�/UI ���������¼�������ˢ������־ֻ�Ǵ�������/λ��/�ߴ���״̬��
+	// ���Ǳ�����������ݡ�
 	public static class WeChatNotifier
 	{
 		[StructLayout(LayoutKind.Sequential)]
@@ -98,13 +98,13 @@ namespace GlassBoard
 		private static int workAreaTick;
 		private static Timer idleTimer;
 
-		// —— 事件计数（仅保留低频业务计数；诊断计数器已删除：每秒数百事件的锁与
-		// 写盘会对 UI 线程造成持续压力，表现为鼠标偶发卡顿）——
+		// ���� �¼���������������Ƶҵ���������ϼ�������ɾ����ÿ�������¼�������
+		// д�̻�� UI �߳���ɳ���ѹ��������Ϊ���ż�����٣�����
 		private static long weixinEventCount;
 		private static long shellFlashCount;
 		private static Dictionary<IntPtr, int> diagTick = new Dictionary<IntPtr, int>();
 
-		// Shell Hook（HSHELL_FLASH 备用路径）
+		// Shell Hook��HSHELL_FLASH ����·����
 		private static HwndSource shellSource;
 		private static uint shellHookMessage;
 		private static bool shellHookRegistered;
@@ -142,8 +142,8 @@ namespace GlassBoard
 			}
 			InstallShellHook();
 			RefreshPids(true);
-			// 低频看门狗：仅在“红点由本模块点亮或气泡存在”时每 10 秒检查一次，
-			// 处理微信退出/重启后的清理与重建；无活动时零开销
+			// ��Ƶ���Ź������ڡ�����ɱ�ģ����������ݴ��ڡ�ʱÿ 10 ����һ�Σ�
+			// ����΢���˳�/��������������ؽ����޻ʱ�㿪��
 			idleTimer = new Timer(OnIdleTick, null, 10000, 10000);
 		}
 
@@ -157,7 +157,7 @@ namespace GlassBoard
 					Width = 0,
 					Height = 0,
 					WindowStyle = 0,
-					ExtendedWindowStyle = 0x80 // WS_EX_TOOLWINDOW：不占任务栏
+					ExtendedWindowStyle = 0x80 // WS_EX_TOOLWINDOW����ռ������
 				});
 				shellSource.AddHook(ShellWndProc);
 				shellHookRegistered = RegisterShellHookWindow(shellSource.Handle);
@@ -193,10 +193,10 @@ namespace GlassBoard
 						}
 						if (pid != 0 && IsWeixinPid(pid))
 						{
-							Store.Trace("WEIXIN shellflash → badge on (pid=" + pid + ")");
+							Store.Trace("WEIXIN shellflash �� badge on (pid=" + pid + ")");
 							DispatchBadge(true, true);
-							// 灵动岛通知：微信不弹气泡，只能靠任务栏闪烁。尝试读主窗口
-							// 最新会话的发送人；读不到就显示“你有一条微信通知”。
+							// �鶯��֪ͨ��΢�Ų������ݣ�ֻ�ܿ���������˸�����Զ�������
+							// ���»Ự�ķ����ˣ�����������ʾ������һ��΢��֪ͨ����
 							TryPushWechatIsland(flashHwnd);
 						}
 					}
@@ -252,8 +252,8 @@ namespace GlassBoard
 						if (!IsWindow(popup) || !IsWindowVisible(popup) || !GetWindowRect(popup, out r)
 							|| PopupRejectReason(popup, r).Length > 0)
 						{
-							// 气泡窗口已消失、隐藏或移出气泡位置（复用窗口路径）但没有收到
-							// HIDE 事件：按超时处理
+							// ���ݴ�������ʧ�����ػ��Ƴ�����λ�ã����ô���·������û���յ�
+							// HIDE �¼�������ʱ����
 							activePopup = IntPtr.Zero;
 						}
 					}
@@ -261,7 +261,7 @@ namespace GlassBoard
 					{
 						badgeLitByUs = false;
 						activePopup = IntPtr.Zero;
-						Store.Trace("WEIXIN process gone → badge off");
+						Store.Trace("WEIXIN process gone �� badge off");
 						DispatchBadge(false, false);
 					}
 				}
@@ -319,7 +319,7 @@ namespace GlassBoard
 					return true;
 				}
 			}
-			// 不在集合里：可能刚启动，节流刷新一次再判
+			// ���ڼ�������ܸ�����������ˢ��һ������
 			RefreshPids(false);
 			lock (gate)
 			{
@@ -337,8 +337,8 @@ namespace GlassBoard
 				}
 				uint pid;
 				GetWindowThreadProcessId(hwnd, out pid);
-				// 先按 pid 过滤再碰窗口名/样式：非微信窗口只花 1 次 P/Invoke + 1 次集合查询，
-				// 微信活跃时该回调每秒上百次，多余分配与锁都是 UI 线程负担。
+				// �Ȱ� pid ��������������/��ʽ����΢�Ŵ���ֻ�� 1 �� P/Invoke + 1 �μ��ϲ�ѯ��
+				// ΢�Ż�Ծʱ�ûص�ÿ���ϰٴΣ���������������� UI �̸߳�����
 				if (idObject != OBJID_WINDOW || pid == 0 || !IsWeixinPid(pid))
 				{
 					return;
@@ -391,9 +391,9 @@ namespace GlassBoard
 				{
 					if (popup != IntPtr.Zero && popup == hwnd)
 					{
-						return; // 已是活动气泡，位置更新不重复触发
+						return; // ���ǻ���ݣ�λ�ø��²��ظ�����
 					}
-					// 复用窗口路径：没有 SHOW 事件、窗口移动到气泡位置
+					// ���ô���·����û�� SHOW �¼��������ƶ�������λ��
 					StringBuilder cls = new StringBuilder(128);
 					GetClassName(hwnd, cls, 128);
 					Store.Trace("WEIXIN popup moved-in class=" + cls + " rect=" + r.L + "," + r.T + "," + r.R + "," + r.B);
@@ -407,7 +407,7 @@ namespace GlassBoard
 				}
 				if (popup != IntPtr.Zero && popup == hwnd)
 				{
-					// 活动气泡移出气泡位置（复用窗口收起）：按隐藏处理
+					// ������Ƴ�����λ�ã����ô������𣩣������ش���
 					lock (gate)
 					{
 						activePopup = IntPtr.Zero;
@@ -446,11 +446,11 @@ namespace GlassBoard
 				}
 				if (popup != IntPtr.Zero && hwnd == popup)
 				{
-					// 气泡自身获得前台：等待后续主窗口切换
+					// �����������ǰ̨���ȴ������������л�
 					return;
 				}
-				// 微信主窗口进入前台：持续停留 1.5 秒视为“已处理”，熄灭红点；
-				// 瞬时激活（气泡点击路过、闪烁等）不会误灭
+				// ΢�������ڽ���ǰ̨������ͣ�� 1.5 ����Ϊ���Ѵ�������Ϩ���㣻
+				// ˲ʱ������ݵ��·������˸�ȣ���������
 				lock (gate)
 				{
 					foregroundSince = Environment.TickCount;
@@ -468,9 +468,9 @@ namespace GlassBoard
 							return;
 						}
 						badgeLitByUs = false;
-						wxMsgCount = 0; // 用户已处理消息：重置未读计数
+						wxMsgCount = 0; // �û��Ѵ�����Ϣ������δ������
 					}
-					Store.Trace("WEIXIN foreground 1.5s → badge off");
+					Store.Trace("WEIXIN foreground 1.5s �� badge off");
 					DispatchBadge(false, false);
 				});
 			}
@@ -499,7 +499,7 @@ namespace GlassBoard
 			IntPtr owner = GetWindow(hwnd, GW_OWNER);
 			if (Throttle(hwnd, 3000))
 			{
-				// 阶段 3/4：微信进程内每个可见窗口的 SHOW 都记关联信息与拒绝原因
+				// �׶� 3/4��΢�Ž�����ÿ���ɼ����ڵ� SHOW ���ǹ�����Ϣ��ܾ�ԭ��
 				Store.Trace("WEIXIN evt SHOW class=" + cls + " rect=" + r.L + "," + r.T + "," + r.R + "," + r.B
 					+ " owner=" + (owner == IntPtr.Zero ? "0" : owner.ToString()) + " reason=" + (reason.Length == 0 ? "HIT" : reason));
 			}
@@ -538,8 +538,8 @@ namespace GlassBoard
 			}
 			int visibleMs = Environment.TickCount - (int)shown;
 			Store.Trace("WEIXIN popup hide visibleMs=" + visibleMs);
-			// 气泡消失后短时间若微信进入前台=用户点击了气泡（已处理）；否则是超时消失，保留红点。
-			// 前台路径会自行在 1.5 秒后熄灭，这里无需额外动作。
+			// ������ʧ���ʱ����΢�Ž���ǰ̨=�û���������ݣ��Ѵ������������ǳ�ʱ��ʧ��������㡣
+			// ǰ̨·���������� 1.5 ���Ϩ������������⶯����
 		}
 
 		private static bool IsChildStyle(IntPtr hwnd)
@@ -548,7 +548,7 @@ namespace GlassBoard
 			return (style & WS_CHILD) != 0;
 		}
 
-		// 返回拒绝原因（"" 表示命中气泡特征）
+		// ���ؾܾ�ԭ��"" ��ʾ��������������
 		private static string PopupRejectReason(IntPtr hwnd, RECT r)
 		{
 			IntPtr owner = GetWindow(hwnd, GW_OWNER);
@@ -608,9 +608,9 @@ namespace GlassBoard
 			}
 		}
 
-		// —— 灵动岛通知：微信不弹气泡，靠任务栏闪烁推“你有一条微信通知” ——
-		// 闪烁会连续重复多次，用 2.5 秒间隔区分“同一条消息的连续闪烁”与“新消息”。
-		// 不读取主窗口会话列表：读到的可能是用户选中的聊天对象而不是发送人，宁缺毋滥。
+		// ���� �鶯��֪ͨ��΢�Ų������ݣ�����������˸�ơ�����һ��΢��֪ͨ�� ����
+		// ��˸�������ظ���Σ��� 2.5 �������֡�ͬһ����Ϣ��������˸���롰����Ϣ����
+		// ����ȡ�����ڻỰ�б��������Ŀ������û�ѡ�е������������Ƿ����ˣ���ȱ���ġ�
 		private static long lastFlashTick;
 		private static int wxMsgCount;
 
@@ -624,10 +624,10 @@ namespace GlassBoard
 				lastFlashTick = now;
 				if (!newBurst)
 				{
-					return; // 同一条消息的重复闪烁
+					return; // ͬһ����Ϣ���ظ���˸
 				}
 				wxMsgCount++;
-				title = wxMsgCount <= 1 ? "你有一条微信通知" : "你有 " + wxMsgCount + " 条微信通知";
+				title = wxMsgCount <= 1 ? "����һ��΢��֪ͨ" : "���� " + wxMsgCount + " ��΢��֪ͨ";
 			}
 			Store.Trace("WEIXIN island push count=" + wxMsgCount);
 			IslandNotifications.Push(new IslandNotification
@@ -637,11 +637,11 @@ namespace GlassBoard
 				Title = title,
 				Body = "",
 				Stamp = DateTime.Now,
-				AlwaysFresh = true // 闪烁通道已按 2.5s 突发去重，这里不再合并
+				AlwaysFresh = true // ��˸ͨ���Ѱ� 2.5s ͻ��ȥ�أ����ﲻ�ٺϲ�
 			});
 		}
 
-		// 在 Dock 入口快照里找微信入口（目标 exe 为 Weixin.exe 的快捷方式，或名为微信/Weixin 的入口）
+		// �� Dock ��ڿ�������΢����ڣ�Ŀ�� exe Ϊ Weixin.exe �Ŀ�ݷ�ʽ������Ϊ΢��/Weixin ����ڣ�
 		private static string ResolveWeChatPath()		{
 			lock (gate)
 			{
@@ -717,7 +717,7 @@ namespace GlassBoard
 				if (now - (int)last < 2000)
 				{
 					Store.Trace("WEIXIN debounce skip (2s) path=" + path);
-					pulse = false; // 2 秒防抖：连续消息只亮一次动画
+					pulse = false; // 2 �������������Ϣֻ��һ�ζ���
 				}
 				else
 				{
@@ -747,7 +747,7 @@ namespace GlassBoard
 			}
 		}
 
-		// 调试用：托盘菜单触发，验证「状态管理器→Dock 图标→红点+动画」链路
+		// �����ã����̲˵���������֤��״̬��������Dock ͼ������+��������·
 		public static void TestBadge()
 		{
 			Store.Trace("WEIXIN test badge requested");

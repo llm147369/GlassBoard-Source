@@ -10,9 +10,9 @@ using System.Windows.Threading;
 namespace GlassBoard;
 
 /// <summary>
-/// å¥åº·çœ‹é—¨ç‹—ï¼šè‡ªåŠ¨è¯†åˆ«å´©æºƒã€ç•Œé¢å¡é¡¿ã€å¼‚å¸¸è¿›ç¨‹ä¸èµ„æºå¼‚å¸¸ï¼Œ
-/// å¹¶å†™å…¥é…ç½®æ–‡ä»¶å¤¹ï¼ˆ%LocalAppData%\GlassBoardï¼‰çš„ failures.logã€‚
-/// æ—¥å¿—è¶…è¿‡ 1MB è‡ªåŠ¨è½¬å­˜ä¸º failures.old.logã€‚
+/// ½¡¿µ¿´ÃÅ¹·£º×Ô¶¯Ê¶±ğ±ÀÀ£¡¢½çÃæ¿¨¶Ù¡¢Òì³£½ø³ÌÓë×ÊÔ´Òì³££¬
+/// ²¢Ğ´ÈëÅäÖÃÎÄ¼ş¼Ğ£¨%LocalAppData%\GlassBoard£©µÄ failures.log¡£
+/// ÈÕÖ¾³¬¹ı 1MB ×Ô¶¯×ª´æÎª failures.old.log¡£
 /// </summary>
 public static class HealthMonitor
 {
@@ -31,7 +31,7 @@ public static class HealthMonitor
 
 	public static string FileName => Path.Combine(Store.Folder, "failures.log");
 
-	/// <summary>å¿…é¡»åœ¨ UI çº¿ç¨‹å¯åŠ¨ã€‚</summary>
+	/// <summary>±ØĞëÔÚ UI Ïß³ÌÆô¶¯¡£</summary>
 	public static void Start()
 	{
 		if (started)
@@ -40,10 +40,10 @@ public static class HealthMonitor
 		}
 		started = true;
 		ui = Dispatcher.CurrentDispatcher;
-		// é«˜é¢‘å¿ƒè·³ï¼šUI çº¿ç¨‹æ¯ 500ms æ‰“ Input ä¼˜å…ˆçº§å¿ƒè·³ï¼Œåå°æ¯ç§’æ£€æŸ¥ä¸€æ¬¡å»¶è¿Ÿï¼Œ
-		// èƒ½åœ¨ 1 ç§’çº§å®šä½"æ—¶ä¸æ—¶å¡ä¸€ä¸‹"çš„é•¿ä»»åŠ¡ï¼Œè€Œä¸å¿…ç­‰ 5 ç§’ä¸€è½®çš„æ—§å¿ƒè·³ã€‚
-		// ç”¨ Input ä¼˜å…ˆçº§ï¼šBackground å¿ƒè·³ä¼šè¢« WPF æ¸²æŸ“ç®¡çº¿çš„ input/render é˜Ÿåˆ—
-		// æŒç»­å å…ˆï¼ˆbg é¥¿æ˜¯ Dispatcher æ­£å¸¸è¯­ä¹‰ï¼Œä¸ä»£è¡¨è¾“å…¥å¡é¡¿ï¼‰ã€‚
+		// ¸ßÆµĞÄÌø£ºUI Ïß³ÌÃ¿ 500ms ´ò Input ÓÅÏÈ¼¶ĞÄÌø£¬ºóÌ¨Ã¿Ãë¼ì²éÒ»´ÎÑÓ³Ù£¬
+		// ÄÜÔÚ 1 Ãë¼¶¶¨Î»"Ê±²»Ê±¿¨Ò»ÏÂ"µÄ³¤ÈÎÎñ£¬¶ø²»±ØµÈ 5 ÃëÒ»ÂÖµÄ¾ÉĞÄÌø¡£
+		// ÓÃ Input ÓÅÏÈ¼¶£ºBackground ĞÄÌø»á±» WPF äÖÈ¾¹ÜÏßµÄ input/render ¶ÓÁĞ
+		// ³ÖĞøÕ¼ÏÈ£¨bg ¶öÊÇ Dispatcher Õı³£ÓïÒå£¬²»´ú±íÊäÈë¿¨¶Ù£©¡£
 		beatInput = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(500) };
 		beatInput.Tick += delegate { uiBeatInput = Environment.TickCount; };
 		beatInput.Start();
@@ -53,13 +53,13 @@ public static class HealthMonitor
 		timer = new Timer(Tick, null, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(1));
 	}
 
-	/// <summary>ç¨‹åºå†…æ‰‹åŠ¨ä¸ŠæŠ¥ï¼ˆå¦‚ DispatcherUnhandledExceptionï¼‰ã€‚</summary>
+	/// <summary>³ÌĞòÄÚÊÖ¶¯ÉÏ±¨£¨Èç DispatcherUnhandledException£©¡£</summary>
 	public static void Report(string category, string detail)
 	{
 		Write(category, detail, 60.0);
 	}
 
-	/// <summary>æ­£å¸¸é€€å‡ºæ—¶è°ƒç”¨ï¼šæ¸…é™¤å­˜æ´»æ ‡è®°ï¼Œé¿å…ä¸‹æ¬¡è¯¯æŠ¥â€œå¼‚å¸¸é€€å‡ºâ€ã€‚</summary>
+	/// <summary>Õı³£ÍË³öÊ±µ÷ÓÃ£ºÇå³ı´æ»î±ê¼Ç£¬±ÜÃâÏÂ´ÎÎó±¨¡°Òì³£ÍË³ö¡±¡£</summary>
 	public static void Shutdown()
 	{
 		try
@@ -77,12 +77,12 @@ public static class HealthMonitor
 	private static void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
 	{
 		object ex = e.ExceptionObject;
-		Write("è¿›ç¨‹å´©æºƒ", (ex as Exception)?.ToString() ?? (ex?.ToString() ?? "æœªçŸ¥å¼‚å¸¸"), 0.0);
+		Write("½ø³Ì±ÀÀ£", (ex as Exception)?.ToString() ?? (ex?.ToString() ?? "Î´ÖªÒì³£"), 0.0);
 	}
 
 	private static void OnTaskException(object sender, UnobservedTaskExceptionEventArgs e)
 	{
-		Write("åå°ä»»åŠ¡å¼‚å¸¸", e.Exception?.ToString() ?? "æœªçŸ¥", 60.0);
+		Write("ºóÌ¨ÈÎÎñÒì³£", e.Exception?.ToString() ?? "Î´Öª", 60.0);
 		e.SetObserved();
 	}
 
@@ -92,7 +92,7 @@ public static class HealthMonitor
 		{
 			if (Program.Exiting)
 			{
-				return; // å…³æœº/æ³¨é”€ï¼šå¥åº·æ¢é’ˆå·²æ— æ„ä¹‰ï¼Œä¸” IsHungAppWindow ç­‰ç³»ç»Ÿè°ƒç”¨ä¼šå¤±è´¥
+				return; // ¹Ø»ú/×¢Ïú£º½¡¿µÌ½ÕëÒÑÎŞÒâÒå£¬ÇÒ IsHungAppWindow µÈÏµÍ³µ÷ÓÃ»áÊ§°Ü
 			}
 			tickCounter++;
 			CheckUiJitter();
@@ -102,13 +102,13 @@ public static class HealthMonitor
 				CheckOwnResources();
 				CheckBridgeProcesses();
 			}
-			// æœªå“åº”çª—å£æ‰«æé™é¢‘åˆ° 15 ç§’ï¼šIsHungAppWindow å¯¹æ¯ä¸ªå¯è§çª—å£åŒæ­¥å‘æ¶ˆæ¯ç­‰å¾…ï¼Œ
-			// 5 ç§’ä¸€è½®å¯¹å¿™ç¢Œä¸­çš„çª—å£ï¼ˆElectron å†·å¯åŠ¨ç­‰ï¼‰é€ æˆæ— è°“çš„æ¶ˆæ¯å‹åŠ›ã€‚
+			// Î´ÏìÓ¦´°¿ÚÉ¨Ãè½µÆµµ½ 15 Ãë£ºIsHungAppWindow ¶ÔÃ¿¸ö¿É¼û´°¿ÚÍ¬²½·¢ÏûÏ¢µÈ´ı£¬
+			// 5 ÃëÒ»ÂÖ¶ÔÃ¦ÂµÖĞµÄ´°¿Ú£¨Electron ÀäÆô¶¯µÈ£©Ôì³ÉÎŞÎ½µÄÏûÏ¢Ñ¹Á¦¡£
 			if (tickCounter % 15 == 0)
 			{
 				CheckHungWindows();
 			}
-			// å­˜æ´»æ ‡è®°æ¯ 60 ç§’åˆ·æ–°ä¸€æ¬¡ï¼Œé¿å…é¢‘ç¹å†™ç›˜
+			// ´æ»î±ê¼ÇÃ¿ 60 ÃëË¢ĞÂÒ»´Î£¬±ÜÃâÆµ·±Ğ´ÅÌ
 			if (++markerTicks % 60 == 0)
 			{
 				TouchMarker();
@@ -120,9 +120,9 @@ public static class HealthMonitor
 	}
 
 	/// <summary>
-	/// é«˜é¢‘ UI å¿ƒè·³ï¼šUI çº¿ç¨‹ 500ms æ‰“ Input ä¼˜å…ˆçº§å¿ƒè·³ï¼Œåå°æ¯ç§’æµ‹å»¶è¿Ÿï¼›åŒæ—¶è¯»å…¨å±€
-	/// è¾“å…¥ç©ºé—²æ—¶é—´ï¼Œç”¨æˆ·æ­£åœ¨æ“ä½œï¼ˆidle &lt; 1sï¼‰è€Œ Input å¿ƒè·³æ»å 1.5 ç§’ä»¥ä¸Šæ—¶ï¼Œ
-	/// è¯´æ˜ç•Œé¢çº¿ç¨‹ç¡®æœ‰å½±å“è¾“å…¥çš„é•¿ä»»åŠ¡ï¼Œè®°å…¥ failures.logã€‚
+	/// ¸ßÆµ UI ĞÄÌø£ºUI Ïß³Ì 500ms ´ò Input ÓÅÏÈ¼¶ĞÄÌø£¬ºóÌ¨Ã¿Ãë²âÑÓ³Ù£»Í¬Ê±¶ÁÈ«¾Ö
+	/// ÊäÈë¿ÕÏĞÊ±¼ä£¬ÓÃ»§ÕıÔÚ²Ù×÷£¨idle &lt; 1s£©¶ø Input ĞÄÌøÖÍºó 1.5 ÃëÒÔÉÏÊ±£¬
+	/// ËµÃ÷½çÃæÏß³ÌÈ·ÓĞÓ°ÏìÊäÈëµÄ³¤ÈÎÎñ£¬¼ÇÈë failures.log¡£
 	/// </summary>
 	private static void CheckUiJitter()
 	{
@@ -148,12 +148,12 @@ public static class HealthMonitor
 		catch
 		{
 		}
-		Write("å¡é¡¿", "UI çº¿ç¨‹å“åº”å»¶è¿Ÿçº¦ " + uiAge + " msï¼ˆé«˜é¢‘æ¢é’ˆï¼›ç”¨æˆ·ç©ºé—² " + idleMs + " msï¼‰", 5.0);
+		Write("¿¨¶Ù", "UI Ïß³ÌÏìÓ¦ÑÓ³ÙÔ¼ " + uiAge + " ms£¨¸ßÆµÌ½Õë£»ÓÃ»§¿ÕÏĞ " + idleMs + " ms£©", 5.0);
 	}
 
 	/// <summary>
-	/// ç•Œé¢å¿ƒè·³ï¼šå‘ UI çº¿ç¨‹æŠ•é€’ä¸€ä¸ªç©ºæ“ä½œå¹¶ç­‰å¾… 8 ç§’ï¼›
-	/// è¶…æ—¶è¯´æ˜ç•Œé¢çº¿ç¨‹åœæ»ï¼ˆé•¿ä»»åŠ¡é˜»å¡æˆ–æ­»é”ï¼‰ã€‚
+	/// ½çÃæĞÄÌø£ºÏò UI Ïß³ÌÍ¶µİÒ»¸ö¿Õ²Ù×÷²¢µÈ´ı 8 Ãë£»
+	/// ³¬Ê±ËµÃ÷½çÃæÏß³ÌÍ£ÖÍ£¨³¤ÈÎÎñ×èÈû»òËÀËø£©¡£
 	/// </summary>
 	private static void CheckUiHeartbeat()
 	{
@@ -174,7 +174,7 @@ public static class HealthMonitor
 		{
 			if (hangTicks > 0)
 			{
-				Write("å¡é¡¿", "ç•Œé¢æ¢å¤å“åº”ï¼ˆæ­¤å‰åœæ»çº¦ " + hangTicks * 5 + " ç§’ï¼‰", 0.0);
+				Write("¿¨¶Ù", "½çÃæ»Ö¸´ÏìÓ¦£¨´ËÇ°Í£ÖÍÔ¼ " + hangTicks * 5 + " Ãë£©", 0.0);
 			}
 			hangTicks = 0;
 			return;
@@ -182,7 +182,7 @@ public static class HealthMonitor
 		hangTicks++;
 		if (hangTicks == 1 || hangTicks % 6 == 0)
 		{
-			Write("å¡é¡¿", "ç•Œé¢çº¿ç¨‹å·²åœæ»çº¦ " + hangTicks * 5 + " ç§’ï¼Œç–‘ä¼¼å¡æ­»æˆ–é•¿ä»»åŠ¡é˜»å¡", 0.0);
+			Write("¿¨¶Ù", "½çÃæÏß³ÌÒÑÍ£ÖÍÔ¼ " + hangTicks * 5 + " Ãë£¬ÒÉËÆ¿¨ËÀ»ò³¤ÈÎÎñ×èÈû", 0.0);
 		}
 	}
 
@@ -197,25 +197,25 @@ public static class HealthMonitor
 			uint user = GetGuiResources(self.Handle, 1u);
 			if (ws > 1610612736L)
 			{
-				Write("å†…å­˜å¼‚å¸¸", "è¿›ç¨‹å†…å­˜è¶…è¿‡ 1.5 GBï¼š" + FormatBytes(ws) + "ï¼ˆå¥æŸ„ " + handles + "ï¼ŒGDI " + gdi + "ï¼ŒUSER " + user + "ï¼‰", 600.0);
+				Write("ÄÚ´æÒì³£", "½ø³ÌÄÚ´æ³¬¹ı 1.5 GB£º" + FormatBytes(ws) + "£¨¾ä±ú " + handles + "£¬GDI " + gdi + "£¬USER " + user + "£©", 600.0);
 			}
 			if (handles > 20000)
 			{
-				Write("èµ„æºå¼‚å¸¸", "å¥æŸ„æ•°è¿‡é«˜ï¼š" + handles, 600.0);
+				Write("×ÊÔ´Òì³£", "¾ä±úÊı¹ı¸ß£º" + handles, 600.0);
 			}
 			if (gdi > 10000 || user > 10000)
 			{
-				Write("èµ„æºå¼‚å¸¸", "GUI èµ„æºè¿‡é«˜ï¼šGDI " + gdi + "ï¼ŒUSER " + user, 600.0);
+				Write("×ÊÔ´Òì³£", "GUI ×ÊÔ´¹ı¸ß£ºGDI " + gdi + "£¬USER " + user, 600.0);
 			}
 			if (lastWorkingSet >= 0L && ws > lastWorkingSet + 536870912L)
 			{
-				Write("å†…å­˜å¼‚å¸¸", "å†…å­˜éª¤å¢ï¼š+" + FormatBytes(ws - lastWorkingSet) + "ï¼ˆå½“å‰ " + FormatBytes(ws) + "ï¼‰", 600.0);
+				Write("ÄÚ´æÒì³£", "ÄÚ´æÖèÔö£º+" + FormatBytes(ws - lastWorkingSet) + "£¨µ±Ç° " + FormatBytes(ws) + "£©", 600.0);
 			}
 			lastWorkingSet = ws;
 		}
 	}
 
-	/// <summary>æšä¸¾å¯è§é¡¶å±‚çª—å£ï¼Œä¸ŠæŠ¥å…¶ä»–è¿›ç¨‹çš„â€œæœªå“åº”â€çª—å£ï¼ˆæ¯è¿›ç¨‹ 30 åˆ†é’Ÿä¸€æ¬¡ï¼‰ã€‚</summary>
+	/// <summary>Ã¶¾Ù¿É¼û¶¥²ã´°¿Ú£¬ÉÏ±¨ÆäËû½ø³ÌµÄ¡°Î´ÏìÓ¦¡±´°¿Ú£¨Ã¿½ø³Ì 30 ·ÖÖÓÒ»´Î£©¡£</summary>
 	private static void CheckHungWindows()
 	{
 		int selfPid = Process.GetCurrentProcess().Id;
@@ -232,7 +232,7 @@ public static class HealthMonitor
 				{
 					return true;
 				}
-				Write("å¼‚å¸¸è¿›ç¨‹", "æ£€æµ‹åˆ°æœªå“åº”çª—å£ï¼špid " + pid + "ï¼ˆ" + ProcessName((int)pid) + "ï¼‰ï¼Œå¯èƒ½å½±å“ç³»ç»Ÿæµç•…åº¦", 1800.0);
+				Write("Òì³£½ø³Ì", "¼ì²âµ½Î´ÏìÓ¦´°¿Ú£ºpid " + pid + "£¨" + ProcessName((int)pid) + "£©£¬¿ÉÄÜÓ°ÏìÏµÍ³Á÷³©¶È", 1800.0);
 			}
 			catch
 			{
@@ -245,7 +245,7 @@ public static class HealthMonitor
 	{
 		try
 		{
-			// æœ¬ç¨‹åºæ­£å¸¸åº”æœ‰ 1 ä¸ªä¸»è¿›ç¨‹ + æœ€å¤š 1 ä¸ªç½‘æ˜“äº‘æ¡¥æ¥å­è¿›ç¨‹ï¼ˆ--netease-ui-bridgeï¼‰
+			// ±¾³ÌĞòÕı³£Ó¦ÓĞ 1 ¸öÖ÷½ø³Ì + ×î¶à 1 ¸öÍøÒ×ÔÆÇÅ½Ó×Ó½ø³Ì£¨--netease-ui-bridge£©
 			Process[] selfs = Process.GetProcessesByName("GlassBoard");
 			int selfCount = 0;
 			foreach (Process p in selfs)
@@ -264,13 +264,13 @@ public static class HealthMonitor
 			}
 			if (selfCount > 3)
 			{
-				Write("å¼‚å¸¸è¿›ç¨‹", "æ£€æµ‹åˆ° " + selfCount + " ä¸ª GlassBoard è¿›ç¨‹ï¼Œæ¡¥æ¥è¿›ç¨‹å¯èƒ½æ³„æ¼", 1800.0);
+				Write("Òì³£½ø³Ì", "¼ì²âµ½ " + selfCount + " ¸ö GlassBoard ½ø³Ì£¬ÇÅ½Ó½ø³Ì¿ÉÄÜĞ¹Â©", 1800.0);
 			}
-			// éŸ³ä¹æ¡¥æ¥æœ€å¤š 2 ä¸ªå¸¸é©» powershellï¼Œç³»ç»Ÿæ®‹ç•™ä¸€èˆ¬ â‰¤2ï¼›è¶…è¿‡ 6 ä¸ªè§†ä¸ºå¼‚å¸¸
+			// ÒôÀÖÇÅ½Ó×î¶à 2 ¸ö³£×¤ powershell£¬ÏµÍ³²ĞÁôÒ»°ã ¡Ü2£»³¬¹ı 6 ¸öÊÓÎªÒì³£
 			Process[] pss = Process.GetProcessesByName("powershell");
 			if (pss.Length > 6)
 			{
-				Write("å¼‚å¸¸è¿›ç¨‹", "powershell è¿›ç¨‹æ•°å¼‚å¸¸ï¼š" + pss.Length + " ä¸ªï¼ˆéŸ³ä¹æ¡¥æ¥å¯èƒ½åå¤é‡å¯å †ç§¯ï¼‰", 1800.0);
+				Write("Òì³£½ø³Ì", "powershell ½ø³ÌÊıÒì³££º" + pss.Length + " ¸ö£¨ÒôÀÖÇÅ½Ó¿ÉÄÜ·´¸´ÖØÆô¶Ñ»ı£©", 1800.0);
 			}
 		}
 		catch
@@ -278,7 +278,7 @@ public static class HealthMonitor
 		}
 	}
 
-	/// <summary>ä¸Šæ¬¡è¿è¡Œå¼‚å¸¸é€€å‡ºæ£€æµ‹ï¼šå¯åŠ¨æ—¶è¯»å­˜æ´»æ ‡è®°ï¼Œæ ‡è®°å¯¹åº”è¿›ç¨‹å·²æ­»åˆ™ä¸ŠæŠ¥ã€‚</summary>
+	/// <summary>ÉÏ´ÎÔËĞĞÒì³£ÍË³ö¼ì²â£ºÆô¶¯Ê±¶Á´æ»î±ê¼Ç£¬±ê¼Ç¶ÔÓ¦½ø³ÌÒÑËÀÔòÉÏ±¨¡£</summary>
 	private static void CheckPreviousRun()
 	{
 		try
@@ -307,7 +307,7 @@ public static class HealthMonitor
 				}
 				if (!alive)
 				{
-					Write("å¼‚å¸¸é€€å‡º", "ä¸Šæ¬¡è¿è¡Œæœªæ­£å¸¸é€€å‡ºï¼ˆå´©æºƒæˆ–è¢«å¼ºåˆ¶ç»“æŸï¼‰ï¼Œæœ€åå¿ƒè·³ï¼š" + (parts.Length > 1 ? parts[1] : "æœªçŸ¥"), 0.0);
+					Write("Òì³£ÍË³ö", "ÉÏ´ÎÔËĞĞÎ´Õı³£ÍË³ö£¨±ÀÀ£»ò±»Ç¿ÖÆ½áÊø£©£¬×îºóĞÄÌø£º" + (parts.Length > 1 ? parts[1] : "Î´Öª"), 0.0);
 				}
 			}
 			TouchMarker();

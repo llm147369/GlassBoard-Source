@@ -8,7 +8,7 @@ public static class WidgetRules
 {
 	public static readonly string[] Kinds = new string[7] { "clock", "weather", "music", "visualizer", "battery", "calendar", "monitor" };
 
-	public static readonly string[] Names = new string[7] { "鏃堕挓", "澶╂皵", "闊充箰", "闊充箰寰嬪姩", "璁惧鐢甸噺", "鏃ュ巻", "绯荤粺鐩戞帶" };
+	public static readonly string[] Names = new string[7] { "时钟", "天气", "音乐", "音乐律动", "设备电量", "日历", "系统监控" };
 
 	public static bool Enabled(WidgetOptions o, string kind)
 	{

@@ -33,8 +33,8 @@ public class DockWindow : GlassWindow
 		public List<RunningWindow> Windows;
 	}
 
-	// å›¾æ ‡å€’å½±è½¬æ¢å™¨ï¼šæŠŠå›¾æ ‡ä½å›¾çºµå‘é•œåƒï¼ˆç¿»è½¬+å¹³ç§»å½’ä½ï¼‰åè£å‡ºåº•éƒ¨ ratio æ¯”ä¾‹ä½œä¸ºå€’å½±å›¾ï¼Œ
-	// è‡ªåŠ¨è·Ÿéšæº Image.Source çš„å¼‚æ­¥æ›´æ–°ï¼ˆIconPipeline å›å¡«åå€’å½±åŒæ­¥å‡ºç°ï¼‰ã€‚
+	// Í¼±êµ¹Ó°×ª»»Æ÷£º°ÑÍ¼±êÎ»Í¼×İÏò¾µÏñ£¨·­×ª+Æ½ÒÆ¹éÎ»£©ºó²Ã³öµ×²¿ ratio ±ÈÀı×÷Îªµ¹Ó°Í¼£¬
+	// ×Ô¶¯¸úËæÔ´ Image.Source µÄÒì²½¸üĞÂ£¨IconPipeline »ØÌîºóµ¹Ó°Í¬²½³öÏÖ£©¡£
 	private sealed class FlipReflectConverter : System.Windows.Data.IValueConverter
 	{
 		private readonly double ratio;
@@ -48,8 +48,8 @@ public class DockWindow : GlassWindow
 		{
 			if (value is DrawingImage di)
 			{
-				// çŸ¢é‡å›¾æ ‡æºï¼šå…ˆå…‰æ …åŒ–å†èµ°ä½å›¾ç¿»è½¬ç®¡çº¿ã€‚
-				// å°ºå¯¸ä»¥ Drawing å†…å®¹è¾¹ç•Œä¸ºå‡†ï¼ˆDrawingImage.Width/Height å¸¸ä¸º 0ï¼‰ã€‚
+				// Ê¸Á¿Í¼±êÔ´£ºÏÈ¹âÕ¤»¯ÔÙ×ßÎ»Í¼·­×ª¹ÜÏß¡£
+				// ³ß´çÒÔ Drawing ÄÚÈİ±ß½çÎª×¼£¨DrawingImage.Width/Height ³£Îª 0£©¡£
 				Rect bnds = di.Drawing.Bounds;
 				if (bnds.Width <= 0.0 || bnds.Height <= 0.0 || double.IsInfinity(bnds.Width) || double.IsInfinity(bnds.Height))
 				{
@@ -74,8 +74,8 @@ public class DockWindow : GlassWindow
 			{
 				int w = bmp.PixelWidth;
 				int h = Math.Max(1, (int)Math.Round(bmp.PixelHeight * ratio));
-				// TransformedBitmap å¯¹ CachedBitmap ç­‰ç‰¹æ®Šæºä¼šé™é»˜è¾“å‡ºé€æ˜ï¼Œ
-				// è¿™é‡Œå¼ºåˆ¶è½¬ Bgra32 æ‹¿åƒç´ åæ‰‹åŠ¨é•œåƒï¼Œä»»ä½•æºéƒ½ç¨³å®šã€‚
+				// TransformedBitmap ¶Ô CachedBitmap µÈÌØÊâÔ´»á¾²Ä¬Êä³öÍ¸Ã÷£¬
+				// ÕâÀïÇ¿ÖÆ×ª Bgra32 ÄÃÏñËØºóÊÖ¶¯¾µÏñ£¬ÈÎºÎÔ´¶¼ÎÈ¶¨¡£
 				FormatConvertedBitmap fcb = new FormatConvertedBitmap(bmp, PixelFormats.Bgra32, null, 0.0);
 				int stride = w * 4;
 				byte[] px = new byte[stride * bmp.PixelHeight];
@@ -106,7 +106,7 @@ public class DockWindow : GlassWindow
 
 	private Controller C;
 
-	// â€”â€” æ‚¬æµ®çª—å£é¢„è§ˆï¼ˆä»»åŠ¡æ å¼ç¼©ç•¥å›¾ï¼‰â€”â€”
+	// ¡ª¡ª Ğü¸¡´°¿ÚÔ¤ÀÀ£¨ÈÎÎñÀ¸Ê½ËõÂÔÍ¼£©¡ª¡ª
 	private System.Windows.Controls.Primitives.Popup previewPopup;
 	private System.Windows.Controls.Primitives.Popup runningListPopup;
 	private System.Windows.Threading.DispatcherTimer previewTimer;
@@ -120,21 +120,21 @@ public class DockWindow : GlassWindow
 	private System.Collections.Generic.List<System.Windows.Controls.Image> previewSlots;
 	private System.Collections.Generic.List<IntPtr> previewSlotWindows;
 	private int previewSetupTries;
-	// æ™®é€šåº”ç”¨å›¾æ ‡çš„ DWM å®æ—¶é¢„è§ˆï¼šç‹¬ç«‹é¡¶å±‚ Window æ‰¿è½½å¡ç‰‡ï¼Œç¼©ç•¥å›¾å®¿ä¸»ä¸ºè¦†ç›–åœ¨å¡ç‰‡æ§½ä½ä¸Šçš„é¡¶å±‚å°çª—
+	// ÆÕÍ¨Ó¦ÓÃÍ¼±êµÄ DWM ÊµÊ±Ô¤ÀÀ£º¶ÀÁ¢¶¥²ã Window ³ĞÔØ¿¨Æ¬£¬ËõÂÔÍ¼ËŞÖ÷Îª¸²¸ÇÔÚ¿¨Æ¬²ÛÎ»ÉÏµÄ¶¥²ãĞ¡´°
 	private System.Windows.Window previewWin;
 	private System.Windows.Controls.StackPanel previewRows;
 	private readonly System.Collections.Generic.List<System.Windows.Interop.HwndSource> previewWinHosts = new System.Collections.Generic.List<System.Windows.Interop.HwndSource>();
 
-	// CloseEntryPreview é‡å…¥å®ˆå«ï¼šå®¿ä¸»çª—å£ Dispose æœŸé—´çš„é”€æ¯å›è°ƒå¯èƒ½å†æ¬¡è§¦å‘å…³é—­è·¯å¾„ï¼Œ
-	// ä¸åŠ å®ˆå«ä¼šå‡ºç°åœ¨æšä¸¾ previewWinHosts æ—¶é›†åˆè¢«ä¿®æ”¹çš„å´©æºƒã€‚
+	// CloseEntryPreview ÖØÈëÊØÎÀ£ºËŞÖ÷´°¿Ú Dispose ÆÚ¼äµÄÏú»Ù»Øµ÷¿ÉÄÜÔÙ´Î´¥·¢¹Ø±ÕÂ·¾¶£¬
+	// ²»¼ÓÊØÎÀ»á³öÏÖÔÚÃ¶¾Ù previewWinHosts Ê±¼¯ºÏ±»ĞŞ¸ÄµÄ±ÀÀ£¡£
 	private bool previewClosing;
 	private readonly System.Collections.Generic.List<IntPtr> previewWinThumbs = new System.Collections.Generic.List<IntPtr>();
 	private System.Windows.Threading.DispatcherTimer previewWinTimer;
 	private System.Windows.Threading.DispatcherTimer previewWinCloseTimer;
 	private System.Windows.Controls.Button previewWinAnchor;
 	private bool previewWinKeep;
-	// æ‚¬æµ®å¼¹å±‚çœ‹é—¨ç‹—ï¼šæ‰€æœ‰æ‰“å¼€çš„æ‚¬æµ®å¼¹å±‚ç™»è®°åœ¨æ­¤ï¼›å›¾æ ‡ä¸å¼¹å±‚éƒ½ä¸åœ¨é¼ æ ‡ä¸‹è¶…è¿‡ 1 ç§’å³å¼ºåˆ¶å…³é—­ï¼Œ
-	// Dock éšè—æ—¶å…¨éƒ¨ç«‹å³å…³é—­â€”â€”æœç»å¼¹å±‚åœ¨åˆ‡æ¢çª—å£ã€å…¨å±ã€Dock æ”¶éšåå˜æˆå±å¹•ä¸Šçš„å­¤å„¿ï¼ˆ"æ ‡é¢˜å¸¸é©»"ï¼‰ã€‚
+	// Ğü¸¡µ¯²ã¿´ÃÅ¹·£ºËùÓĞ´ò¿ªµÄĞü¸¡µ¯²ãµÇ¼ÇÔÚ´Ë£»Í¼±êÓëµ¯²ã¶¼²»ÔÚÊó±êÏÂ³¬¹ı 1 Ãë¼´Ç¿ÖÆ¹Ø±Õ£¬
+	// Dock Òş²ØÊ±È«²¿Á¢¼´¹Ø±Õ¡ª¡ª¶Å¾øµ¯²ãÔÚÇĞ»»´°¿Ú¡¢È«ÆÁ¡¢Dock ÊÕÒşºó±ä³ÉÆÁÄ»ÉÏµÄ¹Â¶ù£¨"±êÌâ³£×¤"£©¡£
 	private readonly System.Collections.Generic.List<System.Windows.Controls.Primitives.Popup> watchPopups = new System.Collections.Generic.List<System.Windows.Controls.Primitives.Popup>();
 	private readonly Dictionary<System.Windows.Controls.Primitives.Popup, int> watchAway = new Dictionary<System.Windows.Controls.Primitives.Popup, int>();
 	private System.Windows.Threading.DispatcherTimer watchTimer;
@@ -142,7 +142,7 @@ public class DockWindow : GlassWindow
 	private int hookNcTrace;
 	private int diagTrace;
 
-	// â€”â€” Dock å³é”®èœå•ç®¡ç†ï¼ˆç‚¹ä»»æ„åœ°æ–¹å³å…³é—­ï¼‰â€”â€”
+	// ¡ª¡ª Dock ÓÒ¼ü²Ëµ¥¹ÜÀí£¨µãÈÎÒâµØ·½¼´¹Ø±Õ£©¡ª¡ª
 	private System.Windows.Controls.ContextMenu dockOpenMenu;
 	private bool dockMenuJustClosed;
 
@@ -164,34 +164,34 @@ public class DockWindow : GlassWindow
 
 	private DispatcherTimer runningTimer = new DispatcherTimer
 	{
-		// 1 ç§’ä¸€æ‹ï¼šè¿è¡Œç‚¹/æ´»åŠ¨èƒ¶å›Šè·Ÿéšå‰å°çª—å£å³æ—¶åˆ‡æ¢ï¼›è¿›ç¨‹æ‰«æä»æŒ‰ä¸‹æ–¹ 3 ç§’èŠ‚æµã€‚
+		// 1 ÃëÒ»ÅÄ£ºÔËĞĞµã/»î¶¯½ºÄÒ¸úËæÇ°Ì¨´°¿Ú¼´Ê±ÇĞ»»£»½ø³ÌÉ¨ÃèÈÔ°´ÏÂ·½ 3 Ãë½ÚÁ÷¡£
 		Interval = TimeSpan.FromSeconds(1.0)
 	};
 
 	private DateTime lastRunningScan = DateTime.MinValue;
 
-	// â€”â€” è‹¹æœå¼é‚»è¿‘æ”¾å¤§ï¼ˆå¸§é©±åŠ¨å¼•æ“ï¼‰â€”â€”
-	// è®¾è®¡è¦ç‚¹ï¼ˆå‚è€ƒ macOS Dock çš„ä¸æ»‘å®ç°ï¼‰ï¼š
-	// 1) è¾“å…¥ä¸æ¸²æŸ“è§£è€¦ï¼šMouseMove åªè®°å½•å…‰æ ‡ Xï¼Œä¸åšä»»ä½•å¸ƒå±€/å˜æ¢ï¼›
-	//    ç‹¬ç«‹çš„ 15ms å¸§å¾ªç¯ï¼ˆRender ä¼˜å…ˆçº§ï¼‰æŒ‰ smoothstep æ›²çº¿è®¡ç®—ç›®æ ‡ç¼©æ”¾ï¼Œ
-	//    å†ç”¨æŒ‡æ•°å¹³æ»‘ï¼ˆå¸§æ—¶é—´è‡ªé€‚åº”ï¼‰æ’å€¼é€¼è¿‘â€”â€”é¼ æ ‡ 125Hz é‡‡æ ·ç»è¿‡ 60fps
-	//    æ’å€¼åä¸å†æœ‰å°é˜¶æ„Ÿï¼Œå¿«é€Ÿæ‰«åŠ¨ä¹Ÿè¿è´¯ã€‚
-	// 2) æ°´å¹³æ¨å¼€ï¼šæ”¾å¤§å›¾æ ‡æŒ‰æ‰©å±•é‡å‘ä¸¤ä¾§æ¨å¼€é‚»å±…ï¼ˆTranslateTransformï¼‰ï¼Œ
-	//    é«˜å€æ•°ä¸‹å›¾æ ‡ä¸å†äº’ç›¸æŒ¤å‹ï¼›çª—å£å·¦å³å„åŠ é€æ˜å»¶å±•åŒºå¸æ”¶æ¨å¼€é‡ã€‚
-	// 3) æ”¶æ•›è‡ªåœï¼šæ‰€æœ‰å›¾æ ‡ç¨³å®šåˆ°ç›®æ ‡åå¸§å¾ªç¯è‡ªåŠ¨åœæ­¢ï¼Œé›¶ç©ºé—²å¼€é”€ã€‚
+	// ¡ª¡ª Æ»¹ûÊ½ÁÚ½ü·Å´ó£¨Ö¡Çı¶¯ÒıÇæ£©¡ª¡ª
+	// Éè¼ÆÒªµã£¨²Î¿¼ macOS Dock µÄË¿»¬ÊµÏÖ£©£º
+	// 1) ÊäÈëÓëäÖÈ¾½âñî£ºMouseMove Ö»¼ÇÂ¼¹â±ê X£¬²»×öÈÎºÎ²¼¾Ö/±ä»»£»
+	//    ¶ÀÁ¢µÄ 15ms Ö¡Ñ­»·£¨Render ÓÅÏÈ¼¶£©°´ smoothstep ÇúÏß¼ÆËãÄ¿±êËõ·Å£¬
+	//    ÔÙÓÃÖ¸ÊıÆ½»¬£¨Ö¡Ê±¼ä×ÔÊÊÓ¦£©²åÖµ±Æ½ü¡ª¡ªÊó±ê 125Hz ²ÉÑù¾­¹ı 60fps
+	//    ²åÖµºó²»ÔÙÓĞÌ¨½×¸Ğ£¬¿ìËÙÉ¨¶¯Ò²Á¬¹á¡£
+	// 2) Ë®Æ½ÍÆ¿ª£º·Å´óÍ¼±ê°´À©Õ¹Á¿ÏòÁ½²àÍÆ¿ªÁÚ¾Ó£¨TranslateTransform£©£¬
+	//    ¸ß±¶ÊıÏÂÍ¼±ê²»ÔÙ»¥Ïà¼·Ñ¹£»´°¿Ú×óÓÒ¸÷¼ÓÍ¸Ã÷ÑÓÕ¹ÇøÎüÊÕÍÆ¿ªÁ¿¡£
+	// 3) ÊÕÁ²×ÔÍ££ºËùÓĞÍ¼±êÎÈ¶¨µ½Ä¿±êºóÖ¡Ñ­»·×Ô¶¯Í£Ö¹£¬Áã¿ÕÏĞ¿ªÏú¡£
 	private sealed class ZoomNode
 	{
 		public System.Windows.Controls.Button Button;
 		public ScaleTransform Scale;
 		public TranslateTransform Shift;
-		// æ‚¬åœç‰¹æ•ˆåˆ†é‡ï¼ˆåŒä¸€ RenderTransform ç»„å†…ç‹¬ç«‹æ›´æ–°ï¼Œç»ä¸æ›¿æ¢ç»„æœ¬èº«ï¼‰ï¼š
-		// Tilt=æœå…‰æ ‡æ–¹å‘å€¾æ–œï¼ˆSkewTransform.AngleXï¼‰ã€Lift=è¢«å…‰æ ‡æ‰˜èµ·ï¼ˆTranslateTransform.Yï¼‰ã€
-		// Glow=é¢„å»ºå…‰æ™•ï¼ˆåªæ”¹ Opacity ä¸€ä¸ªå‚æ•°ï¼Œå…¶ä½™å›¾æ ‡ Effect å¿…é¡»ä¸º nullï¼‰
+		// ĞüÍ£ÌØĞ§·ÖÁ¿£¨Í¬Ò» RenderTransform ×éÄÚ¶ÀÁ¢¸üĞÂ£¬¾ø²»Ìæ»»×é±¾Éí£©£º
+		// Tilt=³¯¹â±ê·½ÏòÇãĞ±£¨SkewTransform.AngleX£©¡¢Lift=±»¹â±êÍĞÆğ£¨TranslateTransform.Y£©¡¢
+		// Glow=Ô¤½¨¹âÔÎ£¨Ö»¸Ä Opacity Ò»¸ö²ÎÊı£¬ÆäÓàÍ¼±ê Effect ±ØĞëÎª null£©
 		public SkewTransform Tilt;
 		public TranslateTransform Lift;
 		public System.Windows.Media.Effects.DropShadowEffect Glow;
-		// HoverW=æœ¬å¸§å…‰æ ‡è·ç¦»è¡°å‡æƒé‡ï¼ˆä¸ç¼©æ”¾åŒä¸€æ¡ smoothstep æ›²çº¿ï¼Œ0..1ï¼‰ï¼Œ
-		// HoverWCurrent=æŒ‡æ•°å¹³æ»‘åçš„å±•ç¤ºæƒé‡ï¼ˆç‰¹æ•ˆä¸ç¼©æ”¾åŒå¹³æ»‘åº¦ï¼Œç¦»å¼€åè‡ªç„¶å½’é›¶ï¼‰
+		// HoverW=±¾Ö¡¹â±ê¾àÀëË¥¼õÈ¨ÖØ£¨ÓëËõ·ÅÍ¬Ò»Ìõ smoothstep ÇúÏß£¬0..1£©£¬
+		// HoverWCurrent=Ö¸ÊıÆ½»¬ºóµÄÕ¹Ê¾È¨ÖØ£¨ÌØĞ§ÓëËõ·ÅÍ¬Æ½»¬¶È£¬Àë¿ªºó×ÔÈ»¹éÁã£©
 		public double HoverW;
 		public double HoverWCurrent;
 		public double BaseCenter = double.NaN;
@@ -199,13 +199,13 @@ public class DockWindow : GlassWindow
 		public double Target = 1.0;
 		public double ShiftTargetX = 0.0;
 		public int Z = 0;
-		// å¼¹å…¥åŠ¨ç”»ï¼ˆæ·»åŠ å›¾æ ‡ï¼‰ï¼šèŠ‚ç‚¹æ³¨å†Œæ—¶ Current/Scale ç›´æ¥è½åœ¨æ­¤å€¼ï¼Œ
-		// å¸§å¾ªç¯æŒ‰æ‚¬åœå¼•æ“åŒä¸€å¥—æŒ‡æ•°å¹³æ»‘æŠŠ Current æ¨å› Targetï¼ˆé€šå¸¸ 1.0ï¼‰ã€‚
+		// µ¯Èë¶¯»­£¨Ìí¼ÓÍ¼±ê£©£º½Úµã×¢²áÊ± Current/Scale Ö±½ÓÂäÔÚ´ËÖµ£¬
+		// Ö¡Ñ­»·°´ĞüÍ£ÒıÇæÍ¬Ò»Ì×Ö¸ÊıÆ½»¬°Ñ Current ÍÆ»Ø Target£¨Í¨³£ 1.0£©¡£
 		public double PopFrom = 1.0;
 	}
 	private readonly List<ZoomNode> zoomNodes = new List<ZoomNode>();
-	// ç»ç’ƒå…‰æ–‘ï¼ˆæ‚¬åœç‰¹æ•ˆç¬¬ 5 æ¡£ï¼‰ï¼šå¾„å‘æ¸å˜ Ellipse å åœ¨ç»ç’ƒèƒŒæ™¯ä¸å›¾æ ‡ä¹‹é—´ï¼Œ
-	// å¸§å¼•æ“åªæ”¹ spotTf.X ä¸ Opacity ä¸¤ä¸ªå‚æ•°ï¼ˆé›¶åˆ†é…ï¼‰ï¼Œé¢œè‰²è·Ÿéšå¼ºè°ƒè‰²ã€‚
+	// ²£Á§¹â°ß£¨ĞüÍ£ÌØĞ§µÚ 5 µµ£©£º¾¶Ïò½¥±ä Ellipse µşÔÚ²£Á§±³¾°ÓëÍ¼±êÖ®¼ä£¬
+	// Ö¡ÒıÇæÖ»¸Ä spotTf.X Óë Opacity Á½¸ö²ÎÊı£¨Áã·ÖÅä£©£¬ÑÕÉ«¸úËæÇ¿µ÷É«¡£
 	private System.Windows.Shapes.Ellipse spotEllipse;
 	private RadialGradientBrush spotBrush;
 	private TranslateTransform spotTf;
@@ -214,25 +214,25 @@ public class DockWindow : GlassWindow
 	private System.Windows.Threading.DispatcherTimer zoomLeaveTimer;
 	private bool zoomHoverActive;
 	private double zoomMouseX = double.NaN;
-	// å¸§è®¡æ—¶ç”¨ Stopwatchï¼ˆQueryPerformanceCounterï¼‰ï¼šDateTime.UtcNow åˆ†è¾¨ç‡åªæœ‰
-	// ~15.6msï¼Œå¸§é—´éš”è¢«é‡åŒ–æˆ 0/15.6/31.2ms â†’ å¹³æ»‘ç³»æ•° k è·Ÿç€è·³å°é˜¶ï¼Œæ…¢é€Ÿç§»åŠ¨æ—¶
-	// æ¯å¸§å¢é‡å°çœ‹ä¸å‡ºæ¥ï¼Œå¿«é€Ÿç§»åŠ¨æ—¶å¤§å¢é‡è¢«é‡åŒ–æˆâ€œè¦ä¹ˆä¸åŠ¨ã€è¦ä¹ˆçŒ›è·³ä¸€æ­¥â€ï¼Œ
-	// å°±æ˜¯æ…¢â†’å¿«çš„ç¬é—´å¡é¡¿çš„æ¥æºã€‚
+	// Ö¡¼ÆÊ±ÓÃ Stopwatch£¨QueryPerformanceCounter£©£ºDateTime.UtcNow ·Ö±æÂÊÖ»ÓĞ
+	// ~15.6ms£¬Ö¡¼ä¸ô±»Á¿»¯³É 0/15.6/31.2ms ¡ú Æ½»¬ÏµÊı k ¸ú×ÅÌøÌ¨½×£¬ÂıËÙÒÆ¶¯Ê±
+	// Ã¿Ö¡ÔöÁ¿Ğ¡¿´²»³öÀ´£¬¿ìËÙÒÆ¶¯Ê±´óÔöÁ¿±»Á¿»¯³É¡°ÒªÃ´²»¶¯¡¢ÒªÃ´ÃÍÌøÒ»²½¡±£¬
+	// ¾ÍÊÇÂı¡ú¿ìµÄË²¼ä¿¨¶ÙµÄÀ´Ô´¡£
 	private readonly System.Diagnostics.Stopwatch zoomClock = new System.Diagnostics.Stopwatch();
 	private double zoomLastSec;
 	private bool zoomReorderPending;
-	// â€”â€” æ‚¬åœæ”¾å¤§è¯Šæ–­ï¼ˆé»˜è®¤å…³é—­ï¼Œé›¶å¼€é”€è·¯å¾„åªæ˜¯ä¸€ä¸ª 0.5s ä¸€æ¬¡çš„ File.Existsï¼‰â€”â€”
-	// zoom-test.ps1 åˆ›å»º zoom-diag.on åï¼Œå¸§å¾ªç¯æŠŠæ¯å¸§çŠ¶æ€è¿½åŠ åˆ° zoom-diag.csvï¼š
-	// å¸§æ—¶åˆ»ms|å¸§é—´éš”ms|é¼ æ ‡X|èŠ‚ç‚¹Current@æŒ‰é’®å±å¹•ä¸­å¿ƒX...ï¼ˆåˆ†å·åˆ†éš”ï¼‰ã€‚
+	// ¡ª¡ª ĞüÍ£·Å´óÕï¶Ï£¨Ä¬ÈÏ¹Ø±Õ£¬Áã¿ªÏúÂ·¾¶Ö»ÊÇÒ»¸ö 0.5s Ò»´ÎµÄ File.Exists£©¡ª¡ª
+	// zoom-test.ps1 ´´½¨ zoom-diag.on ºó£¬Ö¡Ñ­»·°ÑÃ¿Ö¡×´Ì¬×·¼Óµ½ zoom-diag.csv£º
+	// Ö¡Ê±¿Ìms|Ö¡¼ä¸ôms|Êó±êX|½ÚµãCurrent@°´Å¥ÆÁÄ»ÖĞĞÄX...£¨·ÖºÅ·Ö¸ô£©¡£
 	private static readonly string zoomDiagFlag = System.IO.Path.Combine(Store.Folder, "zoom-diag.on");
 	private static readonly string zoomDiagCsv = System.IO.Path.Combine(Store.Folder, "zoom-diag.csv");
 	private bool zoomDiagOn;
 	private double zoomDiagCheckedSec = -1.0;
 
-	// â€”â€” è¿è¡ŒçŠ¶æ€æŒ‡ç¤ºå™¨ï¼ˆmacOS é£æ ¼ï¼‰ï¼šå°ºå¯¸/åœ†è§’é›†ä¸­ç®¡ç† â€”â€”
-	// è¿è¡Œä¸­ = å›¾æ ‡ä¸‹æ–¹å°åœ†ç‚¹ï¼›æ´»åŠ¨çª—å£ = ç¨é•¿çš„èƒ¶å›Šå½¢æŒ‡ç¤ºæ¡ï¼ˆè¦†ç›–åœ†ç‚¹æ˜¾ç¤ºï¼‰ã€‚
-	// æŒ‡ç¤ºå™¨æ”¾åœ¨å›¾æ ‡å†…å®¹å—æ­£ä¸‹æ–¹ï¼Œä¸å†…å®¹å—ç•™å‡º RunMarkerGap é—´è·ï¼›
-	// é¢œè‰²æŒ‰ Dock ç»ç’ƒèƒŒæ™¯åˆæˆåçš„æ˜æš—è‡ªåŠ¨åˆ‡æ¢ï¼šæ·±è‰²åº•ç”¨ç™½è‰²ã€æµ…è‰²åº•ç”¨é»‘è‰²ã€‚
+	// ¡ª¡ª ÔËĞĞ×´Ì¬Ö¸Ê¾Æ÷£¨macOS ·ç¸ñ£©£º³ß´ç/Ô²½Ç¼¯ÖĞ¹ÜÀí ¡ª¡ª
+	// ÔËĞĞÖĞ = Í¼±êÏÂ·½Ğ¡Ô²µã£»»î¶¯´°¿Ú = ÉÔ³¤µÄ½ºÄÒĞÎÖ¸Ê¾Ìõ£¨¸²¸ÇÔ²µãÏÔÊ¾£©¡£
+	// Ö¸Ê¾Æ÷·ÅÔÚÍ¼±êÄÚÈİ¿éÕıÏÂ·½£¬ÓëÄÚÈİ¿éÁô³ö RunMarkerGap ¼ä¾à£»
+	// ÑÕÉ«°´ Dock ²£Á§±³¾°ºÏ³ÉºóµÄÃ÷°µ×Ô¶¯ÇĞ»»£ºÉîÉ«µ×ÓÃ°×É«¡¢Ç³É«µ×ÓÃºÚÉ«¡£
 	private const double RunDotWidth = 5.0;
 	private const double RunDotHeight = 4.0;
 	private const double RunDotRadius = 2.0;
@@ -240,10 +240,10 @@ public class DockWindow : GlassWindow
 	private const double RunActiveHeight = 4.0;
 	private const double RunActiveRadius = 2.0;
 	private const double RunMarkerGap = 4.0;
-	// Bottom å¯¹é½çš„ WPF å…ƒç´ è¦ç”¨è´Ÿåº•è¾¹è·å‘ä¸‹å»¶ä¼¸ï¼›æ ‡è®°å’Œç©ºéš™å ç”¨æŒ‰é’®ç°æœ‰çš„åº•éƒ¨ç•™ç™½ã€‚
+	// Bottom ¶ÔÆëµÄ WPF ÔªËØÒªÓÃ¸ºµ×±ß¾àÏòÏÂÑÓÉì£»±ê¼ÇºÍ¿ÕÏ¶Õ¼ÓÃ°´Å¥ÏÖÓĞµÄµ×²¿Áô°×¡£
 	private const double RunMarkerBottomMargin = -(RunMarkerGap + RunDotHeight);
 
-	// æŒ‡ç¤ºå™¨é¢œè‰²ç¼“å­˜ï¼šä»…å½“èƒŒæ™¯åˆæˆæ˜æš—å˜åŒ–æ—¶é‡å»ºç”»åˆ·ï¼ˆä¸è¯»å±å¹•åƒç´ ã€ä¸é€å¸§è®¡ç®—ï¼‰
+	// Ö¸Ê¾Æ÷ÑÕÉ«»º´æ£º½öµ±±³¾°ºÏ³ÉÃ÷°µ±ä»¯Ê±ÖØ½¨»­Ë¢£¨²»¶ÁÆÁÄ»ÏñËØ¡¢²»ÖğÖ¡¼ÆËã£©
 	private System.Windows.Media.Color runMarkerColorCache = System.Windows.Media.Colors.Transparent;
 	private System.Windows.Media.Brush runMarkerBrush;
 
@@ -253,9 +253,9 @@ public class DockWindow : GlassWindow
 
 	private double shownTop;
 
-	// è¿è¡ŒæœŸè®°å¿†çš„"è´´åº•"ä½ç½®ï¼šä»»åŠ¡æ éšè—/æ˜¾ç¤ºä¼šæ”¹å˜ WorkingArea é«˜åº¦ï¼Œ
-	// é»˜è®¤è´´åº•çš„ Dock æ¯æ¬¡ Refresh éƒ½ä¼šè·Ÿç€æ¼‚ç§»ï¼›é¦–æ¬¡å®šä½åå›ºå®šä½ï¼Œ
-	// åªæœ‰æ˜¾ç¤ºè®¾ç½®å˜åŒ–æˆ–ç”¨æˆ·ä¸»åŠ¨"é‡ç½®ä½ç½®/æ”¹ DockGap"æ‰é‡æ–°è´´åº•ã€‚
+	// ÔËĞĞÆÚ¼ÇÒäµÄ"Ìùµ×"Î»ÖÃ£ºÈÎÎñÀ¸Òş²Ø/ÏÔÊ¾»á¸Ä±ä WorkingArea ¸ß¶È£¬
+	// Ä¬ÈÏÌùµ×µÄ Dock Ã¿´Î Refresh ¶¼»á¸ú×ÅÆ¯ÒÆ£»Ê×´Î¶¨Î»ºó¹Ì¶¨×¡£¬
+	// Ö»ÓĞÏÔÊ¾ÉèÖÃ±ä»¯»òÓÃ»§Ö÷¶¯"ÖØÖÃÎ»ÖÃ/¸Ä DockGap"²ÅÖØĞÂÌùµ×¡£
 	private double? settledBottom;
 
 	private Rect dockWorkingArea;
@@ -298,21 +298,21 @@ public class DockWindow : GlassWindow
 
 	private bool dockIconDragging;
 
-	// å›¾æ ‡æŒ‰ä¸‹ï¼ˆç‚¹å‡»/æ‹–æ‹½åˆ¤å®šï¼‰æœŸé—´å†»ç»“æ‚¬åœåŠ¨ç”»ï¼šMouse.Capture ä¼šè®©æŒ‰é’®æ”¶åˆ° MouseLeaveï¼Œ
-	// æ¾æ‰‹é‡Šæ”¾æ•è·åˆè§¦å‘ MouseEnterâ€”â€”è‹¥ä¸å†»ç»“ï¼Œæ¯æ¬¡ç‚¹å‡»å›¾æ ‡éƒ½ä¼šå…ˆè½ä¸‹å†å¼¹èµ·ï¼ˆâ€œè·³åŠ¨â€ï¼‰ã€‚
+	// Í¼±ê°´ÏÂ£¨µã»÷/ÍÏ×§ÅĞ¶¨£©ÆÚ¼ä¶³½áĞüÍ£¶¯»­£ºMouse.Capture »áÈÃ°´Å¥ÊÕµ½ MouseLeave£¬
+	// ËÉÊÖÊÍ·Å²¶»ñÓÖ´¥·¢ MouseEnter¡ª¡ªÈô²»¶³½á£¬Ã¿´Îµã»÷Í¼±ê¶¼»áÏÈÂäÏÂÔÙµ¯Æğ£¨¡°Ìø¶¯¡±£©¡£
 	private bool dockPressActive;
 
-	// åº”ç”¨é€šçŸ¥çº¢ç‚¹ï¼šDock æ¯æ¬¡ Refresh é‡å»ºæŒ‰é’®åï¼Œé€šçŸ¥ä¸­å¿ƒæŒ‰ path æ¢å¤å¾½æ ‡çŠ¶æ€ï¼›
-	// notifyIcons å­˜å›¾æ ‡å…ƒç´ æœ¬ä½“ï¼Œå¼¹è·³/å‘å…‰åŠ¨ç”»åªä½œç”¨åœ¨å®ƒä¸Šé¢ï¼ˆgrid2 ä¸æ¥æ”¶å‘½ä¸­ï¼Œç‚¹å‡»åŒºä¸å˜ï¼‰ã€‚
+	// Ó¦ÓÃÍ¨Öªºìµã£ºDock Ã¿´Î Refresh ÖØ½¨°´Å¥ºó£¬Í¨ÖªÖĞĞÄ°´ path »Ö¸´»Õ±ê×´Ì¬£»
+	// notifyIcons ´æÍ¼±êÔªËØ±¾Ìå£¬µ¯Ìø/·¢¹â¶¯»­Ö»×÷ÓÃÔÚËüÉÏÃæ£¨grid2 ²»½ÓÊÕÃüÖĞ£¬µã»÷Çø²»±ä£©¡£
 	private readonly Dictionary<string, Border> notifyBadges = new Dictionary<string, Border>();
 	private readonly Dictionary<string, FrameworkElement> notifyIcons = new Dictionary<string, FrameworkElement>();
 	private readonly Dictionary<string, bool> notifyOn = new Dictionary<string, bool>();
 
-	// è¿è¡ŒæŒ‡ç¤ºå™¨è¯Šæ–­ï¼šæ¯ä¸ªå…¥å£æœ€è¿‘ä¸€æ¬¡æŒ‡ç¤ºçŠ¶æ€ï¼ˆ0=æ—  1=åœ†ç‚¹ 2=æ´»åŠ¨èƒ¶å›Šï¼‰ï¼Œå˜åŒ–æ—¶æ‰“æ—¥å¿—
+	// ÔËĞĞÖ¸Ê¾Æ÷Õï¶Ï£ºÃ¿¸öÈë¿Ú×î½üÒ»´ÎÖ¸Ê¾×´Ì¬£¨0=ÎŞ 1=Ô²µã 2=»î¶¯½ºÄÒ£©£¬±ä»¯Ê±´òÈÕÖ¾
 	private readonly Dictionary<string, int> runState = new Dictionary<string, int>();
 
-	// æŒ‡ç¤ºå™¨è¿‡æ¸¡åŠ¨ç”»ï¼šåªæœ‰çŠ¶æ€çœŸå®å˜åŒ–æ‰å¯åŠ¨ï¼›markerWanted è®°å½•æ¯ä¸ªæ ‡è®°çš„ç›®æ ‡å¯è§æ€§ï¼Œ
-	// éšè—åŠ¨ç”»å®Œæˆæ—¶æŒ‰å®ƒå†³å®šæ˜¯å¦æŠ˜å ï¼ˆå¿«é€Ÿæ¥å›åˆ‡æ¢æ—¶ä¸ä¼šè¢«æ—§åŠ¨ç”»çš„å®Œæˆå›è°ƒè¯¯æŠ˜å ï¼‰ã€‚
+	// Ö¸Ê¾Æ÷¹ı¶É¶¯»­£ºÖ»ÓĞ×´Ì¬ÕæÊµ±ä»¯²ÅÆô¶¯£»markerWanted ¼ÇÂ¼Ã¿¸ö±ê¼ÇµÄÄ¿±ê¿É¼ûĞÔ£¬
+	// Òş²Ø¶¯»­Íê³ÉÊ±°´Ëü¾ö¶¨ÊÇ·ñÕÛµş£¨¿ìËÙÀ´»ØÇĞ»»Ê±²»»á±»¾É¶¯»­µÄÍê³É»Øµ÷ÎóÕÛµş£©¡£
 	private readonly Dictionary<Border, bool> markerWanted = new Dictionary<Border, bool>();
 	private static readonly TimeSpan RunMarkerAnimDuration = TimeSpan.FromMilliseconds(100.0);
 	private static readonly CubicEase RunMarkerEase = new CubicEase
@@ -320,7 +320,7 @@ public class DockWindow : GlassWindow
 		EasingMode = EasingMode.EaseOut
 	};
 
-	// å‰å°äº‹ä»¶å¯èƒ½è¿ç»­åˆ°è¾¾ï¼ˆå¿«é€Ÿ Alt-Tabï¼‰ï¼šåˆå¹¶åˆ°å•ä¸ª UI èŠ‚æ‹ï¼Œé¿å…æ’é˜Ÿå¤šæ¬¡åˆ·æ–°ã€‚
+	// Ç°Ì¨ÊÂ¼ş¿ÉÄÜÁ¬Ğøµ½´ï£¨¿ìËÙ Alt-Tab£©£ººÏ²¢µ½µ¥¸ö UI ½ÚÅÄ£¬±ÜÃâÅÅ¶Ó¶à´ÎË¢ĞÂ¡£
 	private bool runUpdatePending;
 
 	private bool dockPointerPreviousBusy;
@@ -412,7 +412,7 @@ public class DockWindow : GlassWindow
 		spotEllipse.RenderTransform = spotTf;
 		Canvas spotCanvas = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
 		spotCanvas.Children.Add(spotEllipse);
-		// å…‰æ–‘å±‚å¿…é¡»åœ¨ Items ä¹‹å‰åŠ å…¥ï¼šZ åº = ç»ç’ƒèƒŒæ™¯ < å…‰æ–‘ < å›¾æ ‡ã€‚
+		// ¹â°ß²ã±ØĞëÔÚ Items Ö®Ç°¼ÓÈë£ºZ Ğò = ²£Á§±³¾° < ¹â°ß < Í¼±ê¡£
 		ContentGrid.Children.Add(spotCanvas);
 		ContentGrid.Children.Add(Items);
 		MouseMove += OnDockZoomMove;
@@ -431,7 +431,7 @@ public class DockWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Top,
 			Margin = new Thickness(0.0, 7.0, 0.0, 0.0),
 			Cursor = System.Windows.Input.Cursors.SizeAll,
-			ToolTip = "æ‹–åŠ¨ Dockï¼›è®¾ç½®ä¸­å¯é”å®šä½ç½®"
+			ToolTip = "ÍÏ¶¯ Dock£»ÉèÖÃÖĞ¿ÉËø¶¨Î»ÖÃ"
 		};
 		Root.Children.Add(moveGrip);
 		moveGrip.Template = GlassWindow.GripTemplate();
@@ -471,14 +471,14 @@ public class DockWindow : GlassWindow
 		{
 			if (Program.Exiting)
 			{
-				return; // å…³æœº/æ³¨é”€ï¼šä¸å†è§¦å‘çª—å£æ‰«æ/é‡å»ºï¼ˆCOM/RPC å·²è¢«æ‹†ï¼‰
+				return; // ¹Ø»ú/×¢Ïú£º²»ÔÙ´¥·¢´°¿ÚÉ¨Ãè/ÖØ½¨£¨COM/RPC ÒÑ±»²ğ£©
 			}
 			ReleaseCancelledExternalDrag();
 			C.CheckGameMode();
 			RunningWindows.SampleForeground();
 			if (!C.GlassSuppressed && (IsVisible || (C.Board != null && C.Board.IsVisible)) && (C.Prefs.Dock.ShowRunning || taskWheel.Running))
 			{
-				// å¢é‡æ›´æ–°ï¼šåªæ”¹æŒ‡ç¤ºå™¨å¯è§æ€§ï¼ˆçº¯å¿«ç…§è¯»å–ï¼Œæ— æ‰«æï¼‰ï¼Œå‰å°åˆ‡æ¢ 1 ç§’å†…è·Ÿä¸Š
+				// ÔöÁ¿¸üĞÂ£ºÖ»¸ÄÖ¸Ê¾Æ÷¿É¼ûĞÔ£¨´¿¿ìÕÕ¶ÁÈ¡£¬ÎŞÉ¨Ãè£©£¬Ç°Ì¨ÇĞ»» 1 ÃëÄÚ¸úÉÏ
 				UpdateRunning();
 			}
 			if (!C.GlassSuppressed && (IsVisible || (C.Board != null && C.Board.IsVisible)) && (C.Prefs.Dock.ShowRunning || taskWheel.Running) && !((DateTime.UtcNow - lastRunningScan).TotalSeconds < (double)(renderedHidden ? 10 : 1.5)))
@@ -489,9 +489,9 @@ public class DockWindow : GlassWindow
 				UpdateRunning();
 				C.Board?.UpdateRunning();
 			}
-			// æ–‡ä»¶å¤¹èšåˆæŒ‰é’®ï¼šæ‰“å¼€â‰¥1 ä¸ªèµ„æºç®¡ç†å™¨çª—å£æ—¶å‡ºç°åœ¨ Dock å°¾éƒ¨ï¼Œå…¨å…³å³æ¶ˆå¤±ã€‚
-			// å‡ºç°/æ¶ˆå¤±æ˜¯ç»“æ„å˜åŒ–ï¼šç«‹å³é‡å»ºï¼ˆç”¨æˆ·ç›¯ç€ Dock ç­‰æŒ‰é’®å‡ºç°æ—¶ï¼Œé¼ æ ‡æ‚¬åœé˜²æŠ¤ä¼šæ°¸ä¹…å¡ä½åˆå§‹å‡ºç°ï¼‰ï¼›
-			// æ•°é‡å¢å‡æ—¶ä¿ç•™ç©ºé—²é˜²æŠ¤ï¼Œé¿å…æ‰“æ–­æ‹–æ‹½/æ‚¬åœã€‚
+			// ÎÄ¼ş¼Ğ¾ÛºÏ°´Å¥£º´ò¿ª¡İ1 ¸ö×ÊÔ´¹ÜÀíÆ÷´°¿ÚÊ±³öÏÖÔÚ Dock Î²²¿£¬È«¹Ø¼´ÏûÊ§¡£
+			// ³öÏÖ/ÏûÊ§ÊÇ½á¹¹±ä»¯£ºÁ¢¼´ÖØ½¨£¨ÓÃ»§¶¢×Å Dock µÈ°´Å¥³öÏÖÊ±£¬Êó±êĞüÍ£·À»¤»áÓÀ¾Ã¿¨×¡³õÊ¼³öÏÖ£©£»
+			// ÊıÁ¿Ôö¼õÊ±±£Áô¿ÕÏĞ·À»¤£¬±ÜÃâ´ò¶ÏÍÏ×§/ĞüÍ£¡£
 			List<IntPtr> folderHandles = RunningWindows.ExplorerFolders().Select((RunningWindow w) => w.Handle).OrderBy((IntPtr h) => h.ToInt64()).ToList();
 			string folderSigNow = string.Join(",", folderHandles);
 			if (!string.Equals(folderSigNow, folderSig, StringComparison.Ordinal))
@@ -525,8 +525,8 @@ public class DockWindow : GlassWindow
 			{
 				Store.Trace("HOTKEY registered id=" + k2.ActionId + " " + HotkeyRules.Label(k2) + " active=" + hotkeys.Active.Count);
 			}
-			// å‡ºå‚ç»„åˆè¢«å…¶ä»–ç¨‹åºå ç”¨æ—¶è‡ªåŠ¨æ”¹ç”¨å¤‡é€‰æŒ‰é”®ï¼šç”¨æˆ·æ‹¿åˆ°æ‰‹å³æœ‰å¯ç”¨å¿«æ·é”®ï¼Œ
-			// æ— éœ€æ‰‹åŠ¨è¿›è®¾ç½®æ”¹ï¼ˆç”¨æˆ·è‡ªå®šä¹‰è¿‡çš„ç»„åˆä¿æŒåŸæ ·ï¼Œäº¤ç»™ä¸‹æ–¹é‡è¯•æœºåˆ¶ï¼‰ã€‚
+			// ³ö³§×éºÏ±»ÆäËû³ÌĞòÕ¼ÓÃÊ±×Ô¶¯¸ÄÓÃ±¸Ñ¡°´¼ü£ºÓÃ»§ÄÃµ½ÊÖ¼´ÓĞ¿ÉÓÃ¿ì½İ¼ü£¬
+			// ÎŞĞèÊÖ¶¯½øÉèÖÃ¸Ä£¨ÓÃ»§×Ô¶¨Òå¹ıµÄ×éºÏ±£³ÖÔ­Ñù£¬½»¸øÏÂ·½ÖØÊÔ»úÖÆ£©¡£
 			uint[] fallbackKeys = new uint[18] { 69u, 66u, 71u, 75u, 74u, 78u, 89u, 80u, 81u, 85u, 76u, 86u, 77u, 73u, 79u, 90u, 88u, 87u };
 			bool changed = false;
 			foreach (HotkeySetting k in C.Prefs.Hotkeys)
@@ -549,7 +549,7 @@ public class DockWindow : GlassWindow
 						hotkeys.Active.Add(candidate.Copy());
 						changed = true;
 						Store.Trace("HOTKEY auto-fallback id=" + k.ActionId + " -> " + HotkeyRules.Label(candidate));
-						TrayWarning(HotkeyRules.Actions[k.ActionId - 1] + " é»˜è®¤ç»„åˆ " + HotkeyRules.Label(HotkeyRules.Defaults()[k.ActionId - 1]) + " è¢«å ç”¨ï¼Œå·²è‡ªåŠ¨æ”¹ç”¨ " + HotkeyRules.Label(candidate) + "ï¼ˆå¯åœ¨è®¾ç½®ä¸­ä¿®æ”¹ï¼‰");
+						TrayWarning(HotkeyRules.Actions[k.ActionId - 1] + " Ä¬ÈÏ×éºÏ " + HotkeyRules.Label(HotkeyRules.Defaults()[k.ActionId - 1]) + " ±»Õ¼ÓÃ£¬ÒÑ×Ô¶¯¸ÄÓÃ " + HotkeyRules.Label(candidate) + "£¨¿ÉÔÚÉèÖÃÖĞĞŞ¸Ä£©");
 						break;
 					}
 				}
@@ -560,8 +560,8 @@ public class DockWindow : GlassWindow
 			}
 			if (C.Prefs.Hotkeys.Any((HotkeySetting k) => k.Enabled && !hotkeys.Active.Any((HotkeySetting a) => a.ActionId == k.ActionId)))
 			{
-				// å¼€æœºå¯åŠ¨æ—¶å…¶ä»–ç¨‹åºå¯èƒ½å°šæœªå°±ç»ªå ç”¨ç»„åˆé”®ï¼ŒæŒç»­è‡ªåŠ¨é‡è¯•ç›´åˆ°å…¨éƒ¨æ³¨å†ŒæˆåŠŸ
-				//ï¼ˆä¸è®¾æ¬¡æ•°ä¸Šé™ï¼šå ç”¨è€…æ— è®ºå¤šæ™šé‡Šæ”¾ï¼Œéƒ½ä¼šè‡ªåŠ¨æ¥ç®¡ï¼Œæ— éœ€æ‰‹åŠ¨é‡æ–°æ³¨å†Œï¼‰ã€‚
+				// ¿ª»úÆô¶¯Ê±ÆäËû³ÌĞò¿ÉÄÜÉĞÎ´¾ÍĞ÷Õ¼ÓÃ×éºÏ¼ü£¬³ÖĞø×Ô¶¯ÖØÊÔÖ±µ½È«²¿×¢²á³É¹¦
+				//£¨²»Éè´ÎÊıÉÏÏŞ£ºÕ¼ÓÃÕßÎŞÂÛ¶àÍíÊÍ·Å£¬¶¼»á×Ô¶¯½Ó¹Ü£¬ÎŞĞèÊÖ¶¯ÖØĞÂ×¢²á£©¡£
 				DispatcherTimer retry = new DispatcherTimer
 				{
 					Interval = TimeSpan.FromSeconds(5.0)
@@ -582,7 +582,7 @@ public class DockWindow : GlassWindow
 							}
 							else
 							{
-								errors.Add(HotkeyRules.Actions[k.ActionId - 1] + "ï¼ˆ" + HotkeyRules.Label(k) + "ï¼‰");
+								errors.Add(HotkeyRules.Actions[k.ActionId - 1] + "£¨" + HotkeyRules.Label(k) + "£©");
 							}
 						}
 					}
@@ -592,14 +592,14 @@ public class DockWindow : GlassWindow
 					}
 					else if (tries == 6)
 					{
-						// åªæé†’ä¸€æ¬¡ï¼šä¹‹åç»§ç»­é™é»˜é‡è¯•ï¼Œä¸å†æ‰“æ‰°
-						TrayWarning(string.Join("ã€", errors) + " æ­£åœ¨åå°è‡ªåŠ¨é‡è¯•ï¼Œé‡Šæ”¾åè‡ªåŠ¨æ¢å¤");
+						// Ö»ÌáĞÑÒ»´Î£ºÖ®ºó¼ÌĞø¾²Ä¬ÖØÊÔ£¬²»ÔÙ´òÈÅ
+						TrayWarning(string.Join("¡¢", errors) + " ÕıÔÚºóÌ¨×Ô¶¯ÖØÊÔ£¬ÊÍ·Åºó×Ô¶¯»Ö¸´");
 					}
 				};
 				retry.Start();
-				TrayWarning(string.Join("ã€", (from k in C.Prefs.Hotkeys
+				TrayWarning(string.Join("¡¢", (from k in C.Prefs.Hotkeys
 					where k.Enabled && !hotkeys.Active.Any((HotkeySetting a) => a.ActionId == k.ActionId)
-					select HotkeyRules.Actions[k.ActionId - 1] + "ï¼ˆ" + HotkeyRules.Label(k) + "ï¼‰").ToList()));
+					select HotkeyRules.Actions[k.ActionId - 1] + "£¨" + HotkeyRules.Label(k) + "£©").ToList()));
 			}
 			}
 			catch (Exception ex)
@@ -610,7 +610,7 @@ public class DockWindow : GlassWindow
 		System.Windows.Controls.ContextMenu contextMenu = MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
 		System.Windows.Controls.MenuItem menuItem = new System.Windows.Controls.MenuItem
 		{
-			Header = "æ·»åŠ è½¯ä»¶æˆ–æ–‡ä»¶åˆ° Dock"
+			Header = "Ìí¼ÓÈí¼ş»òÎÄ¼şµ½ Dock"
 		};
 		menuItem.Click += (object ss, RoutedEventArgs ee) =>
 		{
@@ -619,7 +619,7 @@ public class DockWindow : GlassWindow
 		contextMenu.Items.Add(menuItem);
 		System.Windows.Controls.MenuItem menuItem2 = new System.Windows.Controls.MenuItem
 		{
-			Header = "å¤–è§‚è®¾ç½®"
+			Header = "Íâ¹ÛÉèÖÃ"
 		};
 		menuItem2.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -629,7 +629,7 @@ public class DockWindow : GlassWindow
 		AddDockControls(contextMenu);
 		System.Windows.Controls.MenuItem menuItem3 = new System.Windows.Controls.MenuItem
 		{
-			Header = "é€€å‡º"
+			Header = "ÍË³ö"
 		};
 		menuItem3.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -638,7 +638,7 @@ public class DockWindow : GlassWindow
 		contextMenu.Items.Add(menuItem3);
 		ContextMenu = contextMenu;
 		TrackMenu(contextMenu);
-		// ä»»æ„ç‚¹å‡»å…ˆå…³æ‰å·²æ‰“å¼€çš„ Dock èœå•ï¼šå·¦é”®åªå…³èœå•ä¸è§¦å‘åŠ¨ä½œï¼Œå³é”®å…³æ—§èœå•åäº¤ç»™ç³»ç»Ÿå¼€æ–°èœå•
+		// ÈÎÒâµã»÷ÏÈ¹ØµôÒÑ´ò¿ªµÄ Dock ²Ëµ¥£º×ó¼üÖ»¹Ø²Ëµ¥²»´¥·¢¶¯×÷£¬ÓÒ¼ü¹Ø¾É²Ëµ¥ºó½»¸øÏµÍ³¿ªĞÂ²Ëµ¥
 		PreviewMouseDown += (object s, MouseButtonEventArgs e) =>
 		{
 			if (e.ChangedButton == MouseButton.Right)
@@ -666,7 +666,7 @@ public class DockWindow : GlassWindow
 		{
 			if (C.Tray != null)
 			{
-				C.Tray.ShowBalloonTip(3000, "GlassBoard-Source", shortcuts + " å·²è¢«å ç”¨ï¼Œå¯¹åº”åŠŸèƒ½ä»å¯ä»æ‰˜ç›˜æ“ä½œã€‚", ToolTipIcon.Info);
+				C.Tray.ShowBalloonTip(3000, "GlassBoard-Source", shortcuts + " ÒÑ±»Õ¼ÓÃ£¬¶ÔÓ¦¹¦ÄÜÈÔ¿É´ÓÍĞÅÌ²Ù×÷¡£", ToolTipIcon.Info);
 			}
 		}));
 	}
@@ -677,8 +677,8 @@ public class DockWindow : GlassWindow
 		string combo = key.ActionId + "|" + key.Modifiers + "|" + key.Key;
 		if (!flag)
 		{
-			// åŒä¸€ç»„åˆåªè®°ä¸€æ¡æ—¥å¿—ï¼š5 ç§’è‡ªåŠ¨é‡è¯•æœŸé—´ä¸å†é‡å¤åˆ·æ—¥å¿—ï¼›
-			// ä¸€æ—¦æ³¨å†ŒæˆåŠŸå³æ¸…ç©ºæ ‡è®°ï¼Œä¸‹æ¬¡å†å†²çªæ—¶é‡æ–°è®°å½•ä¸€æ¬¡ã€‚
+			// Í¬Ò»×éºÏÖ»¼ÇÒ»ÌõÈÕÖ¾£º5 Ãë×Ô¶¯ÖØÊÔÆÚ¼ä²»ÔÙÖØ¸´Ë¢ÈÕÖ¾£»
+			// Ò»µ©×¢²á³É¹¦¼´Çå¿Õ±ê¼Ç£¬ÏÂ´ÎÔÙ³åÍ»Ê±ÖØĞÂ¼ÇÂ¼Ò»´Î¡£
 			if (!loggedHotkeyFailures.Contains(combo))
 			{
 				loggedHotkeyFailures.Add(combo);
@@ -694,8 +694,8 @@ public class DockWindow : GlassWindow
 
 	private static readonly HashSet<string> loggedHotkeyFailures = new HashSet<string>();
 
-	// åˆ¤æ–­ç»„åˆæ˜¯å¦ä¸ºå‡ºå‚é»˜è®¤ï¼ˆå«æ—§ç‰ˆé»˜è®¤ Ctrl+Alt+Dï¼‰ï¼š
-	// å‡ºå‚ç»„åˆå†²çªæ—¶è‡ªåŠ¨æ”¹ç”¨å¤‡é€‰æŒ‰é”®ï¼›ç”¨æˆ·è‡ªå®šä¹‰è¿‡çš„ç»„åˆä¿æŒåŸæ ·äº¤ç»™é‡è¯•æœºåˆ¶ã€‚
+	// ÅĞ¶Ï×éºÏÊÇ·ñÎª³ö³§Ä¬ÈÏ£¨º¬¾É°æÄ¬ÈÏ Ctrl+Alt+D£©£º
+	// ³ö³§×éºÏ³åÍ»Ê±×Ô¶¯¸ÄÓÃ±¸Ñ¡°´¼ü£»ÓÃ»§×Ô¶¨Òå¹ıµÄ×éºÏ±£³ÖÔ­Ñù½»¸øÖØÊÔ»úÖÆ¡£
 	private static bool IsStock(HotkeySetting k)
 	{
 		uint key = k.Key;
@@ -730,14 +730,14 @@ public class DockWindow : GlassWindow
 		}));
 	}
 
-	// ä¸»åŠ¨è¦æ±‚ä¸‹æ¬¡åˆ·æ–°é‡æ–°è´´åº•ï¼šè®¾ç½®é‡Œã€Œé‡ç½® Dock ä½ç½®ã€ä¸è°ƒæ•´ã€Œè·å·¥ä½œåŒºåº•è¾¹ã€æ—¶è°ƒç”¨ã€‚
+	// Ö÷¶¯ÒªÇóÏÂ´ÎË¢ĞÂÖØĞÂÌùµ×£ºÉèÖÃÀï¡¸ÖØÖÃ Dock Î»ÖÃ¡¹Óëµ÷Õû¡¸¾à¹¤×÷Çøµ×±ß¡¹Ê±µ÷ÓÃ¡£
 	public void ResetSettledTop()
 	{
 		settledBottom = null;
 	}
 
-	// è°ƒæ•´ã€Œè·å·¥ä½œåŒºåº•è¾¹ã€æ—¶çš„å®æ—¶è·Ÿéšï¼šåªé‡ç®—è´´åº•ä½ç½®å¹¶ç§»åŠ¨çª—å£ï¼Œ
-	// ä¸åŠ¨å†…å®¹ã€ä¸é‡å»ºæŒ‰é’®â€”â€”æ»‘å—æ‹–åŠ¨ä¸­æ¯å¸§å³æ—¶ç”Ÿæ•ˆï¼ˆè½»é‡ï¼Œæ— è¿Ÿæ»ï¼‰ã€‚
+	// µ÷Õû¡¸¾à¹¤×÷Çøµ×±ß¡¹Ê±µÄÊµÊ±¸úËæ£ºÖ»ÖØËãÌùµ×Î»ÖÃ²¢ÒÆ¶¯´°¿Ú£¬
+	// ²»¶¯ÄÚÈİ¡¢²»ÖØ½¨°´Å¥¡ª¡ª»¬¿éÍÏ¶¯ÖĞÃ¿Ö¡¼´Ê±ÉúĞ§£¨ÇáÁ¿£¬ÎŞ³ÙÖÍ£©¡£
 	public void ApplyDockGap()
 	{
 		if (DockInputBusy)
@@ -759,7 +759,7 @@ public class DockWindow : GlassWindow
 	{
 		if (hotkeys == null)
 		{
-			error = "å¿«æ·é”®çª—å£å°šæœªå°±ç»ªã€‚";
+			error = "¿ì½İ¼ü´°¿ÚÉĞÎ´¾ÍĞ÷¡£";
 			return false;
 		}
 		return hotkeys.TryApply(candidate, out error);
@@ -774,7 +774,7 @@ public class DockWindow : GlassWindow
 		return false;
 	}
 
-	/// <summary>å®æ—¶æ¢æµ‹ç»„åˆé”®å ç”¨æƒ…å†µï¼šnull=å¯ç”¨ï¼›""=è¢«å…¶ä»–ç¨‹åºå ç”¨ï¼›éç©ºå­—ç¬¦ä¸²=ä¸æœ¬ç¨‹åºæŸåŠ¨ä½œé‡å¤ï¼ˆè¿”å›è¯¥åŠ¨ä½œåï¼‰ã€‚</summary>
+	/// <summary>ÊµÊ±Ì½²â×éºÏ¼üÕ¼ÓÃÇé¿ö£ºnull=¿ÉÓÃ£»""=±»ÆäËû³ÌĞòÕ¼ÓÃ£»·Ç¿Õ×Ö·û´®=Óë±¾³ÌĞòÄ³¶¯×÷ÖØ¸´£¨·µ»Ø¸Ã¶¯×÷Ãû£©¡£</summary>
 	public string ProbeHotkey(uint modifiers, uint key)
 	{
 		if (hotkeys != null)
@@ -804,15 +804,15 @@ public class DockWindow : GlassWindow
 	{
 		if (hotkeys == null)
 		{
-			return "å¿«æ·é”®çª—å£å°šæœªå°±ç»ªã€‚";
+			return "¿ì½İ¼ü´°¿ÚÉĞÎ´¾ÍĞ÷¡£";
 		}
 		hotkeys.Release();
 		List<string> list = hotkeys.Start(C.Prefs.Hotkeys);
 		if (list.Count != 0)
 		{
-			return "ä»¥ä¸‹ç»„åˆè¢«å ç”¨ï¼Œè¯·æ”¹é”®æˆ–ä½¿ç”¨å¼€å…³ï¼š\n" + string.Join("\n", list);
+			return "ÒÔÏÂ×éºÏ±»Õ¼ÓÃ£¬Çë¸Ä¼ü»òÊ¹ÓÃ¿ª¹Ø£º\n" + string.Join("\n", list);
 		}
-		return "å·²é‡æ–°æ³¨å†Œå¯ç”¨çš„å¿«æ·é”®ã€‚";
+		return "ÒÑÖØĞÂ×¢²áÆôÓÃµÄ¿ì½İ¼ü¡£";
 	}
 
 	public List<HotkeySetting> SuspendHotkeys()
@@ -833,7 +833,7 @@ public class DockWindow : GlassWindow
 			List<string> list = hotkeys.Start(keys);
 			if (list.Count > 0)
 			{
-				TrayWarning(string.Join("ã€", list));
+				TrayWarning(string.Join("¡¢", list));
 			}
 		}
 	}
@@ -857,7 +857,7 @@ public class DockWindow : GlassWindow
 		switch (msg)
 		{
 		case 132:
-			// è¯Šæ–­ï¼šWM_NCHITTEST åˆ°è¾¾è¯´æ˜ç³»ç»Ÿåœ¨å‘ Dock æ´¾å‘é¼ æ ‡å‘½ä¸­æµ‹è¯•ï¼ˆé™é€Ÿè®°å½•ï¼‰
+			// Õï¶Ï£ºWM_NCHITTEST µ½´ïËµÃ÷ÏµÍ³ÔÚÏò Dock ÅÉ·¢Êó±êÃüÖĞ²âÊÔ£¨ÏŞËÙ¼ÇÂ¼£©
 			if (Environment.TickCount - hookNcTrace > 1000)
 			{
 				hookNcTrace = Environment.TickCount;
@@ -875,14 +875,14 @@ public class DockWindow : GlassWindow
 			}
 			break;
 		case 33:
-			// WM_MOUSEACTIVATE -> MA_NOACTIVATE: ç‚¹å‡» Dock ä¸æŠ¢å‰å°ç„¦ç‚¹ã€‚
-			// æ­¤åˆ»æ—§å‰å°çª—å£å°šæœªå¤±æ´»ï¼Œå…ˆè®°å½•å®ƒï¼Œä¾›"å†ç‚¹å…³é—­"åˆ¤æ–­ä½¿ç”¨ã€‚
+			// WM_MOUSEACTIVATE -> MA_NOACTIVATE: µã»÷ Dock ²»ÇÀÇ°Ì¨½¹µã¡£
+			// ´Ë¿Ì¾ÉÇ°Ì¨´°¿ÚÉĞÎ´Ê§»î£¬ÏÈ¼ÇÂ¼Ëü£¬¹©"ÔÙµã¹Ø±Õ"ÅĞ¶ÏÊ¹ÓÃ¡£
 			RunningWindows.RecordPressForeground();
 			handled = true;
 			return (IntPtr)3;
 		case 32815:
-			// é‡å¤å®ä¾‹å”¤èµ·æ¶ˆæ¯ï¼šé™é»˜å¿½ç•¥ï¼ˆæ—§å®ç°ä¼šè§¦å‘"æ¢å¤ä»»åŠ¡æ ä¸æ¡Œé¢å›¾æ ‡"ï¼Œ
-			// å¼€æœºåŒå¯åŠ¨/é‡å¤å¯åŠ¨æ—¶æŠŠç”¨æˆ·çš„éšè—è®¾ç½®å¤ä½â€”â€”å»æ‰è¯¥å‰¯ä½œç”¨ï¼‰ã€‚
+			// ÖØ¸´ÊµÀı»½ÆğÏûÏ¢£º¾²Ä¬ºöÂÔ£¨¾ÉÊµÏÖ»á´¥·¢"»Ö¸´ÈÎÎñÀ¸Óë×ÀÃæÍ¼±ê"£¬
+			// ¿ª»úË«Æô¶¯/ÖØ¸´Æô¶¯Ê±°ÑÓÃ»§µÄÒş²ØÉèÖÃ¸´Î»¡ª¡ªÈ¥µô¸Ã¸±×÷ÓÃ£©¡£
 			handled = true;
 			Store.Trace("HOTKEY duplicate-instance restore ignored");
 			return IntPtr.Zero;
@@ -981,18 +981,18 @@ public class DockWindow : GlassWindow
 		hidePolicy = new AutoHidePolicy();
 		moveGrip.Visibility = (C.Prefs.Placement.DockLocked ? Visibility.Collapsed : Visibility.Visible);
 		moveGrip.Cursor = (C.Prefs.Placement.DockLocked ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.SizeAll);
-		moveGrip.ToolTip = DockTip(C.Prefs.Placement.DockLocked ? "å³é”® Dock â†’ å…è®¸è‡ªç”±æ‹–åŠ¨ Dock" : "æ‹–åŠ¨æŠŠæ‰‹æˆ–ç©ºç™½åŒºåŸŸç§»åŠ¨ Dockï¼Œæ¾æ‰‹ä¿å­˜");
+		moveGrip.ToolTip = DockTip(C.Prefs.Placement.DockLocked ? "ÓÒ¼ü Dock ¡ú ÔÊĞí×ÔÓÉÍÏ¶¯ Dock" : "ÍÏ¶¯°ÑÊÖ»ò¿Õ°×ÇøÓòÒÆ¶¯ Dock£¬ËÉÊÖ±£´æ");
 		StopRunMarkerAnimations();
 		Items.Children.Clear();
-		// é‡å»ºå›¾æ ‡çš„åŒæ—¶æ¸…ç©ºå¾½æ ‡æ³¨å†Œè¡¨ï¼šDockButton ä¼šé‡æ–°æ³¨å†Œå¹¶æ¢å¤é€šçŸ¥çŠ¶æ€
+		// ÖØ½¨Í¼±êµÄÍ¬Ê±Çå¿Õ»Õ±ê×¢²á±í£ºDockButton »áÖØĞÂ×¢²á²¢»Ö¸´Í¨Öª×´Ì¬
 		notifyBadges.Clear();
 		notifyIcons.Clear();
-		// æŒ‰é’®é‡å»ºåç¼©æ”¾æ³¨å†Œè¡¨åŒæ ·é‡æ–°æ³¨å†Œï¼ˆè‹¹æœå¼é‚»è¿‘æ”¾å¤§ï¼‰ï¼›
-		// ArrangeDockItems ä¼šæŒ‰ç”¨æˆ·å¸ƒå±€é‡æ’è§†è§‰é¡ºåºï¼Œæ³¨å†Œé¡ºåºå¤±æ•ˆï¼Œ
-		// å¸§å¾ªç¯æ•è· BaseCenter åæŒ‰è§†è§‰ X é‡æ’ä¸€æ¬¡ï¼ˆè§ OnZoomFrameTickï¼‰ã€‚
+		// °´Å¥ÖØ½¨ºóËõ·Å×¢²á±íÍ¬ÑùÖØĞÂ×¢²á£¨Æ»¹ûÊ½ÁÚ½ü·Å´ó£©£»
+		// ArrangeDockItems »á°´ÓÃ»§²¼¾ÖÖØÅÅÊÓ¾õË³Ğò£¬×¢²áË³ĞòÊ§Ğ§£¬
+		// Ö¡Ñ­»·²¶»ñ BaseCenter ºó°´ÊÓ¾õ X ÖØÅÅÒ»´Î£¨¼û OnZoomFrameTick£©¡£
 		zoomNodes.Clear();
 		zoomReorderPending = true;
-		// å…‰æ–‘é¢œè‰²è·Ÿéšå¼ºè°ƒè‰²ï¼ˆç¬¬ 5 æ¡£ï¼‰ï¼šé‡å»ºåªæ”¹ GradientStop é¢œè‰²ï¼Œå…ƒç´ /ç”»åˆ·å®ä¾‹å¤ç”¨ã€‚
+		// ¹â°ßÑÕÉ«¸úËæÇ¿µ÷É«£¨µÚ 5 µµ£©£ºÖØ½¨Ö»¸Ä GradientStop ÑÕÉ«£¬ÔªËØ/»­Ë¢ÊµÀı¸´ÓÃ¡£
 		if (spotBrush != null)
 		{
 			System.Windows.Media.Color sc2 = Accent(C.Prefs.Dock.Accent);
@@ -1003,30 +1003,30 @@ public class DockWindow : GlassWindow
 		SetSurfaceRadius(dock.Radius);
 		Rect rect = (dockWorkingArea = DesktopWindowPolicy.WorkArea(this));
 		dockScreenArea = DesktopWindowPolicy.WorkArea(this, pointer: false, fullScreen: true);
-		// hExtraï¼ˆæ‚¬åœæ”¾å¤§æ°´å¹³å»¶å±•ï¼‰ä¹Ÿå ç”¨çª—å£å®½åº¦ï¼šVisiblePinned çš„å¯ç”¨å®½åº¦å¿…é¡»æ‰£æ‰å®ƒï¼Œ
-		// å¦åˆ™æŒ‰æ»¡å®½é¢„ç®—çš„åº”ç”¨+ç³»ç»ŸæŒ‰é’®æ€»æ•°è¶…å‡ºçª—å£ï¼Œå³ç«¯å†…ç½®å›¾æ ‡ï¼ˆæ­¤ç”µè„‘/ç”µæºç­‰ï¼‰è¢«è£å‡ºçª—å£ã€‚
+		// hExtra£¨ĞüÍ£·Å´óË®Æ½ÑÓÕ¹£©Ò²Õ¼ÓÃ´°¿Ú¿í¶È£ºVisiblePinned µÄ¿ÉÓÃ¿í¶È±ØĞë¿ÛµôËü£¬
+		// ·ñÔò°´Âú¿íÔ¤ËãµÄÓ¦ÓÃ+ÏµÍ³°´Å¥×ÜÊı³¬³ö´°¿Ú£¬ÓÒ¶ËÄÚÖÃÍ¼±ê£¨´ËµçÄÔ/µçÔ´µÈ£©±»²Ã³ö´°¿Ú¡£
 		double zoomS0 = Math.Min(2.0, 1.0 + (dock.Zoom - 1.0) * MotionLevel);
 		double hExtra0 = Math.Max(0.0, Math.Min(40.0, Math.Ceiling((zoomS0 - 1.0) * (dock.IconSize + 16.0) * 0.9)));
 		List<Entry> list = DockOrderRules.Ordered(C.Prefs);
 		int num = (taskWheel.Running ? taskGroups.Count : list.Count);
 		int num2 = dock.VisiblePinned(rect.Width - 20.0 - hExtra0, num);
 		int num3 = ((num > num2) ? Math.Max(0, num2 - 1) : num2);
-		AddSystemButton("glassboard://dock/apps", DockButton("â–¦", null, () =>
+		AddSystemButton("glassboard://dock/apps", DockButton("?", null, () =>
 		{
 			C.Toggle();
-		}, "åº”ç”¨é¢æ¿"), () =>
+		}, "Ó¦ÓÃÃæ°å"), () =>
 		{
 			C.Toggle();
 		});
 		if (dock.ShowComputer && !dock.Consolidate)
 		{
-			// æ­¤ç”µè„‘ï¼šç›´æ¥æ‰“å¼€ç³»ç»Ÿå®˜æ–¹ã€Œæ­¤ç”µè„‘ã€ï¼ˆexplorer shell:MyComputerFolderï¼‰ï¼Œ
-			// ä¸åšæ¿€æ´»/æœ€å°åŒ–åˆ‡æ¢ï¼Œè¡Œä¸ºä¸ä»»åŠ¡æ å›ºå®šå›¾æ ‡ä¸€è‡´ã€‚
+			// ´ËµçÄÔ£ºÖ±½Ó´ò¿ªÏµÍ³¹Ù·½¡¸´ËµçÄÔ¡¹£¨explorer shell:MyComputerFolder£©£¬
+			// ²»×ö¼¤»î/×îĞ¡»¯ÇĞ»»£¬ĞĞÎªÓëÈÎÎñÀ¸¹Ì¶¨Í¼±êÒ»ÖÂ¡£
 			AddSystemButton("glassboard://dock/computer", DockButton("computer", null, () =>
 			{
 				C.Board?.HideWithConsent();
 				Native.Computer();
-			}, "æ­¤ç”µè„‘"), () =>
+			}, "´ËµçÄÔ"), () =>
 			{
 				C.Board?.HideWithConsent();
 				Native.Computer();
@@ -1034,7 +1034,7 @@ public class DockWindow : GlassWindow
 		}
 		if (dock.ShowRecycle && !dock.Consolidate)
 		{
-			// å›æ”¶ç«™ï¼šå•å‡»æ‰“å¼€ç³»ç»Ÿå›æ”¶ç«™çª—å£ï¼›æŠŠæ–‡ä»¶æ‹–åˆ°å›¾æ ‡ä¸Šç›´æ¥é€å…¥å›æ”¶ç«™ï¼ˆå¯æ¢å¤ï¼‰
+			// »ØÊÕÕ¾£ºµ¥»÷´ò¿ªÏµÍ³»ØÊÕÕ¾´°¿Ú£»°ÑÎÄ¼şÍÏµ½Í¼±êÉÏÖ±½ÓËÍÈë»ØÊÕÕ¾£¨¿É»Ö¸´£©
 			AddSystemButton("glassboard://dock/recycle", DockButton("recycle", null, () =>
 			{
 				C.Board?.HideWithConsent();
@@ -1042,7 +1042,7 @@ public class DockWindow : GlassWindow
 				{
 					UseShellExecute = true
 				});
-			}, "å›æ”¶ç«™"), () =>
+			}, "»ØÊÕÕ¾"), () =>
 			{
 				C.Board?.HideWithConsent();
 				Process.Start(new ProcessStartInfo("explorer.exe", "shell:RecycleBinFolder")
@@ -1053,11 +1053,11 @@ public class DockWindow : GlassWindow
 		}
 		if (dock.ShowControlCenter)
 		{
-			// æ§åˆ¶ä¸­å¿ƒï¼šWi-Fi / è“ç‰™ / éŸ³é‡ / è¾“å‡ºè®¾å¤‡ / äº®åº¦ï¼Œç‚¹å‡»åœ¨ Dock ä¸Šæ–¹å±•å¼€ã€‚
+			// ¿ØÖÆÖĞĞÄ£ºWi-Fi / À¶ÑÀ / ÒôÁ¿ / Êä³öÉè±¸ / ÁÁ¶È£¬µã»÷ÔÚ Dock ÉÏ·½Õ¹¿ª¡£
 			AddSystemButton(DockLayoutRules.ControlCenter, DockButton("control", null, () =>
 			{
 				C.ToggleControlCenter();
-			}, "æ§åˆ¶ä¸­å¿ƒ"), () =>
+			}, "¿ØÖÆÖĞĞÄ"), () =>
 			{
 				C.ToggleControlCenter();
 			});
@@ -1070,8 +1070,8 @@ public class DockWindow : GlassWindow
 		{
 			foreach (Entry a in list.Take(num3))
 			{
-				// å¸¸ç”¨è½¯ä»¶ï¼šå·¦é”®å¯åŠ¨ï¼Œå³é”®ç²¾ç®€èœå•ï¼ˆæ‰“å¼€ / ä½ç½® / ç§»åŠ¨ / æ·»åŠ  / è‡ªå®šä¹‰ / ç§»é™¤ï¼‰
-				// å›¾æ ‡èµ°åå°ç®¡çº¿ï¼šç¼“å­˜æœªå‘½ä¸­å…ˆæ¸²æŸ“å ä½ç¬¦ï¼Œæå–å®Œæˆåå›å¡«ï¼Œä¸å†é˜»å¡ UI çº¿ç¨‹
+				// ³£ÓÃÈí¼ş£º×ó¼üÆô¶¯£¬ÓÒ¼ü¾«¼ò²Ëµ¥£¨´ò¿ª / Î»ÖÃ / ÒÆ¶¯ / Ìí¼Ó / ×Ô¶¨Òå / ÒÆ³ı£©
+				// Í¼±ê×ßºóÌ¨¹ÜÏß£º»º´æÎ´ÃüÖĞÏÈäÖÈ¾Õ¼Î»·û£¬ÌáÈ¡Íê³Éºó»ØÌî£¬²»ÔÙ×èÈû UI Ïß³Ì
 				System.Windows.Controls.Button button = null;
 				ImageSource icon = IconPipeline.Request(a, C.Prefs.Dock.ShowShortcutOverlays, true, false, img =>
 				{
@@ -1093,7 +1093,7 @@ public class DockWindow : GlassWindow
 			{
 				System.Windows.Controls.Button more = DockButton("Â·Â·Â·", null, () =>
 				{
-				}, "æ›´å¤šå›ºå®šåº”ç”¨");
+				}, "¸ü¶à¹Ì¶¨Ó¦ÓÃ");
 				System.Windows.Controls.ContextMenu menu = MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
 				foreach (Entry item2 in list.Skip(num3))
 				{
@@ -1131,13 +1131,13 @@ public class DockWindow : GlassWindow
 				Items.Children.Add(DockButton("+", null, () =>
 				{
 					C.Toggle(force: true);
-				}, "æ‰“å¼€é¢æ¿ï¼Œå¯æ‹–å…¥è½¯ä»¶å›ºå®š"));
+				}, "´ò¿ªÃæ°å£¬¿ÉÍÏÈëÈí¼ş¹Ì¶¨"));
 			}
 		}
 		AddQuickButtons();
 		if (dock.ShowDesktopIcons)
 		{
-			string tip = C.Prefs.HideDesktopIcons ? "æ˜¾ç¤ºæ¡Œé¢å›¾æ ‡" : "éšè—æ¡Œé¢å›¾æ ‡";
+			string tip = C.Prefs.HideDesktopIcons ? "ÏÔÊ¾×ÀÃæÍ¼±ê" : "Òş²Ø×ÀÃæÍ¼±ê";
 			AddSystemButton("glassboard://dock/desktop-icons", DockButton(null, null, () =>
 			{
 				C.ShellAction(2);
@@ -1148,7 +1148,7 @@ public class DockWindow : GlassWindow
 		}
 		if (dock.ShowGameMode)
 		{
-			string tip = C.Prefs.GameMode ? "æ¸¸æˆæ¨¡å¼å·²å¼€å¯ï¼Œç‚¹å‡»é€€å‡º" : "è¿›å…¥æ¸¸æˆæ¨¡å¼";
+			string tip = C.Prefs.GameMode ? "ÓÎÏ·Ä£Ê½ÒÑ¿ªÆô£¬µã»÷ÍË³ö" : "½øÈëÓÎÏ·Ä£Ê½";
 			AddSystemButton("glassboard://dock/gamemode", DockButton(null, null, () =>
 			{
 				C.SetGameMode(!C.Prefs.GameMode);
@@ -1159,7 +1159,7 @@ public class DockWindow : GlassWindow
 		}
 		if (dock.ShowSettings && !dock.Consolidate)
 		{
-			AddSystemButton("glassboard://dock/settings", DockButton("âš™", null, () =>
+			AddSystemButton("glassboard://dock/settings", DockButton("?", null, () =>
 			{
 				C.Settings();
 			}, "è®¾ç½®"), () =>
@@ -1171,27 +1171,27 @@ public class DockWindow : GlassWindow
 		{
 			AddRunningButton();
 		}
-		// æ–‡ä»¶å¤¹èšåˆæŒ‰é’®ä¸ä¾èµ–"è¿è¡Œåˆ—è¡¨"å¼€å…³ï¼šåªè¦å¼€ç€èµ„æºç®¡ç†å™¨çª—å£å°±æ˜¾ç¤º
+		// ÎÄ¼ş¼Ğ¾ÛºÏ°´Å¥²»ÒÀÀµ"ÔËĞĞÁĞ±í"¿ª¹Ø£ºÖ»Òª¿ª×Å×ÊÔ´¹ÜÀíÆ÷´°¿Ú¾ÍÏÔÊ¾
 		AddFolderButton();
 		ArrangeDockItems();
 		double num4 = dock.IconSize + 16.0 + (double)(dock.ShowLabels ? 18 : 0);
-		// å€’å½±éœ€è¦çª—å£é«˜åº¦é¢„ç®—ï¼ˆä¸æŒ‰é’®é«˜åº¦åŒæ­¥ï¼‰ï¼Œå¦åˆ™å€’å½±ä¸‹ç¼˜è¢«çª—å£ç¡¬åˆ‡ï¼ˆç”¨æˆ·çœ‹åˆ°"ç›´æ¥è£å‰ª"è€Œéæ¸éšï¼‰ã€‚
+		// µ¹Ó°ĞèÒª´°¿Ú¸ß¶ÈÔ¤Ëã£¨Óë°´Å¥¸ß¶ÈÍ¬²½£©£¬·ñÔòµ¹Ó°ÏÂÔµ±»´°¿ÚÓ²ÇĞ£¨ÓÃ»§¿´µ½"Ö±½Ó²Ã¼ô"¶ø·Ç½¥Òş£©¡£
 		double reflPadH = (dock.Reflections && !dock.ShowLabels && DockGlassFullyTransparent()) ? (Math.Max(6.0, Math.Floor(dock.IconSize * 0.50)) + 1.0) : 0.0;
-		// æ‚¬åœæ”¾å¤§éœ€è¦çš„é¡¶éƒ¨ç©ºé—´ç”±çª—å£ä¸Šæ–¹çš„é€æ˜å»¶å±•åŒºæä¾›ï¼šçª—å£é«˜åº¦ = ç»ç’ƒé«˜åº¦ + zoomExtraï¼Œ
-		// ç»ç’ƒä¸å›¾æ ‡ä½ç½®å®Œå…¨ä¸åŠ¨ï¼Œåªæœ‰æ‚¬åœå›¾æ ‡æ”¾å¤§æ—¶ä¼¸å…¥é€æ˜å¸¦ã€‚dock çš„è§†è§‰ä½ç½®æ°¸è¿œä¸å— Zoom å½±å“ã€‚
+		// ĞüÍ£·Å´óĞèÒªµÄ¶¥²¿¿Õ¼äÓÉ´°¿ÚÉÏ·½µÄÍ¸Ã÷ÑÓÕ¹ÇøÌá¹©£º´°¿Ú¸ß¶È = ²£Á§¸ß¶È + zoomExtra£¬
+		// ²£Á§ÓëÍ¼±êÎ»ÖÃÍêÈ«²»¶¯£¬Ö»ÓĞĞüÍ£Í¼±ê·Å´óÊ±ÉìÈëÍ¸Ã÷´ø¡£dock µÄÊÓ¾õÎ»ÖÃÓÀÔ¶²»ÊÜ Zoom Ó°Ïì¡£
 		double zoomS = Math.Min(2.0, 1.0 + (dock.Zoom - 1.0) * MotionLevel);
-		// æ³¨æ„ï¼šåŸºçº¿å¿…é¡»æ˜¯å¸¸æ•° 14.0ï¼ˆGlassWindow æ„é€ æ—¶ Root.Margin=14ï¼‰ï¼Œä¸èƒ½è¯» Root.Margin.Topâ€”â€”
-		// Refresh æ¯è½®ä¼šæŠŠå®ƒæ”¹æˆ 14+zoomExtraï¼Œä¸‹æ¬¡ Refresh å°±ä¼šæŠŠ zoomExtra é€’å½’ç®—å¡Œæˆ 0ã€‚
-		// æŒ‰é’®é«˜åº¦ = num4 + reflPadHï¼ˆæœ‰å€’å½±æ—¶æ›´é«˜ï¼‰ï¼Œæ”¾å¤§åŸç‚¹ (0.5,0.8) åœ¨æŒ‰é’®ä¸Šï¼Œé¡¶éƒ¨ä¸Šå‡é‡æŒ‰æŒ‰é’®å…¨é«˜è®¡ç®—ã€‚
+		// ×¢Òâ£º»ùÏß±ØĞëÊÇ³£Êı 14.0£¨GlassWindow ¹¹ÔìÊ± Root.Margin=14£©£¬²»ÄÜ¶Á Root.Margin.Top¡ª¡ª
+		// Refresh Ã¿ÂÖ»á°ÑËü¸Ä³É 14+zoomExtra£¬ÏÂ´Î Refresh ¾Í»á°Ñ zoomExtra µİ¹éËãËú³É 0¡£
+		// °´Å¥¸ß¶È = num4 + reflPadH£¨ÓĞµ¹Ó°Ê±¸ü¸ß£©£¬·Å´óÔ­µã (0.5,0.8) ÔÚ°´Å¥ÉÏ£¬¶¥²¿ÉÏÉıÁ¿°´°´Å¥È«¸ß¼ÆËã¡£
 		double zoomExtra = Math.Max(0.0, Math.Min(56.0, Math.Ceiling((0.8 * (num4 + reflPadH) - (num4 - dock.IconSize) * 0.5) * (zoomS - 1.0) - (14.0 + (num4 - dock.IconSize) * 0.5)) + 2.0));
-		// æ°´å¹³æ–¹å‘åŒç†ï¼šæ”¾å¤§å›¾æ ‡æŠŠé‚»å±…å‘ä¸¤ä¾§æ¨å¼€ï¼Œæ¨å¼€é‡ç”±çª—å£å·¦å³å¯¹ç§°çš„é€æ˜å»¶å±•åŒºå¸æ”¶ï¼Œ
-		// ç»ç’ƒæ¡å®½åº¦ä¸ä½ç½®ä¸å— Zoom å½±å“ã€‚æ”¾å¤§ä¸Šé™çº¦æ¯ä¾§ 31pxï¼Œ40 çš„å»¶å±•ä¸Šé™è¶³å¤Ÿã€‚
+		// Ë®Æ½·½ÏòÍ¬Àí£º·Å´óÍ¼±ê°ÑÁÚ¾ÓÏòÁ½²àÍÆ¿ª£¬ÍÆ¿ªÁ¿ÓÉ´°¿Ú×óÓÒ¶Ô³ÆµÄÍ¸Ã÷ÑÓÕ¹ÇøÎüÊÕ£¬
+		// ²£Á§Ìõ¿í¶ÈÓëÎ»ÖÃ²»ÊÜ Zoom Ó°Ïì¡£·Å´óÉÏÏŞÔ¼Ã¿²à 31px£¬40 µÄÑÓÕ¹ÉÏÏŞ×ã¹»¡£
 		double hExtra = Math.Max(0.0, Math.Min(40.0, Math.Ceiling((zoomS - 1.0) * (dock.IconSize + 16.0) * 0.9)));
 		Root.Margin = new Thickness(14.0 + hExtra * 0.5, 14.0 + zoomExtra, 14.0 + hExtra * 0.5, Root.Margin.Bottom);
 		PlacementOptions placement = C.Prefs.Placement;
-		// å·²ä¿å­˜è¿‡ä½ç½®æ—¶ï¼ŒæŒ‰ä¿å­˜åæ ‡æ‰€åœ¨å±å¹•çš„å·¥ä½œåŒºé’³åˆ¶ï¼šå¤šæ˜¾ç¤ºå™¨ä¸‹ Dock ä¸ä¼šè¢«
-		// å¯åŠ¨ç¬é—´é¼ æ ‡æ‰€åœ¨å±å¹•"æ‹‰èµ°"ï¼ˆWorkArea çš„ pointer æ¨¡å¼æŒ‰é¼ æ ‡å®šä½å±å¹•ï¼‰ï¼Œä½ç½®è·¨å¯åŠ¨ç¨³å®šã€‚
-		// å¿…é¡»åœ¨ Measure/Width ä¹‹å‰å®Œæˆï¼Œå®½åº¦ä¸Šé™ä¸å±…ä¸­åŸºå‡†éƒ½ç”¨é”šå®šå±çš„å·¥ä½œåŒºã€‚
+		// ÒÑ±£´æ¹ıÎ»ÖÃÊ±£¬°´±£´æ×ø±êËùÔÚÆÁÄ»µÄ¹¤×÷ÇøÇ¯ÖÆ£º¶àÏÔÊ¾Æ÷ÏÂ Dock ²»»á±»
+		// Æô¶¯Ë²¼äÊó±êËùÔÚÆÁÄ»"À­×ß"£¨WorkArea µÄ pointer Ä£Ê½°´Êó±ê¶¨Î»ÆÁÄ»£©£¬Î»ÖÃ¿çÆô¶¯ÎÈ¶¨¡£
+		// ±ØĞëÔÚ Measure/Width Ö®Ç°Íê³É£¬¿í¶ÈÉÏÏŞÓë¾ÓÖĞ»ù×¼¶¼ÓÃÃª¶¨ÆÁµÄ¹¤×÷Çø¡£
 		if (placement.DockLeft.HasValue || placement.DockCenter.HasValue)
 		{
 			double anchorX = placement.DockCenter ?? placement.DockLeft.Value;
@@ -1202,7 +1202,7 @@ public class DockWindow : GlassWindow
 				rect = (dockWorkingArea = anchoredRect);
 			}
 		}
-		// å®½åº¦æŒ‰å†…å®¹å®æµ‹ï¼ˆä¸å†ç”¨ WidthFor å…¬å¼ä¼°ç®—â€”â€”ç³»ç»Ÿé¡¹è®¡æ•°ä¸å®é™…æŒ‰é’®æ•°ä¸ä¸€è‡´æ—¶ä¸¤ç«¯ä¼šå¤šå‡ºå¤§æ®µç•™ç™½ï¼‰
+		// ¿í¶È°´ÄÚÈİÊµ²â£¨²»ÔÙÓÃ WidthFor ¹«Ê½¹ÀËã¡ª¡ªÏµÍ³Ïî¼ÆÊıÓëÊµ¼Ê°´Å¥Êı²»Ò»ÖÂÊ±Á½¶Ë»á¶à³ö´ó¶ÎÁô°×£©
 		Items.Measure(new System.Windows.Size(rect.Width, double.PositiveInfinity));
 		Width = Math.Min(rect.Width - 20.0, 28.0 + Items.DesiredSize.Width + hExtra);
 		Height = 28.0 + num4 + dock.Spacing * 2.0 + 6.0 + zoomExtra + reflPadH;
@@ -1220,20 +1220,20 @@ public class DockWindow : GlassWindow
 			placement.DockCenter = placement.DockLeft.Value + Width / 2.0;
 		}
 		Left = DockAnchorRules.Left(placement.DockLeft.HasValue ? placement.DockCenter : ((double?)null), Width, num6 + dock.Offset, rect.Left, rect.Width);
-		// æœªæ‰‹åŠ¨æ‹–è¿‡ Dock æ—¶è´´å·¥ä½œåŒºåº•è¾¹ï¼›settledBottom é”å®šé¦–æ¬¡è´´åº•ç»“æœï¼Œ
-		// é¿å…ä»»åŠ¡æ éšè—/æ˜¾ç¤ºå¼•èµ·çš„å·¥ä½œåŒºå˜åŒ–è®© Dock ä¸Šä¸‹æ¼‚ç§»ã€‚
-		// çª—å£é«˜åº¦éš zoomExtra å˜åŒ–æ—¶é”šå®šåº•è¾¹ï¼Œç»ç’ƒåº•è¾¹ä¸å›¾æ ‡ä½ç½®å®Œå…¨ä¸åŠ¨ï¼Œ
-		// æ”¾å¤§ç©ºé—´ç”±çª—å£ä¸Šæ–¹çš„é€æ˜å»¶å±•åŒºå¸æ”¶ã€‚
+		// Î´ÊÖ¶¯ÍÏ¹ı Dock Ê±Ìù¹¤×÷Çøµ×±ß£»settledBottom Ëø¶¨Ê×´ÎÌùµ×½á¹û£¬
+		// ±ÜÃâÈÎÎñÀ¸Òş²Ø/ÏÔÊ¾ÒıÆğµÄ¹¤×÷Çø±ä»¯ÈÃ Dock ÉÏÏÂÆ¯ÒÆ¡£
+		// ´°¿Ú¸ß¶ÈËæ zoomExtra ±ä»¯Ê±Ãª¶¨µ×±ß£¬²£Á§µ×±ßÓëÍ¼±êÎ»ÖÃÍêÈ«²»¶¯£¬
+		// ·Å´ó¿Õ¼äÓÉ´°¿ÚÉÏ·½µÄÍ¸Ã÷ÑÓÕ¹ÇøÎüÊÕ¡£
 		double defaultTop = (settledBottom.HasValue ? (settledBottom.Value - Height) : (rect.Bottom - Height - C.Prefs.DockGap));
 		Top = FeatureRules.Position(C.Prefs.Placement.DockTop ?? defaultTop, rect.Top, rect.Height, Height);
 		settledBottom = Top + Height;
 		shownTop = Top;
 		if (!placement.DockLeft.HasValue)
 		{
-			// ä»æœªæ‰‹åŠ¨æ‹–è¿‡ Dockï¼šæŠŠæœ¬æ¬¡æ¨å¯¼å‡ºçš„æ°´å¹³ä½ç½®å›ºåŒ–ä¸ºæŒä¹…ä½ç½®ï¼Œ
-			// ä¸‹æ¬¡å¯åŠ¨å›åˆ°åŒä¸€å±å¹•ã€åŒä¸€ä½ç½®ï¼ˆè‡ªæ£€æ¨¡å¼ Save ä¸º no-opï¼‰ã€‚
-			// å‚ç›´ä½ç½®ä¸å›ºåŒ–ï¼šæ°¸è¿œæŒ‰ã€Œè·å·¥ä½œåŒºåº•è¾¹ã€(DockGap) å®æ—¶æ¨å¯¼ï¼Œ
-			// è°ƒæ•´ DockGap åé‡å¯ä¾ç„¶è´´åº•ï¼ˆç”¨æˆ·æ‹–åŠ¨ Dock æ—¶ FinishDockMove æ‰å†™ DockTopï¼‰ã€‚
+			// ´ÓÎ´ÊÖ¶¯ÍÏ¹ı Dock£º°Ñ±¾´ÎÍÆµ¼³öµÄË®Æ½Î»ÖÃ¹Ì»¯Îª³Ö¾ÃÎ»ÖÃ£¬
+			// ÏÂ´ÎÆô¶¯»Øµ½Í¬Ò»ÆÁÄ»¡¢Í¬Ò»Î»ÖÃ£¨×Ô¼ìÄ£Ê½ Save Îª no-op£©¡£
+			// ´¹Ö±Î»ÖÃ²»¹Ì»¯£ºÓÀÔ¶°´¡¸¾à¹¤×÷Çøµ×±ß¡¹(DockGap) ÊµÊ±ÍÆµ¼£¬
+			// µ÷Õû DockGap ºóÖØÆôÒÀÈ»Ìùµ×£¨ÓÃ»§ÍÏ¶¯ Dock Ê± FinishDockMove ²ÅĞ´ DockTop£©¡£
 			placement.DockLeft = Left;
 			placement.DockCenter = Left + Width / 2.0;
 			C.Save();
@@ -1254,32 +1254,32 @@ public class DockWindow : GlassWindow
 		else
 		{
 			SetGlassOpacity(GlassPercent);
-			// æ¨¡ç³Šå·²çƒ˜è¿›åº•å›¾ï¼ˆæ•è·æ—¶ä¸€æ¬¡æ€§æ¨¡ç³Šï¼‰ï¼Œè¿™é‡ŒåªåŒæ­¥è£å‰ª/åœ†è§’/æè´¨å±‚è£å‰ªï¼Œ
-			// ä¸å†æŒ‚è¿è¡Œæ—¶ BlurEffectï¼ˆé€æ˜çª—ä¸Šçš„ GPU é«˜æ–¯æ¨¡ç³Šæ˜¯ banding æ±¡æ–‘æ¥æºä¹‹ä¸€ï¼‰ã€‚
+			// Ä£ºıÒÑºæ½øµ×Í¼£¨²¶»ñÊ±Ò»´ÎĞÔÄ£ºı£©£¬ÕâÀïÖ»Í¬²½²Ã¼ô/Ô²½Ç/²ÄÖÊ²ã²Ã¼ô£¬
+			// ²»ÔÙ¹ÒÔËĞĞÊ± BlurEffect£¨Í¸Ã÷´°ÉÏµÄ GPU ¸ßË¹Ä£ºıÊÇ banding ÎÛ°ßÀ´Ô´Ö®Ò»£©¡£
 			RefreshBackdropStyle();
 		}
 		System.Windows.Media.Color color = Accent(dock.Accent);
-		// åœ†è§’åå°æ—¶è¿™æ¡é«˜äº®æè¾¹ä¼šæ˜¾æˆç¡¬è¾¹æ¡†ï¼›åœ†è§’è¶³å¤Ÿå¤§æ—¶æè¾¹æ²¿å¼§çº¿èå…¥ç»ç’ƒè´¨æ„Ÿã€‚
+		// Ô²½ÇÆ«Ğ¡Ê±ÕâÌõ¸ßÁÁÃè±ß»áÏÔ³ÉÓ²±ß¿ò£»Ô²½Ç×ã¹»´óÊ±Ãè±ßÑØ»¡ÏßÈÚÈë²£Á§ÖÊ¸Ğ¡£
 		Surface.BorderBrush = ((GlassPercent == 0.0 || dock.Radius < 26.0) ? ((System.Windows.Media.Brush)System.Windows.Media.Brushes.Transparent) : ((System.Windows.Media.Brush)new LinearGradientBrush(System.Windows.Media.Color.FromArgb((byte)Math.Min(255.0, 160.0 * EdgeStrength), color.R, color.G, color.B), System.Windows.Media.Color.FromArgb((byte)Math.Min(255.0, 30.0 * EdgeStrength), byte.MaxValue, byte.MaxValue, byte.MaxValue), 90.0)));
 		UpdateRunning();
 		if (!capture && animate)
 		{
 			AnimateDockLayout(left);
 		}
-		// æ–°å›¾æ ‡å¼¹å…¥ï¼šæŠŠå¸§å¾ªç¯å”¤èµ·æ¥ï¼ŒPopFrom èŠ‚ç‚¹ä» 0.25 å¹³æ»‘æ¨åˆ°ç›®æ ‡åè‡ªåŠ¨æ”¶æ•›åœå¸§ã€‚
+		// ĞÂÍ¼±êµ¯Èë£º°ÑÖ¡Ñ­»·»½ÆğÀ´£¬PopFrom ½Úµã´Ó 0.25 Æ½»¬ÍÆµ½Ä¿±êºó×Ô¶¯ÊÕÁ²Í£Ö¡¡£
 		if (popKeys != null && popKeys.Count > 0 && MotionEnabled && IsVisible)
 		{
 			EnsureZoomFrame();
 		}
-		// é‡å»º/é‡æ’å Dock å§‹ç»ˆå åœ¨æ¡Œé¢ç»„ä»¶ï¼ˆå¾‹åŠ¨ç­‰ï¼‰ä¹‹ä¸Šã€‚
+		// ÖØ½¨/ÖØÅÅºó Dock Ê¼ÖÕµşÔÚ×ÀÃæ×é¼ş£¨ÂÉ¶¯µÈ£©Ö®ÉÏ¡£
 		if (IsVisible)
 		{
 			RaiseAboveWidgets();
 		}
 	}
 
-	// è®¾ç½®é¡µå®æ—¶é¢„è§ˆï¼ˆé€æ˜åº¦/æ¨¡ç³Š/æè´¨/åœ†è§’æ»‘å—ï¼‰èµ°è¿™é‡Œï¼šåªæ›´æ–°ç»ç’ƒå±‚ä¸è¡¨é¢å±æ€§ï¼Œ
-	// ä¸æ¸…ç©ºé‡å»ºæ•´æ’å›¾æ ‡ã€‚é¢„è§ˆæ¯ä¸ª tick éƒ½é‡å»ºä¼šé—ªçƒï¼Œå¹¶æ‰“æ–­å›¾æ ‡æå–å›å¡«ã€‚
+	// ÉèÖÃÒ³ÊµÊ±Ô¤ÀÀ£¨Í¸Ã÷¶È/Ä£ºı/²ÄÖÊ/Ô²½Ç»¬¿é£©×ßÕâÀï£ºÖ»¸üĞÂ²£Á§²ãÓë±íÃæÊôĞÔ£¬
+	// ²»Çå¿ÕÖØ½¨ÕûÅÅÍ¼±ê¡£Ô¤ÀÀÃ¿¸ö tick ¶¼ÖØ½¨»áÉÁË¸£¬²¢´ò¶ÏÍ¼±êÌáÈ¡»ØÌî¡£
 	public void RefreshAppearance(bool capture = false)
 	{
 		if (DockInputBusy)
@@ -1297,9 +1297,9 @@ public class DockWindow : GlassWindow
 		Items.Margin = new Thickness(dock.HoverPadding());
 		SetSurfaceRadius(dock.Radius);
 		dockWorkingArea = DesktopWindowPolicy.WorkArea(this);
-		// é¢„è§ˆæœŸé—´ä¸é‡ç®—çª—å£å®½é«˜ï¼šæ‹–â€œå›¾æ ‡å°ºå¯¸/é—´è·â€æ»‘æ†æ—¶è‹¥çª—å£å°ºå¯¸è¿ç»­å˜åŒ–
-		// è€Œå›¾æ ‡è¡Œæœªé‡å»ºï¼Œä¼šå‡ºç°çª—å£ä¸å†…å®¹ä¸åŒ¹é…çš„ç•¸å½¢ï¼ˆä¸¤ç«¯ç©ºæ¡£åå¤å˜å®½/æ”¶ç¼©ï¼‰ã€‚
-		// å°ºå¯¸ç»Ÿä¸€ç­‰è®¾ç½®é¢æ¿å…³é—­åç”±å®Œæ•´ Refresh() ä¸€æ¬¡æ€§é‡ç®—å¹¶é‡å»ºå›¾æ ‡è¡Œã€‚
+		// Ô¤ÀÀÆÚ¼ä²»ÖØËã´°¿Ú¿í¸ß£ºÍÏ¡°Í¼±ê³ß´ç/¼ä¾à¡±»¬¸ËÊ±Èô´°¿Ú³ß´çÁ¬Ğø±ä»¯
+		// ¶øÍ¼±êĞĞÎ´ÖØ½¨£¬»á³öÏÖ´°¿ÚÓëÄÚÈİ²»Æ¥ÅäµÄ»ûĞÎ£¨Á½¶Ë¿Õµµ·´¸´±ä¿í/ÊÕËõ£©¡£
+		// ³ß´çÍ³Ò»µÈÉèÖÃÃæ°å¹Ø±ÕºóÓÉÍêÕû Refresh() Ò»´ÎĞÔÖØËã²¢ÖØ½¨Í¼±êĞĞ¡£
 		GlassPercent = dock.OpacityPercent;
 		if (capture)
 		{
@@ -1308,11 +1308,11 @@ public class DockWindow : GlassWindow
 		else
 		{
 			SetGlassOpacity(GlassPercent);
-			// æ¨¡ç³Šå·²çƒ˜è¿›åº•å›¾ï¼ˆæ•è·æ—¶ä¸€æ¬¡æ€§æ¨¡ç³Šï¼‰ï¼Œè¿™é‡ŒåªåŒæ­¥è£å‰ª/åœ†è§’/æè´¨å±‚è£å‰ªã€‚
+			// Ä£ºıÒÑºæ½øµ×Í¼£¨²¶»ñÊ±Ò»´ÎĞÔÄ£ºı£©£¬ÕâÀïÖ»Í¬²½²Ã¼ô/Ô²½Ç/²ÄÖÊ²ã²Ã¼ô¡£
 			RefreshBackdropStyle();
 		}
 		System.Windows.Media.Color color = Accent(dock.Accent);
-		// åœ†è§’åå°æ—¶è¿™æ¡é«˜äº®æè¾¹ä¼šæ˜¾æˆç¡¬è¾¹æ¡†ï¼›åœ†è§’è¶³å¤Ÿå¤§æ—¶æè¾¹æ²¿å¼§çº¿èå…¥ç»ç’ƒè´¨æ„Ÿã€‚
+		// Ô²½ÇÆ«Ğ¡Ê±ÕâÌõ¸ßÁÁÃè±ß»áÏÔ³ÉÓ²±ß¿ò£»Ô²½Ç×ã¹»´óÊ±Ãè±ßÑØ»¡ÏßÈÚÈë²£Á§ÖÊ¸Ğ¡£
 		Surface.BorderBrush = ((GlassPercent == 0.0 || dock.Radius < 26.0) ? ((System.Windows.Media.Brush)System.Windows.Media.Brushes.Transparent) : ((System.Windows.Media.Brush)new LinearGradientBrush(System.Windows.Media.Color.FromArgb((byte)Math.Min(255.0, 160.0 * EdgeStrength), color.R, color.G, color.B), System.Windows.Media.Color.FromArgb((byte)Math.Min(255.0, 30.0 * EdgeStrength), byte.MaxValue, byte.MaxValue, byte.MaxValue), 90.0)));
 	}
 
@@ -1337,9 +1337,9 @@ public class DockWindow : GlassWindow
 		}
 	}
 
-	// å‰å°åˆ‡æ¢å³æ—¶æ›´æ–°ï¼šSetWinEventHook å›è°ƒï¼ˆUI çº¿ç¨‹ï¼‰â†’ åˆå¹¶è¿›å•ä¸ª UI èŠ‚æ‹ â†’
-	// ç«‹å³é‡ç®—æŒ‡ç¤ºå™¨å¹¶é¡ºå¸¦è§¦å‘ä¸€æ¬¡æ‰«æï¼ˆRunningWindows å†…éƒ¨ 1.2s çª—å£æ‰«æèŠ‚æµï¼‰ï¼Œ
-	// æ–°å¼€è¿›ç¨‹ä¹Ÿèƒ½å°½å¿«è¿›å…¥çª—å£å¿«ç…§ã€‚
+	// Ç°Ì¨ÇĞ»»¼´Ê±¸üĞÂ£ºSetWinEventHook »Øµ÷£¨UI Ïß³Ì£©¡ú ºÏ²¢½øµ¥¸ö UI ½ÚÅÄ ¡ú
+	// Á¢¼´ÖØËãÖ¸Ê¾Æ÷²¢Ë³´ø´¥·¢Ò»´ÎÉ¨Ãè£¨RunningWindows ÄÚ²¿ 1.2s ´°¿ÚÉ¨Ãè½ÚÁ÷£©£¬
+	// ĞÂ¿ª½ø³ÌÒ²ÄÜ¾¡¿ì½øÈë´°¿Ú¿ìÕÕ¡£
 	private void OnRunningForegroundChanged()
 	{
 		if (!Dispatcher.CheckAccess())
@@ -1369,8 +1369,8 @@ public class DockWindow : GlassWindow
 		}));
 	}
 
-	// è¿è¡ŒæŒ‡ç¤ºå™¨è¿‡æ¸¡ï¼šå‡ºç°=æ·¡å…¥+0.8â†’1.0 ç¼©æ”¾ï¼›æ¶ˆå¤±=æ·¡å‡ºï¼ˆå®Œæˆåå†æŠ˜å ï¼‰ã€‚
-	// ä»å½“å‰å‘ˆç°å€¼ç»­æ¥ï¼ˆå¿«é€Ÿåˆ‡æ¢ä¸è·³å˜ï¼‰ï¼›ç¦ç”¨åŠ¨æ•ˆæ—¶ç›´æ¥è½æœ€ç»ˆçŠ¶æ€ã€‚
+	// ÔËĞĞÖ¸Ê¾Æ÷¹ı¶É£º³öÏÖ=µ­Èë+0.8¡ú1.0 Ëõ·Å£»ÏûÊ§=µ­³ö£¨Íê³ÉºóÔÙÕÛµş£©¡£
+	// ´Óµ±Ç°³ÊÏÖÖµĞø½Ó£¨¿ìËÙÇĞ»»²»Ìø±ä£©£»½ûÓÃ¶¯Ğ§Ê±Ö±½ÓÂä×îÖÕ×´Ì¬¡£
 	private void AnimateRunMarker(Border marker, bool show)
 	{
 		if (marker == null)
@@ -1387,7 +1387,7 @@ public class DockWindow : GlassWindow
 		markerWanted[marker] = show;
 		if (!MotionEnabled)
 		{
-			// å…³é—­åŠ¨æ•ˆï¼šå–æ¶ˆæ®‹ç•™åŠ¨ç”»ï¼Œç›´æ¥è½æœ€ç»ˆçŠ¶æ€ï¼ˆVisibility/é€æ˜åº¦/ç¼©æ”¾ä¸€æ¬¡æ€§åˆ°ä½ï¼‰
+			// ¹Ø±Õ¶¯Ğ§£ºÈ¡Ïû²ĞÁô¶¯»­£¬Ö±½ÓÂä×îÖÕ×´Ì¬£¨Visibility/Í¸Ã÷¶È/Ëõ·ÅÒ»´ÎĞÔµ½Î»£©
 			marker.BeginAnimation(UIElement.OpacityProperty, null);
 			scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
 			scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
@@ -1424,7 +1424,7 @@ public class DockWindow : GlassWindow
 			};
 			fadeOut.Completed += delegate
 			{
-				// åŠ¨ç”»å¯èƒ½å·²è¢«æ–°çš„æ˜¾ç¤ºåŠ¨ç”»æ›¿æ¢ï¼šåªæœ‰ç›®æ ‡ä»ä¸ºéšè—æ—¶æ‰æŠ˜å 
+				// ¶¯»­¿ÉÄÜÒÑ±»ĞÂµÄÏÔÊ¾¶¯»­Ìæ»»£ºÖ»ÓĞÄ¿±êÈÔÎªÒş²ØÊ±²ÅÕÛµş
 				if (markerWanted.TryGetValue(marker, out bool want) && !want)
 				{
 					marker.BeginAnimation(UIElement.OpacityProperty, null);
@@ -1435,7 +1435,7 @@ public class DockWindow : GlassWindow
 		}
 	}
 
-	// åœæ­¢å…¨éƒ¨æŒ‡ç¤ºå™¨è¿‡æ¸¡åŠ¨ç”»ï¼ˆDock å…³é—­æˆ–é‡å»ºå‰è°ƒç”¨ï¼Œé¿å…æ®‹ç•™åŠ¨ç”»å¯¹è±¡ï¼‰
+	// Í£Ö¹È«²¿Ö¸Ê¾Æ÷¹ı¶É¶¯»­£¨Dock ¹Ø±Õ»òÖØ½¨Ç°µ÷ÓÃ£¬±ÜÃâ²ĞÁô¶¯»­¶ÔÏó£©
 	private void StopRunMarkerAnimations()
 	{
 		foreach (System.Windows.Controls.Button item in Items.Children.OfType<System.Windows.Controls.Button>())
@@ -1461,8 +1461,8 @@ public class DockWindow : GlassWindow
 		runState.Clear();
 	}
 
-	// è¿è¡ŒæŒ‡ç¤ºé¢œè‰²ï¼šæŒ‰ Dock ç»ç’ƒèƒŒæ™¯â€œå®é™…å‘ˆç°â€çš„åˆæˆæ˜æš—é€‰æ‹©ï¼ˆæ·±åº•â†’ç™½ï¼Œæµ…åº•â†’é»‘ï¼‰ã€‚
-	// ä¸è¯»å±å¹•åƒç´ ï¼šå¤ç”¨ GlassMaterials çš„åº•è‰²å…¬å¼ï¼ˆDock èƒŒæ™¯ä¸å†æºå¼ºè°ƒè‰²ï¼‰ä¸é€æ˜åº¦ï¼Œæ¡Œé¢äº®åº¦æŒ‰å½“å‰ä¸»é¢˜ä¼°è®¡ã€‚
+	// ÔËĞĞÖ¸Ê¾ÑÕÉ«£º°´ Dock ²£Á§±³¾°¡°Êµ¼Ê³ÊÏÖ¡±µÄºÏ³ÉÃ÷°µÑ¡Ôñ£¨Éîµ×¡ú°×£¬Ç³µ×¡úºÚ£©¡£
+	// ²»¶ÁÆÁÄ»ÏñËØ£º¸´ÓÃ GlassMaterials µÄµ×É«¹«Ê½£¨Dock ±³¾°²»ÔÙ²ôÇ¿µ÷É«£©ÓëÍ¸Ã÷¶È£¬×ÀÃæÁÁ¶È°´µ±Ç°Ö÷Ìâ¹À¼Æ¡£
 	private static System.Windows.Media.Color RunMarkerColor(DockOptions o, bool light)
 	{
 		System.Windows.Media.Color glass;
@@ -1483,7 +1483,7 @@ public class DockWindow : GlassWindow
 		}
 		double glassLum = (0.2126 * (double)(int)glass.R + 0.7152 * (double)(int)glass.G + 0.0722 * (double)(int)glass.B) / 255.0;
 		double t = Math.Max(0.0, Math.Min(1.0, o.OpacityPercent / 100.0));
-		// åŠé€æ˜ç»ç’ƒå åœ¨æ¡Œé¢ä¸Šï¼šæ¡Œé¢äº®åº¦æŒ‰ä¸»é¢˜ä¼°è®¡ï¼ˆæµ…è‰²ä¸»é¢˜æ¡Œé¢åäº® 0.55 / æ·±è‰²ä¸»é¢˜åæš— 0.12ï¼‰
+		// °ëÍ¸Ã÷²£Á§µşÔÚ×ÀÃæÉÏ£º×ÀÃæÁÁ¶È°´Ö÷Ìâ¹À¼Æ£¨Ç³É«Ö÷Ìâ×ÀÃæÆ«ÁÁ 0.55 / ÉîÉ«Ö÷ÌâÆ«°µ 0.12£©
 		double desktopLum = (light ? 0.55 : 0.12);
 		double lum = t * glassLum + (1.0 - t) * desktopLum;
 		return (lum < 0.5 ? System.Windows.Media.Colors.White : System.Windows.Media.Colors.Black);
@@ -1491,8 +1491,8 @@ public class DockWindow : GlassWindow
 
 	private void UpdateRunning()
 	{
-		// æ´»åŠ¨èƒ¶å›Šï¼šå½“å‰å‰å°çª—å£å½’å±çš„å…¥å£æ˜¾ç¤ºé•¿æ¡ï¼Œå…¶ä½™è¿è¡Œå…¥å£æ˜¾ç¤ºåœ†ç‚¹ã€‚
-		// é¢œè‰²æŒ‰ Dock ç»ç’ƒèƒŒæ™¯åˆæˆæ˜æš—è‡ªåŠ¨åˆ‡æ¢ï¼›èƒŒæ™¯/ä¸»é¢˜/é€æ˜åº¦å˜åŒ–åï¼Œä¸‹ä¸€æ¬¡ 1 ç§’èŠ‚æ‹å†…å³æ›´æ–°ï¼ˆåªé‡å»ºä¸€æ¬¡ç”»åˆ·ï¼Œä¸åšå±å¹•é‡‡æ ·ï¼‰ã€‚
+		// »î¶¯½ºÄÒ£ºµ±Ç°Ç°Ì¨´°¿Ú¹éÊôµÄÈë¿ÚÏÔÊ¾³¤Ìõ£¬ÆäÓàÔËĞĞÈë¿ÚÏÔÊ¾Ô²µã¡£
+		// ÑÕÉ«°´ Dock ²£Á§±³¾°ºÏ³ÉÃ÷°µ×Ô¶¯ÇĞ»»£»±³¾°/Ö÷Ìâ/Í¸Ã÷¶È±ä»¯ºó£¬ÏÂÒ»´Î 1 Ãë½ÚÅÄÄÚ¼´¸üĞÂ£¨Ö»ÖØ½¨Ò»´Î»­Ë¢£¬²»×öÆÁÄ»²ÉÑù£©¡£
 		System.Windows.Media.Color wantColor = RunMarkerColor(C.Prefs.Dock, C.Prefs.Light);
 		bool markerColorChanged = wantColor != runMarkerColorCache;
 		if (markerColorChanged)
@@ -1514,8 +1514,8 @@ public class DockWindow : GlassWindow
 			bool isRunning = ws.Count > 0;
 			if (!isRunning)
 			{
-				// æ— çª—å£å¿«ç…§å‘½ä¸­æ—¶æŒ‰æ‰˜ç›˜å›¾æ ‡å…œåº•ï¼šæ‰˜ç›˜å¸¸é©»ç¨‹åºï¼ˆWallpaper Engineã€TranslucentTB ç­‰ï¼‰
-				// æ²¡æœ‰å¸¸è§„å¯è§çª—å£ï¼Œåœ†ç‚¹åº”ä¸ç³»ç»Ÿæ‰˜ç›˜å›¾æ ‡æ•°ä¸€è‡´ã€‚
+				// ÎŞ´°¿Ú¿ìÕÕÃüÖĞÊ±°´ÍĞÅÌÍ¼±ê¶µµ×£ºÍĞÅÌ³£×¤³ÌĞò£¨Wallpaper Engine¡¢TranslucentTB µÈ£©
+				// Ã»ÓĞ³£¹æ¿É¼û´°¿Ú£¬Ô²µãÓ¦ÓëÏµÍ³ÍĞÅÌÍ¼±êÊıÒ»ÖÂ¡£
 				isRunning = RunningWindows.TrayMatches(entry);
 			}
 			bool isActive = false;
@@ -1529,15 +1529,15 @@ public class DockWindow : GlassWindow
 						break;
 					}
 				}
-				// å‰å°äº‹ä»¶å¯èƒ½é¢†å…ˆçª—å£å¿«ç…§ 1 ç§’å·¦å³ï¼šå¥æŸ„ä¸åœ¨å¿«ç…§é‡Œæ—¶æŒ‰è¿›ç¨‹è·¯å¾„å…œåº•ï¼Œ
-				// ä¿è¯â€œç‚¹ä¸€ä¸‹åˆšæ‰“å¼€çš„çª—å£â€èƒ¶å›Šç«‹å³è·Ÿä¸Šï¼ˆä¸å½±å“åœ†ç‚¹/å¸ƒå±€ï¼‰ã€‚
+				// Ç°Ì¨ÊÂ¼ş¿ÉÄÜÁìÏÈ´°¿Ú¿ìÕÕ 1 Ãë×óÓÒ£º¾ä±ú²»ÔÚ¿ìÕÕÀïÊ±°´½ø³ÌÂ·¾¶¶µµ×£¬
+				// ±£Ö¤¡°µãÒ»ÏÂ¸Õ´ò¿ªµÄ´°¿Ú¡±½ºÄÒÁ¢¼´¸úÉÏ£¨²»Ó°ÏìÔ²µã/²¼¾Ö£©¡£
 				if (!isActive && fgPath.Length > 0)
 				{
 					isActive = RunningWindows.MatchesPath(entry, fgPath);
 				}
 			}
-			// åªæœ‰æŒ‡ç¤ºçŠ¶æ€çœŸå®å˜åŒ–æ‰å¯åŠ¨åŠ¨ç”»ï¼ˆ0=æ—  1=åœ†ç‚¹ 2=æ´»åŠ¨èƒ¶å›Šï¼‰ï¼›
-			// åœ†ç‚¹â†”èƒ¶å›Šäº’åˆ‡æ—¶ä¸¤è€…åŒæ—¶åŠ¨ç”» = äº¤å‰æ·¡åŒ–ï¼Œå…¶ä½™è½®è¯¢ä¸å†è§¦ç¢°åŠ¨ç”»ã€‚
+			// Ö»ÓĞÖ¸Ê¾×´Ì¬ÕæÊµ±ä»¯²ÅÆô¶¯¶¯»­£¨0=ÎŞ 1=Ô²µã 2=»î¶¯½ºÄÒ£©£»
+			// Ô²µã?½ºÄÒ»¥ÇĞÊ±Á½ÕßÍ¬Ê±¶¯»­ = ½»²æµ­»¯£¬ÆäÓàÂÖÑ¯²»ÔÙ´¥Åö¶¯»­¡£
 			int newState = isActive ? 2 : (isRunning ? 1 : 0);
 			if (runState.TryGetValue(entry.Path, out int oldState) && oldState == newState)
 			{
@@ -1565,7 +1565,7 @@ public class DockWindow : GlassWindow
 		}
 		if (markerColorChanged)
 		{
-			// é¢œè‰²ç»Ÿä¸€åˆ·ç»™æ‰€æœ‰è¿è¡ŒæŒ‡ç¤ºå™¨ï¼ˆå«ä»»åŠ¡è½®æ¨¡å¼æŒ‰é’®çš„æŒ‡ç¤ºæ¡ï¼‰ï¼Œä¿è¯ä¸€æ¬¡èƒŒæ™¯å˜åŒ–å†…å…¨éƒ¨åŒæ­¥
+			// ÑÕÉ«Í³Ò»Ë¢¸øËùÓĞÔËĞĞÖ¸Ê¾Æ÷£¨º¬ÈÎÎñÂÖÄ£Ê½°´Å¥µÄÖ¸Ê¾Ìõ£©£¬±£Ö¤Ò»´Î±³¾°±ä»¯ÄÚÈ«²¿Í¬²½
 			foreach (System.Windows.Controls.Button item4 in Items.Children.OfType<System.Windows.Controls.Button>())
 			{
 				if (item4.Content is Grid grid4)
@@ -1596,17 +1596,17 @@ public class DockWindow : GlassWindow
 		})[index];
 	}
 
-	// Dock ç»ç’ƒèƒŒæ™¯ä¸æºå¼ºè°ƒè‰²ï¼šå¼ºè°ƒè‰²åªç”¨äºç³»ç»Ÿå›¾æ ‡ã€åç§°æ ‡ç­¾ã€æ’å…¥æ ‡è®°ç­‰å‰æ™¯å…ƒç´ 
+	// Dock ²£Á§±³¾°²»²ôÇ¿µ÷É«£ºÇ¿µ÷É«Ö»ÓÃÓÚÏµÍ³Í¼±ê¡¢Ãû³Æ±êÇ©¡¢²åÈë±ê¼ÇµÈÇ°¾°ÔªËØ
 	protected override int AccentForFill => -1;
 
-	// Dock å›¾æ ‡æ‚¬åœæç¤ºï¼šçº¯æ–‡å­—ã€æ— èƒŒæ™¯åº•æ¿ï¼Œé¢œè‰²è·Ÿéšä¸»é¢˜ç»ç’ƒæ–‡å­—è‰²
+	// Dock Í¼±êĞüÍ£ÌáÊ¾£º´¿ÎÄ×Ö¡¢ÎŞ±³¾°µ×°å£¬ÑÕÉ«¸úËæÖ÷Ìâ²£Á§ÎÄ×ÖÉ«
 	private System.Windows.Controls.ToolTip DockTip(string text)
 	{
 		FrameworkElementFactory label = new FrameworkElementFactory(typeof(TextBlock));
 		label.SetValue(TextBlock.TextProperty, text);
 		label.SetValue(TextBlock.FontSizeProperty, 12.5);
 		label.SetValue(TextBlock.ForegroundProperty, Polish.Ink(C.Prefs.Light));
-		// åœ†è§’èƒ¶å›Šåº•æ¿ï¼šåŠé€æ˜æ·±æµ…è‰²æŒ‰ä¸»é¢˜è‡ªé€‚åº”ï¼Œæ— åº•æ¿çº¯æ–‡å­—åœ¨å£çº¸/æ¯›ç»ç’ƒä¸Šå¯è¯»æ€§å·®
+		// Ô²½Ç½ºÄÒµ×°å£º°ëÍ¸Ã÷ÉîÇ³É«°´Ö÷Ìâ×ÔÊÊÓ¦£¬ÎŞµ×°å´¿ÎÄ×ÖÔÚ±ÚÖ½/Ã«²£Á§ÉÏ¿É¶ÁĞÔ²î
 		FrameworkElementFactory pill = new FrameworkElementFactory(typeof(Border));
 		pill.SetValue(Border.CornerRadiusProperty, new CornerRadius(8.0));
 		pill.SetValue(Border.PaddingProperty, new Thickness(11.0, 6.0, 11.0, 6.0));
@@ -1618,7 +1618,7 @@ public class DockWindow : GlassWindow
 			Placement = PlacementMode.Custom,
 			CustomPopupPlacementCallback = delegate(System.Windows.Size popupSize, System.Windows.Size targetSize, System.Windows.Point offset)
 			{
-				// æç¤ºçª—ç›¸å¯¹ç›®æ ‡å·¦ä¸Šè§’å®šä½ï¼šæ°´å¹³å±…ä¸­äºå›¾æ ‡æ­£ä¸Šæ–¹ï¼Œç•™ 4px é—´è·ï¼›å±å¹•è¾¹ç¼˜æ”¾ä¸ä¸‹æ—¶ç¿»åˆ°ä¸‹æ–¹
+				// ÌáÊ¾´°Ïà¶ÔÄ¿±ê×óÉÏ½Ç¶¨Î»£ºË®Æ½¾ÓÖĞÓÚÍ¼±êÕıÉÏ·½£¬Áô 4px ¼ä¾à£»ÆÁÄ»±ßÔµ·Å²»ÏÂÊ±·­µ½ÏÂ·½
 				double x = targetSize.Width / 2.0 - popupSize.Width / 2.0;
 				return new CustomPopupPlacement[2]
 				{
@@ -1634,8 +1634,8 @@ public class DockWindow : GlassWindow
 		};
 	}
 
-	// é€šçŸ¥ä¸­å¿ƒå›è°ƒï¼ˆUI çº¿ç¨‹ï¼‰ï¼šç‚¹äº®/ç†„ç­å…¥å£å³ä¸Šè§’çº¢ç‚¹ï¼›æ–°é€šçŸ¥æ—¶è§¦å‘ä¸€æ¬¡æŸ”å…‰+å¼¹è·³ã€‚
-	// on è¡¨ç¤ºâ€œæœ‰æœªå¤„ç†é€šçŸ¥â€ï¼Œä¸é€šçŸ¥æ˜¯å¦å·²è¯»æ˜¯ä¸¤å›äº‹â€”â€”ç³»ç»Ÿä¸ä¿è¯æœªè¯»æ•°å¯é ï¼Œæ•…åªæ˜¾ç¤ºçº¢ç‚¹ã€‚
+	// Í¨ÖªÖĞĞÄ»Øµ÷£¨UI Ïß³Ì£©£ºµãÁÁ/Ï¨ÃğÈë¿ÚÓÒÉÏ½Çºìµã£»ĞÂÍ¨ÖªÊ±´¥·¢Ò»´ÎÈá¹â+µ¯Ìø¡£
+	// on ±íÊ¾¡°ÓĞÎ´´¦ÀíÍ¨Öª¡±£¬ÓëÍ¨ÖªÊÇ·ñÒÑ¶ÁÊÇÁ½»ØÊÂ¡ª¡ªÏµÍ³²»±£Ö¤Î´¶ÁÊı¿É¿¿£¬¹ÊÖ»ÏÔÊ¾ºìµã¡£
 	public void NotifyBadge(string path, bool on, bool pulse)
 	{
 		notifyOn[path] = on;
@@ -1649,15 +1649,15 @@ public class DockWindow : GlassWindow
 		}
 	}
 
-	// ä¸€æ¬¡æ€§é€šçŸ¥åŠ¨ç”»ï¼šå›¾æ ‡è½»å¾®å¼¹è·³ + æŸ”å’Œå¤–å‘å…‰åæ¢å¤åŸçŠ¶ã€‚ä¸å¾ªç¯ã€ä¸æŒç»­é—ªçƒï¼›
-	// åªä½œç”¨åœ¨å›¾æ ‡å…ƒç´ è‡ªèº«çš„ RenderTransform/Effect ä¸Šï¼Œä¸æ”¹æŒ‰é’®å‘½ä¸­åŒºåŸŸä¸å¸ƒå±€ã€‚
+	// Ò»´ÎĞÔÍ¨Öª¶¯»­£ºÍ¼±êÇáÎ¢µ¯Ìø + ÈáºÍÍâ·¢¹âºó»Ö¸´Ô­×´¡£²»Ñ­»·¡¢²»³ÖĞøÉÁË¸£»
+	// Ö»×÷ÓÃÔÚÍ¼±êÔªËØ×ÔÉíµÄ RenderTransform/Effect ÉÏ£¬²»¸Ä°´Å¥ÃüÖĞÇøÓòÓë²¼¾Ö¡£
 	private void RunNotifyPulse(FrameworkElement icon)
 	{
 		try
 		{
 			if (!MotionEnabled)
 			{
-				// åŠ¨ç”»å…³é—­æ—¶ä»…äº®å¾½æ ‡ï¼ˆNotifyBadge å·²å¤„ç†ï¼‰ï¼Œä¸æ’­å¼¹è·³/å‘å…‰
+				// ¶¯»­¹Ø±ÕÊ±½öÁÁ»Õ±ê£¨NotifyBadge ÒÑ´¦Àí£©£¬²»²¥µ¯Ìø/·¢¹â
 				return;
 			}
 			System.Windows.Media.Effects.DropShadowEffect glow = new System.Windows.Media.Effects.DropShadowEffect
@@ -1684,7 +1684,7 @@ public class DockWindow : GlassWindow
 			glowOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromPercent(1.0)));
 			glow.BeginAnimation(System.Windows.Media.Effects.DropShadowEffect.BlurRadiusProperty, blur);
 			glow.BeginAnimation(System.Windows.Media.Effects.DropShadowEffect.OpacityProperty, glowOpacity);
-			// å¼¹è·³æ¯”å‘å…‰çŸ­ï¼šå‘å…‰ç»“æŸå†æ‘˜ Effectï¼Œé¿å…æŠŠå‘å…‰ä¸­é€”å‰ªæ‰
+			// µ¯Ìø±È·¢¹â¶Ì£º·¢¹â½áÊøÔÙÕª Effect£¬±ÜÃâ°Ñ·¢¹âÖĞÍ¾¼ôµô
 			blur.Completed += (object s, EventArgs e) =>
 			{
 				if (ReferenceEquals(icon.Effect, glow))
@@ -1698,7 +1698,7 @@ public class DockWindow : GlassWindow
 			{
 				Duration = TimeSpan.FromMilliseconds(440.0)
 			};
-			// ä¸¤æ®µå¼å¼¹è·³ï¼šå…ˆä¸Šè·³ -5 å†å°å›å¼¹ +2ï¼Œæ¯”å•æ®µä¸Šè·³æ›´ Q å¼¹ã€ä¸çªå…€
+			// Á½¶ÎÊ½µ¯Ìø£ºÏÈÉÏÌø -5 ÔÙĞ¡»Øµ¯ +2£¬±Èµ¥¶ÎÉÏÌø¸ü Q µ¯¡¢²»Í»Ø£
 			y.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromPercent(0.0)));
 			y.KeyFrames.Add(new EasingDoubleKeyFrame(-5.0, KeyTime.FromPercent(0.35), new CubicEase
 			{
@@ -1723,11 +1723,11 @@ public class DockWindow : GlassWindow
 		}
 		catch
 		{
-			// åŠ¨ç”»å¤±è´¥åªå½±å“è§†è§‰æ•ˆæœï¼Œé€šçŸ¥å¾½æ ‡æœ¬èº«å·²ç‚¹äº®
+			// ¶¯»­Ê§°ÜÖ»Ó°ÏìÊÓ¾õĞ§¹û£¬Í¨Öª»Õ±ê±¾ÉíÒÑµãÁÁ
 		}
 	}
 
-	// åå°å›¾æ ‡å›å¡«ï¼šæŠŠå›ºå®šåº”ç”¨æŒ‰é’®çš„å ä½ç¬¦ï¼ˆâ–¡ï¼‰æ¢æˆçœŸå›¾æ ‡ï¼Œå¹¶åŒæ­¥é€šçŸ¥çº¢ç‚¹åŠ¨ç”»çš„å›¾æ ‡å¼•ç”¨
+	// ºóÌ¨Í¼±ê»ØÌî£º°Ñ¹Ì¶¨Ó¦ÓÃ°´Å¥µÄÕ¼Î»·û£¨¡õ£©»»³ÉÕæÍ¼±ê£¬²¢Í¬²½Í¨Öªºìµã¶¯»­µÄÍ¼±êÒıÓÃ
 	private void DockSetIcon(Entry entry, System.Windows.Controls.Button button, ImageSource source)
 	{
 		if (source == null || entry == null || button == null || button.Parent == null)
@@ -1744,11 +1744,11 @@ public class DockWindow : GlassWindow
 				Stretch = Stretch.Uniform
 			};
 			RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
-			// WPF çš„ Children[i]=x èµ‹å€¼ä¼šæŠ›ã€Œç´¢å¼•å·²ç»åœ¨ä½¿ç”¨ã€ï¼›å¿…é¡»å…ˆç§»é™¤å†æ’å…¥ã€‚
+			// WPF µÄ Children[i]=x ¸³Öµ»áÅ×¡¸Ë÷ÒıÒÑ¾­ÔÚÊ¹ÓÃ¡¹£»±ØĞëÏÈÒÆ³ıÔÙ²åÈë¡£
 			sp.Children.RemoveAt(0);
 			sp.Children.Insert(0, image);
-			// ç§»é™¤æ—§å€’å½±ï¼ˆè‹¥æœ‰ï¼‰åè¡¥é½æ–°å›¾æ ‡å€’å½±ï¼šå€’å½±æ˜¯ Convert ä¸€æ¬¡æ€§ç”Ÿæˆï¼Œ
-			// ç»‘å®šæ—§å›¾æ ‡å…ƒç´ çš„æ—§å€’å½±åœ¨æ–°å›¾æ ‡æ›¿æ¢åä¸ä¼šè‡ªåŠ¨æ›´æ–°ã€‚
+			// ÒÆ³ı¾Éµ¹Ó°£¨ÈôÓĞ£©ºó²¹ÆëĞÂÍ¼±êµ¹Ó°£ºµ¹Ó°ÊÇ Convert Ò»´ÎĞÔÉú³É£¬
+			// °ó¶¨¾ÉÍ¼±êÔªËØµÄ¾Éµ¹Ó°ÔÚĞÂÍ¼±êÌæ»»ºó²»»á×Ô¶¯¸üĞÂ¡£
 			for (int i = sp.Children.Count - 1; i >= 0; i--)
 			{
 				if (sp.Children[i] is System.Windows.Controls.Image ri && (string)ri.Tag == "icon-reflection")
@@ -1758,20 +1758,20 @@ public class DockWindow : GlassWindow
 			}
 			if (C.Prefs.Dock.Reflections && !C.Prefs.Dock.ShowLabels && DockGlassFullyTransparent())
 			{
-				// å¼‚æ­¥å›å¡«çœŸå®å›¾æ ‡åè¡¥é½å€’å½±ï¼ˆæ„å»ºæ—¶æ˜¯æ–‡å­—å ä½ç¬¦æ²¡æœ‰å€’å½±ï¼‰
+				// Òì²½»ØÌîÕæÊµÍ¼±êºó²¹Æëµ¹Ó°£¨¹¹½¨Ê±ÊÇÎÄ×ÖÕ¼Î»·ûÃ»ÓĞµ¹Ó°£©
 				AddIconReflection(sp, image, C.Prefs.Dock.IconSize);
 			}
 			notifyIcons[entry.Path] = image;
 		}
 	}
 
-	// å€’å½±ä»…åœ¨ Dock ç»ç’ƒå…¨é€æ˜ï¼ˆUI é€æ˜åº¦ 100%ï¼Œå†…éƒ¨ä¸é€æ˜åº¦ 0ï¼‰æ—¶å¯ç”¨ï¼›
-	// ç»Ÿä¸€é¢æ¿å¼€å¯æ—¶è¯»å…¨å±€ç»Ÿä¸€å€¼ï¼ˆé‚£é‡Œæ‹‰åˆ° 100% ä¹Ÿç®—ï¼‰ï¼Œå¦åˆ™è¯» Dock è‡ªå·±çš„å€¼ã€‚
+	// µ¹Ó°½öÔÚ Dock ²£Á§È«Í¸Ã÷£¨UI Í¸Ã÷¶È 100%£¬ÄÚ²¿²»Í¸Ã÷¶È 0£©Ê±ÆôÓÃ£»
+	// Í³Ò»Ãæ°å¿ªÆôÊ±¶ÁÈ«¾ÖÍ³Ò»Öµ£¨ÄÇÀïÀ­µ½ 100% Ò²Ëã£©£¬·ñÔò¶Á Dock ×Ô¼ºµÄÖµ¡£
 	private static long reflJudgeMs;
 	private bool DockGlassFullyTransparent()
 	{
-		// ç»Ÿä¸€æ¨¡å¼è¯» GlobalStyle åŸå§‹å€¼ï¼ˆPrefs.OpacityPercent è¢« ApplyGlobalStyle clamp åˆ° â‰¥10ï¼Œ
-		// è¯»å®ƒä¼šæ°¸è¿œ falseï¼‰ï¼›éç»Ÿä¸€è¯» Dock è‡ªå·±çš„å€¼ã€‚0=å…¨é€æ˜ï¼ˆUI 100%ï¼‰ã€‚
+		// Í³Ò»Ä£Ê½¶Á GlobalStyle Ô­Ê¼Öµ£¨Prefs.OpacityPercent ±» ApplyGlobalStyle clamp µ½ ¡İ10£¬
+		// ¶ÁËü»áÓÀÔ¶ false£©£»·ÇÍ³Ò»¶Á Dock ×Ô¼ºµÄÖµ¡£0=È«Í¸Ã÷£¨UI 100%£©¡£
 		double effective = C.Prefs.GlobalStyle.Unify ? C.Prefs.GlobalStyle.OpacityPercent : C.Prefs.Dock.OpacityPercent;
 		long nowMs = DateTime.UtcNow.Ticks / TimeSpan.TicksPerMillisecond;
 		if (nowMs - reflJudgeMs > 1000)
@@ -1782,8 +1782,8 @@ public class DockWindow : GlassWindow
 		return effective <= 0.5;
 	}
 
-	// å›¾æ ‡å€’å½±ï¼šä½å›¾ç®¡çº¿é•œåƒï¼ˆTransformedBitmap ç¿»è½¬+è£å‰ªï¼‰+ è‡ªä¸Šè€Œä¸‹æ¸éšã€‚
-	// ä¸ç”¨ VisualBrushï¼ˆæŒ‰é’® BitmapCache ä¸‹ä¼šç©ºç™½ï¼‰ã€ä¸ç”¨ RenderTransform ç¿»è½¬ï¼ˆä¸ ClipToBounds ç»„åˆåœ¨åˆ†å±‚çª—å£æ¸²æŸ“å¼‚å¸¸ï¼‰ã€‚
+	// Í¼±êµ¹Ó°£ºÎ»Í¼¹ÜÏß¾µÏñ£¨TransformedBitmap ·­×ª+²Ã¼ô£©+ ×ÔÉÏ¶øÏÂ½¥Òş¡£
+	// ²»ÓÃ VisualBrush£¨°´Å¥ BitmapCache ÏÂ»á¿Õ°×£©¡¢²»ÓÃ RenderTransform ·­×ª£¨Óë ClipToBounds ×éºÏÔÚ·Ö²ã´°¿ÚäÖÈ¾Òì³££©¡£
 	private void AddIconReflection(StackPanel sp, System.Windows.Controls.Image img, double iconSize)
 	{
 		double reflHeight = Math.Max(6.0, Math.Floor(iconSize * 0.50));
@@ -1792,9 +1792,9 @@ public class DockWindow : GlassWindow
 			StartPoint = new System.Windows.Point(0.5, 0.0),
 			EndPoint = new System.Windows.Point(0.5, 1.0)
 		};
-		// å€’å½±è’™ç‰ˆæŒ‰ç¯å¢ƒæ˜æš—å–è‰²ï¼šæµ…è‰²ä¸»é¢˜ï¼ˆäº®èƒŒæ™¯ï¼‰ç”¨é»‘è‰²æ¸éšï¼›æ·±è‰²ä¸»é¢˜/æš—å£çº¸ç”¨ç™½è‰²æ¸éšï¼Œ
-		// å¦åˆ™é»‘è‰²å€’å½±å åœ¨æš—èƒŒæ™¯ä¸Šå®Œå…¨ä¸å¯è§ï¼ˆç”¨æˆ·åé¦ˆã€Œå…¨é€æ˜æ—¶çœ‹ä¸åˆ°å€’å½±ã€çš„è§†è§‰æ ¹å› ä¹‹ä¸€ï¼‰ã€‚
-		byte maskC = 0; // å€’å½±ç»Ÿä¸€æ·±è‰²ï¼ˆmacOS é£æ ¼ï¼‰ï¼Œç™½è‰²å€’å½±åœ¨äº®è‰²å£çº¸ä¸Šä¸å¯è§
+		// µ¹Ó°ÃÉ°æ°´»·¾³Ã÷°µÈ¡É«£ºÇ³É«Ö÷Ìâ£¨ÁÁ±³¾°£©ÓÃºÚÉ«½¥Òş£»ÉîÉ«Ö÷Ìâ/°µ±ÚÖ½ÓÃ°×É«½¥Òş£¬
+		// ·ñÔòºÚÉ«µ¹Ó°µşÔÚ°µ±³¾°ÉÏÍêÈ«²»¿É¼û£¨ÓÃ»§·´À¡¡¸È«Í¸Ã÷Ê±¿´²»µ½µ¹Ó°¡¹µÄÊÓ¾õ¸ùÒòÖ®Ò»£©¡£
+		byte maskC = 0; // µ¹Ó°Í³Ò»ÉîÉ«£¨macOS ·ç¸ñ£©£¬°×É«µ¹Ó°ÔÚÁÁÉ«±ÚÖ½ÉÏ²»¿É¼û
 		reflMask.GradientStops.Add(new GradientStop(System.Windows.Media.Color.FromArgb(128, maskC, maskC, maskC), 0.0));
 		reflMask.GradientStops.Add(new GradientStop(System.Windows.Media.Color.FromArgb(0, maskC, maskC, maskC), 1.0));
 		System.Windows.Controls.Image reflImg = new System.Windows.Controls.Image
@@ -1807,7 +1807,7 @@ public class DockWindow : GlassWindow
 			OpacityMask = reflMask,
 			Tag = "icon-reflection"
 		};
-		// ç»‘å®šæºå›¾æ ‡ï¼šå¼‚æ­¥å›å¡«/æ¢æºæ—¶å€’å½±è‡ªåŠ¨é‡ç®—ï¼ˆä¸€æ¬¡æ€§ Convert åœ¨æºä¸ºç©ºæˆ–æœªå°±ç»ªæ—¶ä¼šæ°¸ä¹…ç¼ºå¤±ï¼‰ã€‚
+		// °ó¶¨Ô´Í¼±ê£ºÒì²½»ØÌî/»»Ô´Ê±µ¹Ó°×Ô¶¯ÖØËã£¨Ò»´ÎĞÔ Convert ÔÚÔ´Îª¿Õ»òÎ´¾ÍĞ÷Ê±»áÓÀ¾ÃÈ±Ê§£©¡£
 		System.Windows.Data.Binding reflBind = new System.Windows.Data.Binding("Source")
 		{
 			Source = img,
@@ -1817,14 +1817,14 @@ public class DockWindow : GlassWindow
 		sp.Children.Add(reflImg);
 	}
 
-	// çŸ¢é‡å…ƒç´ ï¼ˆPath/Canvas ç­‰å†…ç½®çº¿æ¡å›¾æ ‡ï¼‰æ¸²æŸ“ä¸ºä½å›¾ï¼š
-	// 4x è¶…é‡‡æ ·ï¼ˆ96 ç”»å¸ƒæ¸²æŸ“ 24 ç³»å›¾æ ‡ï¼‰å†ç¼©æ”¾ï¼Œçº¿æ¡æ›´é¥±æ»¡æ¸…æ™°ï¼Œä¸”èƒ½èµ°ä½å›¾å€’å½±ç®¡çº¿ã€‚
+	// Ê¸Á¿ÔªËØ£¨Path/Canvas µÈÄÚÖÃÏßÌõÍ¼±ê£©äÖÈ¾ÎªÎ»Í¼£º
+	// 4x ³¬²ÉÑù£¨96 »­²¼äÖÈ¾ 24 ÏµÍ¼±ê£©ÔÙËõ·Å£¬ÏßÌõ¸ü±¥ÂúÇåÎú£¬ÇÒÄÜ×ßÎ»Í¼µ¹Ó°¹ÜÏß¡£
 	private System.Windows.Controls.Image Bitmapize(FrameworkElement el, double size)
 	{
 		try
 		{
-			// ç”¨å…ƒç´ è‡ªèº«è®¾è®¡å°ºå¯¸æ¸²æŸ“ï¼ˆGlyph è¿”å› sizeÃ—size çš„ Grid+Viewboxï¼‰ï¼Œ
-			// ä¹‹å‰å›ºå®š 24 ä¼šæŠŠæ•´å¥—å†…å®¹å‹æˆ 24px å†æ‘Šåˆ° 96 ç”»å¸ƒä¸Šï¼Œæ˜¾ç¤ºå‡ºæ¥åªæœ‰ 1/4 å¤§å°ã€‚
+			// ÓÃÔªËØ×ÔÉíÉè¼Æ³ß´çäÖÈ¾£¨Glyph ·µ»Ø size¡Ásize µÄ Grid+Viewbox£©£¬
+			// Ö®Ç°¹Ì¶¨ 24 »á°ÑÕûÌ×ÄÚÈİÑ¹³É 24px ÔÙÌ¯µ½ 96 »­²¼ÉÏ£¬ÏÔÊ¾³öÀ´Ö»ÓĞ 1/4 ´óĞ¡¡£
 			double ew = double.IsNaN(el.Width) ? size : el.Width;
 			double eh = double.IsNaN(el.Height) ? size : el.Height;
 			el.Measure(new System.Windows.Size(ew, eh));
@@ -1853,16 +1853,16 @@ public class DockWindow : GlassWindow
 		DockOptions o = C.Prefs.Dock;
 		double iconSize = o.IconSize;
 		Popup previewPopup = null;
-		// ç‚¹å‡»å›¾æ ‡åæŠ‘åˆ¶æ‚¬æµ®é¢„è§ˆï¼Œç›´åˆ°é¼ æ ‡ç¦»å¼€å†å›æ¥â€”â€”å¦åˆ™é‡å¤ç‚¹å‡»æ—¶é¼ æ ‡åœåœ¨
-		// å›¾æ ‡ä¸Šï¼Œ450ms è®¡æ—¶å™¨åˆ°ç‚¹åˆä¼šå¼¹å‡ºæ ‡é¢˜ï¼Œçœ‹èµ·æ¥åƒ"æ ‡é¢˜å¸¸é©»"ã€‚
+		// µã»÷Í¼±êºóÒÖÖÆĞü¸¡Ô¤ÀÀ£¬Ö±µ½Êó±êÀë¿ªÔÙ»ØÀ´¡ª¡ª·ñÔòÖØ¸´µã»÷Ê±Êó±êÍ£ÔÚ
+		// Í¼±êÉÏ£¬450ms ¼ÆÊ±Æ÷µ½µãÓÖ»áµ¯³ö±êÌâ£¬¿´ÆğÀ´Ïñ"±êÌâ³£×¤"¡£
 		bool previewSuppressed = false;
 		System.Windows.Controls.Button button = Button("", (object s, RoutedEventArgs e) =>
 		{
 			if (!dockIconDragging && !DockDragSuppresses(s as FrameworkElement))
 			{
 				ClosePreview();
-				// ç‚¹å‡»å›¾æ ‡ï¼ˆå¯åŠ¨/åˆ‡æ¢çª—å£ï¼‰æ—¶ç«‹å³å…³é—­æœ¬æŒ‰é’®çš„æ‚¬æµ®é¢„è§ˆå¼¹å±‚ï¼Œ
-				// å¦åˆ™çª—å£æ‰“å¼€åå¼¹å±‚è¿˜æŒ‚åœ¨å±å¹•ä¸Šã€‚
+				// µã»÷Í¼±ê£¨Æô¶¯/ÇĞ»»´°¿Ú£©Ê±Á¢¼´¹Ø±Õ±¾°´Å¥µÄĞü¸¡Ô¤ÀÀµ¯²ã£¬
+				// ·ñÔò´°¿Ú´ò¿ªºóµ¯²ã»¹¹ÒÔÚÆÁÄ»ÉÏ¡£
 				if (previewPopup != null)
 				{
 					previewPopup.IsOpen = false;
@@ -1870,8 +1870,8 @@ public class DockWindow : GlassWindow
 					previewPopup = null;
 				}
 				previewSuppressed = true;
-				// ç‚¹å‡»åç«‹å³å…³æ‰æ–‡å­—æ°”æ³¡ï¼šé¼ æ ‡è‹¥åœåœ¨å›¾æ ‡ä¸Šï¼ŒToolTip æœåŠ¡ä¸ä¼šè‡ªåŠ¨æ”¶èµ·ï¼Œ
-				// ä¼šå‡ºç°"æ ‡é¢˜å¸¸é©»"ã€‚ç¦ç”¨åç”± MouseLeave æ¢å¤ã€‚
+				// µã»÷ºóÁ¢¼´¹ØµôÎÄ×ÖÆøÅİ£ºÊó±êÈôÍ£ÔÚÍ¼±êÉÏ£¬ToolTip ·şÎñ²»»á×Ô¶¯ÊÕÆğ£¬
+				// »á³öÏÖ"±êÌâ³£×¤"¡£½ûÓÃºóÓÉ MouseLeave »Ö¸´¡£
 				if (s is System.Windows.Controls.Button tipButton)
 				{
 					ToolTipService.SetIsEnabled(tipButton, false);
@@ -1879,12 +1879,12 @@ public class DockWindow : GlassWindow
 				action();
 			}
 		}, iconSize + 16.0);
-		// æœ‰å€’å½±æ—¶æŒ‰é’®åŠ é«˜ï¼šå›¾æ ‡+å€’å½±ï¼ˆå›¾æ ‡ 50%ï¼‰æ€»é«˜åº¦è¶…è¿‡ iconSize+16ï¼Œ
-		// StackPanel æº¢å‡ºä¼šæŠŠå›¾æ ‡æŒ¤å/è£è¾¹ï¼ˆç”¨æˆ·åé¦ˆã€Œè£å‰ªåŸæœ‰å›¾æ ‡ã€ï¼‰ã€‚
+		// ÓĞµ¹Ó°Ê±°´Å¥¼Ó¸ß£ºÍ¼±ê+µ¹Ó°£¨Í¼±ê 50%£©×Ü¸ß¶È³¬¹ı iconSize+16£¬
+		// StackPanel Òç³ö»á°ÑÍ¼±ê¼·Æ«/²Ã±ß£¨ÓÃ»§·´À¡¡¸²Ã¼ôÔ­ÓĞÍ¼±ê¡¹£©¡£
 		double reflPad = (o.Reflections && !o.ShowLabels && DockGlassFullyTransparent()) ? (Math.Max(6.0, Math.Floor(iconSize * 0.50)) + 1.0) : 0.0;
 		button.Height = iconSize + 16.0 + (double)(o.ShowLabels ? 18 : 0) + reflPad;
 		button.Margin = new Thickness(o.Spacing / 2.0, 0.0, o.Spacing / 2.0, 0.0);
-		// æ‚¬æµ®æç¤ºï¼šæ— èƒŒæ™¯çº¯æ–‡å­—åç§°ï¼ˆè·Ÿéšç»ç’ƒæ–‡å­—é¢œè‰²ï¼‰ï¼Œä¸å¸¦æ°”æ³¡åº•æ¿
+		// Ğü¸¡ÌáÊ¾£ºÎŞ±³¾°´¿ÎÄ×ÖÃû³Æ£¨¸úËæ²£Á§ÎÄ×ÖÑÕÉ«£©£¬²»´øÆøÅİµ×°å
 		button.ToolTip = DockTip(tip);
 		FrameworkElementFactory frameworkElementFactory = new FrameworkElementFactory(typeof(Border));
 		frameworkElementFactory.SetValue(Border.BackgroundProperty, new SolidColorBrush(System.Windows.Media.Color.FromArgb(1, byte.MaxValue, byte.MaxValue, byte.MaxValue)));
@@ -1896,16 +1896,16 @@ public class DockWindow : GlassWindow
 		{
 			VisualTree = frameworkElementFactory
 		};
-		// ç‚¹å‡»åæŒ‰é’®ä¼šè·å¾—ç„¦ç‚¹ï¼ŒWPF é»˜è®¤ç„¦ç‚¹è§†è§‰ä¼šç”»ä¸€ä¸ªè™šçº¿æ–¹å—ï¼›dock å›¾æ ‡ä¸éœ€è¦å®ƒã€‚
+		// µã»÷ºó°´Å¥»á»ñµÃ½¹µã£¬WPF Ä¬ÈÏ½¹µãÊÓ¾õ»á»­Ò»¸öĞéÏß·½¿é£»dock Í¼±ê²»ĞèÒªËü¡£
 		button.FocusVisualStyle = null;
 		FrameworkElement element;
 		if (glyphKind != null)
 		{
 			element = SystemGlyph(glyphKind, o);
 		}
-		else if (text == "â–¦")
+		else if (text == "?")
 		{
-			// å¯åŠ¨å°ï¼šç”¨æˆ·å¯¹ "apps" çš„è‡ªå®šä¹‰è¦†ç›–ä¼˜å…ˆï¼Œå…¶æ¬¡å®šåˆ¶ PNGï¼Œæœ€åé»˜è®¤å›¾æ ‡
+			// Æô¶¯Ì¨£ºÓÃ»§¶Ô "apps" µÄ×Ô¶¨Òå¸²¸ÇÓÅÏÈ£¬Æä´Î¶¨ÖÆ PNG£¬×îºóÄ¬ÈÏÍ¼±ê
 			bool appsOverride = (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.ContainsKey("apps")) || (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.ContainsKey("apps"));
 			if (appsOverride)
 			{
@@ -1934,7 +1934,7 @@ public class DockWindow : GlassWindow
 		}
 		else if (text == "computer")
 		{
-			// æ­¤ç”µè„‘ï¼šé»˜è®¤ç›´æ¥ç”¨ç³»ç»Ÿå®˜æ–¹å›¾æ ‡ï¼›ç”¨æˆ·å³é”®æ›´æ¢è¿‡å›¾æ ‡æ—¶å°Šé‡è‡ªå®šä¹‰
+			// ´ËµçÄÔ£ºÄ¬ÈÏÖ±½ÓÓÃÏµÍ³¹Ù·½Í¼±ê£»ÓÃ»§ÓÒ¼ü¸ü»»¹ıÍ¼±êÊ±×ğÖØ×Ô¶¨Òå
 			bool computerOverridden = (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.ContainsKey("computer")) || (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.ContainsKey("computer"));
 			ImageSource official = computerOverridden ? null : Native.MyComputerIcon();
 			if (official != null)
@@ -1956,7 +1956,7 @@ public class DockWindow : GlassWindow
 		}
 		else if (text == "recycle")
 		{
-			// å›æ”¶ç«™ï¼šé»˜è®¤ç›´æ¥ç”¨ç³»ç»Ÿå®˜æ–¹å›¾æ ‡ï¼›ç”¨æˆ·å³é”®æ›´æ¢è¿‡å›¾æ ‡æ—¶å°Šé‡è‡ªå®šä¹‰
+			// »ØÊÕÕ¾£ºÄ¬ÈÏÖ±½ÓÓÃÏµÍ³¹Ù·½Í¼±ê£»ÓÃ»§ÓÒ¼ü¸ü»»¹ıÍ¼±êÊ±×ğÖØ×Ô¶¨Òå
 			bool recycleOverridden = (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.ContainsKey("recycle")) || (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.ContainsKey("recycle"));
 			ImageSource official = recycleOverridden ? null : Native.RecycleIcon();
 			if (official != null)
@@ -1976,11 +1976,11 @@ public class DockWindow : GlassWindow
 				element = SystemGlyph("recycle", o);
 			}
 		}
-		else if (text == "âš™" || text == "control" || text == "power" || text == "wifi")
+		else if (text == "?" || text == "control" || text == "power" || text == "wifi")
 		{
 			element = SystemGlyph(text switch
 			{
-				"âš™" => "settings", 
+				"?" => "settings", 
 				"control" => "control", 
 				"power" => "power", 
 				_ => "wifi", 
@@ -1990,7 +1990,7 @@ public class DockWindow : GlassWindow
 		{
 			element = new TextBlock
 			{
-				Text = (text ?? "â–¡"),
+				Text = (text ?? "¡õ"),
 				FontFamily = new System.Windows.Media.FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI"),
 				FontSize = Math.Round(iconSize * 0.72),
 				Width = iconSize,
@@ -1998,7 +1998,7 @@ public class DockWindow : GlassWindow
 				TextAlignment = TextAlignment.Center,
 				Foreground = TextBrush,
 				VerticalAlignment = VerticalAlignment.Center,
-				// æ•´æ•°åƒç´ å¯¹é½ + Display åº¦é‡ï¼šé¿å…å­—å½¢å›¾æ ‡äºšåƒç´ å‘è™š/è£è¾¹
+				// ÕûÊıÏñËØ¶ÔÆë + Display ¶ÈÁ¿£º±ÜÃâ×ÖĞÎÍ¼±êÑÇÏñËØ·¢Ğé/²Ã±ß
 				UseLayoutRounding = true
 			};
 			TextOptions.SetTextFormattingMode(element, TextFormattingMode.Display);
@@ -2015,8 +2015,8 @@ public class DockWindow : GlassWindow
 			RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
 			element = image;
 		}
-		// çŸ¢é‡ç³»ç»Ÿå›¾æ ‡ï¼ˆFeather/çº¿æ¡ Pathï¼‰æ¸²æŸ“ä¸ºä½å›¾ï¼šè·å¾—ä¸åº”ç”¨å›¾æ ‡ä¸€è‡´çš„å€’å½±ç®¡çº¿ï¼Œ
-		// ä¸” 4x è¶…é‡‡æ ·åæ”¾å¤§æ›´é¥±æ»¡æ¸…æ™°ï¼ˆç»†çº¿å›¾æ ‡åœ¨å…¨é€æ˜äº®å£çº¸ä¸Šä¸å†"éšå½¢"ï¼‰ã€‚
+		// Ê¸Á¿ÏµÍ³Í¼±ê£¨Feather/ÏßÌõ Path£©äÖÈ¾ÎªÎ»Í¼£º»ñµÃÓëÓ¦ÓÃÍ¼±êÒ»ÖÂµÄµ¹Ó°¹ÜÏß£¬
+		// ÇÒ 4x ³¬²ÉÑùºó·Å´ó¸ü±¥ÂúÇåÎú£¨Ï¸ÏßÍ¼±êÔÚÈ«Í¸Ã÷ÁÁ±ÚÖ½ÉÏ²»ÔÙ"ÒşĞÎ"£©¡£
 		if (element != null && !(element is System.Windows.Controls.Image) && !(element is TextBlock))
 		{
 			System.Windows.Controls.Image bmpEl = Bitmapize(element, iconSize);
@@ -2033,7 +2033,7 @@ public class DockWindow : GlassWindow
 		double runReflPad = reflPad;
 		if (reflPad > 0.0)
 		{
-			// æœ‰å€’å½±æ—¶è¿è¡ŒæŒ‡ç¤ºè´´ç€å›¾æ ‡ä¸‹ç¼˜ï¼ˆå€’å½±ä¹‹ä¸Šï¼‰ï¼Œä¸ä¸å€’å½±é‡å 
+			// ÓĞµ¹Ó°Ê±ÔËĞĞÖ¸Ê¾Ìù×ÅÍ¼±êÏÂÔµ£¨µ¹Ó°Ö®ÉÏ£©£¬²»Óëµ¹Ó°ÖØµş
 			if (element is System.Windows.Controls.Image img)
 			{
 				AddIconReflection(stackPanel, img, iconSize);
@@ -2042,15 +2042,15 @@ public class DockWindow : GlassWindow
 		TextBlock dockLabel = null;
 		if (o.ShowLabels)
 		{
-			// åç§°è‡ªé€‚åº”æ˜¾ç¤ºï¼šåŸºç¡€ 12pxï¼Œæ”¾ä¸ä¸‹æ—¶é€çº§ç¼©å°å­—å·ï¼ˆæœ€ä½ 9pxã€å°å­—å·åŠ ç²—ï¼‰ä¼˜å…ˆæ˜¾ç¤ºå®Œæ•´åç§°ï¼›
-			// å®½åº¦ä¸Šé™ = ç›¸é‚»å›¾æ ‡ä¸­å¿ƒè·(å›¾æ ‡å®½+é—´è·) - 2pxï¼šé—´è·è¶Šå¤§å­—å·è¶Šå¤§ã€åç§°è¶Šæ¸…æ™°ï¼Œç›¸é‚»æ ‡ç­¾é—´è‡³å°‘ 2px ç©ºéš™ã€æ°¸ä¸é‡å ã€‚
+			// Ãû³Æ×ÔÊÊÓ¦ÏÔÊ¾£º»ù´¡ 12px£¬·Å²»ÏÂÊ±Öğ¼¶ËõĞ¡×ÖºÅ£¨×îµÍ 9px¡¢Ğ¡×ÖºÅ¼Ó´Ö£©ÓÅÏÈÏÔÊ¾ÍêÕûÃû³Æ£»
+			// ¿í¶ÈÉÏÏŞ = ÏàÁÚÍ¼±êÖĞĞÄ¾à(Í¼±ê¿í+¼ä¾à) - 2px£º¼ä¾àÔ½´ó×ÖºÅÔ½´ó¡¢Ãû³ÆÔ½ÇåÎú£¬ÏàÁÚ±êÇ©¼äÖÁÉÙ 2px ¿ÕÏ¶¡¢ÓÀ²»ÖØµş¡£
 			string labelText = text switch
 			{
-				"Â·Â·Â·" => "æ›´å¤š", 
-				"âš™" => "è®¾ç½®", 
-				"â–¦" => "åº”ç”¨", 
-				"computer" => "æ­¤ç”µè„‘", 
-				"control" => "æ§åˆ¶ä¸­å¿ƒ", 
+				"¡¤¡¤¡¤" => "¸ü¶à", 
+				"\u2699" => "ÉèÖÃ", 
+				"\u25A6" => "Ó¦ÓÃ", 
+				"computer" => "´ËµçÄÔ", 
+				"control" => "¿ØÖÆÖĞĞÄ", 
 				_ => tip, 
 			};
 			double capWidth = iconSize + 16.0 + o.Spacing - 2.0;
@@ -2065,11 +2065,11 @@ public class DockWindow : GlassWindow
 				MaxWidth = double.PositiveInfinity,
 				HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
 				Margin = new Thickness(0.0, 4.0, 0.0, 0.0),
-				// æ•´æ•°åƒç´ å¯¹é½ï¼šé¿å…äºšåƒç´ åç§»è®©æ–‡å­—å‘è™š
+				// ÕûÊıÏñËØ¶ÔÆë£º±ÜÃâÑÇÏñËØÆ«ÒÆÈÃÎÄ×Ö·¢Ğé
 				UseLayoutRounding = true
 			};
 			TextOptions.SetTextFormattingMode(dockLabel, TextFormattingMode.Display);
-			// æµ‹é‡æ—¶å¿…é¡»æ”¾å¼€ MaxWidthï¼Œå¦åˆ™ MaxWidth ä¼šæŠŠ DesiredSize æˆªæ–­åˆ°ä¸Šé™ï¼Œå­—å·è‡ªé€‚åº”æ°¸ä¸ç”Ÿæ•ˆã€‚
+			// ²âÁ¿Ê±±ØĞë·Å¿ª MaxWidth£¬·ñÔò MaxWidth »á°Ñ DesiredSize ½Ø¶Ïµ½ÉÏÏŞ£¬×ÖºÅ×ÔÊÊÓ¦ÓÀ²»ÉúĞ§¡£
 			for (double fontSize = 12.0; fontSize >= 9.0; fontSize -= 1.0)
 			{
 				dockLabel.FontSize = fontSize;
@@ -2081,7 +2081,7 @@ public class DockWindow : GlassWindow
 			}
 			if (dockLabel.FontSize <= 9.0)
 			{
-				// 9px æ˜¯ä¸‹é™ï¼ˆå†å°çœ‹ä¸æ¸…ï¼‰ï¼›å°å­—å·åŠ ç²—ä¿è¯ç¬”ç”»å®Œæ•´
+				// 9px ÊÇÏÂÏŞ£¨ÔÙĞ¡¿´²»Çå£©£»Ğ¡×ÖºÅ¼Ó´Ö±£Ö¤±Ê»­ÍêÕû
 				dockLabel.FontWeight = FontWeights.SemiBold;
 			}
 			dockLabel.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -2096,8 +2096,8 @@ public class DockWindow : GlassWindow
 		grid2.Children.Add(stackPanel);
 		if (o.IconRipple)
 		{
-			// ç‚¹å‡»æ³¢çº¹ï¼šæŒ‰ä¸‹å›¾æ ‡æ—¶ä»é¼ æ ‡ç‚¹å‡»ç‚¹å‘å¤–æ‰©æ•£çš„åœ†å½¢æ°´æ³¢ï¼Œçº¦æŸåœ¨å†…å®¹åŒºåŸŸå†…ï¼›
-			// èµ° Preview é€šé“ä¸æ‹¦æˆª Clickï¼ŒæŒ‰é’®è¡Œä¸ºå®Œå…¨ä¸å˜ã€‚æ³¢çº¹é¢œè‰²å–å›¾æ ‡å‰æ™¯è‰²ã€‚
+			// µã»÷²¨ÎÆ£º°´ÏÂÍ¼±êÊ±´ÓÊó±êµã»÷µãÏòÍâÀ©É¢µÄÔ²ĞÎË®²¨£¬Ô¼ÊøÔÚÄÚÈİÇøÓòÄÚ£»
+			// ×ß Preview Í¨µÀ²»À¹½Ø Click£¬°´Å¥ĞĞÎªÍêÈ«²»±ä¡£²¨ÎÆÑÕÉ«È¡Í¼±êÇ°¾°É«¡£
 			Border rippleHost = new Border
 			{
 				IsHitTestVisible = false,
@@ -2107,8 +2107,8 @@ public class DockWindow : GlassWindow
 			System.Windows.Media.Brush rippleBrush = new SolidColorBrush((TextBrush is SolidColorBrush tb2) ? tb2.Color : System.Windows.Media.Color.FromArgb(110, byte.MaxValue, byte.MaxValue, byte.MaxValue));
 			button.PreviewMouseLeftButtonDown += (object s, System.Windows.Input.MouseButtonEventArgs e) =>
 			{
-				// ç”¨æˆ·æŒ‰ä¸‹å›¾æ ‡=å‡†å¤‡å¯åŠ¨/æ¿€æ´»ï¼Œç«‹å³å–æ¶ˆæ‚¬åœé¢„è§ˆè®¡æ—¶å™¨å¹¶å…³é—­å·²å¼¹å‡ºçš„é¢„è§ˆå¡ï¼Œ
-				// é¿å…"ç‚¹å›¾æ ‡æ—¶é¢„è§ˆçª—é—ªç°"ï¼ˆæ‚¬åœ 380ms åé¢„è§ˆå¼€ç«ï¼Œç‚¹å‡»ç¬é—´åˆå…³é—­ï¼‰ã€‚
+				// ÓÃ»§°´ÏÂÍ¼±ê=×¼±¸Æô¶¯/¼¤»î£¬Á¢¼´È¡ÏûĞüÍ£Ô¤ÀÀ¼ÆÊ±Æ÷²¢¹Ø±ÕÒÑµ¯³öµÄÔ¤ÀÀ¿¨£¬
+				// ±ÜÃâ"µãÍ¼±êÊ±Ô¤ÀÀ´°ÉÁÏÖ"£¨ĞüÍ£ 380ms ºóÔ¤ÀÀ¿ª»ğ£¬µã»÷Ë²¼äÓÖ¹Ø±Õ£©¡£
 				if (previewWinTimer != null)
 				{
 					previewWinTimer.Stop();
@@ -2123,8 +2123,8 @@ public class DockWindow : GlassWindow
 					return;
 				}
 				System.Windows.Point p = e.GetPosition(rippleHost);
-				// æ³¢çº¹ç›´å¾„å°é¡¶åœ¨æŒ‰é’®å†…å®¹å®½åº¦å†…ï¼šè¶…è¿‡ä¼šè¢« ClipToBounds è£æˆæ–¹å—ï¼Œ
-				// åŠ¨æ•ˆå¼ºåº¦æ‹‰å¾—è¶Šé«˜è¶Šæ˜æ˜¾ã€‚å°é¡¶åå§‹ç»ˆå‘ˆç°å®Œæ•´åœ†å½¢æ°´æ³¢ã€‚
+				// ²¨ÎÆÖ±¾¶·â¶¥ÔÚ°´Å¥ÄÚÈİ¿í¶ÈÄÚ£º³¬¹ı»á±» ClipToBounds ²Ã³É·½¿é£¬
+				// ¶¯Ğ§Ç¿¶ÈÀ­µÃÔ½¸ßÔ½Ã÷ÏÔ¡£·â¶¥ºóÊ¼ÖÕ³ÊÏÖÍêÕûÔ²ĞÎË®²¨¡£
 				double waveSize = Math.Min(iconSize * 2.2 * Math.Max(0.6, MotionLevel), iconSize + 12.0);
 				System.Windows.Shapes.Ellipse wave = new System.Windows.Shapes.Ellipse
 				{
@@ -2154,7 +2154,7 @@ public class DockWindow : GlassWindow
 				};
 				grow.Completed += delegate
 				{
-					// æ‰©æ•£ç»“æŸåæ¸…ç†æ³¢çº¹ï¼›æ–°ä¸€è½®ç‚¹å‡»ä¼šå…ˆè¦†ç›– Child å†æ’­åŠ¨ç”»
+					// À©É¢½áÊøºóÇåÀí²¨ÎÆ£»ĞÂÒ»ÂÖµã»÷»áÏÈ¸²¸Ç Child ÔÙ²¥¶¯»­
 					if (ReferenceEquals(rippleHost.Child, wave))
 					{
 						rippleHost.Child = null;
@@ -2168,9 +2168,9 @@ public class DockWindow : GlassWindow
 		if (entry != null)
 		{
 			button.Tag = entry;
-			// å†…å®¹ Grid åªæŒ‰å›¾æ ‡/å¯é€‰æ ‡ç­¾çš„é«˜åº¦å±…ä¸­ï¼›Bottom å¯¹é½æ—¶æ­£åº•è¾¹è·ä¼šæŠŠæ ‡è®°å¾€ä¸Šæ¨ï¼Œ
-			// å› æ­¤ç”¨è´Ÿåº•è¾¹è·æŠŠå®ƒå»¶ä¼¸åˆ°å†…å®¹å—ä¸‹æ–¹ï¼Œå¹¶åœ¨å›¾æ ‡æˆ–æ ‡ç­¾åç•™å‡º RunMarkerGapã€‚
-			// å€’å½±å¼€å¯æ—¶æŒ‰é’®æ•´ä½“å˜é«˜ã€å†…å®¹å—å±…ä¸­ï¼ŒæŒ‡ç¤ºç‚¹è‡ªåŠ¨è½åœ¨å€’å½±æ­£ä¸‹æ–¹ï¼Œæ— éœ€é¢å¤–è¡¥å¿ã€‚
+			// ÄÚÈİ Grid Ö»°´Í¼±ê/¿ÉÑ¡±êÇ©µÄ¸ß¶È¾ÓÖĞ£»Bottom ¶ÔÆëÊ±Õıµ×±ß¾à»á°Ñ±ê¼ÇÍùÉÏÍÆ£¬
+			// Òò´ËÓÃ¸ºµ×±ß¾à°ÑËüÑÓÉìµ½ÄÚÈİ¿éÏÂ·½£¬²¢ÔÚÍ¼±ê»ò±êÇ©ºóÁô³ö RunMarkerGap¡£
+			// µ¹Ó°¿ªÆôÊ±°´Å¥ÕûÌå±ä¸ß¡¢ÄÚÈİ¿é¾ÓÖĞ£¬Ö¸Ê¾µã×Ô¶¯ÂäÔÚµ¹Ó°ÕıÏÂ·½£¬ÎŞĞè¶îÍâ²¹³¥¡£
 			System.Windows.Media.Color markerColor = RunMarkerColor(o, C.Prefs.Light);
 			runMarkerColorCache = markerColor;
 			runMarkerBrush = new SolidColorBrush(markerColor);
@@ -2188,7 +2188,7 @@ public class DockWindow : GlassWindow
 				RenderTransform = new ScaleTransform(1.0, 1.0),
 				Visibility = Visibility.Collapsed
 			});
-			// æ´»åŠ¨çª—å£æŒ‡ç¤ºæ¡ï¼šå½“å‰å‰å°çª—å£æ‰€å±åº”ç”¨æ˜¾ç¤ºé•¿èƒ¶å›Šï¼ˆè¦†ç›–åœ†ç‚¹ï¼‰ï¼Œé¢œè‰²ä¸åœ†ç‚¹ä¸€è‡´ï¼ˆèƒŒæ™¯æ˜æš—å¯¹æ¯”è‰²ï¼‰
+			// »î¶¯´°¿ÚÖ¸Ê¾Ìõ£ºµ±Ç°Ç°Ì¨´°¿ÚËùÊôÓ¦ÓÃÏÔÊ¾³¤½ºÄÒ£¨¸²¸ÇÔ²µã£©£¬ÑÕÉ«ÓëÔ²µãÒ»ÖÂ£¨±³¾°Ã÷°µ¶Ô±ÈÉ«£©
 			grid2.Children.Add(new Border
 			{
 				Tag = "active",
@@ -2205,10 +2205,10 @@ public class DockWindow : GlassWindow
 			});
 			if (RenderDiagnostics.Verbose)
 			{
-				// æŒ‡ç¤ºå™¨åˆ›å»ºè¯Šæ–­ï¼šç¡®è®¤åœ†ç‚¹/èƒ¶å›Šè¿›äº†å¯è§†æ ‘ä¸”å°ºå¯¸æ­£å¸¸
+				// Ö¸Ê¾Æ÷´´½¨Õï¶Ï£ºÈ·ÈÏÔ²µã/½ºÄÒ½øÁË¿ÉÊÓÊ÷ÇÒ³ß´çÕı³£
 				RenderDiagnostics.Trace("RUN marker created entry=" + entry.Path + " dot=" + RunDotWidth + "x" + RunDotHeight + " capsule=" + RunActiveWidth + "x" + RunActiveHeight + " bottomMargin=" + RunMarkerBottomMargin + " iconSize=" + iconSize + " color=" + markerColor);
 			}
-			// é€šçŸ¥çº¢ç‚¹ï¼šå³ä¸Šè§’ 9Ã—9ï¼Œåªè¡¨ç¤ºâ€œæœ‰æœªå¤„ç†é€šçŸ¥â€ï¼Œä¸æ˜¾ç¤ºæ•°å­—ï¼ˆæ— æ³•å¯é è·å–æœªè¯»æ•°æ—¶ä¸ä¼ªé€ ï¼‰
+			// Í¨Öªºìµã£ºÓÒÉÏ½Ç 9¡Á9£¬Ö»±íÊ¾¡°ÓĞÎ´´¦ÀíÍ¨Öª¡±£¬²»ÏÔÊ¾Êı×Ö£¨ÎŞ·¨¿É¿¿»ñÈ¡Î´¶ÁÊıÊ±²»Î±Ôì£©
 			Border notifyBadge = new Border
 			{
 				Tag = "notify",
@@ -2233,14 +2233,14 @@ public class DockWindow : GlassWindow
 		}
 		button.Content = grid2;
 		ScaleTransform scale = new ScaleTransform(1.0, 1.0);
-		// æ‚¬åœåªæ”¾å¤§ã€ä¸ä¸Šæµ®ï¼šä¸Šæµ®ä¼šæŠŠæŒ‰é’®ç§»ç¦»å…‰æ ‡ï¼Œå…‰æ ‡åœåœ¨å›¾æ ‡ä¸‹æ–¹ï¼ˆæ ‡ç­¾ä¸‹ç¼˜ï¼‰æ—¶
-		// MouseEnter/MouseLeave äº’ç›¸è§¦å‘å½¢æˆæ­»å¾ªç¯ï¼Œå›¾æ ‡ä¼šä¸åœè·³åŠ¨ã€‚
-		// æ”¾å¤§é”šç‚¹åä¸‹ï¼ˆ0.8ï¼‰ï¼šé¡¶éƒ¨æº¢å‡ºç”±çª—å£ä¸Šæ–¹çš„é€æ˜å»¶å±•åŒºï¼ˆzoomExtraï¼‰å¸æ”¶ã€‚
-		// å˜æ¢ç»„ = å…ˆç¼©æ”¾ï¼ˆç»•è‡ªèº«é”šç‚¹ï¼‰åæ°´å¹³æ¨å¼€ï¼ˆShiftï¼‰ï¼Œæ¨å¼€é‡ä¸å—ç¼©æ”¾å½±å“ã€‚
-		// å˜æ¢ç»„ = å…ˆç¼©æ”¾ï¼ˆç»•è‡ªèº«é”šç‚¹ï¼‰åæ°´å¹³æ¨å¼€ï¼ˆShiftï¼‰ï¼Œæ¨å¼€é‡ä¸å—ç¼©æ”¾å½±å“ã€‚
-		// æ‚¬åœç‰¹æ•ˆåˆ†é‡ï¼šå€¾æ–œ Tiltï¼ˆSkewTransform æ²¿ X è½´ï¼Œé”šç‚¹åŒ 0.5,0.8ï¼‰ã€
-		// ä¸Šæµ® Liftï¼ˆTranslateTransform.Yï¼‰ã€‚ä¸¤è€…ä¸ç¼©æ”¾/æ¨å¼€å…±äº«åŒä¸€ç»„ï¼Œ
-		// å¸§å¼•æ“åªæ”¹å„è‡ªå‚æ•°ï¼Œä»»ä½•æƒ…å†µä¸‹éƒ½ä¸æ›¿æ¢ button.RenderTransform ç»„æœ¬èº«ã€‚
+		// ĞüÍ£Ö»·Å´ó¡¢²»ÉÏ¸¡£ºÉÏ¸¡»á°Ñ°´Å¥ÒÆÀë¹â±ê£¬¹â±êÍ£ÔÚÍ¼±êÏÂ·½£¨±êÇ©ÏÂÔµ£©Ê±
+		// MouseEnter/MouseLeave »¥Ïà´¥·¢ĞÎ³ÉËÀÑ­»·£¬Í¼±ê»á²»Í£Ìø¶¯¡£
+		// ·Å´óÃªµãÆ«ÏÂ£¨0.8£©£º¶¥²¿Òç³öÓÉ´°¿ÚÉÏ·½µÄÍ¸Ã÷ÑÓÕ¹Çø£¨zoomExtra£©ÎüÊÕ¡£
+		// ±ä»»×é = ÏÈËõ·Å£¨ÈÆ×ÔÉíÃªµã£©ºóË®Æ½ÍÆ¿ª£¨Shift£©£¬ÍÆ¿ªÁ¿²»ÊÜËõ·ÅÓ°Ïì¡£
+		// ±ä»»×é = ÏÈËõ·Å£¨ÈÆ×ÔÉíÃªµã£©ºóË®Æ½ÍÆ¿ª£¨Shift£©£¬ÍÆ¿ªÁ¿²»ÊÜËõ·ÅÓ°Ïì¡£
+		// ĞüÍ£ÌØĞ§·ÖÁ¿£ºÇãĞ± Tilt£¨SkewTransform ÑØ X Öá£¬ÃªµãÍ¬ 0.5,0.8£©¡¢
+		// ÉÏ¸¡ Lift£¨TranslateTransform.Y£©¡£Á½ÕßÓëËõ·Å/ÍÆ¿ª¹²ÏíÍ¬Ò»×é£¬
+		// Ö¡ÒıÇæÖ»¸Ä¸÷×Ô²ÎÊı£¬ÈÎºÎÇé¿öÏÂ¶¼²»Ìæ»» button.RenderTransform ×é±¾Éí¡£
 		TranslateTransform shift = new TranslateTransform(0.0, 0.0);
 		SkewTransform tilt = new SkewTransform(0.0, 0.0);
 		TranslateTransform lift = new TranslateTransform(0.0, 0.0);
@@ -2252,11 +2252,11 @@ public class DockWindow : GlassWindow
 		button.RenderTransform = zoomTf;
 		button.RenderTransformOrigin = new System.Windows.Point(0.5, 0.8);
 		button.UseLayoutRounding = true;
-		// ä¸å†ç”¨ BitmapCacheï¼šRenderTransform ç¼©æ”¾æ—¶ WPF æ¯å¸§æŒ‰æ–°åˆ†è¾¨ç‡é‡æ–°å…‰æ …åŒ–çº¹ç†ï¼Œ
-		// å¿«é€Ÿæ¥å›åˆ’åŠ¨æ—¶ GPU çº¹ç†åå¤é‡å»º/ä¸Šä¼ ï¼Œä¸è§†é¢‘å£çº¸çš„åˆæˆå¸¦å®½äº’ç›¸äº‰æŠ¢ â†’ æ¸è¿›å¼å¡é¡¿
-		// ï¼ˆç§»å‡º Dock åŠ¨ç”»åœè¡¨åæ¢å¤ï¼‰ã€‚å½“å‰å¸§é©±åŠ¨ + æŒ‡æ•°å¹³æ»‘ä¸‹ CPU å…‰æ …ç¼©æ”¾æˆæœ¬å¯å¿½ç•¥ã€‚
+		// ²»ÔÙÓÃ BitmapCache£ºRenderTransform Ëõ·ÅÊ± WPF Ã¿Ö¡°´ĞÂ·Ö±æÂÊÖØĞÂ¹âÕ¤»¯ÎÆÀí£¬
+		// ¿ìËÙÀ´»Ø»®¶¯Ê± GPU ÎÆÀí·´¸´ÖØ½¨/ÉÏ´«£¬ÓëÊÓÆµ±ÚÖ½µÄºÏ³É´ø¿í»¥ÏàÕùÇÀ ¡ú ½¥½øÊ½¿¨¶Ù
+		// £¨ÒÆ³ö Dock ¶¯»­Í£±íºó»Ö¸´£©¡£µ±Ç°Ö¡Çı¶¯ + Ö¸ÊıÆ½»¬ÏÂ CPU ¹âÕ¤Ëõ·Å³É±¾¿ÉºöÂÔ¡£
 		button.CacheMode = null;
-		// è‹¹æœå¼é‚»è¿‘æ”¾å¤§ï¼šæ³¨å†Œè¿›å¸§é©±åŠ¨å¼•æ“ï¼ˆOnDockZoomMove è®°å½•å…‰æ ‡ï¼ŒOnZoomFrameTick ç»Ÿä¸€é©±åŠ¨ï¼‰
+		// Æ»¹ûÊ½ÁÚ½ü·Å´ó£º×¢²á½øÖ¡Çı¶¯ÒıÇæ£¨OnDockZoomMove ¼ÇÂ¼¹â±ê£¬OnZoomFrameTick Í³Ò»Çı¶¯£©
 		ZoomNode zoomNode = new ZoomNode
 		{
 			Button = button,
@@ -2264,7 +2264,7 @@ public class DockWindow : GlassWindow
 			Shift = shift,
 			Tilt = tilt,
 			Lift = lift,
-			// æ‚¬åœå…‰æ™•ï¼šé¢„å»ºå”¯ä¸€ DropShadowEffectï¼Œå¸§å¼•æ“åªæ”¹ Opacity ä¸€ä¸ªå‚æ•°ï¼ˆé›¶åˆ†é…ï¼‰ã€‚
+			// ĞüÍ£¹âÔÎ£ºÔ¤½¨Î¨Ò» DropShadowEffect£¬Ö¡ÒıÇæÖ»¸Ä Opacity Ò»¸ö²ÎÊı£¨Áã·ÖÅä£©¡£
 			Glow = new System.Windows.Media.Effects.DropShadowEffect
 			{
 				Color = Accent(C.Prefs.Dock.Accent),
@@ -2275,8 +2275,8 @@ public class DockWindow : GlassWindow
 		};
 		if (popIn && MotionEnabled)
 		{
-			// æ–°å›¾æ ‡å¼¹å…¥ï¼šä» 0.25 èµ·æ­¥ï¼Œå¸§å¾ªç¯ç”¨ä¸æ‚¬åœæ”¾å¤§ç›¸åŒçš„æŒ‡æ•°å¹³æ»‘æ¨åˆ°ç›®æ ‡å€¼ï¼Œ
-			// å¤ç”¨æ—¢æœ‰æ¸²æŸ“ç®¡çº¿ï¼Œä¸ä¸æ‚¬åœåŠ¨ç”»æ‰“æ¶ï¼ˆåŒä¸€èŠ‚ç‚¹åŒä¸€å˜é‡é©±åŠ¨ï¼‰ã€‚
+			// ĞÂÍ¼±êµ¯Èë£º´Ó 0.25 Æğ²½£¬Ö¡Ñ­»·ÓÃÓëĞüÍ£·Å´óÏàÍ¬µÄÖ¸ÊıÆ½»¬ÍÆµ½Ä¿±êÖµ£¬
+			// ¸´ÓÃ¼ÈÓĞäÖÈ¾¹ÜÏß£¬²»ÓëĞüÍ£¶¯»­´ò¼Ü£¨Í¬Ò»½ÚµãÍ¬Ò»±äÁ¿Çı¶¯£©¡£
 			zoomNode.PopFrom = 0.25;
 			scale.ScaleX = 0.25;
 			scale.ScaleY = 0.25;
@@ -2285,8 +2285,8 @@ public class DockWindow : GlassWindow
 		zoomNodes.Add(zoomNode);
 		if (entry != null)
 		{
-			// æ‚¬æµ®é¢„è§ˆï¼šæ‚¬åœ 380ms åå¼¹å‡ºä»»åŠ¡æ å¼å®æ—¶ç¼©ç•¥å›¾ï¼ˆDWM Thumbnail ç®¡çº¿ï¼Œä¸ä»»åŠ¡æ¨¡å¼æŒ‰é’®åŒä¸€å¥—ï¼‰ã€‚
-			// ç³»ç»Ÿå†…ç½®å›¾æ ‡åªç”¨æ™®é€šåç§°æç¤ºï¼ˆToolTipï¼‰ï¼Œä¸å¼¹å¡ç‰‡ã€‚
+			// Ğü¸¡Ô¤ÀÀ£ºĞüÍ£ 380ms ºóµ¯³öÈÎÎñÀ¸Ê½ÊµÊ±ËõÂÔÍ¼£¨DWM Thumbnail ¹ÜÏß£¬ÓëÈÎÎñÄ£Ê½°´Å¥Í¬Ò»Ì×£©¡£
+			// ÏµÍ³ÄÚÖÃÍ¼±êÖ»ÓÃÆÕÍ¨Ãû³ÆÌáÊ¾£¨ToolTip£©£¬²»µ¯¿¨Æ¬¡£
 			AttachPreview(button, entry);
 			BindDockIcon(button, entry);
 		}
@@ -2295,9 +2295,9 @@ public class DockWindow : GlassWindow
 
 	private FrameworkElement SystemGlyph(string kind, DockOptions o)
 	{
-		// ç³»ç»Ÿå…¥å£å›¾æ ‡ç»Ÿä¸€èµ°å†…ç½®å›¾æ ‡åŒ…ï¼ˆIconPacksï¼šç®€æ´çº¿æ¡ / åœ†æ¶¦å¡«å…… / å¼ºè°ƒå¾½ç« ï¼‰ï¼Œ
-		// é£æ ¼ä¸å¼ºè°ƒè‰²åœ¨è®¾ç½®ä¸­å¯åˆ‡æ¢ï¼Œä¸»é¢˜è‰²è·Ÿéšå½“å‰è®¾ç½®ã€‚
-		// æ”¯æŒå³é”®"æ›´æ¢å›¾æ ‡"è¦†ç›–ï¼šä¸Šä¼ çš„è‡ªå®šä¹‰å›¾ç‰‡ä¼˜å…ˆï¼Œå…¶æ¬¡æ˜¯å…¶ä»–å†…ç½®å›¾æ ‡æ ·å¼ã€‚
+		// ÏµÍ³Èë¿ÚÍ¼±êÍ³Ò»×ßÄÚÖÃÍ¼±ê°ü£¨IconPacks£º¼ò½àÏßÌõ / Ô²ÈóÌî³ä / Ç¿µ÷»ÕÕÂ£©£¬
+		// ·ç¸ñÓëÇ¿µ÷É«ÔÚÉèÖÃÖĞ¿ÉÇĞ»»£¬Ö÷ÌâÉ«¸úËæµ±Ç°ÉèÖÃ¡£
+		// Ö§³ÖÓÒ¼ü"¸ü»»Í¼±ê"¸²¸Ç£ºÉÏ´«µÄ×Ô¶¨ÒåÍ¼Æ¬ÓÅÏÈ£¬Æä´ÎÊÇÆäËûÄÚÖÃÍ¼±êÑùÊ½¡£
 		if (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.TryGetValue(kind, out string imagePath) && !string.IsNullOrWhiteSpace(imagePath) && File.Exists(imagePath))
 		{
 			try
@@ -2316,7 +2316,7 @@ public class DockWindow : GlassWindow
 					cachedImage = bitmapImage;
 					customSystemIconCache[cacheKey] = cachedImage;
 				}
-				// ä¸»é¢˜è‡ªé€‚åº”ï¼šæ·±è‰²å‰ªå½±å›¾æ ‡åœ¨æ·±è‰² Dock ä¸Šä¸å¯è§ï¼Œè‡ªåŠ¨åç™½ï¼ˆåä¹‹äº¦ç„¶ï¼‰
+				// Ö÷Ìâ×ÔÊÊÓ¦£ºÉîÉ«¼ôÓ°Í¼±êÔÚÉîÉ« Dock ÉÏ²»¿É¼û£¬×Ô¶¯·´°×£¨·´Ö®ÒàÈ»£©
 				string adaptiveKey = cacheKey + "/a" + (LightTheme ? 1 : 0);
 				if (!customSystemIconCache.TryGetValue(adaptiveKey, out ImageSource adaptedImage))
 				{
@@ -2342,8 +2342,8 @@ public class DockWindow : GlassWindow
 		{
 			kind = replaced;
 		}
-		// è¿è¡Œåˆ—è¡¨å…¥å£é»˜è®¤å›¾æ ‡ï¼šç”¨æˆ·å®šåˆ¶çš„ 2.5d å›¾æ ‡ï¼ˆåµŒå…¥èµ„æºï¼‰ï¼Œä¸å±äºä»»ä½•é£æ ¼åŒ…â€”â€”
-		// åˆ‡æ¢é£æ ¼ä¿æŒåŸæ ·ï¼Œé™¤éç”¨æˆ·ä¸»åŠ¨æ›´æ¢/ä¸Šä¼ äº†å›¾æ ‡ã€‚
+		// ÔËĞĞÁĞ±íÈë¿ÚÄ¬ÈÏÍ¼±ê£ºÓÃ»§¶¨ÖÆµÄ 2.5d Í¼±ê£¨Ç¶Èë×ÊÔ´£©£¬²»ÊôÓÚÈÎºÎ·ç¸ñ°ü¡ª¡ª
+		// ÇĞ»»·ç¸ñ±£³ÖÔ­Ñù£¬³ı·ÇÓÃ»§Ö÷¶¯¸ü»»/ÉÏ´«ÁËÍ¼±ê¡£
 		if (kind == "running")
 		{
 			ImageSource builtin = CustomIcons.Running();
@@ -2365,7 +2365,7 @@ public class DockWindow : GlassWindow
 
 	private static readonly Dictionary<string, ImageSource> customSystemIconCache = new Dictionary<string, ImageSource>();
 
-	// å‰ªå½±å›¾æ ‡ä¸»é¢˜è‡ªé€‚åº”ï¼šé»‘åº• Dock ä¸ŠæŠŠæ·±è‰²å‰ªå½±åç™½ã€æµ…è‰²ä¸»é¢˜ä¸ŠæŠŠæµ…è‰²å‰ªå½±åŠ æ·±ï¼›å½©è‰²å›¾æ ‡åŸæ ·ä¿ç•™
+	// ¼ôÓ°Í¼±êÖ÷Ìâ×ÔÊÊÓ¦£ººÚµ× Dock ÉÏ°ÑÉîÉ«¼ôÓ°·´°×¡¢Ç³É«Ö÷ÌâÉÏ°ÑÇ³É«¼ôÓ°¼ÓÉî£»²ÊÉ«Í¼±êÔ­Ñù±£Áô
 	private ImageSource AdaptIcon(BitmapSource source, bool lightTheme)
 	{
 		try
@@ -2455,9 +2455,9 @@ public class DockWindow : GlassWindow
 		}
 	}
 
-	// â€”â€” è‹¹æœå¼é‚»è¿‘æ”¾å¤§ï¼šå¸§é©±åŠ¨å¼•æ“ â€”â€”
-	// MouseMove åªè´Ÿè´£è®°å½•å…‰æ ‡ X å¹¶å”¤é†’å¸§å¾ªç¯ï¼›æ‰€æœ‰ç¼©æ”¾è®¡ç®—ã€å¹³æ»‘æ’å€¼ã€
-	// æ°´å¹³æ¨å¼€ä¸èµ‹å€¼éƒ½åœ¨ 15ms å¸§å¾ªç¯é‡Œæ‰¹é‡å®Œæˆï¼ˆä¸æ¸²æŸ“èŠ‚å¥åŒæ­¥ï¼‰ã€‚
+	// ¡ª¡ª Æ»¹ûÊ½ÁÚ½ü·Å´ó£ºÖ¡Çı¶¯ÒıÇæ ¡ª¡ª
+	// MouseMove Ö»¸ºÔğ¼ÇÂ¼¹â±ê X ²¢»½ĞÑÖ¡Ñ­»·£»ËùÓĞËõ·Å¼ÆËã¡¢Æ½»¬²åÖµ¡¢
+	// Ë®Æ½ÍÆ¿ªÓë¸³Öµ¶¼ÔÚ 15ms Ö¡Ñ­»·ÀïÅúÁ¿Íê³É£¨ÓëäÖÈ¾½Ú×àÍ¬²½£©¡£
 	private void OnDockZoomMove(object s, System.Windows.Input.MouseEventArgs e)
 	{
 		if (!MotionEnabled || DockInputBusy || dockPressActive || dragging || dockIconDragging || externalDockDrag)
@@ -2465,8 +2465,8 @@ public class DockWindow : GlassWindow
 			return;
 		}
 		double amp = Math.Min(1.0, (C.Prefs.Dock.Zoom - 1.0) * MotionLevel);
-		// zoom=1.0ï¼ˆæ— æ”¾å¤§ï¼‰æ—¶ amp=0ï¼šè‹¥æ‚¬åœç‰¹æ•ˆæ¡£ä½ >0 ä»è¦å”¤é†’å¸§å¾ªç¯é©±åŠ¨ç‰¹æ•ˆï¼Œ
-		// å¦åˆ™ç»å…¸æ”¾å¤§ç”¨æˆ·è¡Œä¸ºå®Œå…¨ä¸å˜ï¼ˆHoverEffect=0 æ—¶æœ¬è¡Œç­‰ä»·äºåŸ amp<=0.001ï¼‰ã€‚
+		// zoom=1.0£¨ÎŞ·Å´ó£©Ê± amp=0£ºÈôĞüÍ£ÌØĞ§µµÎ» >0 ÈÔÒª»½ĞÑÖ¡Ñ­»·Çı¶¯ÌØĞ§£¬
+		// ·ñÔò¾­µä·Å´óÓÃ»§ĞĞÎªÍêÈ«²»±ä£¨HoverEffect=0 Ê±±¾ĞĞµÈ¼ÛÓÚÔ­ amp<=0.001£©¡£
 		if (amp <= 0.001 && C.Prefs.Dock.HoverEffect <= 0)
 		{
 			return;
@@ -2483,7 +2483,7 @@ public class DockWindow : GlassWindow
 	private bool zoomRenderingHooked;
 	private bool zoomAnimating;
 	private bool zoomShadowStripped;
-	// æ¢å¤è¢«ç¼©æ”¾åŠ¨ç”»æ‘˜æ‰çš„è½¯æ¸²æŸ“é˜´å½±ï¼ˆä¸ SetGlassOpacity çš„åˆ¤å®šæ¡ä»¶ä¿æŒä¸€è‡´ï¼‰
+	// »Ö¸´±»Ëõ·Å¶¯»­ÕªµôµÄÈíäÖÈ¾ÒõÓ°£¨Óë SetGlassOpacity µÄÅĞ¶¨Ìõ¼ş±£³ÖÒ»ÖÂ£©
 	private void RestoreZoomShadow()
 	{
 		if (!zoomShadowStripped)
@@ -2495,8 +2495,8 @@ public class DockWindow : GlassWindow
 	}
 	private void EnsureZoomFrame()
 	{
-		// CompositionTarget.Renderingï¼šæ¯å¸§æ¸²æŸ“å‰æ°å¥½å›è°ƒä¸€æ¬¡ï¼Œä¸æ¸²æŸ“ç®¡çº¿ä¸¥æ ¼åŒæ­¥
-		// ï¼ˆDispatcherTimer ä¼šä¸æ¸²æŸ“å¸§é”™ä½ï¼šä¸€å¸§å†… tick ä¸¤æ¬¡æˆ–æ•´å¸§é”™è¿‡=æµªè´¹ pass/æ‰å¸§ï¼‰ã€‚
+		// CompositionTarget.Rendering£ºÃ¿Ö¡äÖÈ¾Ç°Ç¡ºÃ»Øµ÷Ò»´Î£¬ÓëäÖÈ¾¹ÜÏßÑÏ¸ñÍ¬²½
+		// £¨DispatcherTimer »áÓëäÖÈ¾Ö¡´íÎ»£ºÒ»Ö¡ÄÚ tick Á½´Î»òÕûÖ¡´í¹ı=ÀË·Ñ pass/µôÖ¡£©¡£
 		if (!zoomRenderingHooked)
 		{
 			zoomRenderingHooked = true;
@@ -2507,7 +2507,7 @@ public class DockWindow : GlassWindow
 		zoomLastSec = 0.0;
 	}
 
-	// å¸§å¾ªç¯ï¼šsmoothstep è®¡ç®—ç›®æ ‡ â†’ æŒ‡æ•°å¹³æ»‘æ’å€¼ â†’ ç¼©æ”¾ + æ°´å¹³æ¨å¼€ â†’ æ”¶æ•›è‡ªåœã€‚
+	// Ö¡Ñ­»·£ºsmoothstep ¼ÆËãÄ¿±ê ¡ú Ö¸ÊıÆ½»¬²åÖµ ¡ú Ëõ·Å + Ë®Æ½ÍÆ¿ª ¡ú ÊÕÁ²×ÔÍ£¡£
 	private void OnZoomFrameTick(object sender, EventArgs e)
 	{
 		if (!zoomAnimating)
@@ -2526,9 +2526,9 @@ public class DockWindow : GlassWindow
 		{
 			return;
 		}
-		// åŠ¨ç”»æœŸé—´æ‘˜æ‰è½¯æ¸²æŸ“é˜´å½±ï¼ˆDropShadowEffect æ¯å¸§ CPU æ¨¡ç³Šæ•´çª—ï¼Œæ˜¯åˆ’åŠ¨æ‰å¸§çš„æœ€å¤§æ¥æºï¼‰ï¼›
-		// æ”¶æ•›åæ¢å¤ã€‚é˜´å½±æ‘˜æŒ‚ä¸€æ¬¡æ€§çš„ï¼Œåªåœ¨å¼€å…³æ²¿è§¦å‘ã€‚å¼¹å…¥åŠ¨ç”»ï¼ˆæ— æ‚¬åœï¼‰ä¸æ‘˜é˜´å½±ï¼š
-		// å›¾æ ‡ä» 0.25 å¼¹å…¥æ—¶æ•´çª—é˜´å½±ç¬é—´æ¶ˆå¤±å†æ¢å¤æœ¬èº«å°±æ˜¯ä¸€æ¬¡å¯è§é—ªçƒã€‚
+		// ¶¯»­ÆÚ¼äÕªµôÈíäÖÈ¾ÒõÓ°£¨DropShadowEffect Ã¿Ö¡ CPU Ä£ºıÕû´°£¬ÊÇ»®¶¯µôÖ¡µÄ×î´óÀ´Ô´£©£»
+		// ÊÕÁ²ºó»Ö¸´¡£ÒõÓ°Õª¹ÒÒ»´ÎĞÔµÄ£¬Ö»ÔÚ¿ª¹ØÑØ´¥·¢¡£µ¯Èë¶¯»­£¨ÎŞĞüÍ££©²»ÕªÒõÓ°£º
+		// Í¼±ê´Ó 0.25 µ¯ÈëÊ±Õû´°ÒõÓ°Ë²¼äÏûÊ§ÔÙ»Ö¸´±¾Éí¾ÍÊÇÒ»´Î¿É¼ûÉÁË¸¡£
 		if (zoomHoverActive && !zoomShadowStripped)
 		{
 			zoomShadowStripped = true;
@@ -2536,13 +2536,13 @@ public class DockWindow : GlassWindow
 		}
 		double amp = Math.Min(1.0, (C.Prefs.Dock.Zoom - 1.0) * MotionLevel);
 		double radius = Math.Max(40.0, C.Prefs.Dock.IconSize * 1.6);
-		// æ‚¬åœç‰¹æ•ˆæ¡£ä½ï¼ˆ0..5ï¼‰ï¼š0=ç»å…¸æ”¾å¤§ 1=æ”¾å¤§+å…‰æ™• 2=æ”¾å¤§+ä¸Šæµ® 3=æ”¾å¤§+å€¾æ–œ
-		// 4=å…‰æ™•+ä¸Šæµ® 5=å…¨æ•ˆï¼ˆ+ç»ç’ƒå…‰æ–‘ï¼‰ã€‚Zoom=1.0 æ—¶ amp=0ï¼Œç‰¹æ•ˆé  HoverW ç‹¬ç«‹é©±åŠ¨ã€‚
+		// ĞüÍ£ÌØĞ§µµÎ»£¨0..5£©£º0=¾­µä·Å´ó 1=·Å´ó+¹âÔÎ 2=·Å´ó+ÉÏ¸¡ 3=·Å´ó+ÇãĞ±
+		// 4=¹âÔÎ+ÉÏ¸¡ 5=È«Ğ§£¨+²£Á§¹â°ß£©¡£Zoom=1.0 Ê± amp=0£¬ÌØĞ§¿¿ HoverW ¶ÀÁ¢Çı¶¯¡£
 		int hoverFx = C.Prefs.Dock.HoverEffect;
-		// 1) ç›®æ ‡ç¼©æ”¾ï¼šsmoothstepï¼ˆsÂ²(3-2s)ï¼‰æ›²çº¿â€”â€”macOS Dock åŒæ¬¾æ‰‹æ„Ÿï¼Œæ¯”ä½™å¼¦æ›´è‡ªç„¶
-		// æ¯å¸§é‡æ•è· BaseCenterï¼šæŒ‰é’®ä½ç½®åœ¨çª—å£å®½åº¦åŠ¨ç”»/å¸ƒå±€æœªç¨³æ—¶ä¼šæ¼‚ç§»ï¼Œ
-		// ä¸€æ¬¡æ€§æ•è·ä¼šæŠŠç¬æ€åæ ‡å½“æ°¸ä¹…é”šç‚¹ï¼ˆæ‚¬åœå·¦è¾¹ç¼˜ç©ºç™½å´æ”¾å¤§ç¬¬ä¸€ä¸ªå›¾æ ‡ï¼‰ã€‚
-		// TranslatePoint å¼€é”€å¯å¿½ç•¥ï¼Œè‡ªæ„ˆä¸€åˆ‡ç¬æ€ä½ç½®é—®é¢˜ã€‚
+		// 1) Ä¿±êËõ·Å£ºsmoothstep£¨s2(3-2s)£©ÇúÏß¡ª¡ªmacOS Dock Í¬¿îÊÖ¸Ğ£¬±ÈÓàÏÒ¸ü×ÔÈ»
+		// Ã¿Ö¡ÖØ²¶»ñ BaseCenter£º°´Å¥Î»ÖÃÔÚ´°¿Ú¿í¶È¶¯»­/²¼¾ÖÎ´ÎÈÊ±»áÆ¯ÒÆ£¬
+		// Ò»´ÎĞÔ²¶»ñ»á°ÑË²Ì¬×ø±êµ±ÓÀ¾ÃÃªµã£¨ĞüÍ£×ó±ßÔµ¿Õ°×È´·Å´óµÚÒ»¸öÍ¼±ê£©¡£
+		// TranslatePoint ¿ªÏú¿ÉºöÂÔ£¬×ÔÓúÒ»ÇĞË²Ì¬Î»ÖÃÎÊÌâ¡£
 		foreach (ZoomNode n in zoomNodes)
 		{
 			double w = n.Button.ActualWidth;
@@ -2560,16 +2560,16 @@ public class DockWindow : GlassWindow
 				fall = u * u * (3.0 - 2.0 * u);
 				t = 1.0 + amp * fall;
 			}
-			// HoverW ä¸ç¼©æ”¾å…±ç”¨åŒä¸€æ¡ smoothstep æƒé‡ï¼šæ”¾å¤§ä¸º 1 çš„ç”¨æˆ·ï¼ˆzoom=1.0ï¼‰
-			// ç‰¹æ•ˆå¹…åº¦æ›²çº¿ä¸æ”¾å¤§ç”¨æˆ·å®Œå…¨ä¸€è‡´ï¼Œåªå·® amp å¯¹ Target çš„è´¡çŒ®ã€‚
+			// HoverW ÓëËõ·Å¹²ÓÃÍ¬Ò»Ìõ smoothstep È¨ÖØ£º·Å´óÎª 1 µÄÓÃ»§£¨zoom=1.0£©
+			// ÌØĞ§·ù¶ÈÇúÏßÓë·Å´óÓÃ»§ÍêÈ«Ò»ÖÂ£¬Ö»²î amp ¶Ô Target µÄ¹±Ï×¡£
 			n.HoverW = fall;
 			n.Target = t;
 		}
-		// 2) æŒ‡æ•°å¹³æ»‘ + é€Ÿåº¦ä¸Šé™ï¼šk éšçœŸå®å¸§é—´éš”è‡ªé€‚åº”ï¼ˆæ—¶é—´å¸¸æ•°çº¦ 30msâ€”â€”è·Ÿæ‰‹ä¸”æ— å°é˜¶ï¼‰ã€‚
-		// åªé’³åˆ¶â€œæ”¾å¤§â€æ–¹å‘ï¼ˆ8 å€/ç§’ï¼‰ï¼šé¼ æ ‡ç¬é—´å¿«é€Ÿç§»åŠ¨æ—¶ï¼Œå›¾æ ‡ä»¥æ’å®šé€Ÿåº¦å¹³æ»‘å‡èµ·ï¼Œ
-		// è€Œä¸æ˜¯æŒ‡æ•°çŒ›å†²å½¢æˆâ€œç”©é­â€å¼çš„çªç„¶å¿«è·³ã€‚
-		// â€œç¼©å°â€æ–¹å‘ä¸é’³åˆ¶ï¼šæŒ‡æ•°è¡°å‡æœ¬èº«å°±æ˜¯å¹³æ»‘çš„ï¼ˆæ—¶é—´è¿ç»­ã€æ— å°é˜¶ï¼‰ï¼Œå¿«é€Ÿè½ä¸‹
-		// æ˜¯è‡ªç„¶çš„é‡åŠ›æ„Ÿâ€”â€”é¼ æ ‡å¿«é€Ÿæ»‘è¿‡åå›¾æ ‡ç«‹å³å›è½ï¼Œè€Œä¸æ˜¯æ‚¬ç©ºä¸€ä¼šå„¿å†æ…¢æ…¢é™ã€‚
+		// 2) Ö¸ÊıÆ½»¬ + ËÙ¶ÈÉÏÏŞ£ºk ËæÕæÊµÖ¡¼ä¸ô×ÔÊÊÓ¦£¨Ê±¼ä³£ÊıÔ¼ 30ms¡ª¡ª¸úÊÖÇÒÎŞÌ¨½×£©¡£
+		// Ö»Ç¯ÖÆ¡°·Å´ó¡±·½Ïò£¨8 ±¶/Ãë£©£ºÊó±êË²¼ä¿ìËÙÒÆ¶¯Ê±£¬Í¼±êÒÔºã¶¨ËÙ¶ÈÆ½»¬ÉıÆğ£¬
+		// ¶ø²»ÊÇÖ¸ÊıÃÍ³åĞÎ³É¡°Ë¦±Ş¡±Ê½µÄÍ»È»¿ìÌø¡£
+		// ¡°ËõĞ¡¡±·½Ïò²»Ç¯ÖÆ£ºÖ¸ÊıË¥¼õ±¾Éí¾ÍÊÇÆ½»¬µÄ£¨Ê±¼äÁ¬Ğø¡¢ÎŞÌ¨½×£©£¬¿ìËÙÂäÏÂ
+		// ÊÇ×ÔÈ»µÄÖØÁ¦¸Ğ¡ª¡ªÊó±ê¿ìËÙ»¬¹ıºóÍ¼±êÁ¢¼´»ØÂä£¬¶ø²»ÊÇĞü¿ÕÒ»»á¶ùÔÙÂıÂı½µ¡£
 		double k = 1.0 - Math.Exp(-dt / 0.030);
 		double maxD = dt * 14.0;
 		foreach (ZoomNode n in zoomNodes)
@@ -2580,14 +2580,14 @@ public class DockWindow : GlassWindow
 				d = maxD;
 			}
 			n.Current += d;
-			// ç‰¹æ•ˆæƒé‡ä¸ç¼©æ”¾åŒå¹³æ»‘åº¦ï¼ˆåŒä¸€ kã€åŒ 30ms æ—¶é—´å¸¸æ•°ï¼‰ï¼š
-			// å…‰æ ‡æ»‘è¿‡åå…‰æ™•/ä¸Šæµ®/å€¾æ–œä»¥ç›¸åŒèŠ‚å¥æ·¡å‡ºï¼Œç¦»å¼€çª—å£å HoverW ç›®æ ‡ä¸º 0 è‡ªç„¶å½’é›¶ã€‚
+			// ÌØĞ§È¨ÖØÓëËõ·ÅÍ¬Æ½»¬¶È£¨Í¬Ò» k¡¢Í¬ 30ms Ê±¼ä³£Êı£©£º
+			// ¹â±ê»¬¹ıºó¹âÔÎ/ÉÏ¸¡/ÇãĞ±ÒÔÏàÍ¬½Ú×àµ­³ö£¬Àë¿ª´°¿Úºó HoverW Ä¿±êÎª 0 ×ÔÈ»¹éÁã¡£
 			n.HoverWCurrent += (n.HoverW - n.HoverWCurrent) * k;
 		}
-		// 2.5) è§†è§‰é¡ºåºæ ¡æ­£ï¼šRefresh é‡å»ºæŒ‰é’®æ—¶æŒ‰æ„å»ºé¡ºåºæ³¨å†Œï¼Œè€Œ ArrangeDockItems
-		// éšåæŒ‰ç”¨æˆ·å¸ƒå±€é‡æ’ Items å­å…ƒç´ â€”â€”æ³¨å†Œé¡ºåº â‰  è§†è§‰é¡ºåºï¼ŒæŒ‰æ³¨å†Œåºæ¨é‚»å±…
-		// ä¼šæ¨åˆ°è§†è§‰ä¸Šä¸ç›¸é‚»çš„å›¾æ ‡ï¼ˆæ‚¬æµ®æœ€å·¦ä¼šæ¨å¼€æœ€å³çš„å›¾æ ‡ï¼Œåä¹‹äº¦ç„¶ï¼‰ã€‚
-		// æ‰€æœ‰èŠ‚ç‚¹æ•è·å®Œ BaseCenterï¼ˆè§†è§‰ X åæ ‡ï¼‰åæŒ‰å®ƒé‡æ’ä¸€æ¬¡ï¼Œé‚»æ¥å³çœŸå®é‚»æ¥ã€‚
+		// 2.5) ÊÓ¾õË³ĞòĞ£Õı£ºRefresh ÖØ½¨°´Å¥Ê±°´¹¹½¨Ë³Ğò×¢²á£¬¶ø ArrangeDockItems
+		// Ëæºó°´ÓÃ»§²¼¾ÖÖØÅÅ Items ×ÓÔªËØ¡ª¡ª×¢²áË³Ğò ¡Ù ÊÓ¾õË³Ğò£¬°´×¢²áĞòÍÆÁÚ¾Ó
+		// »áÍÆµ½ÊÓ¾õÉÏ²»ÏàÁÚµÄÍ¼±ê£¨Ğü¸¡×î×ó»áÍÆ¿ª×îÓÒµÄÍ¼±ê£¬·´Ö®ÒàÈ»£©¡£
+		// ËùÓĞ½Úµã²¶»ñÍê BaseCenter£¨ÊÓ¾õ X ×ø±ê£©ºó°´ËüÖØÅÅÒ»´Î£¬ÁÚ½Ó¼´ÕæÊµÁÚ½Ó¡£
 		if (zoomReorderPending)
 		{
 			bool ready = true;
@@ -2605,15 +2605,15 @@ public class DockWindow : GlassWindow
 				zoomReorderPending = false;
 			}
 		}
-		// 3) é‚»å±…è®©ä½å·²ç§»é™¤ï¼šæ‚¬åœæ”¾å¤§æ—¶åªæœ‰è¢«æ‚¬åœçš„å›¾æ ‡æ”¾å¤§ï¼ˆZIndex æå‡å‹åœ¨é‚»å±…ä¸Šæ–¹ï¼‰ï¼Œ
-		// å…¶å®ƒå›¾æ ‡ä¿æŒåŸä½ä¸åŠ¨â€”â€”ç”¨æˆ·åé¦ˆ"æ‚¬åœå·¦è¾¹å›¾æ ‡æ—¶å³è¾¹å›¾æ ‡è·Ÿç€ç§»åŠ¨"å¾ˆåˆ«æ‰­ã€‚
-		// æ”¾å¤§å›¾æ ‡å‘ä¸¤ä¾§çš„æº¢å‡ºé‡ = (zoom-1)*iconSize/2ï¼Œzoomâ‰¤1.5 æ—¶ä¸é‡å é‚»å±…ï¼ˆé—´è·å« 16px ç©ºéš™ï¼‰ï¼Œ
-		// æ›´å¤§ zoom æ—¶é  ZIndex è¦†ç›–ä¿è¯å¯è¯»æ€§ã€‚Shift æ’ 0ï¼Œä»…ä¸ºä¿æŒç»“æ„ä¿ç•™å¹³æ»‘å¾ªç¯ã€‚
+		// 3) ÁÚ¾ÓÈÃÎ»ÒÑÒÆ³ı£ºĞüÍ£·Å´óÊ±Ö»ÓĞ±»ĞüÍ£µÄÍ¼±ê·Å´ó£¨ZIndex ÌáÉıÑ¹ÔÚÁÚ¾ÓÉÏ·½£©£¬
+		// ÆäËüÍ¼±ê±£³ÖÔ­Î»²»¶¯¡ª¡ªÓÃ»§·´À¡"ĞüÍ£×ó±ßÍ¼±êÊ±ÓÒ±ßÍ¼±ê¸ú×ÅÒÆ¶¯"ºÜ±ğÅ¤¡£
+		// ·Å´óÍ¼±êÏòÁ½²àµÄÒç³öÁ¿ = (zoom-1)*iconSize/2£¬zoom¡Ü1.5 Ê±²»ÖØµşÁÚ¾Ó£¨¼ä¾àº¬ 16px ¿ÕÏ¶£©£¬
+		// ¸ü´ó zoom Ê±¿¿ ZIndex ¸²¸Ç±£Ö¤¿É¶ÁĞÔ¡£Shift ºã 0£¬½öÎª±£³Ö½á¹¹±£ÁôÆ½»¬Ñ­»·¡£
 		double kShift = 1.0 - Math.Exp(-dt / 0.055);
 		foreach (ZoomNode n in zoomNodes)
 		{
 			n.Shift.X += (0.0 - n.Shift.X) * kShift;
-			// ZIndex ä»…åœ¨ç©¿è¶Šé˜ˆå€¼æ—¶æ›´æ–°ä¸€æ¬¡ï¼Œé¿å…æ¯å¸§ 27 æ¬¡ SetZIndex å¼•å‘ä¸å¿…è¦çš„å­å…ƒç´ é‡æ’
+			// ZIndex ½öÔÚ´©Ô½ãĞÖµÊ±¸üĞÂÒ»´Î£¬±ÜÃâÃ¿Ö¡ 27 ´Î SetZIndex Òı·¢²»±ØÒªµÄ×ÓÔªËØÖØÅÅ
 			int z = (n.Current > 1.05) ? 1 : 0;
 			if (n.Z != z)
 			{
@@ -2621,10 +2621,10 @@ public class DockWindow : GlassWindow
 				System.Windows.Controls.Panel.SetZIndex(n.Button, z);
 			}
 		}
-		// 3.5) æ‚¬åœç‰¹æ•ˆï¼ˆæ¡£ä½è§ OnDockZoomMove æ³¨é‡Šï¼‰ã€‚åŸåˆ™ï¼šä¸æ”¾å¤§å…±ç”¨æƒé‡ã€åªåŠ¨
-		// æ¯ä¸ªèŠ‚ç‚¹é¢„å»ºåˆ†é‡çš„å°‘æ•°å‚æ•°ã€é›¶å †åˆ†é…ï¼ˆæ—  LINQã€æ— äº‹ä»¶å¯¹è±¡ã€æ— æ–°å»ºç”»åˆ·ï¼‰ã€‚
-		// å…‰æ™•åªäº®æƒé‡æœ€é«˜çš„ 3 ä¸ªå›¾æ ‡ï¼šå…‰æ ‡å¿«é€Ÿæ¨ªåˆ’æ—¶ä¸€è·¯ç‚¹äº®ä¸€è·¯ç†„ç­ï¼Œ
-		// æ¯”â€œé˜ˆå€¼å…¨äº®å…¨ç­â€æ›´æ¥è¿‘çœŸå®å…‰ç…§çš„è¿ç»­æ„Ÿã€‚
+		// 3.5) ĞüÍ£ÌØĞ§£¨µµÎ»¼û OnDockZoomMove ×¢ÊÍ£©¡£Ô­Ôò£ºÓë·Å´ó¹²ÓÃÈ¨ÖØ¡¢Ö»¶¯
+		// Ã¿¸ö½ÚµãÔ¤½¨·ÖÁ¿µÄÉÙÊı²ÎÊı¡¢Áã¶Ñ·ÖÅä£¨ÎŞ LINQ¡¢ÎŞÊÂ¼ş¶ÔÏó¡¢ÎŞĞÂ½¨»­Ë¢£©¡£
+		// ¹âÔÎÖ»ÁÁÈ¨ÖØ×î¸ßµÄ 3 ¸öÍ¼±ê£º¹â±ê¿ìËÙºá»®Ê±Ò»Â·µãÁÁÒ»Â·Ï¨Ãğ£¬
+		// ±È¡°ãĞÖµÈ«ÁÁÈ«Ãğ¡±¸ü½Ó½üÕæÊµ¹âÕÕµÄÁ¬Ğø¸Ğ¡£
 		if (hoverFx > 0)
 		{
 			ZoomNode t1 = null;
@@ -2661,7 +2661,7 @@ public class DockWindow : GlassWindow
 				double w2 = n.HoverWCurrent;
 				if (glowOn && (n == t1 || n == t2 || n == t3))
 				{
-					// åªæ”¹ Opacity ä¸€ä¸ªå‚æ•°ï¼›é˜´å½±å¯¹è±¡æ¯èŠ‚ç‚¹é¢„å»ºä¸€æ¬¡ï¼Œæ°¸ä¸é€å¸§é‡å»ºã€‚
+					// Ö»¸Ä Opacity Ò»¸ö²ÎÊı£»ÒõÓ°¶ÔÏóÃ¿½ÚµãÔ¤½¨Ò»´Î£¬ÓÀ²»ÖğÖ¡ÖØ½¨¡£
 					if (!ReferenceEquals(n.Button.Effect, n.Glow))
 					{
 						n.Button.Effect = n.Glow;
@@ -2670,7 +2670,7 @@ public class DockWindow : GlassWindow
 				}
 				else if (glowOn && ReferenceEquals(n.Button.Effect, n.Glow))
 				{
-					// ä¸åœ¨å…‰ç¯å†…ï¼šæ‘˜æ‰è‡ªå·±æŒ‚çš„å…‰æ™•ï¼ˆç»ä¸åŠ¨å…¶ä»–ä»£ç è®¾ç½®çš„ Effectï¼‰ã€‚
+					// ²»ÔÚ¹â»·ÄÚ£ºÕªµô×Ô¼º¹ÒµÄ¹âÔÎ£¨¾ø²»¶¯ÆäËû´úÂëÉèÖÃµÄ Effect£©¡£
 					n.Button.Effect = null;
 				}
 				n.Lift.Y = liftOn ? -7.0 * w2 : 0.0;
@@ -2685,8 +2685,8 @@ public class DockWindow : GlassWindow
 				}
 			}
 		}
-		// 3.6) ç»ç’ƒå…‰æ–‘ï¼ˆä»…ç¬¬ 5 æ¡£ï¼‰ï¼šå¼ºåº¦ä¸ä½ç½®å„è‡ªæŒ‡æ•°å¹³æ»‘ï¼ˆåŒ kï¼‰ï¼Œ
-		// å…‰æ ‡åœ¨ç»ç’ƒä¸Šæ»‘åŠ¨æ—¶æŸ”å’Œå°¾éšï¼›ç¦»åœº target=0 è‡ªç„¶æ·¡å‡ºã€‚
+		// 3.6) ²£Á§¹â°ß£¨½öµÚ 5 µµ£©£ºÇ¿¶ÈÓëÎ»ÖÃ¸÷×ÔÖ¸ÊıÆ½»¬£¨Í¬ k£©£¬
+		// ¹â±êÔÚ²£Á§ÉÏ»¬¶¯Ê±ÈáºÍÎ²Ëæ£»Àë³¡ target=0 ×ÔÈ»µ­³ö¡£
 		double spotTarget = (hoverFx == 5 && zoomHoverActive) ? 1.0 : 0.0;
 		spotOpacity += (spotTarget - spotOpacity) * k;
 		if (!double.IsNaN(zoomMouseX))
@@ -2712,8 +2712,8 @@ public class DockWindow : GlassWindow
 				n.Scale.ScaleX = n.Current;
 				n.Scale.ScaleY = n.Current;
 			}
-			// ç‰¹æ•ˆæƒé‡æœªæ”¶æ•›ä¹Ÿä¸åœå¸§ï¼šå…‰æ™•/ä¸Šæµ®/å€¾æ–œæ®‹å·® <0.002 æ—¶è§†è§‰ä¸ºé›¶ï¼Œ
-			// åœå¸§åç”±ä¸‹æ–¹ settle åˆ†æ”¯ä¸€æ¬¡æ€§å½’é›¶ï¼Œä¸æ®‹ç•™åŠé€æ˜å…‰æ™•ã€‚
+			// ÌØĞ§È¨ÖØÎ´ÊÕÁ²Ò²²»Í£Ö¡£º¹âÔÎ/ÉÏ¸¡/ÇãĞ±²Ğ²î <0.002 Ê±ÊÓ¾õÎªÁã£¬
+			// Í£Ö¡ºóÓÉÏÂ·½ settle ·ÖÖ§Ò»´ÎĞÔ¹éÁã£¬²»²ĞÁô°ëÍ¸Ã÷¹âÔÎ¡£
 			if (Math.Abs(n.HoverW - n.HoverWCurrent) > 0.002)
 			{
 				settle = false;
@@ -2723,13 +2723,13 @@ public class DockWindow : GlassWindow
 		{
 			settle = false;
 		}
-		// 4) å…¨éƒ¨ç¨³å®š â†’ åœå¸§ + è„±é’©ï¼ˆRendering è®¢é˜…å­˜åœ¨æœ¬èº«ä¼šè®© WPF æ¸²æŸ“æ—¶é’Ÿæ¯å¸§ tickï¼š
-		// æ¯ç§’ 60-120 ä¸ª WM_TIMER åœ¨æ¶ˆæ¯æ³µç©ºè½¬ï¼ŒDock å¤§çª—æ¯å¸§è¢«æ¸²æŸ“ç®¡çº¿è½®è¯¢ã€‚
-		// è„±é’©åæ¸²æŸ“å¾ªç¯å½»åº•åœï¼Œä¸‹æ¬¡ MouseMove/å¼¹å…¥å†æŒ‚ï¼‰ï¼›ä¸‹æ¬¡ MouseMove è‡ªåŠ¨å”¤é†’
+		// 4) È«²¿ÎÈ¶¨ ¡ú Í£Ö¡ + ÍÑ¹³£¨Rendering ¶©ÔÄ´æÔÚ±¾Éí»áÈÃ WPF äÖÈ¾Ê±ÖÓÃ¿Ö¡ tick£º
+		// Ã¿Ãë 60-120 ¸ö WM_TIMER ÔÚÏûÏ¢±Ã¿Õ×ª£¬Dock ´ó´°Ã¿Ö¡±»äÖÈ¾¹ÜÏßÂÖÑ¯¡£
+		// ÍÑ¹³ºóäÖÈ¾Ñ­»·³¹µ×Í££¬ÏÂ´Î MouseMove/µ¯ÈëÔÙ¹Ò£©£»ÏÂ´Î MouseMove ×Ô¶¯»½ĞÑ
 		if (settle)
 		{
-			// ä¸€æ¬¡æ€§æ”¶å°¾æ¸…é›¶ï¼šç‰¹æ•ˆæ®‹å€¼æ­¤åˆ»å·² <é˜ˆå€¼ï¼ˆè§†è§‰ä¸ºé›¶ï¼‰ï¼Œè½ä½åˆ°ç²¾ç¡® 0
-			// ä¿è¯ä¸‹æ¬¡è¿›å…¥ï¼ˆæ— è®ºæ–°èŠ‚ç‚¹è¿˜æ˜¯å¤ç”¨èŠ‚ç‚¹ï¼‰ä»ç¡®å®šçŠ¶æ€å‡ºå‘ã€‚
+			// Ò»´ÎĞÔÊÕÎ²ÇåÁã£ºÌØĞ§²ĞÖµ´Ë¿ÌÒÑ <ãĞÖµ£¨ÊÓ¾õÎªÁã£©£¬ÂäÎ»µ½¾«È· 0
+			// ±£Ö¤ÏÂ´Î½øÈë£¨ÎŞÂÛĞÂ½Úµã»¹ÊÇ¸´ÓÃ½Úµã£©´ÓÈ·¶¨×´Ì¬³ö·¢¡£
 			foreach (ZoomNode n in zoomNodes)
 			{
 				n.Lift.Y = 0.0;
@@ -2751,7 +2751,7 @@ public class DockWindow : GlassWindow
 				Store.Trace("ZOOM settle unhooked Rendering");
 			}
 		}
-		// â€”â€” è¯Šæ–­è½ç›˜ï¼ˆé»˜è®¤å…³é—­ï¼‰ï¼šzoom-diag.on å­˜åœ¨æ—¶æ¯å¸§å†™ä¸€è¡Œ â€”â€”
+		// ¡ª¡ª Õï¶ÏÂäÅÌ£¨Ä¬ÈÏ¹Ø±Õ£©£ºzoom-diag.on ´æÔÚÊ±Ã¿Ö¡Ğ´Ò»ĞĞ ¡ª¡ª
 		if (now - zoomDiagCheckedSec > 0.5)
 		{
 			zoomDiagCheckedSec = now;
@@ -2779,7 +2779,7 @@ public class DockWindow : GlassWindow
 		}
 	}
 
-	// å…‰æ ‡ç¦»å¼€ Dockï¼š120ms å®½é™åä»ä¸åœ¨çª—å£å†…æ‰æ”¶å›ï¼ˆå¸æ”¶è§†è§‰æ ‘åˆ·æ–°é€ æˆçš„ä¼ªç¦»åœºï¼‰ã€‚
+	// ¹â±êÀë¿ª Dock£º120ms ¿íÏŞºóÈÔ²»ÔÚ´°¿ÚÄÚ²ÅÊÕ»Ø£¨ÎüÊÕÊÓ¾õÊ÷Ë¢ĞÂÔì³ÉµÄÎ±Àë³¡£©¡£
 	private void OnDockZoomLeave(object s, System.Windows.Input.MouseEventArgs e)
 	{
 		if (!MotionEnabled)
@@ -2790,8 +2790,8 @@ public class DockWindow : GlassWindow
 		{
 			zoomLeaveTimer = new System.Windows.Threading.DispatcherTimer
 			{
-				// 60msï¼šåªå¸æ”¶è§†è§‰æ ‘åˆ·æ–°é€ æˆçš„ä¼ªç¦»åœºï¼ˆçœŸç¦»åœºæ—¶ IsMouseOver æ£€æŸ¥å…œåº•ï¼‰ï¼Œ
-				// ä¸å†ç”¨ 120msâ€”â€”çœŸç¦»å¼€æ—¶å›¾æ ‡ä¼šâ€œæ‚¬ç©ºâ€å¤ªä¹…æ‰è½ä¸‹ï¼Œè§‚æ„Ÿæ˜¯å¡ã€‚
+				// 60ms£ºÖ»ÎüÊÕÊÓ¾õÊ÷Ë¢ĞÂÔì³ÉµÄÎ±Àë³¡£¨ÕæÀë³¡Ê± IsMouseOver ¼ì²é¶µµ×£©£¬
+				// ²»ÔÙÓÃ 120ms¡ª¡ªÕæÀë¿ªÊ±Í¼±ê»á¡°Ğü¿Õ¡±Ì«¾Ã²ÅÂäÏÂ£¬¹Û¸ĞÊÇ¿¨¡£
 				Interval = TimeSpan.FromMilliseconds(60.0)
 			};
 			zoomLeaveTimer.Tick += (object s2, EventArgs e2) =>
@@ -2804,7 +2804,7 @@ public class DockWindow : GlassWindow
 				zoomHoverActive = false;
 				foreach (ZoomNode n in zoomNodes)
 				{
-					// é¼ æ ‡ç¦»å¼€åæ¢å¤æ–‡å­—æ°”æ³¡ï¼ˆç‚¹å‡»æ—¶è¢«ç¦ç”¨é˜²å¸¸é©»ï¼‰ã€‚
+					// Êó±êÀë¿ªºó»Ö¸´ÎÄ×ÖÆøÅİ£¨µã»÷Ê±±»½ûÓÃ·À³£×¤£©¡£
 					ToolTipService.SetIsEnabled(n.Button, true);
 				}
 				EnsureZoomFrame();
@@ -2821,8 +2821,8 @@ public class DockWindow : GlassWindow
 			return;
 		}
 		int serial = ++layoutSerial;
-		// å®½åº¦/å†…å®¹å·²åœ¨è°ƒç”¨æ–¹ç«‹å³åˆ°ä½ï¼ˆä¸å†åŠ¨ç”»å®½åº¦ï¼šå®½åº¦åŠ¨ç”»æ¯å¸§é©±åŠ¨æ•´è¡Œå›¾æ ‡
-		// é‡æ–°å¸ƒå±€ï¼Œæ˜¯â€œæ¥å›æŠ–â€çš„æ ¹æºï¼‰ï¼›è¿™é‡Œåªå¹³æ»‘çª—å£æ°´å¹³ä½ç½®ï¼Œæ‰¿æ¥å®½åº¦å˜åŒ–ã€‚
+		// ¿í¶È/ÄÚÈİÒÑÔÚµ÷ÓÃ·½Á¢¼´µ½Î»£¨²»ÔÙ¶¯»­¿í¶È£º¿í¶È¶¯»­Ã¿Ö¡Çı¶¯ÕûĞĞÍ¼±ê
+		// ÖØĞÂ²¼¾Ö£¬ÊÇ¡°À´»Ø¶¶¡±µÄ¸ùÔ´£©£»ÕâÀïÖ»Æ½»¬´°¿ÚË®Æ½Î»ÖÃ£¬³Ğ½Ó¿í¶È±ä»¯¡£
 		double newLeft = Left;
 		Left = oldLeft;
 		TimeSpan timeSpan = TimeSpan.FromMilliseconds(180.0);
@@ -2839,8 +2839,8 @@ public class DockWindow : GlassWindow
 		{
 			if (serial == layoutSerial)
 			{
-				// FillBehavior.Stop ç»“æŸåå±æ€§å›åŸºå€¼ï¼ˆåŠ¨ç”»å‰è¢«è®¾æˆæ—§å€¼ï¼‰ï¼Œå¿…é¡»æŠŠæ–°å€¼è½å›åŸºå€¼ï¼Œ
-				// å¦åˆ™åŠ¨ç”»æ”¶å°¾ç¬é—´çª—å£ä¼šé—ªå›æ—§ä½ç½®ã€‚
+				// FillBehavior.Stop ½áÊøºóÊôĞÔ»Ø»ùÖµ£¨¶¯»­Ç°±»Éè³É¾ÉÖµ£©£¬±ØĞë°ÑĞÂÖµÂä»Ø»ùÖµ£¬
+				// ·ñÔò¶¯»­ÊÕÎ²Ë²¼ä´°¿Ú»áÉÁ»Ø¾ÉÎ»ÖÃ¡£
 				BeginAnimation(Window.LeftProperty, null);
 				Left = newLeft;
 			}
@@ -2853,18 +2853,18 @@ public class DockWindow : GlassWindow
 		menu.Items.Add(new Separator());
 		System.Windows.Controls.MenuItem movable = new System.Windows.Controls.MenuItem
 		{
-			Header = "å…è®¸è‡ªç”±æ‹–åŠ¨ Dock",
+			Header = "ÔÊĞí×ÔÓÉÍÏ¶¯ Dock",
 			IsCheckable = true
 		};
 		System.Windows.Controls.MenuItem spring = new System.Windows.Controls.MenuItem
 		{
-			Header = "å¼¹ç°§å¼¹å‡ºæ•ˆæœ",
+			Header = "µ¯»Éµ¯³öĞ§¹û",
 			IsCheckable = true,
-			ToolTip = "è‡ªåŠ¨éšè—åå¼¹å‡ºæ—¶ç”Ÿæ•ˆï¼Œéµå¾ªç•Œé¢åŠ¨æ•ˆæ€»å¼€å…³"
+			ToolTip = "×Ô¶¯Òş²Øºóµ¯³öÊ±ÉúĞ§£¬×ñÑ­½çÃæ¶¯Ğ§×Ü¿ª¹Ø"
 		};
 		System.Windows.Controls.MenuItem automatic = new System.Windows.Controls.MenuItem
 		{
-			Header = "Dock è‡ªåŠ¨éšè—",
+			Header = "Dock ×Ô¶¯Òş²Ø",
 			IsCheckable = true
 		};
 		menu.Opened += (object s, RoutedEventArgs e) =>
@@ -2895,7 +2895,7 @@ public class DockWindow : GlassWindow
 		menu.Items.Add(automatic);
 		System.Windows.Controls.MenuItem settingsIcon = new System.Windows.Controls.MenuItem
 		{
-			Header = "æ˜¾ç¤º Dock è®¾ç½®å›¾æ ‡",
+			Header = "ÏÔÊ¾ Dock ÉèÖÃÍ¼±ê",
 			IsCheckable = true
 		};
 		menu.Opened += (object s, RoutedEventArgs e) =>
@@ -2947,8 +2947,8 @@ public class DockWindow : GlassWindow
 		};
 	}
 
-	// Dock ä¿æŒéç½®é¡¶ï¼ˆä¸ç›–æ™®é€šåº”ç”¨çª—å£ï¼‰ï¼Œæ”¹ä¸ºæŠŠå¾‹åŠ¨ç­‰æ¡Œé¢ç»„ä»¶æ²‰åˆ° Dock æ­£ä¸‹æ–¹ï¼š
-	// ç»„ä»¶æŒ‰ after=Dock æ’å…¥æ™®é€šå±‚ï¼ŒDock æ°¸è¿œå åœ¨ç»„ä»¶ä¹‹ä¸Šï¼Œæ™®é€šçª—å£æ¿€æ´»æ—¶åˆéƒ½åœ¨ç»„ä»¶ä¹‹ä¸Šã€‚
+	// Dock ±£³Ö·ÇÖÃ¶¥£¨²»¸ÇÆÕÍ¨Ó¦ÓÃ´°¿Ú£©£¬¸ÄÎª°ÑÂÉ¶¯µÈ×ÀÃæ×é¼ş³Áµ½ Dock ÕıÏÂ·½£º
+	// ×é¼ş°´ after=Dock ²åÈëÆÕÍ¨²ã£¬Dock ÓÀÔ¶µşÔÚ×é¼şÖ®ÉÏ£¬ÆÕÍ¨´°¿Ú¼¤»îÊ±ÓÖ¶¼ÔÚ×é¼şÖ®ÉÏ¡£
 	public void RaiseAboveWidgets()
 	{
 		try
@@ -3097,8 +3097,8 @@ public class DockWindow : GlassWindow
 					e.Effects = System.Windows.DragDropEffects.None;
 					try
 					{
-						// å›æ”¶ç«™å‘½ä¸­æ£€æµ‹ï¼šæ–‡ä»¶ï¼ˆFileDropï¼‰ä¸å…¥å£ï¼ˆé¢æ¿ç£è´´ç­‰ Entry æ ¼å¼ï¼‰éƒ½ç”Ÿæ•ˆã€‚
-						// å‘½ä¸­æŒ‰é’®åŒºåŸŸæ—¶ï¼šæ–‡ä»¶é€å…¥ç³»ç»Ÿå›æ”¶ç«™ï¼›å…¥å£ä»é¢æ¿ä¸ Dock ç§»é™¤ï¼ˆå¯æ’¤é”€ï¼‰ã€‚
+						// »ØÊÕÕ¾ÃüÖĞ¼ì²â£ºÎÄ¼ş£¨FileDrop£©ÓëÈë¿Ú£¨Ãæ°å´ÅÌùµÈ Entry ¸ñÊ½£©¶¼ÉúĞ§¡£
+						// ÃüÖĞ°´Å¥ÇøÓòÊ±£ºÎÄ¼şËÍÈëÏµÍ³»ØÊÕÕ¾£»Èë¿Ú´ÓÃæ°åÓë Dock ÒÆ³ı£¨¿É³·Ïú£©¡£
 						System.Windows.Controls.Button recycle = Items.Children.OfType<System.Windows.Controls.Button>().FirstOrDefault((System.Windows.Controls.Button b) => string.Equals(ItemKey(b), RecycleBin.Clsid, StringComparison.OrdinalIgnoreCase) || string.Equals(ItemKey(b), "glassboard://dock/recycle", StringComparison.OrdinalIgnoreCase));
 						if (recycle != null)
 						{
@@ -3110,12 +3110,12 @@ public class DockWindow : GlassWindow
 								if (files != null && files.Length != 0)
 								{
 									int deleted = C.DeleteToRecycleBin(files);
-									ShowTaskHint((deleted > 0) ? ("å·²åˆ é™¤ " + deleted + " é¡¹åˆ°å›æ”¶ç«™") : "æœªæ‰¾åˆ°å¯åˆ é™¤çš„æ–‡ä»¶");
+									ShowTaskHint((deleted > 0) ? ("ÒÑÉ¾³ı " + deleted + " Ïîµ½»ØÊÕÕ¾") : "Î´ÕÒµ½¿ÉÉ¾³ıµÄÎÄ¼ş");
 								}
 								else
 								{
 									int removed = C.RemoveEntryPathsForRecycle(array);
-									ShowTaskHint((removed > 0) ? ("å·²ç§»é™¤ " + removed + " ä¸ªå…¥å£ Â· å¯æ’¤é”€") : "è¯¥å…¥å£å·²ä¸åœ¨é¢æ¿");
+									ShowTaskHint((removed > 0) ? ("ÒÑÒÆ³ı " + removed + " ¸öÈë¿Ú ¡¤ ¿É³·Ïú") : "¸ÃÈë¿ÚÒÑ²»ÔÚÃæ°å");
 								}
 								return;
 							}
@@ -3124,14 +3124,14 @@ public class DockWindow : GlassWindow
 						ClearExternalDockDrag();
 						DockPinResult dockPinResult = C.PinDockPaths(array, target);
 						e.Effects = ((dockPinResult.Paths.Count > 0) ? System.Windows.DragDropEffects.Copy : System.Windows.DragDropEffects.None);
-						ShowTaskHint((dockPinResult.Paths.Count > 0) ? ("å·²æ”¾å…¥ Dock" + ((dockPinResult.Skipped > 0) ? " Â· å·²è¾¾å›ºå®šä¸Šé™" : "")) : "æ— æ³•å›ºå®šæ­¤å…¥å£");
+						ShowTaskHint((dockPinResult.Paths.Count > 0) ? ("ÒÑ·ÅÈë Dock" + ((dockPinResult.Skipped > 0) ? " ¡¤ ÒÑ´ï¹Ì¶¨ÉÏÏŞ" : "")) : "ÎŞ·¨¹Ì¶¨´ËÈë¿Ú");
 						return;
 					}
 					catch (Exception ex)
 					{
 						ClearExternalDockDrag();
 						Store.Log(ex);
-						ShowTaskHint("æ·»åŠ å¤±è´¥ï¼Œè¯·é‡è¯•");
+						ShowTaskHint("Ìí¼ÓÊ§°Ü£¬ÇëÖØÊÔ");
 						return;
 					}
 				}
@@ -3181,7 +3181,7 @@ public class DockWindow : GlassWindow
 		}
 		ResetDockHover();
 		Refresh(capture: false);
-		ShowTaskHint(taskWheel.Running ? "æ­£åœ¨è¿è¡Œ Â· ä¸Šæ»šå›å¸¸ç”¨" : "å¸¸ç”¨è½¯ä»¶ Â· ä¸‹æ»šçœ‹è¿è¡Œ");
+		ShowTaskHint(taskWheel.Running ? "ÕıÔÚÔËĞĞ ¡¤ ÉÏ¹ö»Ø³£ÓÃ" : "³£ÓÃÈí¼ş ¡¤ ÏÂ¹ö¿´ÔËĞĞ");
 		if (MotionEnabled)
 		{
 			Items.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0.35, 1.0, TimeSpan.FromMilliseconds(160.0))
@@ -3191,15 +3191,15 @@ public class DockWindow : GlassWindow
 		}
 	}
 
-	// æ‰˜ç›˜/åå°è¿›ç¨‹å¸¸è§ exe åç¼€ï¼šåŒäº§å“çš„ã€Œä¸»ç¨‹åº + Tray/Core/Helperâ€¦ã€æ®æ­¤å½’å¹¶ã€‚
+	// ÍĞÅÌ/ºóÌ¨½ø³Ì³£¼û exe ºó×º£ºÍ¬²úÆ·µÄ¡¸Ö÷³ÌĞò + Tray/Core/Helper¡­¡¹¾İ´Ë¹é²¢¡£
 	private static readonly string[] ExeSuffixes = new string[15]
 	{
 		"TrayIcon", "Tray", "Agent", "Helper", "Service", "Daemon", "Worker", "Core",
 		"Main", "Background", "Bg", "Notifier", "Watcher", "Guard", "Updater"
 	};
 
-	// å»æ‰ exe ä¸»åæœ«å°¾çš„æ‰˜ç›˜/åå°åç¼€ï¼šJianyingProTrayâ†’JianyingProã€FlClashCoreâ†’FlClashã€‚
-	// åªå»ä¸€å±‚ï¼ˆå¸¸è§åœºæ™¯ï¼‰ï¼Œå¹¶ä¿è¯ç»“æœè‡³å°‘ 3 ä¸ªå­—ç¬¦ï¼Œé¿å…è¿‡åº¦å½’å¹¶ã€‚
+	// È¥µô exe Ö÷ÃûÄ©Î²µÄÍĞÅÌ/ºóÌ¨ºó×º£ºJianyingProTray¡úJianyingPro¡¢FlClashCore¡úFlClash¡£
+	// Ö»È¥Ò»²ã£¨³£¼û³¡¾°£©£¬²¢±£Ö¤½á¹ûÖÁÉÙ 3 ¸ö×Ö·û£¬±ÜÃâ¹ı¶È¹é²¢¡£
 	private static string StripExeSuffix(string name)
 	{
 		if (string.IsNullOrEmpty(name))
@@ -3220,8 +3220,8 @@ public class DockWindow : GlassWindow
 		return name;
 	}
 
-	// åˆ†ç»„é”®ï¼šæŒ‰ã€Œå®‰è£…ç›®å½• + å»åç¼€åŸºåã€èšåˆï¼Œè€Œéå®Œæ•´è·¯å¾„ã€‚
-	// åŒä¸€äº§å“çš„å¤šä¸ª exeï¼ˆä¸»ç¨‹åº + Tray/åå°ï¼‰å½’ä¸ºä¸€ä¸ªå›¾æ ‡ï¼Œå¯¹é½ä»»åŠ¡æ æŒ‰ AppUserModelID èšåˆåŒä¸€äº§å“çš„è¡Œä¸ºã€‚
+	// ·Ö×é¼ü£º°´¡¸°²×°Ä¿Â¼ + È¥ºó×º»ùÃû¡¹¾ÛºÏ£¬¶ø·ÇÍêÕûÂ·¾¶¡£
+	// Í¬Ò»²úÆ·µÄ¶à¸ö exe£¨Ö÷³ÌĞò + Tray/ºóÌ¨£©¹éÎªÒ»¸öÍ¼±ê£¬¶ÔÆëÈÎÎñÀ¸°´ AppUserModelID ¾ÛºÏÍ¬Ò»²úÆ·µÄĞĞÎª¡£
 	private static string TaskKey(RunningWindow window)
 	{
 		string path = window.Path ?? "";
@@ -3240,8 +3240,8 @@ public class DockWindow : GlassWindow
 		taskGroups = RunningWindows.SnapshotWithBackground().GroupBy(TaskKey, StringComparer.OrdinalIgnoreCase).OrderBy((IGrouping<string, RunningWindow> g) => g.Key, StringComparer.OrdinalIgnoreCase)
 			.Select((IGrouping<string, RunningWindow> g) =>
 			{
-				// ä¸»ç¨‹åºçª—å£æ’æœ€å‰ï¼ˆé Tray ä¼˜å…ˆï¼Œå†æŒ‰æœ‰æ— å¥æŸ„ï¼‰ï¼šåç§°ä¸æ¿€æ´»éƒ½å–ä¸»ç¨‹åºï¼Œ
-				// é¿å… Tray è¿›ç¨‹æŠ¢å æ˜¾ç¤ºåï¼ˆJianyingProTray åº”æ˜¾ç¤ºæˆ JianyingProï¼‰ã€‚
+				// Ö÷³ÌĞò´°¿ÚÅÅ×îÇ°£¨·Ç Tray ÓÅÏÈ£¬ÔÙ°´ÓĞÎŞ¾ä±ú£©£ºÃû³ÆÓë¼¤»î¶¼È¡Ö÷³ÌĞò£¬
+				// ±ÜÃâ Tray ½ø³ÌÇÀÕ¼ÏÔÊ¾Ãû£¨JianyingProTray Ó¦ÏÔÊ¾³É JianyingPro£©¡£
 				List<RunningWindow> windows = g.OrderBy((RunningWindow w) => w.Tray ? 1 : 0).ThenBy((RunningWindow w) => (w.Handle == IntPtr.Zero) ? 1 : 0).ThenBy((RunningWindow w) => w.Handle.ToInt64()).ToList();
 				string fileNameWithoutExtension = StripExeSuffix(Path.GetFileNameWithoutExtension(windows[0].Path ?? ""));
 				Entry entry = C.Prefs.Apps.FirstOrDefault((Entry a) => !a.IsFolder && WindowActivationRules.Executables(a).Contains(windows[0].Path, StringComparer.OrdinalIgnoreCase));
@@ -3285,7 +3285,7 @@ public class DockWindow : GlassWindow
 			System.Windows.Controls.Button button = DockButton(null, RunningWindows.Icon(item.Windows[0]), () =>
 			{
 				OpenTask(selected, null);
-			}, item.Name + ((item.Windows.Count > 1) ? (" Â· " + item.Windows.Count + " ä¸ªçª—å£") : ""));
+			}, item.Name + ((item.Windows.Count > 1) ? (" ¡¤ " + item.Windows.Count + " ¸ö´°¿Ú") : ""));
 			button.Tag = item;
 			BindLayoutButton(button, "running:" + item.Key, item.Name, () =>
 			{
@@ -3306,8 +3306,8 @@ public class DockWindow : GlassWindow
 					IsHitTestVisible = false
 				});
 			}
-			// ä»»åŠ¡æŒ‰é’®å³é”®ï¼šå®šåˆ¶èœå•ï¼ˆæ‰“å¼€ / å›ºå®šåˆ‡æ¢ / é€€å‡ºç¨‹åºï¼‰ã€‚ä¸ç›´æ¥å¤ç”¨ DockMenuâ€”â€”
-			// ä»»åŠ¡è½®æ¨¡å¼ä¸‹"ä» Dock ç§»é™¤"åªå–æ¶ˆå›ºå®šã€å›¾æ ‡å› ç¨‹åºä»åœ¨è¿è¡Œä¸ä¼šæ¶ˆå¤±ï¼Œé€ æˆ"ç‚¹äº†æ²¡ååº”"ã€‚
+			// ÈÎÎñ°´Å¥ÓÒ¼ü£º¶¨ÖÆ²Ëµ¥£¨´ò¿ª / ¹Ì¶¨ÇĞ»» / ÍË³ö³ÌĞò£©¡£²»Ö±½Ó¸´ÓÃ DockMenu¡ª¡ª
+			// ÈÎÎñÂÖÄ£Ê½ÏÂ"´Ó Dock ÒÆ³ı"Ö»È¡Ïû¹Ì¶¨¡¢Í¼±êÒò³ÌĞòÈÔÔÚÔËĞĞ²»»áÏûÊ§£¬Ôì³É"µãÁËÃ»·´Ó¦"¡£
 			Entry entry = null;
 			if (item.Windows.Count > 0)
 			{
@@ -3320,7 +3320,7 @@ public class DockWindow : GlassWindow
 				TaskGroup g2 = item;
 				System.Windows.Controls.MenuItem open2 = new System.Windows.Controls.MenuItem
 				{
-					Header = "æ‰“å¼€"
+					Header = "´ò¿ª"
 				};
 				open2.Click += (object s, RoutedEventArgs e) =>
 				{
@@ -3336,7 +3336,7 @@ public class DockWindow : GlassWindow
 					Entry e2 = entry;
 					System.Windows.Controls.MenuItem pin2 = new System.Windows.Controls.MenuItem
 					{
-						Header = e2.Pinned ? "å–æ¶ˆ Dock å›ºå®šï¼ˆè¿è¡Œä¸­ä»ä¼šæ˜¾ç¤ºï¼‰" : "å›ºå®šåˆ° Dock"
+						Header = e2.Pinned ? "È¡Ïû Dock ¹Ì¶¨£¨ÔËĞĞÖĞÈÔ»áÏÔÊ¾£©" : "¹Ì¶¨µ½ Dock"
 					};
 					pin2.Click += (object s, RoutedEventArgs e) =>
 					{
@@ -3350,7 +3350,7 @@ public class DockWindow : GlassWindow
 				}
 				System.Windows.Controls.MenuItem stop2 = new System.Windows.Controls.MenuItem
 				{
-					Header = "é€€å‡ºç¨‹åº"
+					Header = "ÍË³ö³ÌĞò"
 				};
 				stop2.Click += (object s, RoutedEventArgs e) =>
 				{
@@ -3371,14 +3371,14 @@ public class DockWindow : GlassWindow
 		{
 			System.Windows.Controls.Button more = DockButton("Â·Â·Â·", null, () =>
 			{
-			}, "æ›´å¤šæ­£åœ¨è¿è¡Œçš„è½¯ä»¶");
+			}, "¸ü¶àÕıÔÚÔËĞĞµÄÈí¼ş");
 			System.Windows.Controls.ContextMenu menu = MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
 			foreach (TaskGroup item2 in list.Skip(shown))
 			{
 				TaskGroup selected2 = item2;
 				System.Windows.Controls.MenuItem menuItem = new System.Windows.Controls.MenuItem
 				{
-					Header = item2.Name + ((item2.Windows.Count > 1) ? ("ï¼ˆ" + item2.Windows.Count + "ï¼‰") : "")
+					Header = item2.Name + ((item2.Windows.Count > 1) ? ("£¨" + item2.Windows.Count + "£©") : "")
 				};
 				menuItem.Click += (object s, RoutedEventArgs e) =>
 				{
@@ -3399,10 +3399,10 @@ public class DockWindow : GlassWindow
 		}
 		if (taskGroups.Count == 0)
 		{
-			Items.Children.Add(DockButton("â€”", null, () =>
+			Items.Children.Add(DockButton("¡ª", null, () =>
 			{
 				SetTaskMode(running: false);
-			}, "æš‚æ— æ­£åœ¨è¿è¡Œçš„è½¯ä»¶ Â· ç‚¹å‡»è¿”å›å¸¸ç”¨"));
+			}, "ÔİÎŞÕıÔÚÔËĞĞµÄÈí¼ş ¡¤ µã»÷·µ»Ø³£ÓÃ"));
 		}
 	}
 
@@ -3411,7 +3411,7 @@ public class DockWindow : GlassWindow
 		RunningWindow target = group.Windows.FirstOrDefault((RunningWindow w) => RunningWindows.IsForeground(w.Handle));
 		if (target == null)
 		{
-			// ä¼˜å…ˆå”¤é†’å¯è§çª—å£ï¼›çº¯æ‰˜ç›˜ç»„å†é€€åˆ°éšè—çª—å£
+			// ÓÅÏÈ»½ĞÑ¿É¼û´°¿Ú£»´¿ÍĞÅÌ×éÔÙÍËµ½Òş²Ø´°¿Ú
 			target = group.Windows.FirstOrDefault((RunningWindow w) => !w.Tray) ?? group.Windows[0];
 		}
 		if (target == null)
@@ -3430,7 +3430,7 @@ public class DockWindow : GlassWindow
 		}
 		if (target.Tray)
 		{
-			// çº¯æ‰˜ç›˜ç¨‹åºï¼ˆæ— å¯è§çª—å£ï¼‰ï¼šç›´æ¥é‡æ–°å¯åŠ¨
+			// ´¿ÍĞÅÌ³ÌĞò£¨ÎŞ¿É¼û´°¿Ú£©£ºÖ±½ÓÖØĞÂÆô¶¯
 			try
 			{
 				Process.Start(target.Path);
@@ -3439,13 +3439,13 @@ public class DockWindow : GlassWindow
 			{
 				Store.LogError("DockWindow.OpenTask.Start", ex);
 			}
-			ShowTaskHint("æ­£åœ¨å¯åŠ¨ " + group.Name);
+			ShowTaskHint("ÕıÔÚÆô¶¯ " + group.Name);
 			return;
 		}
 		RunningWindows.Scan();
 		ReadTaskGroups();
 		Refresh(capture: false);
-		ShowTaskHint("æ­¤çª—å£å·²å…³é—­");
+		ShowTaskHint("´Ë´°¿ÚÒÑ¹Ø±Õ");
 	}
 
 	private void StopTask(TaskGroup group)
@@ -3474,7 +3474,7 @@ public class DockWindow : GlassWindow
 		RunningWindows.Scan();
 		ReadTaskGroups();
 		Refresh(capture: false);
-		ShowTaskHint("æ­¤çª—å£å·²å…³é—­");
+		ShowTaskHint("´Ë´°¿ÚÒÑ¹Ø±Õ");
 	}
 
 	private static string[] DockPayload(System.Windows.IDataObject data)
@@ -3518,7 +3518,7 @@ public class DockWindow : GlassWindow
 			if (point.X >= 0.0 && point.Y >= 0.0 && point.X <= recycle.ActualWidth && point.Y <= recycle.ActualHeight)
 			{
 				e.Effects = System.Windows.DragDropEffects.Move;
-				ShowTaskHint("æ¾æ‰‹åˆ é™¤åˆ°å›æ”¶ç«™");
+				ShowTaskHint("ËÉÊÖÉ¾³ıµ½»ØÊÕÕ¾");
 				return;
 			}
 		}
@@ -3532,7 +3532,7 @@ public class DockWindow : GlassWindow
 				Refresh(capture: false);
 				UpdateLayout();
 			}
-			ShowTaskHint("æ¾æ‰‹å›ºå®šåˆ° Dock");
+			ShowTaskHint("ËÉÊÖ¹Ì¶¨µ½ Dock");
 		}
 		ShowDockDrop(ExternalDockTarget(e.GetPosition(Items).X));
 	}
@@ -3576,7 +3576,7 @@ public class DockWindow : GlassWindow
 			SolidColorBrush solidColorBrush = ((!(VisualTreeHelper.GetChild(item, 0) is Border border)) ? null : (border.Background as SolidColorBrush));
 			if (solidColorBrush == null || solidColorBrush.Color.A == 0)
 			{
-				throw new Exception("Dock æ•´å—ç‚¹å‡»åŒºåŸŸç¼ºå°‘æœ‰æ•ˆåƒç´ ");
+				throw new Exception("Dock Õû¿éµã»÷ÇøÓòÈ±ÉÙÓĞĞ§ÏñËØ");
 			}
 			System.Windows.Point[] array = new System.Windows.Point[3]
 			{
@@ -3593,7 +3593,7 @@ public class DockWindow : GlassWindow
 				}
 				if (dependencyObject != item)
 				{
-					throw new Exception("Dock å›¾æ ‡ç©ºç™½åŒºåŸŸæ— æ³•å‘½ä¸­æŒ‰é’®");
+					throw new Exception("Dock Í¼±ê¿Õ°×ÇøÓòÎŞ·¨ÃüÖĞ°´Å¥");
 				}
 			}
 		}
@@ -3604,7 +3604,7 @@ public class DockWindow : GlassWindow
 		RaiseEvent(e);
 		if (!e.Handled || !taskWheel.Running)
 		{
-			throw new Exception("Dock æ»šè½®æœªåˆ‡æ¢è¿è¡Œè½¯ä»¶");
+			throw new Exception("Dock ¹öÂÖÎ´ÇĞ»»ÔËĞĞÈí¼ş");
 		}
 		SetTaskMode(running: false);
 	}
@@ -3654,7 +3654,7 @@ public class DockWindow : GlassWindow
 		System.Windows.Controls.ContextMenu contextMenu = button.ContextMenu ?? MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
 		System.Windows.Controls.MenuItem menuItem = new System.Windows.Controls.MenuItem
 		{
-			Header = "å‘å‰ç§»åŠ¨"
+			Header = "ÏòÇ°ÒÆ¶¯"
 		};
 		menuItem.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -3662,7 +3662,7 @@ public class DockWindow : GlassWindow
 		};
 		System.Windows.Controls.MenuItem menuItem2 = new System.Windows.Controls.MenuItem
 		{
-			Header = "å‘åç§»åŠ¨"
+			Header = "ÏòºóÒÆ¶¯"
 		};
 		menuItem2.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -3672,7 +3672,7 @@ public class DockWindow : GlassWindow
 		{
 			contextMenu.Items.Add(new Separator());
 		}
-		// æ›´æ¢å›¾æ ‡ï¼šä»å†…ç½®å›¾æ ‡æ ·å¼ï¼ˆ9 ç§å‡ ä½•ï¼Œè·Ÿéšå½“å‰å›¾æ ‡é£æ ¼åŒ…ä¸å¼ºè°ƒè‰²ï¼‰ä¸­æŒ‘é€‰
+		// ¸ü»»Í¼±ê£º´ÓÄÚÖÃÍ¼±êÑùÊ½£¨9 ÖÖ¼¸ºÎ£¬¸úËæµ±Ç°Í¼±ê·ç¸ñ°üÓëÇ¿µ÷É«£©ÖĞÌôÑ¡
 		string kind = SystemEntryKind(key);
 		string currentGlyph = null;
 		bool hasCustomImage = false;
@@ -3686,7 +3686,7 @@ public class DockWindow : GlassWindow
 		}
 		System.Windows.Controls.MenuItem changeIcon = new System.Windows.Controls.MenuItem
 		{
-			Header = "æ›´æ¢å›¾æ ‡"
+			Header = "¸ü»»Í¼±ê"
 		};
 		string[] glyphKinds = SystemIconActions.GlyphKinds;
 		string[] glyphNames = SystemIconActions.GlyphNames;
@@ -3710,7 +3710,7 @@ public class DockWindow : GlassWindow
 			changeIcon.Items.Add(new Separator());
 			System.Windows.Controls.MenuItem resetIcon = new System.Windows.Controls.MenuItem
 			{
-				Header = "æ¢å¤é»˜è®¤å›¾æ ‡"
+				Header = "»Ö¸´Ä¬ÈÏÍ¼±ê"
 			};
 			resetIcon.Click += (object s, RoutedEventArgs e) =>
 			{
@@ -3721,7 +3721,7 @@ public class DockWindow : GlassWindow
 		changeIcon.Items.Add(new Separator());
 		System.Windows.Controls.MenuItem uploadIcon = new System.Windows.Controls.MenuItem
 		{
-			Header = "ä¸Šä¼ è‡ªå®šä¹‰å›¾ç‰‡â€¦"
+			Header = "ÉÏ´«×Ô¶¨ÒåÍ¼Æ¬¡­"
 		};
 		uploadIcon.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -3731,12 +3731,12 @@ public class DockWindow : GlassWindow
 		contextMenu.Items.Add(changeIcon);
 		contextMenu.Items.Add(menuItem);
 		contextMenu.Items.Add(menuItem2);
-		// ç³»ç»Ÿå…¥å£å¯ç›´æ¥åœ¨ dock ä¸Šéšè—ï¼ˆåº”ç”¨é¢æ¿æ˜¯åº”ç”¨å›¾æ ‡çš„å®¿ä¸»ï¼Œä¸æä¾›éšè—ï¼‰
+		// ÏµÍ³Èë¿Ú¿ÉÖ±½ÓÔÚ dock ÉÏÒş²Ø£¨Ó¦ÓÃÃæ°åÊÇÓ¦ÓÃÍ¼±êµÄËŞÖ÷£¬²»Ìá¹©Òş²Ø£©
 		if (key != DockLayoutRules.Apps)
 		{
 			System.Windows.Controls.MenuItem hideEntry = new System.Windows.Controls.MenuItem
 			{
-				Header = "éšè—æ­¤å…¥å£"
+				Header = "Òş²Ø´ËÈë¿Ú"
 			};
 			hideEntry.Click += (object s, RoutedEventArgs e) =>
 			{
@@ -3753,8 +3753,8 @@ public class DockWindow : GlassWindow
 		Items.Children.Add(button);
 	}
 
-	// æ–‡ä»¶å¤¹èšåˆï¼šæ‰“å¼€â‰¥1 ä¸ªèµ„æºç®¡ç†å™¨çª—å£æ—¶è‡ªåŠ¨å‡ºç°åœ¨ Dock å°¾éƒ¨ï¼Œå…¨å…³å³æ¶ˆå¤±ã€‚
-	// å•å‡»=åœ¨æ‰“å¼€çš„æ–‡ä»¶å¤¹çª—å£é—´è½®æ¢ï¼ˆä»»åŠ¡æ è¯­ä¹‰ï¼‰ï¼Œæ‚¬åœ=çª—å£å®æ—¶é¢„è§ˆï¼ˆTaskGroup ç®¡çº¿ï¼‰ã€‚
+	// ÎÄ¼ş¼Ğ¾ÛºÏ£º´ò¿ª¡İ1 ¸ö×ÊÔ´¹ÜÀíÆ÷´°¿ÚÊ±×Ô¶¯³öÏÖÔÚ Dock Î²²¿£¬È«¹Ø¼´ÏûÊ§¡£
+	// µ¥»÷=ÔÚ´ò¿ªµÄÎÄ¼ş¼Ğ´°¿Ú¼äÂÖ»»£¨ÈÎÎñÀ¸ÓïÒå£©£¬ĞüÍ£=´°¿ÚÊµÊ±Ô¤ÀÀ£¨TaskGroup ¹ÜÏß£©¡£
 	private void AddFolderButton()
 	{
 		List<RunningWindow> folders = RunningWindows.ExplorerFolders();
@@ -3766,13 +3766,13 @@ public class DockWindow : GlassWindow
 		TaskGroup group = new TaskGroup
 		{
 			Key = "folder:",
-			Name = "æ–‡ä»¶å¤¹",
+			Name = "ÎÄ¼ş¼Ğ",
 			Windows = folders
 		};
 		System.Windows.Controls.Button button = DockButton(null, CustomIcons.Folder(), delegate
 		{
 			ActivateFolder(folders);
-		}, (folders.Count > 1) ? ("æ–‡ä»¶å¤¹ Â· " + folders.Count + " ä¸ªçª—å£") : "æ–‡ä»¶å¤¹");
+		}, (folders.Count > 1) ? ("ÎÄ¼ş¼Ğ ¡¤ " + folders.Count + " ¸ö´°¿Ú") : "ÎÄ¼ş¼Ğ");
 		button.SetValue(LayoutKey, "glassboard://dock/folder");
 		button.Tag = group;
 		AttachPreview(button, group);
@@ -3795,19 +3795,19 @@ public class DockWindow : GlassWindow
 				break;
 			}
 		}
-		// å‰å°å·²æ˜¯æ–‡ä»¶å¤¹çª—å£ â†’ è½®æ¢åˆ°ä¸‹ä¸€ä¸ªï¼›å¦åˆ™æ¿€æ´»æœ€è¿‘çš„ä¸€ä¸ªï¼ˆæšä¸¾é¡ºåº=Z åºååºï¼‰ã€‚
+		// Ç°Ì¨ÒÑÊÇÎÄ¼ş¼Ğ´°¿Ú ¡ú ÂÖ»»µ½ÏÂÒ»¸ö£»·ñÔò¼¤»î×î½üµÄÒ»¸ö£¨Ã¶¾ÙË³Ğò=Z Ğò·´Ğò£©¡£
 		RunningWindow target = folders[(idx >= 0) ? ((idx + 1) % folders.Count) : 0];
 		RunningWindows.ActivateHandle(target.Handle);
 	}
 
-	// æ­£åœ¨è¿è¡Œçš„ç¨‹åºï¼šå•ä¸€å…¥å£æŒ‰é’®ï¼Œç‚¹å¼€/å³é”®éƒ½å¼¹å‡ºè¿è¡Œåˆ—è¡¨ï¼›
-	// æ¯é¡¹ç‚¹å‡»=æ‰“å¼€ä¸»é¢æ¿ï¼Œå³é”®é¡¹=å­èœå•ï¼ˆæ‰“å¼€ä¸»é¢æ¿ / é€€å‡ºç¨‹åºï¼‰ã€‚
+	// ÕıÔÚÔËĞĞµÄ³ÌĞò£ºµ¥Ò»Èë¿Ú°´Å¥£¬µã¿ª/ÓÒ¼ü¶¼µ¯³öÔËĞĞÁĞ±í£»
+	// Ã¿Ïîµã»÷=´ò¿ªÖ÷Ãæ°å£¬ÓÒ¼üÏî=×Ó²Ëµ¥£¨´ò¿ªÖ÷Ãæ°å / ÍË³ö³ÌĞò£©¡£
 	private void AddRunningButton()
 	{
-		System.Windows.Controls.Button running = DockButton("â–¤", null, () => { }, "æ­£åœ¨è¿è¡Œçš„ç¨‹åº", null, "running");
-		// ä¸å…¶å®ƒç³»ç»Ÿå…¥å£ä¸€è‡´ï¼šå³é”®=æ›´æ¢å›¾æ ‡/å‘å‰å‘åç§»åŠ¨ï¼Œå·¦é”®=å¼¹å‡ºè¿è¡Œåˆ—è¡¨ã€‚
-		// æ³¨æ„ï¼šç³»ç»ŸæŒ‰é’®çš„å•å‡»å¿…é¡»èµ° AddSystemButton çš„ actionâ€”â€”æŒ‰é’®æŒ‰ä¸‹æ—¶ä¼šå…ˆè¢«
-		// BindPointerItem çš„ PreviewMouseDown æ•è·ï¼ˆä¾›æ‹–æ‹½åˆ¤å®šï¼‰ï¼ŒButton.Click ä¸ä¼šè§¦å‘ã€‚
+		System.Windows.Controls.Button running = DockButton("?", null, () => { }, "ÕıÔÚÔËĞĞµÄ³ÌĞò", null, "running");
+		// ÓëÆäËüÏµÍ³Èë¿ÚÒ»ÖÂ£ºÓÒ¼ü=¸ü»»Í¼±ê/ÏòÇ°ÏòºóÒÆ¶¯£¬×ó¼ü=µ¯³öÔËĞĞÁĞ±í¡£
+		// ×¢Òâ£ºÏµÍ³°´Å¥µÄµ¥»÷±ØĞë×ß AddSystemButton µÄ action¡ª¡ª°´Å¥°´ÏÂÊ±»áÏÈ±»
+		// BindPointerItem µÄ PreviewMouseDown ²¶»ñ£¨¹©ÍÏ×§ÅĞ¶¨£©£¬Button.Click ²»»á´¥·¢¡£
 		AddSystemButton("glassboard://dock/running", running, () =>
 		{
 			Store.Trace("RUNNINGLIST click open=" + ((runningListPopup != null) ? (runningListPopup.IsOpen ? "true" : "false") : "null"));
@@ -3820,8 +3820,8 @@ public class DockWindow : GlassWindow
 		});
 	}
 
-	// è¿è¡Œåˆ—è¡¨ç”¨ Popup å¼¹å±‚ï¼šå•å‡»å›¾æ ‡å³å¼¹å‡ºï¼ˆä¸æ§åˆ¶ä¸­å¿ƒä¸€æ ·ï¼‰ï¼Œå†ç‚¹æˆ–ç‚¹å‡»å¼¹å±‚å¤–ä»»æ„ä½ç½®è‡ªåŠ¨æ”¶èµ·ã€‚
-	// ä¸ç”¨ ContextMenuï¼šStaysOpen èœå•ä¼šåæ‰ä¸‹ä¸€æ¬¡å•å‡»ï¼ˆç‚¹ä¸€ä¸‹å…³ã€ç‚¹ä¸¤ä¸‹æ‰å¼€ï¼‰ã€‚
+	// ÔËĞĞÁĞ±íÓÃ Popup µ¯²ã£ºµ¥»÷Í¼±ê¼´µ¯³ö£¨Óë¿ØÖÆÖĞĞÄÒ»Ñù£©£¬ÔÙµã»òµã»÷µ¯²ãÍâÈÎÒâÎ»ÖÃ×Ô¶¯ÊÕÆğ¡£
+	// ²»ÓÃ ContextMenu£ºStaysOpen ²Ëµ¥»áÍÌµôÏÂÒ»´Îµ¥»÷£¨µãÒ»ÏÂ¹Ø¡¢µãÁ½ÏÂ²Å¿ª£©¡£
 	[System.Runtime.InteropServices.DllImport("user32.dll")]
 	private static extern IntPtr MonitorFromPoint(System.Drawing.Point pt, uint dwFlags);
 
@@ -3857,8 +3857,8 @@ public class DockWindow : GlassWindow
 		ReadTaskGroups();
 		List<TaskGroup> groups = taskGroups.OrderBy((TaskGroup g) => g.Name, StringComparer.OrdinalIgnoreCase).ToList();
 		(System.Windows.Media.Color bg, System.Windows.Media.Color ink, System.Windows.Media.Color line, System.Windows.Media.Color hover) = MenuTheme.Palette(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
-		// å›¾æ ‡ç½‘æ ¼ï¼ˆä»¿ Windows åŸç”Ÿã€Œéšè—å›¾æ ‡ã€æº¢å‡ºé¢æ¿ï¼‰ï¼šæ¯ä¸ªè¿è¡Œç¨‹åºä¸€æ ¼ï¼Œ
-		// å·¦é”®=åˆ‡å›çª—å£ï¼Œå³é”®=ä»»åŠ¡æ å¼èœå•ï¼Œæ‚¬åœ ToolTip æ˜¾ç¤ºç¨‹åºåã€‚
+		// Í¼±êÍø¸ñ£¨·Â Windows Ô­Éú¡¸Òş²ØÍ¼±ê¡¹Òç³öÃæ°å£©£ºÃ¿¸öÔËĞĞ³ÌĞòÒ»¸ñ£¬
+		// ×ó¼ü=ÇĞ»Ø´°¿Ú£¬ÓÒ¼ü=ÈÎÎñÀ¸Ê½²Ëµ¥£¬ĞüÍ£ ToolTip ÏÔÊ¾³ÌĞòÃû¡£
 		WrapPanel panel = new WrapPanel
 		{
 			Orientation = System.Windows.Controls.Orientation.Horizontal,
@@ -3870,7 +3870,7 @@ public class DockWindow : GlassWindow
 		foreach (TaskGroup g in groups)
 		{
 			TaskGroup selected = g;
-			string suffix = selected.Windows.All((RunningWindow w) => w.Tray) ? "ï¼ˆæ‰˜ç›˜ï¼‰" : ((selected.Windows.Count > 1) ? ("ï¼ˆ" + selected.Windows.Count + " ä¸ªçª—å£ï¼‰") : "");
+			string suffix = selected.Windows.All((RunningWindow w) => w.Tray) ? "£¨ÍĞÅÌ£©" : ((selected.Windows.Count > 1) ? ("£¨" + selected.Windows.Count + " ¸ö´°¿Ú£©") : "");
 			System.Windows.Controls.Border row = new System.Windows.Controls.Border
 			{
 				Width = 38.0,
@@ -3914,7 +3914,7 @@ public class DockWindow : GlassWindow
 				close();
 				OpenTask(selected, null);
 			};
-				// å³é”® = GlassBoard è‡ªå·±çš„èœå•ï¼ˆä¸å”¤èµ·ç³»ç»Ÿæº¢å‡ºé¢æ¿ï¼‰ï¼šä»»åŠ¡æ å¼çª—å£æ“ä½œ + é€€å‡ºã€‚
+				// ÓÒ¼ü = GlassBoard ×Ô¼ºµÄ²Ëµ¥£¨²»»½ÆğÏµÍ³Òç³öÃæ°å£©£ºÈÎÎñÀ¸Ê½´°¿Ú²Ù×÷ + ÍË³ö¡£
 				System.Windows.Controls.ContextMenu rowMenu = MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
 				System.Windows.Controls.MenuItem AddMenu(string header, Action act)
 				{
@@ -3933,18 +3933,18 @@ public class DockWindow : GlassWindow
 				RunningWindow primary = selected.Windows.FirstOrDefault((RunningWindow w) => w.Handle != IntPtr.Zero) ?? selected.Windows[0];
 				if (selected.Windows.Count == 1)
 				{
-					AddMenu("æ˜¾ç¤ºçª—å£", () => RunningWindows.ActivateHandle(primary.Handle));
+					AddMenu("ÏÔÊ¾´°¿Ú", () => RunningWindows.ActivateHandle(primary.Handle));
 				}
 				else if (selected.Windows.Count > 1)
 				{
 					System.Windows.Controls.MenuItem switchItem = new System.Windows.Controls.MenuItem
 					{
-						Header = "åˆ‡æ¢çª—å£"
+						Header = "ÇĞ»»´°¿Ú"
 					};
 					foreach (RunningWindow w in selected.Windows)
 					{
 						RunningWindow captured = w;
-						string label = string.IsNullOrWhiteSpace(w.Title) ? "ï¼ˆæ— æ ‡é¢˜ï¼‰" : ((w.Title.Length > 28) ? (w.Title.Substring(0, 28) + "â€¦") : w.Title);
+						string label = string.IsNullOrWhiteSpace(w.Title) ? "£¨ÎŞ±êÌâ£©" : ((w.Title.Length > 28) ? (w.Title.Substring(0, 28) + "¡­") : w.Title);
 						System.Windows.Controls.MenuItem one = new System.Windows.Controls.MenuItem
 						{
 							Header = label,
@@ -3964,24 +3964,24 @@ public class DockWindow : GlassWindow
 					rowMenu.Items.Add(new Separator());
 					if (RunningWindows.IsMinimized(primary.Handle))
 					{
-						AddMenu("è¿˜åŸ", () => RunningWindows.Restore(primary.Handle));
+						AddMenu("»¹Ô­", () => RunningWindows.Restore(primary.Handle));
 					}
 					else
 					{
-						AddMenu("æœ€å°åŒ–", () => RunningWindows.Minimize(primary.Handle));
+						AddMenu("×îĞ¡»¯", () => RunningWindows.Minimize(primary.Handle));
 					}
 					if (RunningWindows.IsMaximized(primary.Handle))
 					{
-						AddMenu("è¿˜åŸ", () => RunningWindows.Restore(primary.Handle));
+						AddMenu("»¹Ô­", () => RunningWindows.Restore(primary.Handle));
 					}
 					else
 					{
-						AddMenu("æœ€å¤§åŒ–", () => RunningWindows.Maximize(primary.Handle));
+						AddMenu("×î´ó»¯", () => RunningWindows.Maximize(primary.Handle));
 					}
-					AddMenu("å…³é—­çª—å£", () => RunningWindows.Close(primary.Handle));
+					AddMenu("¹Ø±Õ´°¿Ú", () => RunningWindows.Close(primary.Handle));
 				}
 				rowMenu.Items.Add(new Separator());
-				AddMenu("é€€å‡ºç¨‹åº", () => KillTask(selected));
+				AddMenu("ÍË³ö³ÌĞò", () => KillTask(selected));
 				row.ContextMenu = rowMenu;
 				panel.Children.Add(row);
 			}
@@ -3990,7 +3990,7 @@ public class DockWindow : GlassWindow
 		{
 			shellContent = new TextBlock
 			{
-				Text = "æš‚æ— æ­£åœ¨è¿è¡Œçš„ç¨‹åº",
+				Text = "ÔİÎŞÕıÔÚÔËĞĞµÄ³ÌĞò",
 				Foreground = new System.Windows.Media.SolidColorBrush(ink),
 				FontSize = 12.5,
 				Margin = new Thickness(16.0, 12.0, 16.0, 12.0)
@@ -4023,7 +4023,7 @@ public class DockWindow : GlassWindow
 			Placement = PlacementMode.Absolute,
 			Child = shell
 		};
-		// ä¸ä¾èµ– PlacementTargetï¼šç»å¯¹åæ ‡å®šä½ï¼Œé¿å… dock Refresh é‡å»ºæŒ‰é’®æ—¶å¼¹å±‚è¢«è¿å¸¦å…³é—­ã€‚
+		// ²»ÒÀÀµ PlacementTarget£º¾ø¶Ô×ø±ê¶¨Î»£¬±ÜÃâ dock Refresh ÖØ½¨°´Å¥Ê±µ¯²ã±»Á¬´ø¹Ø±Õ¡£
 		popup.Opened += delegate
 		{
 			Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
@@ -4039,13 +4039,13 @@ public class DockWindow : GlassWindow
 			}));
 		};
 		created = popup;
-		// æ‰“å¼€å‰å…ˆæ‰‹åŠ¨æµ‹é‡å¾—åˆ°é¢„æœŸå°ºå¯¸å¹¶å®šä½ï¼šAbsolute å¼¹å±‚è‹¥å…ˆå¼€å†å®šä½ï¼Œä¼šå…ˆåœ¨å±å¹•
-		// å·¦ä¸Šè§’ (0,0) é—ªå‡ºï¼Œç­‰å®šä½å›è°ƒæ‰è·³åˆ°ä½ï¼ˆ"ç‚¹è¿è¡Œç¨‹åºå·¦ä¸Šè§’å‡ºç°å‡ ç§’"çš„æ ¹å› ï¼‰ã€‚
+		// ´ò¿ªÇ°ÏÈÊÖ¶¯²âÁ¿µÃµ½Ô¤ÆÚ³ß´ç²¢¶¨Î»£ºAbsolute µ¯²ãÈôÏÈ¿ªÔÙ¶¨Î»£¬»áÏÈÔÚÆÁÄ»
+		// ×óÉÏ½Ç (0,0) ÉÁ³ö£¬µÈ¶¨Î»»Øµ÷²ÅÌøµ½Î»£¨"µãÔËĞĞ³ÌĞò×óÉÏ½Ç³öÏÖ¼¸Ãë"µÄ¸ùÒò£©¡£
 		shell.Measure(new System.Windows.Size(460.0, 380.0));
 		PositionRunningList(popup, shell, owner, shell.DesiredSize.Width, shell.DesiredSize.Height);
 		popup.IsOpen = true;
-		// ç‚¹å‡»æµ®å±‚å¤–ä»»æ„ä½ç½®ï¼ˆå« Dock æœ¬ä½“ï¼‰æ”¶èµ·ï¼šStaysOpen=false åªå¯¹å¤±ç„¦å¯é ï¼Œ
-		// ç‚¹ Dock æœ¬èº«ç­‰åœºæ™¯ä¼šæ¼æ”¶ï¼Œè¿™é‡Œç»Ÿä¸€èµ°å…¨å±€é¼ æ ‡é’©å­ã€‚
+		// µã»÷¸¡²ãÍâÈÎÒâÎ»ÖÃ£¨º¬ Dock ±¾Ìå£©ÊÕÆğ£ºStaysOpen=false Ö»¶ÔÊ§½¹¿É¿¿£¬
+		// µã Dock ±¾ÉíµÈ³¡¾°»áÂ©ÊÕ£¬ÕâÀïÍ³Ò»×ßÈ«¾ÖÊó±ê¹³×Ó¡£
 		PanelDismissGuard.TrackPopup(popup, close);
 		return popup;
 	}
@@ -4062,8 +4062,8 @@ public class DockWindow : GlassWindow
 		{
 			h = 60.0;
 		}
-		// ä¸æ§åˆ¶ä¸­å¿ƒçª—å£å®Œå…¨åŒæ¬¾ï¼šå³è¾¹ç¼˜å¯¹é½ dock å³è¾¹ç¼˜ã€ç´§è´´ dock ä¸Šæ–¹ï¼Œ
-		// å…¨ç¨‹ DIPï¼ˆLeft/Top/WorkArea å‡ä¸º DIPï¼‰ï¼Œæ— ä»»ä½•ç‰©ç†åƒç´ æ¢ç®—ã€‚
+		// Óë¿ØÖÆÖĞĞÄ´°¿ÚÍêÈ«Í¬¿î£ºÓÒ±ßÔµ¶ÔÆë dock ÓÒ±ßÔµ¡¢½ôÌù dock ÉÏ·½£¬
+		// È«³Ì DIP£¨Left/Top/WorkArea ¾ùÎª DIP£©£¬ÎŞÈÎºÎÎïÀíÏñËØ»»Ëã¡£
 		System.Windows.Rect wa = SystemParameters.WorkArea;
 		double left = Math.Max(wa.Left + 8.0, Math.Min(Left + Width - w - 8.0, wa.Right - w - 8.0));
 		double top = Top - h - 10.0;
@@ -4081,8 +4081,8 @@ public class DockWindow : GlassWindow
 		List<int> pids = group.Windows.Select((RunningWindow w) => (int)w.ProcessId).Where((int p) => p > 0).Distinct().ToList();
 		Task.Run(delegate
 		{
-			// 1) ä¼˜é›…å…³é—­ï¼šå¯¹æ¯ä¸ªçª—å£å¥æŸ„å‘ WM_CLOSEã€‚æ‰˜ç›˜ç¨‹åºçš„éšè—çª—å£ä¹Ÿèƒ½æ”¶åˆ°ï¼ˆæ¯” CloseMainWindow
-			//    åªè®¤ä¸»çª—å£æ›´å¯é ï¼‰ï¼Œç¨‹åºæœ‰æœºä¼šèµ°æ­£å¸¸é€€å‡ºæµç¨‹æ¸…ç†è‡ªå·±çš„å­è¿›ç¨‹/æœåŠ¡ã€‚
+			// 1) ÓÅÑÅ¹Ø±Õ£º¶ÔÃ¿¸ö´°¿Ú¾ä±ú·¢ WM_CLOSE¡£ÍĞÅÌ³ÌĞòµÄÒş²Ø´°¿ÚÒ²ÄÜÊÕµ½£¨±È CloseMainWindow
+			//    Ö»ÈÏÖ÷´°¿Ú¸ü¿É¿¿£©£¬³ÌĞòÓĞ»ú»á×ßÕı³£ÍË³öÁ÷³ÌÇåÀí×Ô¼ºµÄ×Ó½ø³Ì/·şÎñ¡£
 			foreach (RunningWindow w in group.Windows)
 			{
 				try
@@ -4097,10 +4097,10 @@ public class DockWindow : GlassWindow
 					Store.Log(ex);
 				}
 			}
-			// ç»™ä¼˜é›…é€€å‡ºç•™æ—¶é—´
+			// ¸øÓÅÑÅÍË³öÁôÊ±¼ä
 			System.Threading.Thread.Sleep(500);
-			// 2) å¼ºæ€è¿›ç¨‹æ ‘ï¼štaskkill /F /T è¿å­è¿›ç¨‹ä¸€èµ·æ€ï¼ˆSteamâ†’steamwebhelper è¿™ç±»çˆ¶å­å®ˆæŠ¤ï¼‰ã€‚
-			//    å¤±è´¥ï¼ˆæƒé™ä¸è¶³/æœåŠ¡è¿›ç¨‹ï¼‰è®°æ—¥å¿—ï¼Œä¸å†é™é»˜åã€‚
+			// 2) Ç¿É±½ø³ÌÊ÷£ºtaskkill /F /T Á¬×Ó½ø³ÌÒ»ÆğÉ±£¨Steam¡ústeamwebhelper ÕâÀà¸¸×ÓÊØ»¤£©¡£
+			//    Ê§°Ü£¨È¨ÏŞ²»×ã/·şÎñ½ø³Ì£©¼ÇÈÕÖ¾£¬²»ÔÙ¾²Ä¬ÍÌ¡£
 			foreach (int pid in pids)
 			{
 				ForceKill(pid);
@@ -4114,7 +4114,7 @@ public class DockWindow : GlassWindow
 		});
 	}
 
-	// å¼ºæ€å•ä¸ªè¿›ç¨‹åŠå…¶å­è¿›ç¨‹æ ‘ï¼›å¤±è´¥ï¼ˆæƒé™ä¸è¶³/æœåŠ¡è¿›ç¨‹ï¼‰è®°æ—¥å¿—ï¼Œä¸é™é»˜åã€‚
+	// Ç¿É±µ¥¸ö½ø³Ì¼°Æä×Ó½ø³ÌÊ÷£»Ê§°Ü£¨È¨ÏŞ²»×ã/·şÎñ½ø³Ì£©¼ÇÈÕÖ¾£¬²»¾²Ä¬ÍÌ¡£
 	private static void ForceKill(int pid)
 	{
 		try
@@ -4144,26 +4144,26 @@ public class DockWindow : GlassWindow
 		}
 	}
 
-	// ç³»ç»Ÿå…¥å£å›¾æ ‡çš„å¯¹åº”åç§°ï¼šæ‚¬æµ®æç¤ºä¸æ‹–åŠ¨æ ‡ç­¾éƒ½æŒ‰å„è‡ªçš„å†…å®¹æ˜¾ç¤ºï¼Œä¸å†ç»Ÿä¸€æˆ"ç³»ç»Ÿå…¥å£"
+	// ÏµÍ³Èë¿ÚÍ¼±êµÄ¶ÔÓ¦Ãû³Æ£ºĞü¸¡ÌáÊ¾ÓëÍÏ¶¯±êÇ©¶¼°´¸÷×ÔµÄÄÚÈİÏÔÊ¾£¬²»ÔÙÍ³Ò»³É"ÏµÍ³Èë¿Ú"
 	internal static string SystemEntryName(string key)
 	{
 		return key switch
 		{
-			"glassboard://dock/apps" => "åº”ç”¨é¢æ¿",
-			"glassboard://dock/computer" => "æ­¤ç”µè„‘",
-			"glassboard://dock/recycle" => "å›æ”¶ç«™",
-			"glassboard://dock/control" => "æ§åˆ¶ä¸­å¿ƒ",
+			"glassboard://dock/apps" => "Ó¦ÓÃÃæ°å",
+			"glassboard://dock/computer" => "´ËµçÄÔ",
+			"glassboard://dock/recycle" => "»ØÊÕÕ¾",
+			"glassboard://dock/control" => "¿ØÖÆÖĞĞÄ",
 			"glassboard://dock/settings" => "è®¾ç½®",
-			"glassboard://dock/power" => "ç”µæº",
-			"glassboard://dock/network" => "Wi-Fi / è“ç‰™",
-			"glassboard://dock/running" => "æ­£åœ¨è¿è¡Œçš„ç¨‹åº",
-			"glassboard://dock/desktop-icons" => "æ¡Œé¢å›¾æ ‡",
-			"glassboard://dock/gamemode" => "æ¸¸æˆæ¨¡å¼",
-			_ => "ç³»ç»Ÿå…¥å£"
+			"glassboard://dock/power" => "µçÔ´",
+			"glassboard://dock/network" => "Wi-Fi / À¶ÑÀ",
+			"glassboard://dock/running" => "ÕıÔÚÔËĞĞµÄ³ÌĞò",
+			"glassboard://dock/desktop-icons" => "×ÀÃæÍ¼±ê",
+			"glassboard://dock/gamemode" => "ÓÎÏ·Ä£Ê½",
+			_ => "ÏµÍ³Èë¿Ú"
 		};
 	}
 
-	// ç³»ç»Ÿå…¥å£å¯¹åº”çš„å†…ç½®å›¾æ ‡æ ·å¼ï¼ˆæ›´æ¢å›¾æ ‡æ—¶çš„é»˜è®¤æ ·å¼ä¸è¦†ç›–é”®ï¼‰
+	// ÏµÍ³Èë¿Ú¶ÔÓ¦µÄÄÚÖÃÍ¼±êÑùÊ½£¨¸ü»»Í¼±êÊ±µÄÄ¬ÈÏÑùÊ½Óë¸²¸Ç¼ü£©
 	internal static string SystemEntryKind(string key)
 	{
 		return key switch
@@ -4221,7 +4221,7 @@ public class DockWindow : GlassWindow
 			}
 		}
 		List<System.Windows.Controls.Button> collection = list.Where((System.Windows.Controls.Button b) => ItemKey(b) == null).ToList();
-		// æ–‡ä»¶å¤¹èšåˆæŒ‰é’®å›ºå®šæ’åœ¨ Dock æœ€å³ï¼ˆç”¨æˆ·è¯­ä¹‰ï¼šæ•´åˆæ‰“å¼€çš„æ–‡ä»¶å¤¹çª—å£ï¼Œè·Ÿéšè¿è¡Œåˆ—è¡¨æŒ‰é’®ä¹‹åï¼‰
+		// ÎÄ¼ş¼Ğ¾ÛºÏ°´Å¥¹Ì¶¨ÅÅÔÚ Dock ×îÓÒ£¨ÓÃ»§ÓïÒå£ºÕûºÏ´ò¿ªµÄÎÄ¼ş¼Ğ´°¿Ú£¬¸úËæÔËĞĞÁĞ±í°´Å¥Ö®ºó£©
 		List<System.Windows.Controls.Button> tail = list.Where((System.Windows.Controls.Button b) => string.Equals(ItemKey(b), "glassboard://dock/folder", StringComparison.OrdinalIgnoreCase)).ToList();
 		int num = list2.FindLastIndex((System.Windows.Controls.Button b) => !DockLayoutRules.SystemItem(ItemKey(b)));
 		list2.InsertRange((num < 0) ? Math.Min(2, list2.Count) : (num + 1), collection);
@@ -4264,7 +4264,7 @@ public class DockWindow : GlassWindow
 				DockDropTarget dockDropTarget = DockLayoutRules.OnIcon(C.Prefs, key, text);
 				if (dockDropTarget == null)
 				{
-					throw new Exception("æ··æ’ç›®æ ‡æ— æ•ˆ");
+					throw new Exception("»ìÅÅÄ¿±êÎŞĞ§");
 				}
 				List<string> list2 = LayoutKeys.ToList();
 				list2.Remove(key);
@@ -4277,14 +4277,14 @@ public class DockWindow : GlassWindow
 					clicked = true;
 				}, point, null))
 				{
-					throw new Exception("ç³»ç»Ÿå…¥å£æ— æ³•æ•è·æ‹–åŠ¨");
+					throw new Exception("ÏµÍ³Èë¿ÚÎŞ·¨²¶»ñÍÏ¶¯");
 				}
 				MoveDockPointer(point2);
 				FinishDockPointer(point2);
 				UpdateLayout();
 				if (clicked || !LayoutKeys.SequenceEqual(list2))
 				{
-					throw new Exception("ç³»ç»Ÿå…¥å£æ‹–æ”¾æœªä¿å­˜ï¼Œæˆ–æ‹–åŠ¨è§¦å‘äº†ç‚¹å‡»");
+					throw new Exception("ÏµÍ³Èë¿ÚÍÏ·ÅÎ´±£´æ£¬»òÍÏ¶¯´¥·¢ÁËµã»÷");
 				}
 			}
 		}
@@ -4293,17 +4293,17 @@ public class DockWindow : GlassWindow
 		Refresh(capture: false);
 		if (Items.Children.OfType<System.Windows.Controls.Button>().Any((System.Windows.Controls.Button b) => ItemKey(b) == "glassboard://dock/settings") || ContextMenu == null)
 		{
-			throw new Exception("éšè—è®¾ç½®å›¾æ ‡åä»æ˜¾ç¤ºï¼Œæˆ–ç¼ºå°‘æ¢å¤èœå•");
+			throw new Exception("Òş²ØÉèÖÃÍ¼±êºóÈÔÏÔÊ¾£¬»òÈ±ÉÙ»Ö¸´²Ëµ¥");
 		}
 		C.Prefs.Dock.ShowSettings = true;
 		Refresh(capture: false);
 		if (string.Join("|", LayoutKeys) != text2)
 		{
-			throw new Exception("é‡æ–°æ˜¾ç¤ºè®¾ç½®å›¾æ ‡åä¸¢å¤±ä½ç½®");
+			throw new Exception("ÖØĞÂÏÔÊ¾ÉèÖÃÍ¼±êºó¶ªÊ§Î»ÖÃ");
 		}
 	}
 
-	// ==================== æ‚¬æµ®çª—å£é¢„è§ˆï¼ˆä»»åŠ¡æ å¼ç¼©ç•¥å›¾ï¼‰====================
+	// ==================== Ğü¸¡´°¿ÚÔ¤ÀÀ£¨ÈÎÎñÀ¸Ê½ËõÂÔÍ¼£©====================
 	private void AttachPreview(System.Windows.Controls.Button button, object owner)
 	{
 		button.MouseEnter += (object s, System.Windows.Input.MouseEventArgs e) =>
@@ -4332,9 +4332,9 @@ public class DockWindow : GlassWindow
 		};
 	}
 
-	// ==================== æ™®é€šåº”ç”¨å›¾æ ‡é¢„è§ˆï¼šç‹¬ç«‹é¡¶å±‚çª—å£ + DWM ç¼©ç•¥å›¾ ====================
-	// Popup ç®¡çº¿ï¼ˆä»»åŠ¡æ¨¡å¼ï¼‰åœ¨æ­¤ç¯å¢ƒå®æµ‹ä»æœªå®Œæˆ Arrangeï¼ˆslot æ°¸è¿œ 0x0ï¼‰ï¼Œå› æ­¤æ™®é€šå›¾æ ‡æ”¹ç”¨
-	// Window æ‰¿è½½å¡ç‰‡ï¼ˆWindow æ˜¾ç¤ºåå¸ƒå±€å¿…ç„¶å®Œæˆï¼‰ï¼Œç¼©ç•¥å›¾å®¿ä¸»ç”¨ç‹¬ç«‹é¡¶å±‚å°çª—è¦†ç›–æ§½ä½ã€‚
+	// ==================== ÆÕÍ¨Ó¦ÓÃÍ¼±êÔ¤ÀÀ£º¶ÀÁ¢¶¥²ã´°¿Ú + DWM ËõÂÔÍ¼ ====================
+	// Popup ¹ÜÏß£¨ÈÎÎñÄ£Ê½£©ÔÚ´Ë»·¾³Êµ²â´ÓÎ´Íê³É Arrange£¨slot ÓÀÔ¶ 0x0£©£¬Òò´ËÆÕÍ¨Í¼±ê¸ÄÓÃ
+	// Window ³ĞÔØ¿¨Æ¬£¨Window ÏÔÊ¾ºó²¼¾Ö±ØÈ»Íê³É£©£¬ËõÂÔÍ¼ËŞÖ÷ÓÃ¶ÀÁ¢¶¥²ãĞ¡´°¸²¸Ç²ÛÎ»¡£
 	private void ShowEntryPreview(System.Windows.Controls.Button button, Entry entry)
 	{
 		if (DockInputBusy || dockIconDragging || externalDockDrag)
@@ -4352,7 +4352,7 @@ public class DockWindow : GlassWindow
 		}
 		CloseEntryPreview();
 		previewWinAnchor = button;
-		// æ¯æ¬¡æ–°å»ºè®¡æ—¶å™¨ï¼šé—­åŒ…å¿…é¡»æ•è·æœ¬æ¬¡çš„ entryï¼ˆå­—æ®µç¼“å­˜ timer ä¼šæŠŠç¬¬ä¸€ä¸ªå›¾æ ‡å¸¦è¿›æ‰€æœ‰åç»­æ‚¬åœï¼‰
+		// Ã¿´ÎĞÂ½¨¼ÆÊ±Æ÷£º±Õ°ü±ØĞë²¶»ñ±¾´ÎµÄ entry£¨×Ö¶Î»º´æ timer »á°ÑµÚÒ»¸öÍ¼±ê´ø½øËùÓĞºóĞøĞüÍ££©
 		System.Windows.Threading.DispatcherTimer t = new System.Windows.Threading.DispatcherTimer
 		{
 			Interval = TimeSpan.FromMilliseconds(380.0)
@@ -4382,7 +4382,7 @@ public class DockWindow : GlassWindow
 			previewWinAnchor = null;
 			return;
 		}
-		// å…‰æ ‡ä»åœåœ¨å›¾æ ‡æˆ–å¡ç‰‡ä¸Šæ—¶ä¿æŒæ‰“å¼€
+		// ¹â±êÈÔÍ£ÔÚÍ¼±ê»ò¿¨Æ¬ÉÏÊ±±£³Ö´ò¿ª
 		if ((previewWinAnchor != null && previewWinAnchor.IsMouseOver) || previewWinKeep)
 		{
 			return;
@@ -4413,8 +4413,8 @@ public class DockWindow : GlassWindow
 		try
 		{
 			RunningWindows.Scan();
-			// è¿‡æ»¤ Handle=0 çš„"åå°è¿›ç¨‹"æ¡ç›®ä¸éšè—çª—å£ï¼ˆå…³é—­åˆ°æ‰˜ç›˜çš„å¾®ä¿¡ä¸»çª—ç­‰ï¼š
-			// DWM å¯¹éšè—çª—å£ç¼©ç•¥å›¾ä¸æ›´æ–°ï¼Œç‚¹å‡»ä¹Ÿè½ç©ºï¼›æ¢å¤èµ° Dock å›¾æ ‡ç‚¹å‡»è·¯å¾„ï¼‰
+			// ¹ıÂË Handle=0 µÄ"ºóÌ¨½ø³Ì"ÌõÄ¿ÓëÒş²Ø´°¿Ú£¨¹Ø±Õµ½ÍĞÅÌµÄÎ¢ĞÅÖ÷´°µÈ£º
+			// DWM ¶ÔÒş²Ø´°¿ÚËõÂÔÍ¼²»¸üĞÂ£¬µã»÷Ò²Âä¿Õ£»»Ö¸´×ß Dock Í¼±êµã»÷Â·¾¶£©
 			wins = RunningWindows.For(entry).Where((RunningWindow w) => w.Handle != IntPtr.Zero && IsWindowVisible(w.Handle)).ToList();
 		}
 		catch (Exception ex)
@@ -4429,7 +4429,7 @@ public class DockWindow : GlassWindow
 		BuildPreviewWindow(button, entry.Name, wins, entry);
 	}
 
-	// åˆ†ç»„æŒ‰é’®é¢„è§ˆï¼ˆæ–‡ä»¶å¤¹èšåˆ/è¿è¡Œåˆ—è¡¨ TaskGroupï¼‰ï¼šä¸æ™®é€šå›¾æ ‡åŒä¸€æ¡ç‹¬ç«‹ Window ç®¡çº¿ã€‚
+	// ·Ö×é°´Å¥Ô¤ÀÀ£¨ÎÄ¼ş¼Ğ¾ÛºÏ/ÔËĞĞÁĞ±í TaskGroup£©£ºÓëÆÕÍ¨Í¼±êÍ¬Ò»Ìõ¶ÀÁ¢ Window ¹ÜÏß¡£
 	private void ShowGroupPreview(System.Windows.Controls.Button button, TaskGroup group)
 	{
 		if (DockInputBusy || dockIconDragging || externalDockDrag)
@@ -4472,7 +4472,7 @@ public class DockWindow : GlassWindow
 		{
 			if (group.Key == "folder:")
 			{
-				// æ–‡ä»¶å¤¹é›†åˆç”¨å®æ—¶æ‰«æç»“æœï¼ˆæ‚¬åœæ—¶çª—å£æ•°å¯èƒ½ä¸å»ºæŒ‰é’®æ—¶ä¸åŒï¼‰
+				// ÎÄ¼ş¼Ğ¼¯ºÏÓÃÊµÊ±É¨Ãè½á¹û£¨ĞüÍ£Ê±´°¿ÚÊı¿ÉÄÜÓë½¨°´Å¥Ê±²»Í¬£©
 				wins = RunningWindows.ExplorerFolders().Where((RunningWindow w) => w.Handle != IntPtr.Zero && IsWindowVisible(w.Handle)).ToList();
 			}
 			else
@@ -4540,7 +4540,7 @@ public class DockWindow : GlassWindow
 			}
 			shown++;
 			string title = string.IsNullOrWhiteSpace(w.Title) ? fallbackTitle : w.Title;
-			// æ§½ä½ï¼šDWM ç¼©ç•¥å›¾ç”±è¦†ç›–å…¶ä¸Šçš„é¡¶å±‚å®¿ä¸»çª—ç»˜åˆ¶ï¼Œè¿™é‡Œåªæä¾›èƒŒæ™¯ä¸å°ºå¯¸
+			// ²ÛÎ»£ºDWM ËõÂÔÍ¼ÓÉ¸²¸ÇÆäÉÏµÄ¶¥²ãËŞÖ÷´°»æÖÆ£¬ÕâÀïÖ»Ìá¹©±³¾°Óë³ß´ç
 			System.Windows.Controls.Border thumbArea = new System.Windows.Controls.Border
 			{
 				Width = 184.0,
@@ -4552,7 +4552,7 @@ public class DockWindow : GlassWindow
 			cardGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(104.0) });
 			cardGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 			cardGrid.Children.Add(thumbArea);
-			// æ ‡é¢˜è¡Œï¼šæ ‡é¢˜ + å³ä¸Šè§’å…³é—­æŒ‰é’®ï¼ˆç­‰æ•ˆ Windows ä»»åŠ¡æ ç¼©ç•¥å›¾å³ä¸Šè§’ Ã—ï¼‰
+			// ±êÌâĞĞ£º±êÌâ + ÓÒÉÏ½Ç¹Ø±Õ°´Å¥£¨µÈĞ§ Windows ÈÎÎñÀ¸ËõÂÔÍ¼ÓÒÉÏ½Ç ¡Á£©
 			System.Windows.Controls.Grid titleRow = new System.Windows.Controls.Grid();
 			titleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
 			titleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -4569,7 +4569,7 @@ public class DockWindow : GlassWindow
 			titleRow.Children.Add(titleBlock);
 			System.Windows.Controls.Button closeBtn = new System.Windows.Controls.Button
 			{
-				Content = "âœ•",
+				Content = "?",
 				Width = 22.0,
 				Height = 22.0,
 				FontSize = 11.0,
@@ -4578,7 +4578,7 @@ public class DockWindow : GlassWindow
 				BorderThickness = new Thickness(0.0),
 				Padding = new Thickness(0.0),
 				Cursor = System.Windows.Input.Cursors.Hand,
-				ToolTip = "å…³é—­çª—å£",
+				ToolTip = "¹Ø±Õ´°¿Ú",
 				Margin = new Thickness(0.0, 1.0, 2.0, 0.0),
 				VerticalAlignment = System.Windows.VerticalAlignment.Center
 			};
@@ -4598,21 +4598,21 @@ public class DockWindow : GlassWindow
 			IntPtr handle = w.Handle;
 			card.PreviewMouseLeftButtonUp += delegate(object s2, System.Windows.Input.MouseButtonEventArgs e)
 			{
-				// ç‚¹åœ¨å…³é—­æŒ‰é’®ä¸Šæ—¶ä¸è§¦å‘å¡ç‰‡æ¿€æ´»ï¼šPreview éš§é“å…ˆäºæŒ‰é’® Click åˆ°è¾¾å¡ç‰‡ï¼Œ
-				// è‹¥è¿™é‡Œå…³çª—+æ¿€æ´»ï¼Œâœ• çš„ Click å°±æ°¸è¿œç­‰ä¸åˆ°ã€‚
+				// µãÔÚ¹Ø±Õ°´Å¥ÉÏÊ±²»´¥·¢¿¨Æ¬¼¤»î£ºPreview ËíµÀÏÈÓÚ°´Å¥ Click µ½´ï¿¨Æ¬£¬
+				// ÈôÕâÀï¹Ø´°+¼¤»î£¬? µÄ Click ¾ÍÓÀÔ¶µÈ²»µ½¡£
 				if (e.OriginalSource is System.Windows.DependencyObject src && IsVisualChild(closeBtn, src))
 				{
 					return;
 				}
 				CloseEntryPreview();
-				// ä¸ dock å›¾æ ‡ç»Ÿä¸€ï¼šè¯¥çª—å£å·²åœ¨å‰å°æ—¶å†ç‚¹=æœ€å°åŒ–ï¼Œå¦åˆ™æåˆ°æœ€ä¸Šå±‚ã€‚
+				// Óë dock Í¼±êÍ³Ò»£º¸Ã´°¿ÚÒÑÔÚÇ°Ì¨Ê±ÔÙµã=×îĞ¡»¯£¬·ñÔòÌáµ½×îÉÏ²ã¡£
 				if (RunningWindows.IsForeground(handle))
 				{
 					RunningWindows.Minimize(handle);
 				}
 				else if (!RunningWindows.ActivateHandle(handle))
 				{
-					// çª—å£å·²é”€æ¯/å¥æŸ„å¤±æ•ˆï¼šèµ°é€šç”¨æ¿€æ´»é“¾å…œåº•ï¼ˆé‡æ–°æ‰«æã€å¯è§è¿‡æ»¤ã€launch è·Ÿè¸ªï¼‰
+					// ´°¿ÚÒÑÏú»Ù/¾ä±úÊ§Ğ§£º×ßÍ¨ÓÃ¼¤»îÁ´¶µµ×£¨ÖØĞÂÉ¨Ãè¡¢¿É¼û¹ıÂË¡¢launch ¸ú×Ù£©
 					if (entry != null)
 					{
 						RunningWindows.Activate(entry);
@@ -4625,7 +4625,7 @@ public class DockWindow : GlassWindow
 			closeBtn.Click += delegate
 			{
 				Store.Trace("PREVIEW close click hwnd=" + handle.ToInt64() + " title=" + title);
-				// ä¼˜é›…å…³é—­ç›®æ ‡çª—å£ï¼ˆç­‰æ•ˆæ ‡é¢˜æ  Ã—ï¼ŒWM_CLOSE è®©åº”ç”¨èµ°è‡ªå·±çš„é€€å‡ºæµç¨‹ï¼‰
+				// ÓÅÑÅ¹Ø±ÕÄ¿±ê´°¿Ú£¨µÈĞ§±êÌâÀ¸ ¡Á£¬WM_CLOSE ÈÃÓ¦ÓÃ×ß×Ô¼ºµÄÍË³öÁ÷³Ì£©
 				System.Threading.Tasks.Task.Run(delegate
 				{
 					try
@@ -4639,7 +4639,7 @@ public class DockWindow : GlassWindow
 				});
 				try
 				{
-					// ç§»é™¤è¯¥å¡ç‰‡å¯¹åº”çš„ç¼©ç•¥å›¾å®¿ä¸»ä¸ç¼©ç•¥å›¾ï¼Œå†ä»é¢æ¿ç§»é™¤å¡ç‰‡
+					// ÒÆ³ı¸Ã¿¨Æ¬¶ÔÓ¦µÄËõÂÔÍ¼ËŞÖ÷ÓëËõÂÔÍ¼£¬ÔÙ´ÓÃæ°åÒÆ³ı¿¨Æ¬
 					if (slotIndex < previewWinHosts.Count)
 					{
 						System.Windows.Interop.HwndSource host = previewWinHosts[slotIndex];
@@ -4668,7 +4668,7 @@ public class DockWindow : GlassWindow
 						CloseEntryPreview();
 						return;
 					}
-					// å¸ƒå±€æ›´æ–°åæŠŠå‰©ä½™ç¼©ç•¥å›¾å®¿ä¸»ç§»åˆ°æ–°ä½ç½®
+					// ²¼¾Ö¸üĞÂºó°ÑÊ£ÓàËõÂÔÍ¼ËŞÖ÷ÒÆµ½ĞÂÎ»ÖÃ
 					previewWin.UpdateLayout();
 					RelayoutPreviewThumbs(thumbSlots);
 				}
@@ -4690,7 +4690,7 @@ public class DockWindow : GlassWindow
 			};
 			previewRows.Children.Add(more);
 		}
-		// å®šä½ï¼šå›¾æ ‡ä¸Šæ–¹å±…ä¸­ã€‚å…ˆ 0 é€æ˜åº¦æ˜¾ç¤ºï¼Œå¸ƒå±€å®ŒæˆåæŒ‰å®é™…å°ºå¯¸å¯¹é½ã€æ³¨å†Œç¼©ç•¥å›¾ï¼Œå†æ˜¾ç¤ºï¼ˆé¿å…ä½ç½®é—ªè·³ï¼‰ã€‚
+		// ¶¨Î»£ºÍ¼±êÉÏ·½¾ÓÖĞ¡£ÏÈ 0 Í¸Ã÷¶ÈÏÔÊ¾£¬²¼¾ÖÍê³Éºó°´Êµ¼Ê³ß´ç¶ÔÆë¡¢×¢²áËõÂÔÍ¼£¬ÔÙÏÔÊ¾£¨±ÜÃâÎ»ÖÃÉÁÌø£©¡£
 		previewWin.Opacity = 0.0;
 		previewWin.Show();
 		Store.Trace("PREVIEW entry shown size=" + previewWin.ActualWidth + "x" + previewWin.ActualHeight);
@@ -4711,7 +4711,7 @@ public class DockWindow : GlassWindow
 			previewWin.Left = anchorDip.X + button.ActualWidth / 2.0 - w / 2.0;
 			previewWin.Top = anchorDip.Y - h - 8.0;
 			previewWin.UpdateLayout();
-			// æ¯ä¸ªæ§½ä½å»ºç‹¬ç«‹é¡¶å±‚å®¿ä¸»çª—ï¼šDWM æŠŠæºçª—å£å®æ—¶ç”»é¢åˆæˆè¿›å®¿ä¸»çª—æ•´ä¸ªå®¢æˆ·åŒº
+			// Ã¿¸ö²ÛÎ»½¨¶ÀÁ¢¶¥²ãËŞÖ÷´°£ºDWM °ÑÔ´´°¿ÚÊµÊ±»­ÃæºÏ³É½øËŞÖ÷´°Õû¸ö¿Í»§Çø
 			try
 			{
 				foreach (KeyValuePair<System.Windows.Controls.Border, IntPtr> slot in thumbSlots)
@@ -4727,8 +4727,8 @@ public class DockWindow : GlassWindow
 						continue;
 					}
 					System.Windows.Interop.HwndSource host = new System.Windows.Interop.HwndSource(0, unchecked((int)(0x80000000 | 0x10000000)), 0x00000008 | 0x08000000 | 0x00000080, hx, hy, hw, hh, "gbthumb", IntPtr.Zero);
-					// å…³é”®ï¼šä¸èƒ½è®¾å…¨é€æ˜â€”â€”WPF ä¼šç»™å…¨é€æ˜ HwndSource æŒ‚ WS_EX_TRANSPARENTï¼Œé¼ æ ‡æ¶ˆæ¯ç›´æ¥ç©¿é€ï¼Œ
-					// ç¼©ç•¥å›¾å°±ç‚¹ä¸åˆ°ã€‚ç”»ä¸€å±‚ alpha=1 çš„å¡«å……ï¼ˆè‚‰çœ¼ä¸å¯è§ï¼‰è®©çª—å£æœ‰"å†…å®¹"ï¼ŒDWM ç¼©ç•¥å›¾ä»ç»˜åˆ¶åœ¨å…¶ä¸Šã€‚
+					// ¹Ø¼ü£º²»ÄÜÉèÈ«Í¸Ã÷¡ª¡ªWPF »á¸øÈ«Í¸Ã÷ HwndSource ¹Ò WS_EX_TRANSPARENT£¬Êó±êÏûÏ¢Ö±½Ó´©Í¸£¬
+					// ËõÂÔÍ¼¾Íµã²»µ½¡£»­Ò»²ã alpha=1 µÄÌî³ä£¨ÈâÑÛ²»¿É¼û£©ÈÃ´°¿ÚÓĞ"ÄÚÈİ"£¬DWM ËõÂÔÍ¼ÈÔ»æÖÆÔÚÆäÉÏ¡£
 					DrawingVisual thumbVisual = new DrawingVisual();
 					using (DrawingContext dc = thumbVisual.RenderOpen())
 					{
@@ -4760,7 +4760,7 @@ public class DockWindow : GlassWindow
 					{
 						if (msg == 512)
 						{
-							// WM_MOUSEMOVEï¼šå…‰æ ‡åœ¨ç¼©ç•¥å›¾ä¸Šæ—¶ä¿æŒé¢„è§ˆä¸å…³é—­
+							// WM_MOUSEMOVE£º¹â±êÔÚËõÂÔÍ¼ÉÏÊ±±£³ÖÔ¤ÀÀ²»¹Ø±Õ
 							Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(delegate
 							{
 								previewWinKeep = true;
@@ -4772,7 +4772,7 @@ public class DockWindow : GlassWindow
 						}
 						else if (msg == 675)
 						{
-							// WM_MOUSELEAVEï¼šç¦»å¼€ç¼©ç•¥å›¾ï¼Œèµ°æ­£å¸¸å»¶è¿Ÿå…³é—­
+							// WM_MOUSELEAVE£ºÀë¿ªËõÂÔÍ¼£¬×ßÕı³£ÑÓ³Ù¹Ø±Õ
 							Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(delegate
 							{
 								previewWinKeep = false;
@@ -4815,7 +4815,7 @@ public class DockWindow : GlassWindow
 		}));
 	}
 
-	// è§†è§‰æ ‘åŒ…å«åˆ¤æ–­ï¼ˆç‚¹åœ¨å…³é—­æŒ‰é’®ä¸Šæ—¶ä¸è§¦å‘å¡ç‰‡æ¿€æ´»ï¼‰
+	// ÊÓ¾õÊ÷°üº¬ÅĞ¶Ï£¨µãÔÚ¹Ø±Õ°´Å¥ÉÏÊ±²»´¥·¢¿¨Æ¬¼¤»î£©
 	private static bool IsVisualChild(System.Windows.DependencyObject parent, System.Windows.DependencyObject child)
 	{
 		while (child != null)
@@ -4829,7 +4829,7 @@ public class DockWindow : GlassWindow
 		return false;
 	}
 
-	// è®¡ç®—ç¼©ç•¥å›¾æ§½ä½åœ¨å±å¹•ç‰©ç†åƒç´ ç³»çš„ä½ç½®å°ºå¯¸ï¼ˆå®¿ä¸»çª— x,y æ˜¯å±å¹•ç‰©ç†åæ ‡ï¼‰
+	// ¼ÆËãËõÂÔÍ¼²ÛÎ»ÔÚÆÁÄ»ÎïÀíÏñËØÏµµÄÎ»ÖÃ³ß´ç£¨ËŞÖ÷´° x,y ÊÇÆÁÄ»ÎïÀí×ø±ê£©
 	private static bool LocatePreviewSlot(System.Windows.Controls.Border area, System.Windows.Window win, out int hx, out int hy, out int hw, out int hh)
 	{
 		hx = 0;
@@ -4880,7 +4880,7 @@ public class DockWindow : GlassWindow
 		}
 	}
 
-	// å…³é—­æŸå¼ é¢„è§ˆå¡åï¼ŒæŠŠå‰©ä½™ç¼©ç•¥å›¾å®¿ä¸»çª—ç§»åˆ°å¡ç‰‡çš„æ–°ä½ç½®
+	// ¹Ø±ÕÄ³ÕÅÔ¤ÀÀ¿¨ºó£¬°ÑÊ£ÓàËõÂÔÍ¼ËŞÖ÷´°ÒÆµ½¿¨Æ¬µÄĞÂÎ»ÖÃ
 	private void RelayoutPreviewThumbs(List<KeyValuePair<System.Windows.Controls.Border, IntPtr>> slots)
 	{
 		if (previewWin == null)
@@ -4942,8 +4942,8 @@ public class DockWindow : GlassWindow
 					}
 				});
 			}
-			// å…ˆæŠŠåˆ—è¡¨æ‘˜åˆ°å±€éƒ¨å˜é‡å†é€ä¸ªé”€æ¯ï¼šå®¿ä¸»çª—å£é”€æ¯æœŸé—´ä»»ä½•å›è°ƒï¼ˆé’©å­/äº‹ä»¶ï¼‰
-			// å³ä½¿é‡å…¥ CloseEntryPreviewï¼Œçœ‹åˆ°çš„ä¹Ÿæ˜¯å·²æ¸…ç©ºçš„å­—æ®µï¼Œä¸ä¼šä¿®æ”¹æ­£åœ¨æšä¸¾çš„é›†åˆã€‚
+			// ÏÈ°ÑÁĞ±íÕªµ½¾Ö²¿±äÁ¿ÔÙÖğ¸öÏú»Ù£ºËŞÖ÷´°¿ÚÏú»ÙÆÚ¼äÈÎºÎ»Øµ÷£¨¹³×Ó/ÊÂ¼ş£©
+			// ¼´Ê¹ÖØÈë CloseEntryPreview£¬¿´µ½µÄÒ²ÊÇÒÑÇå¿ÕµÄ×Ö¶Î£¬²»»áĞŞ¸ÄÕıÔÚÃ¶¾ÙµÄ¼¯ºÏ¡£
 			System.Collections.Generic.List<System.Windows.Interop.HwndSource> hosts = new System.Collections.Generic.List<System.Windows.Interop.HwndSource>(previewWinHosts);
 			previewWinHosts.Clear();
 			foreach (System.Windows.Interop.HwndSource host in hosts)
@@ -4978,7 +4978,7 @@ public class DockWindow : GlassWindow
 		}
 	}
 
-	/// <summary>æŒ‰é’®å·¦ä¸Šè§’çš„å±å¹•åæ ‡æ¢ç®—æˆ DIPï¼ˆWindow.Left/Top åæ ‡ç³»ï¼‰ã€‚</summary>
+	/// <summary>°´Å¥×óÉÏ½ÇµÄÆÁÄ»×ø±ê»»Ëã³É DIP£¨Window.Left/Top ×ø±êÏµ£©¡£</summary>
 	private System.Windows.Point ButtonAnchorDip(FrameworkElement el)
 	{
 		try
@@ -5039,7 +5039,7 @@ public class DockWindow : GlassWindow
 			previewOwner = null;
 			return;
 		}
-		// 3 ç§’è¿è¡Œæ‰«æä¼šè§¦å‘è§†è§‰æ ‘åˆ·æ–°å¹¶çŸ­æš‚é‡ç®—æ‚¬åœçŠ¶æ€ï¼šå…‰æ ‡ä»åœåœ¨å›¾æ ‡ä¸Šæ—¶ä¿æŒæ‰“å¼€ï¼Œé¿å…é—ªçƒ
+		// 3 ÃëÔËĞĞÉ¨Ãè»á´¥·¢ÊÓ¾õÊ÷Ë¢ĞÂ²¢¶ÌÔİÖØËãĞüÍ£×´Ì¬£º¹â±êÈÔÍ£ÔÚÍ¼±êÉÏÊ±±£³Ö´ò¿ª£¬±ÜÃâÉÁË¸
 		if (previewAnchor != null && previewAnchor.IsMouseOver)
 		{
 			return;
@@ -5142,7 +5142,7 @@ public class DockWindow : GlassWindow
 		}
 		head.Children.Add(new TextBlock
 		{
-			Text = name + " Â· " + windows.Count + " ä¸ªçª—å£",
+			Text = name + " ¡¤ " + windows.Count + " ¸ö´°¿Ú",
 			FontSize = 12.5,
 			Foreground = TextBrush,
 			VerticalAlignment = VerticalAlignment.Center
@@ -5154,8 +5154,8 @@ public class DockWindow : GlassWindow
 		};
 		previewSlots = new System.Collections.Generic.List<System.Windows.Controls.Image>();
 		previewSlotWindows = new System.Collections.Generic.List<IntPtr>();
-		// ç¼©ç•¥å›¾ä¸Šé™ 4 å¼ ï¼šElectron/å¤šè¿›ç¨‹åº”ç”¨çª—å£å¾ˆå¤šï¼Œæ¯ä¸ª DWM ç¼©ç•¥å›¾æ³¨å†Œéƒ½æ˜¯ä¸€æ¬¡åŒæ­¥ IPCï¼Œ
-		// å…¨é‡æ³¨å†Œä¼šè®© UI çº¿ç¨‹é˜»å¡ä¸Šç™¾ msï¼ˆè·¨å›¾æ ‡åˆ‡æ¢é¢„è§ˆæ—¶å¡é¡¿çš„ä¸»å› ï¼‰ã€‚
+		// ËõÂÔÍ¼ÉÏÏŞ 4 ÕÅ£ºElectron/¶à½ø³ÌÓ¦ÓÃ´°¿ÚºÜ¶à£¬Ã¿¸ö DWM ËõÂÔÍ¼×¢²á¶¼ÊÇÒ»´ÎÍ¬²½ IPC£¬
+		// È«Á¿×¢²á»áÈÃ UI Ïß³Ì×èÈûÉÏ°Ù ms£¨¿çÍ¼±êÇĞ»»Ô¤ÀÀÊ±¿¨¶ÙµÄÖ÷Òò£©¡£
 		int previewCap = 0;
 		foreach (RunningWindow window in windows)
 		{
@@ -5183,7 +5183,7 @@ public class DockWindow : GlassWindow
 			StaysOpen = true,
 			Focusable = false
 		};
-		// æ‚¬æµ®é¢æ¿å§‹ç»ˆåœ¨å›¾æ ‡æ­£ä¸Šæ–¹æ°´å¹³å±…ä¸­ï¼Œå‘ä¸Šç•™ 12px é—´è·
+		// Ğü¸¡Ãæ°åÊ¼ÖÕÔÚÍ¼±êÕıÉÏ·½Ë®Æ½¾ÓÖĞ£¬ÏòÉÏÁô 12px ¼ä¾à
 		previewPopup.CustomPopupPlacementCallback = delegate (System.Windows.Size popupSize, System.Windows.Size targetSize, System.Windows.Point offset)
 		{
 			Store.Trace("PREVIEW placement popup=" + (int)popupSize.Width + "x" + (int)popupSize.Height + " target=" + (int)targetSize.Width + "x" + (int)targetSize.Height);
@@ -5205,15 +5205,15 @@ public class DockWindow : GlassWindow
 		};
 		previewPopup.Opened += (object s, EventArgs e) =>
 		{
-			// Loaded ä¼˜å…ˆçº§åœ¨å¸ƒå±€å®Œæˆä¹‹åæ‰§è¡Œï¼šContextIdle å¤ªä½ï¼ŒPopup é¦–æ¬¡å¸ƒå±€å°šæœªå®‰æ’æ—¶
-			// é‡è¯•å›è°ƒä¼šåœ¨ä¸€å¸§å†…ç©ºè½¬åˆ°åº•ï¼Œæ°¸è¿œç­‰ä¸åˆ° slot æ‹¿åˆ°å°ºå¯¸ã€‚
+			// Loaded ÓÅÏÈ¼¶ÔÚ²¼¾ÖÍê³ÉÖ®ºóÖ´ĞĞ£ºContextIdle Ì«µÍ£¬Popup Ê×´Î²¼¾ÖÉĞÎ´°²ÅÅÊ±
+			// ÖØÊÔ»Øµ÷»áÔÚÒ»Ö¡ÄÚ¿Õ×ªµ½µ×£¬ÓÀÔ¶µÈ²»µ½ slot ÄÃµ½³ß´ç¡£
 			Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(SetupPreviewThumbs));
 		};
 		previewPopup.IsOpen = true;
 		watchPopups.Add(previewPopup);
 		watchAway[previewPopup] = 0;
 		EnsureWatchTimer();
-		// å…œåº•ï¼šOpened åœ¨æ— èµ„æºç®¡ç†å™¨å¤–å£³çš„ DSH ç¯å¢ƒå¯èƒ½ä¸è§¦å‘ï¼Œè½®è¯¢ç­‰åˆ°å¼¹çª—æ‹¿åˆ° PresentationSource ä¸”å¡ç‰‡å®Œæˆå¸ƒå±€åå†æŒ‚ç¼©ç•¥å›¾
+		// ¶µµ×£ºOpened ÔÚÎŞ×ÊÔ´¹ÜÀíÆ÷Íâ¿ÇµÄ DSH »·¾³¿ÉÄÜ²»´¥·¢£¬ÂÖÑ¯µÈµ½µ¯´°ÄÃµ½ PresentationSource ÇÒ¿¨Æ¬Íê³É²¼¾ÖºóÔÙ¹ÒËõÂÔÍ¼
 		int tries = 0;
 		Action trySetup = null;
 		trySetup = delegate
@@ -5237,7 +5237,7 @@ public class DockWindow : GlassWindow
 				string extra = (previewSlots != null && previewSlots.Count > 0) ? (" slot0=" + (int)previewSlots[0].ActualWidth + "x" + (int)previewSlots[0].ActualHeight) : " slots=null";
 				Store.Trace("PREVIEW poll tries=" + tries + extra + " child=" + ((card.RenderSize.Width > 1.0) ? ((int)card.RenderSize.Width + "x" + (int)card.RenderSize.Height) : "0x0"));
 			}
-			// çœŸæ­£è®©å‡º 100ms å†é‡è¯•ï¼šPopup å¸ƒå±€åœ¨ Dispatcher ç©ºè½¬é˜Ÿåˆ—é‡Œæ°¸è¿œæ²¡æœ‰æœºä¼šæ‰§è¡Œ
+			// ÕæÕıÈÃ³ö 100ms ÔÙÖØÊÔ£ºPopup ²¼¾ÖÔÚ Dispatcher ¿Õ×ª¶ÓÁĞÀïÓÀÔ¶Ã»ÓĞ»ú»áÖ´ĞĞ
 			System.Threading.Tasks.Task.Run(async delegate
 			{
 				await System.Threading.Tasks.Task.Delay(100);
@@ -5270,7 +5270,7 @@ public class DockWindow : GlassWindow
 			Opacity = 0.7
 		};
 		RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-		// å¸ƒå±€å®Œæˆä¿¡å·ï¼šLoaded åœ¨å…ƒç´ å®Œæˆé¦–æ¬¡å¸ƒå±€å¹¶æ¥å…¥æ¸²æŸ“æ ‘åè§¦å‘ï¼Œæ­¤æ—¶ ActualWidth å¿…ç„¶æœ‰æ•ˆ
+		// ²¼¾ÖÍê³ÉĞÅºÅ£ºLoaded ÔÚÔªËØÍê³ÉÊ×´Î²¼¾Ö²¢½ÓÈëäÖÈ¾Ê÷ºó´¥·¢£¬´ËÊ± ActualWidth ±ØÈ»ÓĞĞ§
 		img.Loaded += (object s, System.Windows.RoutedEventArgs e) =>
 		{
 			Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(SetupPreviewThumbs));
@@ -5289,7 +5289,7 @@ public class DockWindow : GlassWindow
 		sp.Children.Add(img);
 		sp.Children.Add(new TextBlock
 		{
-			Text = (string.IsNullOrWhiteSpace(window.Title) ? "æœªå‘½åçª—å£" : window.Title),
+			Text = (string.IsNullOrWhiteSpace(window.Title) ? "Î´ÃüÃû´°¿Ú" : window.Title),
 			FontSize = 11.0,
 			Foreground = TextBrush,
 			Width = 180.0,
@@ -5414,7 +5414,7 @@ public class DockWindow : GlassWindow
 		}
 	}
 
-	// â€”â€” æ‚¬æµ®å¼¹å±‚çœ‹é—¨ç‹— â€”â€”
+	// ¡ª¡ª Ğü¸¡µ¯²ã¿´ÃÅ¹· ¡ª¡ª
 	private void EnsureWatchTimer()
 	{
 		if (watchTimer == null)
@@ -5448,7 +5448,7 @@ public class DockWindow : GlassWindow
 		}
 		if (!IsVisible)
 		{
-			// Dock æ”¶éšï¼ˆå…¨å±æ¸¸æˆç­‰ï¼‰ï¼šå¼¹å±‚æ˜¯ç‹¬ç«‹ç½®é¡¶çª—å£ï¼Œä¸ä¼šè·Ÿç€ Dock éšè—ï¼Œå¿…é¡»ç«‹å³å…¨éƒ¨å…³é—­
+			// Dock ÊÕÒş£¨È«ÆÁÓÎÏ·µÈ£©£ºµ¯²ãÊÇ¶ÀÁ¢ÖÃ¶¥´°¿Ú£¬²»»á¸ú×Å Dock Òş²Ø£¬±ØĞëÁ¢¼´È«²¿¹Ø±Õ
 			while (watchPopups.Count > 0)
 			{
 				System.Windows.Controls.Primitives.Popup orphan = watchPopups[watchPopups.Count - 1];
@@ -5487,7 +5487,7 @@ public class DockWindow : GlassWindow
 			{
 				continue;
 			}
-			// å›¾æ ‡ä¸å¼¹å±‚éƒ½ä¸åœ¨é¼ æ ‡ä¸‹è¶…è¿‡ 1 ç§’ï¼šå¼ºåˆ¶å…³é—­ï¼Œè¦†ç›–åˆ‡æ¢çª—å£/Dock è¢«é®æŒ¡ç­‰æ¼äº‹ä»¶åœºæ™¯
+			// Í¼±êÓëµ¯²ã¶¼²»ÔÚÊó±êÏÂ³¬¹ı 1 Ãë£ºÇ¿ÖÆ¹Ø±Õ£¬¸²¸ÇÇĞ»»´°¿Ú/Dock ±»ÕÚµ²µÈÂ©ÊÂ¼ş³¡¾°
 			watchPopups.RemoveAt(i);
 			watchAway.Remove(p);
 			if (p == previewPopup)
@@ -5527,7 +5527,7 @@ public class DockWindow : GlassWindow
 		}
 		if (previewThumbs != null)
 		{
-			// æ³¨é”€æŒªåˆ°åå°çº¿ç¨‹ï¼šæ¯ä¸ª DwmUnregisterThumbnail éƒ½æ˜¯åŒæ­¥ IPCï¼Œå…¨é‡æ³¨é”€ä¼šé˜»å¡ UI çº¿ç¨‹å‡ å ms
+			// ×¢ÏúÅ²µ½ºóÌ¨Ïß³Ì£ºÃ¿¸ö DwmUnregisterThumbnail ¶¼ÊÇÍ¬²½ IPC£¬È«Á¿×¢Ïú»á×èÈû UI Ïß³Ì¼¸Ê® ms
 			System.Collections.Generic.List<IntPtr> oldThumbs = new System.Collections.Generic.List<IntPtr>(previewThumbs);
 			previewThumbs.Clear();
 			previewThumbs = null;
@@ -5574,14 +5574,14 @@ public class DockWindow : GlassWindow
 		previewOwner = null;
 	}
 
-	// ç”¨ DWM å®æ—¶ç¼©ç•¥å›¾ï¼ˆä»»åŠ¡æ åŒæ¬¾ï¼‰è¦†ç›–æ¯ä¸ªçª—å£å¡ç‰‡ï¼›æ³¨å†Œå¤±è´¥æ—¶ä¿ç•™ PrintWindow æŠ“å›¾å›é€€
+	// ÓÃ DWM ÊµÊ±ËõÂÔÍ¼£¨ÈÎÎñÀ¸Í¬¿î£©¸²¸ÇÃ¿¸ö´°¿Ú¿¨Æ¬£»×¢²áÊ§°ÜÊ±±£Áô PrintWindow ×¥Í¼»ØÍË
 	private void SetupPreviewThumbs()
 	{
 		try
 		{
 			if (previewHosts != null)
 			{
-				return; // å·²æŒ‚è½½ï¼ˆOpened ä¸è½®è¯¢å…œåº•å¯èƒ½å„è§¦å‘ä¸€æ¬¡ï¼‰
+				return; // ÒÑ¹ÒÔØ£¨Opened ÓëÂÖÑ¯¶µµ×¿ÉÄÜ¸÷´¥·¢Ò»´Î£©
 			}
 			if (previewPopup == null || !previewPopup.IsOpen || previewPopup.Child == null)
 			{
@@ -5602,7 +5602,7 @@ public class DockWindow : GlassWindow
 			Store.Trace("PREVIEW thumbs setup slots=" + previewSlots.Count);
 			if (previewSlots.Any((System.Windows.Controls.Image s) => s != null && s.IsVisible && s.ActualWidth < 2.0))
 			{
-				// å¼¹çª—åˆšæ‰“å¼€æ—¶å¸ƒå±€å¯èƒ½å°šæœªå®Œæˆï¼Œç¨åé‡è¯•
+				// µ¯´°¸Õ´ò¿ªÊ±²¼¾Ö¿ÉÄÜÉĞÎ´Íê³É£¬ÉÔºóÖØÊÔ
 				if (++previewSetupTries > 20)
 				{
 					Store.Trace("PREVIEW thumbs setup gave up");
@@ -5617,7 +5617,7 @@ public class DockWindow : GlassWindow
 					}
 					Store.Trace("PREVIEW retry tries=" + previewSetupTries + sizes + " popupChild=" + ((int)previewPopup.Child.RenderSize.Width) + "x" + ((int)previewPopup.Child.RenderSize.Height));
 				}
-				// å¸ƒå±€æœªå®Œæˆï¼šçœŸæ­£è®©å‡º 100ms å†é‡è¯•ï¼ˆDispatcher é˜Ÿåˆ—ç©ºè½¬æ°¸è¿œç­‰ä¸åˆ° Popup å¸ƒå±€ï¼‰
+				// ²¼¾ÖÎ´Íê³É£ºÕæÕıÈÃ³ö 100ms ÔÙÖØÊÔ£¨Dispatcher ¶ÓÁĞ¿Õ×ªÓÀÔ¶µÈ²»µ½ Popup ²¼¾Ö£©
 				System.Threading.Tasks.Task.Run(async delegate
 				{
 					await System.Threading.Tasks.Task.Delay(100);
@@ -5647,9 +5647,9 @@ public class DockWindow : GlassWindow
 					Store.Trace("PREVIEW thumb skip size=" + width + "x" + height + " slotW=" + slot.ActualWidth + " slotH=" + slot.ActualHeight);
 					continue;
 				}
-				// ç¼©ç•¥å›¾ç›®æ ‡å¿…é¡»æ˜¯é¡¶å±‚çª—å£ï¼ˆWS_CHILD ä¼šè®© DwmRegisterThumbnail è¿”å› E_INVALIDARGï¼‰ï¼š
-				// æ¯ä¸ªå¡ç‰‡å»ºä¸€ä¸ªç‹¬ç«‹æ— è¾¹æ¡†é¡¶å±‚å°çª—ç›–åœ¨å¡ç‰‡æ§½ä½ä¸Šï¼ŒDWM æŠŠæºçª—å£ç”»é¢åˆæˆè¿›å®ƒçš„æ•´ä¸ªå®¢æˆ·åŒºã€‚
-				// x/y ä¸ºå±å¹•ç‰©ç†åƒç´ ï¼›TOPMOST+NOACTIVATE ä¿è¯å‹åœ¨ Popup ä¸Šæ–¹ä¸”ç‚¹å‡»ä¸æŠ¢ç„¦ç‚¹ï¼›TOOLWINDOW ä¸è¿› Alt+Tabã€‚
+				// ËõÂÔÍ¼Ä¿±ê±ØĞëÊÇ¶¥²ã´°¿Ú£¨WS_CHILD »áÈÃ DwmRegisterThumbnail ·µ»Ø E_INVALIDARG£©£º
+				// Ã¿¸ö¿¨Æ¬½¨Ò»¸ö¶ÀÁ¢ÎŞ±ß¿ò¶¥²ãĞ¡´°¸ÇÔÚ¿¨Æ¬²ÛÎ»ÉÏ£¬DWM °ÑÔ´´°¿Ú»­ÃæºÏ³É½øËüµÄÕû¸ö¿Í»§Çø¡£
+				// x/y ÎªÆÁÄ»ÎïÀíÏñËØ£»TOPMOST+NOACTIVATE ±£Ö¤Ñ¹ÔÚ Popup ÉÏ·½ÇÒµã»÷²»ÇÀ½¹µã£»TOOLWINDOW ²»½ø Alt+Tab¡£
 				int hostX = (int)Math.Round(slotScreen.X);
 				int hostY = (int)Math.Round(slotScreen.Y);
 				System.Windows.Interop.HwndSource host = new System.Windows.Interop.HwndSource(0, unchecked((int)(0x80000000 | 0x10000000)), 0x00000008 | 0x08000000 | 0x00000080, hostX, hostY, width, height, "gbthumb", IntPtr.Zero);
@@ -5664,7 +5664,7 @@ public class DockWindow : GlassWindow
 					props.opacity = byte.MaxValue;
 					props.fVisible = true;
 					props.fSourceClientAreaOnly = true;
-					// rcDestination ç›¸å¯¹ç›®æ ‡çª—å£ï¼ˆhostï¼‰å®¢æˆ·åŒºï¼šé“ºæ»¡æ•´çª—
+					// rcDestination Ïà¶ÔÄ¿±ê´°¿Ú£¨host£©¿Í»§Çø£ºÆÌÂúÕû´°
 					props.rcDestination = new PreviewRect
 					{
 						Left = 0,
@@ -5811,7 +5811,7 @@ public class DockWindow : GlassWindow
 			if (dockMenuJustClosed)
 			{
 				dockMenuJustClosed = false;
-				e.Handled = true; // å…³é—­èœå•çš„é‚£ä¸€å‡»ä¸è§¦å‘ç‚¹å‡»åŠ¨ä½œ
+				e.Handled = true; // ¹Ø±Õ²Ëµ¥µÄÄÇÒ»»÷²»´¥·¢µã»÷¶¯×÷
 				return;
 			}
 			if (!DockInputBusy)
@@ -5825,7 +5825,7 @@ public class DockWindow : GlassWindow
 		}), handledEventsToo: true);
 	}
 
-	// è®°å½•æœ€è¿‘æ‰“å¼€çš„ Dock èœå•ï¼Œå¹¶åœ¨æ‰“å¼€æ—¶é‡Šæ”¾ Dock è‡ªå·±çš„é¼ æ ‡æ•è·ï¼Œä¿è¯ç‚¹èœå•å¤–ä»»æ„ä½ç½®éƒ½èƒ½å…³æ‰
+	// ¼ÇÂ¼×î½ü´ò¿ªµÄ Dock ²Ëµ¥£¬²¢ÔÚ´ò¿ªÊ±ÊÍ·Å Dock ×Ô¼ºµÄÊó±ê²¶»ñ£¬±£Ö¤µã²Ëµ¥ÍâÈÎÒâÎ»ÖÃ¶¼ÄÜ¹Øµô
 	private void TrackMenu(System.Windows.Controls.ContextMenu menu)
 	{
 		menu.Opened += (object s, RoutedEventArgs e) =>
@@ -5869,8 +5869,8 @@ public class DockWindow : GlassWindow
 		bool known = LayoutKeys.Contains(key, StringComparer.OrdinalIgnoreCase);
 		if (!known && !DockLayoutRules.SystemItem(key))
 		{
-			// è¿è¡Œä»»åŠ¡å¿«ç…§çš„è¿›ç¨‹è·¯å¾„å¯èƒ½ä¸å›ºå®šæ¡ç›®è·¯å¾„ä¸ä¸€è‡´ï¼ˆElectron å¤šè¿›ç¨‹åº”ç”¨ï¼‰ï¼Œ
-			// å›ºå®šåº”ç”¨æœ¬èº«åº”å§‹ç»ˆå¯äº¤äº’ï¼Œå¦åˆ™è¿™ç±»å›¾æ ‡ä¼šå¤±å»æŒ‰ä¸‹åé¦ˆ/æ‹–æ‹½ã€‚
+			// ÔËĞĞÈÎÎñ¿ìÕÕµÄ½ø³ÌÂ·¾¶¿ÉÄÜÓë¹Ì¶¨ÌõÄ¿Â·¾¶²»Ò»ÖÂ£¨Electron ¶à½ø³ÌÓ¦ÓÃ£©£¬
+			// ¹Ì¶¨Ó¦ÓÃ±¾ÉíÓ¦Ê¼ÖÕ¿É½»»¥£¬·ñÔòÕâÀàÍ¼±ê»áÊ§È¥°´ÏÂ·´À¡/ÍÏ×§¡£
 			known = DockOrderRules.Ordered(C.Prefs).Any((Entry a) => string.Equals(a.Path, key, StringComparison.OrdinalIgnoreCase));
 		}
 		if (!IsVisible || !known)
@@ -6221,7 +6221,7 @@ public class DockWindow : GlassWindow
 			select b).ToList();
 		if (list.Count < 3)
 		{
-			throw new Exception("æŒ‡é’ˆæ’åºæµ‹è¯•ç¼ºå°‘å¯è§å›¾æ ‡");
+			throw new Exception("Ö¸ÕëÅÅĞò²âÊÔÈ±ÉÙ¿É¼ûÍ¼±ê");
 		}
 		Entry entry = (Entry)list.First().Tag;
 		Entry entry2 = (Entry)list.Last().Tag;
@@ -6229,14 +6229,14 @@ public class DockWindow : GlassWindow
 		System.Windows.Point point2 = list.First().TranslatePoint(new System.Windows.Point(list.First().ActualWidth / 2.0, list.First().ActualHeight / 2.0), this);
 		if (!StartDockPointer(list.Last(), entry2, point, null))
 		{
-			throw new Exception("Dock æœªæ•è·æ’åºé¼ æ ‡");
+			throw new Exception("Dock Î´²¶»ñÅÅĞòÊó±ê");
 		}
 		MoveDockPointer(point2);
 		FinishDockPointer(point2);
 		UpdateLayout();
 		if (DockOrderRules.Ordered(C.Prefs)[0].Path != entry2.Path)
 		{
-			throw new Exception("åå‘å‰æ¾æ‰‹æœªæäº¤");
+			throw new Exception("ºóÏòÇ°ËÉÊÖÎ´Ìá½»");
 		}
 		list = (from b in Items.Children.OfType<System.Windows.Controls.Button>()
 			where b.Tag is Entry
@@ -6245,14 +6245,14 @@ public class DockWindow : GlassWindow
 		point2 = list.Last().TranslatePoint(new System.Windows.Point(list.Last().ActualWidth / 2.0, list.Last().ActualHeight / 2.0), this);
 		if (!StartDockPointer(list.First(), entry2, point, null))
 		{
-			throw new Exception("ç¬¬äºŒæ¬¡æ’åºæœªæ•è·é¼ æ ‡");
+			throw new Exception("µÚ¶ş´ÎÅÅĞòÎ´²¶»ñÊó±ê");
 		}
 		MoveDockPointer(point2);
 		FinishDockPointer(point2);
 		UpdateLayout();
 		if (DockOrderRules.Ordered(C.Prefs).Last().Path != entry2.Path)
 		{
-			throw new Exception("å‰å‘åæ¾æ‰‹æœªæäº¤");
+			throw new Exception("Ç°ÏòºóËÉÊÖÎ´Ìá½»");
 		}
 		list = (from b in Items.Children.OfType<System.Windows.Controls.Button>()
 			where b.Tag is Entry
@@ -6261,13 +6261,13 @@ public class DockWindow : GlassWindow
 		point = list.First().TranslatePoint(new System.Windows.Point(20.0, 20.0), this);
 		if (!StartDockPointer(list.First(), entry, point, null))
 		{
-			throw new Exception("å–æ¶ˆæµ‹è¯•æœªæ•è·é¼ æ ‡");
+			throw new Exception("È¡Ïû²âÊÔÎ´²¶»ñÊó±ê");
 		}
 		MoveDockPointer(new System.Windows.Point(point.X + 30.0, point.Y));
 		CancelDockPointer();
 		if (string.Join("|", C.Prefs.DockOrder) != text || Mouse.Captured == this || dockPointer != null)
 		{
-			throw new Exception("å–æ¶ˆåæ’åºæˆ–æ•è·æœªæ¢å¤");
+			throw new Exception("È¡ÏûºóÅÅĞò»ò²¶»ñÎ´»Ö¸´");
 		}
 	}
 
@@ -6279,7 +6279,7 @@ public class DockWindow : GlassWindow
 	{
 		if (C.Prefs.Dock.ShowPower && !C.Prefs.Dock.Consolidate)
 		{
-			AddQuickButton("glassboard://dock/power", "power", "ç”µæº", new string[3] { "ç¡çœ ", "é‡å¯", "å…³æœº" }, (int i) =>
+			AddQuickButton("glassboard://dock/power", "power", "µçÔ´", new string[3] { "Ë¯Ãß", "ÖØÆô", "¹Ø»ú" }, (int i) =>
 			{
 				Power(i);
 			});
@@ -6288,7 +6288,7 @@ public class DockWindow : GlassWindow
 		{
 			return;
 		}
-		AddQuickButton("glassboard://dock/network", "wifi", "Wi-Fi / è“ç‰™", new string[4] { "æ§åˆ¶ä¸­å¿ƒ Â· Wi-Fi / è“ç‰™ / éŸ³é‡ / äº®åº¦", "Wi-Fi è®¾ç½®", "è“ç‰™è®¾ç½®", "ç½‘ç»œè®¾ç½®" }, (int i) =>
+		AddQuickButton("glassboard://dock/network", "wifi", "Wi-Fi / À¶ÑÀ", new string[4] { "¿ØÖÆÖĞĞÄ ¡¤ Wi-Fi / À¶ÑÀ / ÒôÁ¿ / ÁÁ¶È", "Wi-Fi ÉèÖÃ", "À¶ÑÀÉèÖÃ", "ÍøÂçÉèÖÃ" }, (int i) =>
 		{
 			try
 			{
@@ -6306,7 +6306,7 @@ public class DockWindow : GlassWindow
 			}
 			catch (Exception ex)
 			{
-				System.Windows.MessageBox.Show(this, ex.Message, "æ— æ³•æ‰“å¼€ç³»ç»Ÿè®¾ç½®");
+				System.Windows.MessageBox.Show(this, ex.Message, "ÎŞ·¨´ò¿ªÏµÍ³ÉèÖÃ");
 			}
 		});
 	}
@@ -6350,8 +6350,8 @@ public class DockWindow : GlassWindow
 
 	private void Power(int action)
 	{
-		string text = (new string[3] { "ç¡çœ ", "é‡å¯", "å…³æœº" })[action];
-		if (System.Windows.MessageBox.Show(this, "ç¡®å®šè¦" + text + "ç”µè„‘å—ï¼Ÿè¯·å…ˆä¿å­˜æ­£åœ¨ç¼–è¾‘çš„å†…å®¹ã€‚", "ç”µæº Â· " + text, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+		string text = (new string[3] { "Ë¯Ãß", "ÖØÆô", "¹Ø»ú" })[action];
+		if (System.Windows.MessageBox.Show(this, "È·¶¨Òª" + text + "µçÄÔÂğ£¿ÇëÏÈ±£´æÕıÔÚ±à¼­µÄÄÚÈİ¡£", "µçÔ´ ¡¤ " + text, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
 		{
 			return;
 		}
@@ -6375,7 +6375,7 @@ public class DockWindow : GlassWindow
 		}
 		catch (Exception ex)
 		{
-			System.Windows.MessageBox.Show(this, ex.Message, "ç”µæºæ“ä½œå¤±è´¥");
+			System.Windows.MessageBox.Show(this, ex.Message, "µçÔ´²Ù×÷Ê§°Ü");
 		}
 	}
 }

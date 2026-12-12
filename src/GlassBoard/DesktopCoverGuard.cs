@@ -8,13 +8,13 @@ using System.Windows.Threading;
 
 namespace GlassBoard;
 
-// 显示桌面（Win+D）守护：Windows 显示桌面时 explorer 把 Progman（桌面窗口）提升到
-// Z 序的普通窗口层顶部（topmost 层之下），所有非置顶窗口被它盖住——dock（默认非置顶）
-// 与桌面组件（默认非置顶）就是这样"消失"的；灵动岛因 Topmost=true 天然免疫。
-// 状态机：
-//   idle   → 任一注册窗口的 Z 序位于 Progman 之下（被桌面盖住）→ raised：全部临时置顶
-//   raised → 所有注册窗口连续 3 tick 不再被桌面盖住（或桌面确认回底）→ idle：全部复位
-// 150ms 轮询，开销仅数次 GetWindow。
+// ��ʾ���棨Win+D���ػ���Windows ��ʾ����ʱ explorer �� Progman�����洰�ڣ�������
+// Z �����ͨ���ڲ㶥����topmost ��֮�£������з��ö����ڱ�����ס����dock��Ĭ�Ϸ��ö���
+// �����������Ĭ�Ϸ��ö�����������"��ʧ"�ģ��鶯���� Topmost=true ��Ȼ���ߡ�
+// ״̬����
+//   idle   �� ��һע�ᴰ�ڵ� Z ��λ�� Progman ֮�£��������ס���� raised��ȫ����ʱ�ö�
+//   raised �� ����ע�ᴰ������ 3 tick ���ٱ������ס��������ȷ�ϻصף��� idle��ȫ����λ
+// 150ms ��ѯ������������ GetWindow��
 public static class DesktopCoverGuard
 {
 	private static readonly List<(Window win, Action<bool> apply)> Windows = new();
@@ -23,15 +23,15 @@ public static class DesktopCoverGuard
 
 	private static bool raised;
 
-	// raised 复位的连续稳定 tick 数：置顶解除后窗口可能立刻又被桌面盖住（振荡），
-	// 需要连续几拍都确认"不再被盖"才真正复位。
+	// raised ��λ�������ȶ� tick �����ö�����󴰿ڿ��������ֱ������ס���񵴣���
+	// ��Ҫ�������Ķ�ȷ��"���ٱ���"��������λ��
 	private static int relaxTicks;
 
 	public static void Track(Window win, Action<bool> apply)
 	{
-		// 注意：这里绝不 EnsureHandle——强制创建窗口句柄会把 SourceInitialized
-		// 提前到调用方构造器内部触发，导致构造器后半段挂上的 SourceInitialized
-		// 订阅（如 DockWindow 的全局热键注册）永远错过事件。
+		// ע�⣺������� EnsureHandle����ǿ�ƴ������ھ����� SourceInitialized
+		// ��ǰ�����÷��������ڲ����������¹��������ι��ϵ� SourceInitialized
+		// ���ģ��� DockWindow ��ȫ���ȼ�ע�ᣩ��Զ�����¼���
 		Windows.Add((win, apply));
 		win.Closed += (object s, EventArgs e) =>
 		{
@@ -66,12 +66,12 @@ public static class DesktopCoverGuard
 				}
 				else
 				{
-					// 复位判定：所有注册的可见窗口都不再被 Progman 盖住。
-					// 不用 DesktopRelaxed 单独判定——用户有最小化窗口时它们 vis=1 且排在
-					// Progman 之下，DesktopRelaxed 会永远返回 false，导致 raised 卡死、
-					// 所有窗口被每 150ms 强制置顶（"组件一直置顶"反馈的根因）。
-					// 用"不再被盖"为主判定 + 3 tick 稳定期防振荡；DesktopRelaxed 为真
-					// 时立即复位（快速路径，桌面确认已回底）。
+					// ��λ�ж�������ע��Ŀɼ����ڶ����ٱ� Progman ��ס��
+					// ���� DesktopRelaxed �����ж������û�����С������ʱ���� vis=1 ������
+					// Progman ֮�£�DesktopRelaxed ����Զ���� false������ raised ������
+					// ���д��ڱ�ÿ 150ms ǿ���ö���"���һֱ�ö�"�����ĸ��򣩡�
+					// ��"���ٱ���"Ϊ���ж� + 3 tick �ȶ��ڷ��񵴣�DesktopRelaxed Ϊ��
+					// ʱ������λ������·��������ȷ���ѻصף���
 					bool anyCovered = false;
 					for (int i = 0; i < Windows.Count; i++)
 					{
@@ -97,8 +97,8 @@ public static class DesktopCoverGuard
 						relaxTicks = 0;
 					}
 				}
-				// 只在 raised 状态翻转的瞬间 apply 一次——状态稳定时重复 SetWindowPos
-				// 每 150ms 对全部窗口制造无效的重排/渲染压力（WM_TIMER 100-199 桶大头来源）。
+				// ֻ�� raised ״̬��ת��˲�� apply һ�Ρ���״̬�ȶ�ʱ�ظ� SetWindowPos
+				// ÿ 150ms ��ȫ������������Ч������/��Ⱦѹ����WM_TIMER 100-199 Ͱ��ͷ��Դ����
 				if (raised != wasRaised)
 				{
 					for (int i = 0; i < Windows.Count; i++)
@@ -111,7 +111,7 @@ public static class DesktopCoverGuard
 		}
 	}
 
-	// 窗口是否位于 Progman 之下（向上 64 步内遇到 Progman = 被桌面窗口盖住）
+	// �����Ƿ�λ�� Progman ֮�£����� 64 �������� Progman = �����洰�ڸ�ס��
 	private static bool CoveredByDesktop(IntPtr hwnd)
 	{
 		IntPtr prog = FindWindow("Progman", null);
@@ -122,7 +122,7 @@ public static class DesktopCoverGuard
 		IntPtr w = hwnd;
 		for (int i = 0; i < 64; i++)
 		{
-			w = GetWindow(w, 3u); // GW_HWNDPREV：朝 Z 序顶部方向
+			w = GetWindow(w, 3u); // GW_HWNDPREV���� Z �򶥲�����
 			if (w == IntPtr.Zero)
 			{
 				return false;
@@ -135,9 +135,9 @@ public static class DesktopCoverGuard
 		return false;
 	}
 
-	// 桌面是否已回底：Progman 向下 64 步内不存在"可见的非本进程非系统窗口"。
-	// 显示桌面期间被最小化的普通窗口仍 vis=1 且排在 Progman 之下，故能区分
-	// "桌面抬升中"（false）与"已恢复/未抬升"（true）。
+	// �����Ƿ��ѻصף�Progman ���� 64 ���ڲ�����"�ɼ��ķǱ����̷�ϵͳ����"��
+	// ��ʾ�����ڼ䱻��С������ͨ������ vis=1 ������ Progman ֮�£���������
+	// "����̧����"��false����"�ѻָ�/δ̧��"��true����
 	private static bool DesktopRelaxed()
 	{
 		IntPtr prog = FindWindow("Progman", null);
@@ -149,7 +149,7 @@ public static class DesktopCoverGuard
 		IntPtr w = prog;
 		for (int i = 0; i < 64; i++)
 		{
-			w = GetWindow(w, 2u); // GW_HWNDNEXT：朝 Z 序底部方向
+			w = GetWindow(w, 2u); // GW_HWNDNEXT���� Z ��ײ�����
 			if (w == IntPtr.Zero)
 			{
 				return true;

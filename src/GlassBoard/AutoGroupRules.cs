@@ -78,7 +78,7 @@ public static class AutoGroupRules
 			}
 			string text = array[0].Trim();
 			string text2 = array[1].Trim();
-			if (text.Length == 0 || text == "å…¨éƒ¨" || text == "æœªåˆ†ç»„" || (text2 != "word" && text2 != "exact"))
+			if (text.Length == 0 || text == "È«²¿" || text == "Î´·Ö×é" || (text2 != "word" && text2 != "exact"))
 			{
 				continue;
 			}
@@ -203,37 +203,37 @@ public static class AutoGroupRules
 		{
 			new string[12]
 			{
-				"ç³»ç»Ÿå·¥å…·", "uninstall", "å¸è½½", "winrar", "7-zip", "7zip", "todesk", "clash", "powershell", "ä»»åŠ¡ç®¡ç†å™¨",
-				"æ³¨å†Œè¡¨", "æ§åˆ¶é¢æ¿"
+				"ÏµÍ³¹¤¾ß", "uninstall", "Ğ¶ÔØ", "winrar", "7-zip", "7zip", "todesk", "clash", "powershell", "ÈÎÎñ¹ÜÀíÆ÷",
+				"×¢²á±í", "¿ØÖÆÃæ°å"
 			},
 			new string[17]
 			{
-				"éŸ³ä¹", "qqmusic", "qqéŸ³ä¹", "ç½‘æ˜“äº‘éŸ³ä¹", "cloudmusic", "é…·ç‹—", "é…·æˆ‘", "spotify", "foobar", "pro tools",
+				"ÒôÀÖ", "qqmusic", "qqÒôÀÖ", "ÍøÒ×ÔÆÒôÀÖ", "cloudmusic", "¿á¹·", "¿áÎÒ", "spotify", "foobar", "pro tools",
 				"protools", "ableton", "audition", "fl studio", "reaper", "cubase", "asio4all"
 			},
 			new string[12]
 			{
-				"å¼€å‘", "visual studio", "vscode", "code", "pycharm", "intellij", "git", "python", "unity", "unreal",
+				"¿ª·¢", "visual studio", "vscode", "code", "pycharm", "intellij", "git", "python", "unity", "unreal",
 				"codex", "trae"
 			},
 			new string[22]
 			{
-				"åˆ›ä½œ", "photoshop", "after effects", "premiere", "illustrator", "lightroom", "indesign", "blender", "maya", "3ds max",
-				"3dmax", "cinema 4d", "c4d", "marmoset", "substance", "davinci", "resolve", "capcut", "å‰ªæ˜ ", "canva",
-				"houdini", "ç»˜ç”»"
+				"´´×÷", "photoshop", "after effects", "premiere", "illustrator", "lightroom", "indesign", "blender", "maya", "3ds max",
+				"3dmax", "cinema 4d", "c4d", "marmoset", "substance", "davinci", "resolve", "capcut", "¼ôÓ³", "canva",
+				"houdini", "»æ»­"
 			},
 			new string[11]
 			{
-				"æ¸¸æˆ", "steam", "epic games", "wegame", "ubisoft", "battle.net", "rockstar", "5e", "æ¸¸æˆ", "å¯¹æˆ˜å¹³å°",
-				"æˆ˜ç½‘"
+				"ÓÎÏ·", "steam", "epic games", "wegame", "ubisoft", "battle.net", "rockstar", "5e", "ÓÎÏ·", "¶ÔÕ½Æ½Ì¨",
+				"Õ½Íø"
 			},
 			new string[13]
 			{
-				"åŠå…¬", "word", "excel", "powerpoint", "onenote", "outlook", "wps", "acrobat", "foxit", "notion",
-				"obsidian", "é£ä¹¦", "é’‰é’‰"
+				"°ì¹«", "word", "excel", "powerpoint", "onenote", "outlook", "wps", "acrobat", "foxit", "notion",
+				"obsidian", "·ÉÊé", "¶¤¶¤"
 			},
-			new string[8] { "æµè§ˆå™¨", "chrome", "msedge", "edge", "firefox", "opera", "brave", "æµè§ˆå™¨" },
-			new string[8] { "ç¤¾äº¤", "qq", "å¾®ä¿¡", "wechat", "kook", "discord", "telegram", "ttè¯­éŸ³" }
+			new string[8] { "ä¯ÀÀÆ÷", "chrome", "msedge", "edge", "firefox", "opera", "brave", "ä¯ÀÀÆ÷" },
+			new string[8] { "Éç½»", "qq", "Î¢ĞÅ", "wechat", "kook", "discord", "telegram", "ttÓïÒô" }
 		};
 		foreach (string[] array2 in array)
 		{
@@ -247,11 +247,11 @@ public static class AutoGroupRules
 		}
 		if (StartupEntryRules.GameUri(entry.LaunchTarget) || StartupEntryRules.GameUri(entry.LaunchArguments))
 		{
-			return "æ¸¸æˆ";
+			return "ÓÎÏ·";
 		}
 		if ((entry.LaunchTarget ?? entry.Path ?? "").Replace('\\', '/').ToLowerInvariant().Contains("/steamapps/common/"))
 		{
-			return "æ¸¸æˆ";
+			return "ÓÎÏ·";
 		}
 		return null;
 	}
@@ -261,7 +261,7 @@ public static class AutoGroupRules
 		int num = 0;
 		foreach (Entry app in prefs.Apps)
 		{
-			if (!(FeatureRules.GroupName(app) != "æœªåˆ†ç»„"))
+			if (!(FeatureRules.GroupName(app) != "Î´·Ö×é"))
 			{
 				string text = Guess(app, prefs);
 				if (text != null)

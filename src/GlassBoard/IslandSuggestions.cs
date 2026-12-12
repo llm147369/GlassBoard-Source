@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace GlassBoard;
 
-// æ”¶èµ·æ€ä¸­éƒ¨â€œåŠ¨æ€å»ºè®®â€æ–‡æ¡ˆå¼•æ“ï¼šæŒ‰ æ—¶é—´é—®å€™ + å¤©æ°” + å±å¹•åˆ·æ–°ç‡ + ä»Šæ—¥éšæ‰‹è®° ç»„åˆè½®æ’­æ± ã€‚
-// çº¯æ–‡æ¡ˆé€»è¾‘ï¼Œä¸ç¢° UIã€ä¸å†™æ—¥å¿—ï¼›ä»»ä½•ä¸€é¡¹æ— æ•°æ®å°±è·³è¿‡è¯¥é¡¹ï¼Œç»ä¸ä¼ªé€ ã€‚
+// ÊÕÆğÌ¬ÖĞ²¿¡°¶¯Ì¬½¨Òé¡±ÎÄ°¸ÒıÇæ£º°´ Ê±¼äÎÊºò + ÌìÆø + ÆÁÄ»Ë¢ĞÂÂÊ + ½ñÈÕËæÊÖ¼Ç ×éºÏÂÖ²¥³Ø¡£
+// ´¿ÎÄ°¸Âß¼­£¬²»Åö UI¡¢²»Ğ´ÈÕÖ¾£»ÈÎºÎÒ»ÏîÎŞÊı¾İ¾ÍÌø¹ı¸ÃÏî£¬¾ø²»Î±Ôì¡£
 public static class IslandSuggestions
 {
 	public static string[] Build(WeatherSnapshot ws, double hz, NoteBook book, int unreadNotifications)
@@ -14,11 +14,11 @@ public static class IslandSuggestions
 		{
 			DateTime now = DateTime.Now;
 			int hour = now.Hour;
-			list.Add(hour < 6 ? "å¤œæ·±äº†ï¼Œè®°å¾—æ—©ç‚¹ä¼‘æ¯" : hour < 9 ? "æ—©ä¸Šå¥½ï¼Œæ–°çš„ä¸€å¤©" : hour < 12 ? "ä¸Šåˆå¥½ï¼Œä¸“æ³¨é«˜æ•ˆ" : hour < 14 ? "ä¸­åˆå¥½ï¼Œè®°å¾—åƒåˆé¥­" : hour < 18 ? "ä¸‹åˆå¥½ï¼Œç»§ç»­åŠ æ²¹" : hour < 22 ? "æ™šä¸Šå¥½ï¼Œæ”¾æ¾ä¸€ä¸‹" : "å¤œæ·±äº†ï¼Œæ—©ç‚¹ä¼‘æ¯");
+			list.Add(hour < 6 ? "Ò¹ÉîÁË£¬¼ÇµÃÔçµãĞİÏ¢" : hour < 9 ? "ÔçÉÏºÃ£¬ĞÂµÄÒ»Ìì" : hour < 12 ? "ÉÏÎçºÃ£¬×¨×¢¸ßĞ§" : hour < 14 ? "ÖĞÎçºÃ£¬¼ÇµÃ³ÔÎç·¹" : hour < 18 ? "ÏÂÎçºÃ£¬¼ÌĞø¼ÓÓÍ" : hour < 22 ? "ÍíÉÏºÃ£¬·ÅËÉÒ»ÏÂ" : "Ò¹ÉîÁË£¬ÔçµãĞİÏ¢");
 
 			if (unreadNotifications > 0)
 			{
-				list.Add("è¿˜æœ‰ " + unreadNotifications + " æ¡æ¶ˆæ¯æœªå¤„ç†");
+				list.Add("»¹ÓĞ " + unreadNotifications + " ÌõÏûÏ¢Î´´¦Àí");
 			}
 
 			WeatherCurrent current = (ws == null ? null : ws.Current);
@@ -26,39 +26,39 @@ public static class IslandSuggestions
 			{
 				string desc = WeatherPresentation.Description(current.Code, current.Description);
 				string temp = current.Temperature.ToString("0");
-				if (desc.Contains("é›¨") || desc.Contains("é›·"))
+				if (desc.Contains("Óê") || desc.Contains("À×"))
 				{
-					list.Add("æœ‰é›¨ï¼Œå‡ºé—¨è®°å¾—å¸¦ä¼");
+					list.Add("ÓĞÓê£¬³öÃÅ¼ÇµÃ´øÉ¡");
 				}
-				else if (desc.Contains("é›ª"))
+				else if (desc.Contains("Ñ©"))
 				{
-					list.Add("ä¸‹é›ªäº†ï¼Œæ³¨æ„ä¿æš–");
+					list.Add("ÏÂÑ©ÁË£¬×¢Òâ±£Å¯");
 				}
-				else if (desc.Contains("æ™´") && current.Temperature >= 30.0)
+				else if (desc.Contains("Çç") && current.Temperature >= 30.0)
 				{
-					list.Add("å¤§æ™´å¤©ï¼Œæ³¨æ„é˜²æ™’è¡¥æ°´");
+					list.Add("´óÇçÌì£¬×¢Òâ·ÀÉ¹²¹Ë®");
 				}
-				else if (desc.Contains("æ™´") && current.Temperature <= 8.0)
+				else if (desc.Contains("Çç") && current.Temperature <= 8.0)
 				{
-					list.Add("å¤©å†·ï¼Œå‡ºé—¨å¤šç©¿ä¸€ä»¶");
+					list.Add("ÌìÀä£¬³öÃÅ¶à´©Ò»¼ş");
 				}
-				else if (desc.Contains("é›¾") || desc.Contains("éœ¾"))
+				else if (desc.Contains("Îí") || desc.Contains("ö²"))
 				{
-					list.Add("èƒ½è§åº¦ä½ï¼Œå‡ºè¡Œæ³¨æ„å®‰å…¨");
+					list.Add("ÄÜ¼û¶ÈµÍ£¬³öĞĞ×¢Òâ°²È«");
 				}
 				else
 				{
-					list.Add(temp + "Â° " + desc + "ï¼Œä½“æ„Ÿä¸é”™");
+					list.Add(temp + "¡ã " + desc + "£¬Ìå¸Ğ²»´í");
 				}
 			}
 
 			if (hz >= 100.0)
 			{
-				list.Add(hz.ToString("0") + "Hz é«˜åˆ·æ»¡è¡€è¿è¡Œ");
+				list.Add(hz.ToString("0") + "Hz ¸ßË¢ÂúÑªÔËĞĞ");
 			}
 			else if (hz >= 1.0)
 			{
-				list.Add(hz.ToString("0") + "Hz åˆ·æ–°ï¼Œç”»é¢æµç•…");
+				list.Add(hz.ToString("0") + "Hz Ë¢ĞÂ£¬»­ÃæÁ÷³©");
 			}
 
 			int count = 0;
@@ -88,24 +88,24 @@ public static class IslandSuggestions
 			{
 				if (first.Length > 12)
 				{
-					first = first.Substring(0, 12) + "â€¦";
+					first = first.Substring(0, 12) + "¡­";
 				}
-				list.Add(count > 1 ? ("ä»Šå¤©æœ‰ " + count + " æ¡éšæ‰‹è®°å¾…å¤„ç†" + (first.Length > 0 ? "ï¼š" + first : "")) : ("å¾…åŠï¼š" + first));
+				list.Add(count > 1 ? ("½ñÌìÓĞ " + count + " ÌõËæÊÖ¼Ç´ı´¦Àí" + (first.Length > 0 ? "£º" + first : "")) : ("´ı°ì£º" + first));
 			}
 			else
 			{
-				list.Add("éšæ‰‹è®°ç©ºç©ºçš„ï¼Œè®°ç‚¹æƒ³æ³•å§");
+				list.Add("ËæÊÖ¼Ç¿Õ¿ÕµÄ£¬¼ÇµãÏë·¨°É");
 			}
 
-			list.Add("ä¹…åæé†’ï¼šèµ·æ¥æ´»åŠ¨ä¸€ä¸‹");
-			list.Add("å¤šå–æ°´ï¼Œä¿æŒå¥½çŠ¶æ€");
+			list.Add("¾Ã×øÌáĞÑ£ºÆğÀ´»î¶¯Ò»ÏÂ");
+			list.Add("¶àºÈË®£¬±£³ÖºÃ×´Ì¬");
 		}
 		catch
 		{
 		}
 		if (list.Count == 0)
 		{
-			list.Add("å±•å¼€çµåŠ¨å²›æŸ¥çœ‹è¯¦æƒ…");
+			list.Add("Õ¹¿ªÁé¶¯µº²é¿´ÏêÇé");
 		}
 		return list.ToArray();
 	}

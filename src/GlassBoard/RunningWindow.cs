@@ -12,9 +12,9 @@ public sealed class RunningWindow
 
 	public string Title;
 
-	// åº”ç”¨æ ‡è¯†ï¼ˆAppUserModelIDï¼‰ï¼šUWP/å•†åº—åº”ç”¨ä¸Žå¯åŠ¨å™¨åœºæ™¯çš„çª—å£å½’ç»„ä¾æ®
+	// Ó¦ÓÃ±êÊ¶£¨AppUserModelID£©£ºUWP/ÉÌµêÓ¦ÓÃÓëÆô¶¯Æ÷³¡¾°µÄ´°¿Ú¹é×éÒÀ¾Ý
 	public string AppUserModelId;
 
-	// ä»…æ‰˜ç›˜/éšè—æ€è¿è¡Œçš„çª—å£ï¼ˆæ— å¯è§çª—å£æ—¶çš„å…œåº•æ”¶å½•ï¼‰
+	// ½öÍÐÅÌ/Òþ²ØÌ¬ÔËÐÐµÄ´°¿Ú£¨ÎÞ¿É¼û´°¿ÚÊ±µÄ¶µµ×ÊÕÂ¼£©
 	public bool Tray;
 }

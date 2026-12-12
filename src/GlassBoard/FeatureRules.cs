@@ -8,11 +8,11 @@ public static class FeatureRules
 {
 	public static string ImportGroup(Preferences prefs, Entry entry, string target)
 	{
-		if (target == "æœªåˆ†ç»„")
+		if (target == "Î´·Ö×é")
 		{
 			return null;
 		}
-		if (!string.IsNullOrWhiteSpace(target) && target != "å…¨éƒ¨" && prefs.Groups.Contains(target))
+		if (!string.IsNullOrWhiteSpace(target) && target != "È«²¿" && prefs.Groups.Contains(target))
 		{
 			return target;
 		}
@@ -26,7 +26,7 @@ public static class FeatureRules
 	public static void NormalizeMemberships(Entry a)
 	{
 		a.Group = (string.IsNullOrWhiteSpace(a.Group) ? null : a.Group.Trim());
-		if (a.Group == "å…¨éƒ¨" || a.Group == "æœªåˆ†ç»„")
+		if (a.Group == "È«²¿" || a.Group == "Î´·Ö×é")
 		{
 			a.Group = null;
 		}
@@ -37,7 +37,7 @@ public static class FeatureRules
 		a.ExtraGroups = (from g in a.ExtraGroups
 			where !string.IsNullOrWhiteSpace(g)
 			select g.Trim() into g
-			where g != "å…¨éƒ¨" && g != "æœªåˆ†ç»„" && !string.Equals(g, a.Group, StringComparison.OrdinalIgnoreCase)
+			where g != "È«²¿" && g != "Î´·Ö×é" && !string.Equals(g, a.Group, StringComparison.OrdinalIgnoreCase)
 			select g).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 		if (string.IsNullOrWhiteSpace(a.Group) && a.ExtraGroups.Count > 0)
 		{
@@ -48,11 +48,11 @@ public static class FeatureRules
 
 	public static bool InGroup(Entry a, string group)
 	{
-		if (group == "å…¨éƒ¨")
+		if (group == "È«²¿")
 		{
 			return true;
 		}
-		if (group == "æœªåˆ†ç»„")
+		if (group == "Î´·Ö×é")
 		{
 			if (string.IsNullOrWhiteSpace(a.Group))
 			{
@@ -85,7 +85,7 @@ public static class FeatureRules
 	public static void AddMembership(Entry a, string group)
 	{
 		NormalizeMemberships(a);
-		if (group == "æœªåˆ†ç»„")
+		if (group == "Î´·Ö×é")
 		{
 			a.Group = null;
 			a.ExtraGroups.Clear();
@@ -118,9 +118,9 @@ public static class FeatureRules
 
 	public static int AddShared(Preferences p, IEnumerable<string> paths, string group)
 	{
-		if (group == "å…¨éƒ¨" || string.IsNullOrWhiteSpace(group))
+		if (group == "È«²¿" || string.IsNullOrWhiteSpace(group))
 		{
-			throw new ArgumentException("è¯·å…ˆé€‰æ‹©ç›®æ ‡åˆ†ç»„");
+			throw new ArgumentException("ÇëÏÈÑ¡ÔñÄ¿±ê·Ö×é");
 		}
 		HashSet<string> set = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
 		int num = 0;
@@ -142,12 +142,12 @@ public static class FeatureRules
 		{
 			return 0;
 		}
-		if (to == "å…¨éƒ¨")
+		if (to == "È«²¿")
 		{
-			throw new ArgumentException("ä¸èƒ½ç§»åŠ¨åˆ°å…¨éƒ¨åˆ†ç±»");
+			throw new ArgumentException("²»ÄÜÒÆ¶¯µ½È«²¿·ÖÀà");
 		}
-		// ç»Ÿä¸€ä¸ºå”¯ä¸€å½’å±ç§»åŠ¨ï¼šå›¾æ ‡ç§»å…¥ç›®æ ‡ç»„åä»åŸåˆ†ç»„ï¼ˆå«å…¨éƒ¨/æœªåˆ†ç»„è§†å›¾ä¸‹çš„å…¶å®ƒå½’å±ï¼‰æ¶ˆå¤±ï¼Œ
-		// ä¸ä¼šå‡ºç°åŒä¸€ä¸ªå›¾æ ‡å­˜åœ¨äºä¸¤ä¸ªåˆ†ç»„çš„æƒ…å†µï¼ˆç”¨æˆ·æ˜ç¡®è¦æ±‚å•ç»„å½’å±ï¼‰ã€‚
+		// Í³Ò»ÎªÎ¨Ò»¹éÊôÒÆ¶¯£ºÍ¼±êÒÆÈëÄ¿±ê×éºó´ÓÔ­·Ö×é£¨º¬È«²¿/Î´·Ö×éÊÓÍ¼ÏÂµÄÆäËü¹éÊô£©ÏûÊ§£¬
+		// ²»»á³öÏÖÍ¬Ò»¸öÍ¼±ê´æÔÚÓÚÁ½¸ö·Ö×éµÄÇé¿ö£¨ÓÃ»§Ã÷È·ÒªÇóµ¥×é¹éÊô£©¡£
 		return Move(p, paths, to);
 	}
 
@@ -157,29 +157,29 @@ public static class FeatureRules
 		{
 			return entry.Group.Trim();
 		}
-		return "æœªåˆ†ç»„";
+		return "Î´·Ö×é";
 	}
 
 	public static List<string> Groups(IEnumerable<string> groups, IEnumerable<Entry> apps)
 	{
-		return (from s in (groups ?? new string[3] { "åˆ›ä½œ", "åŠå…¬", "æ¸¸æˆ" }).Concat(apps.SelectMany(Memberships))
+		return (from s in (groups ?? new string[3] { "´´×÷", "°ì¹«", "ÓÎÏ·" }).Concat(apps.SelectMany(Memberships))
 			select (s ?? "").Trim() into s
-			where s.Length > 0 && s != "å…¨éƒ¨" && s != "æœªåˆ†ç»„"
+			where s.Length > 0 && s != "È«²¿" && s != "Î´·Ö×é"
 			select s).Distinct(StringComparer.CurrentCultureIgnoreCase).ToList();
 	}
 
 	public static int Move(Preferences p, IEnumerable<string> paths, string group)
 	{
 		string text = (group ?? "").Trim();
-		if (text == "å…¨éƒ¨")
+		if (text == "È«²¿")
 		{
-			throw new ArgumentException("ä¸èƒ½ç§»åŠ¨åˆ°å…¨éƒ¨åˆ†ç±»");
+			throw new ArgumentException("²»ÄÜÒÆ¶¯µ½È«²¿·ÖÀà");
 		}
 		HashSet<string> set = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
 		List<Entry> list = p.Apps.Where((Entry a) => set.Contains(a.Path)).ToList();
 		foreach (Entry item in list)
 		{
-			item.Group = ((text == "æœªåˆ†ç»„") ? null : text);
+			item.Group = ((text == "Î´·Ö×é") ? null : text);
 			item.ExtraGroups = new List<string>();
 			string text2 = AutoGroupRules.Identity(item);
 			if (text2.Length > 0)
@@ -194,13 +194,13 @@ public static class FeatureRules
 	public static void RenameGroup(Preferences p, string before, string after)
 	{
 		after = (after ?? "").Trim();
-		if (after.Length == 0 || after == "å…¨éƒ¨" || after == "æœªåˆ†ç»„")
+		if (after.Length == 0 || after == "È«²¿" || after == "Î´·Ö×é")
 		{
-			throw new ArgumentException("è¯·è¾“å…¥æœ‰æ•ˆåˆ†ç»„åç§°");
+			throw new ArgumentException("ÇëÊäÈëÓĞĞ§·Ö×éÃû³Æ");
 		}
 		if (p.Groups.Any((string g) => g.Equals(after, StringComparison.CurrentCultureIgnoreCase) && !g.Equals(before, StringComparison.CurrentCultureIgnoreCase)))
 		{
-			throw new ArgumentException("åˆ†ç»„åç§°é‡å¤");
+			throw new ArgumentException("·Ö×éÃû³ÆÖØ¸´");
 		}
 		foreach (string item in p.LearnedGroups.Keys.ToList())
 		{
@@ -284,7 +284,7 @@ public static class FeatureRules
 	{
 		if (scheme == null || scheme.Version != 1 || scheme.Dock == null)
 		{
-			throw new ArgumentException("æ–¹æ¡ˆæ ¼å¼æˆ–ç‰ˆæœ¬ä¸æ”¯æŒ");
+			throw new ArgumentException("·½°¸¸ñÊ½»ò°æ±¾²»Ö§³Ö");
 		}
 		List<Entry> list = EntryRules.NormalizeEntries((scheme.Apps ?? new List<Entry>()).Where((Entry a) => a != null && !string.IsNullOrWhiteSpace(a.Path)).Select(Copy));
 		HashSet<string> known = new HashSet<string>(list.Select((Entry a) => a.Path), StringComparer.OrdinalIgnoreCase);
@@ -305,7 +305,7 @@ public static class FeatureRules
 		p.Placement = (scheme.Placement ?? new PlacementOptions()).Copy();
 		p.Widgets = (scheme.Widgets ?? new WidgetOptions()).Copy();
 		p.Groups = (scheme.Groups ?? new List<string>()).ToList();
-		// æ—§æ–¹æ¡ˆæ²¡æœ‰ Island å­—æ®µï¼šä¿æŒå½“å‰çµåŠ¨å²›è®¾ç½®ä¸å˜ï¼ˆå¯ç©ºå®¹å¿ï¼‰ã€‚
+		// ¾É·½°¸Ã»ÓĞ Island ×Ö¶Î£º±£³Öµ±Ç°Áé¶¯µºÉèÖÃ²»±ä£¨¿É¿ÕÈİÈÌ£©¡£
 		if (scheme.Island != null)
 		{
 			p.Island = scheme.Island.Copy();
@@ -332,17 +332,17 @@ public static class FeatureRules
 		switch (code)
 		{
 		case 0:
-			return "æ™´";
+			return "Çç";
 		case 1:
 		case 2:
 		case 3:
-			return "å¤šäº‘";
+			return "¶àÔÆ";
 		default:
 			switch (code)
 			{
 			case 45:
 			case 48:
-				return "é›¾";
+				return "Îí";
 			case 51:
 			case 52:
 			case 53:
@@ -360,27 +360,27 @@ public static class FeatureRules
 			case 65:
 			case 66:
 			case 67:
-				return "é›¨";
+				return "Óê";
 			default:
 				if (code >= 71 && code <= 77)
 				{
-					return "é›ª";
+					return "Ñ©";
 				}
 				if (code >= 80 && code <= 82)
 				{
-					return "é˜µé›¨";
+					return "ÕóÓê";
 				}
 				switch (code)
 				{
 				case 85:
 				case 86:
-					return "é˜µé›ª";
+					return "ÕóÑ©";
 				case 95:
 				case 96:
 				case 99:
-					return "é›·é›¨";
+					return "À×Óê";
 				default:
-					return "å¤©æ°”ä»£ç  " + code;
+					return "ÌìÆø´úÂë " + code;
 				}
 			}
 		}

@@ -10,14 +10,14 @@ using System.Runtime.InteropServices;
 
 namespace GlassBoard;
 
-// å£çº¸æ–‡ä»¶ç›´è¯»ï¼ˆâ€œå¹²å‡€èƒŒæ™¯â€çš„ç»ˆå±€æ–¹æ¡ˆï¼‰ï¼š
-// ç”¨ IDesktopWallpaper æ‹¿åˆ°æ¯ä¸ªæ˜¾ç¤ºå™¨å½“å‰çš„å£çº¸æ–‡ä»¶ä¸æ‘†æ”¾æ–¹å¼ï¼ˆå¡«å……/é€‚åº”/æ‹‰ä¼¸/å±…ä¸­/å¹³é“º/è·¨å±ï¼‰ï¼Œ
-// æŠŠä»»æ„å±å¹•çŸ©å½¢æŒ‰æ‘†æ”¾æ–¹å¼ç²¾ç¡®æ˜ å°„æˆå£çº¸æºå›¾åŒºåŸŸã€‚
-// ä¸æˆªå±ã€ä¸æ¸²æŸ“æ¡Œé¢å±‚ â€”â€” å±å¹•ä¸Šä»»ä½•çª—å£ã€å›¾æ ‡ã€æ‚¬æµ®å±‚éƒ½ä¸å¯èƒ½å‡ºç°åœ¨åº•å›¾é‡Œï¼Œ
-// â€œæ•è·åˆ°ç»„ä»¶ä¸Šå±‚çš„ä¸œè¥¿â€è¿™ç±»æ±¡ç‚¹ä»æœºåˆ¶ä¸Šæ¶ˆå¤±ï¼›åˆ·æ–°ä¹Ÿåœ¨åŸåœ°å®Œæˆï¼Œå®Œå…¨ä¸å¯è§ã€‚
-// è¿”å› null = æ— æ³•ç›´è¯»ï¼ˆåŠ¨æ€å£çº¸ / æ— å£çº¸æ–‡ä»¶ / API æˆ–æ–‡ä»¶ä¸å¯ç”¨ï¼‰ï¼Œè°ƒç”¨æ–¹æ”¹èµ°å£çº¸å±‚æ¸²æŸ“
-// ï¼ˆGlassCapture ä¼šç”¨ RenderStatic å¯¹å£çº¸å±‚åšâ€œçº¯å‡€åº¦æ ¡éªŒâ€ï¼Œå£çº¸å±‚è¢«æ±¡æŸ“æ—¶ç›´æ¥é‡‡ç”¨
-// RenderStatic çš„å¹²å‡€æ¸²æŸ“ï¼‰ï¼›ä¸¤è€…éƒ½ä¸å¯ç”¨åˆ™ä¿ç•™ç°æœ‰åº•å›¾ï¼Œç»ä¸æˆªå–æ•´å±ã€‚
+// ±ÚÖ½ÎÄ¼şÖ±¶Á£¨¡°¸É¾»±³¾°¡±µÄÖÕ¾Ö·½°¸£©£º
+// ÓÃ IDesktopWallpaper ÄÃµ½Ã¿¸öÏÔÊ¾Æ÷µ±Ç°µÄ±ÚÖ½ÎÄ¼şÓë°Ú·Å·½Ê½£¨Ìî³ä/ÊÊÓ¦/À­Éì/¾ÓÖĞ/Æ½ÆÌ/¿çÆÁ£©£¬
+// °ÑÈÎÒâÆÁÄ»¾ØĞÎ°´°Ú·Å·½Ê½¾«È·Ó³Éä³É±ÚÖ½Ô´Í¼ÇøÓò¡£
+// ²»½ØÆÁ¡¢²»äÖÈ¾×ÀÃæ²ã ¡ª¡ª ÆÁÄ»ÉÏÈÎºÎ´°¿Ú¡¢Í¼±ê¡¢Ğü¸¡²ã¶¼²»¿ÉÄÜ³öÏÖÔÚµ×Í¼Àï£¬
+// ¡°²¶»ñµ½×é¼şÉÏ²ãµÄ¶«Î÷¡±ÕâÀàÎÛµã´Ó»úÖÆÉÏÏûÊ§£»Ë¢ĞÂÒ²ÔÚÔ­µØÍê³É£¬ÍêÈ«²»¿É¼û¡£
+// ·µ»Ø null = ÎŞ·¨Ö±¶Á£¨¶¯Ì¬±ÚÖ½ / ÎŞ±ÚÖ½ÎÄ¼ş / API »òÎÄ¼ş²»¿ÉÓÃ£©£¬µ÷ÓÃ·½¸Ä×ß±ÚÖ½²ãäÖÈ¾
+// £¨GlassCapture »áÓÃ RenderStatic ¶Ô±ÚÖ½²ã×ö¡°´¿¾»¶ÈĞ£Ñé¡±£¬±ÚÖ½²ã±»ÎÛÈ¾Ê±Ö±½Ó²ÉÓÃ
+// RenderStatic µÄ¸É¾»äÖÈ¾£©£»Á½Õß¶¼²»¿ÉÓÃÔò±£ÁôÏÖÓĞµ×Í¼£¬¾ø²»½ØÈ¡ÕûÆÁ¡£
 internal static class WallpaperSource
 {
 	private sealed class MonitorInfo
@@ -77,7 +77,7 @@ internal static class WallpaperSource
 
 	private static bool wallpaperUnavailable;
 
-	// å…¨åˆ†è¾¨ç‡å£çº¸ç¼“å­˜ï¼ˆæŒ‰è·¯å¾„ï¼Œæœ€å¤š 4 å¼ ï¼›DrawImage ç”¨ï¼Œä¸æŠŠç¼“å­˜å¯¹è±¡äº¤ç»™è°ƒç”¨æ–¹ï¼‰
+	// È«·Ö±æÂÊ±ÚÖ½»º´æ£¨°´Â·¾¶£¬×î¶à 4 ÕÅ£»DrawImage ÓÃ£¬²»°Ñ»º´æ¶ÔÏó½»¸øµ÷ÓÃ·½£©
 	private static readonly Dictionary<string, Bitmap> imageCache = new Dictionary<string, Bitmap>();
 
 	private static long processProbeTick;
@@ -93,8 +93,8 @@ internal static class WallpaperSource
 		return RenderStatic(rect);
 	}
 
-	// å£çº¸æ–‡ä»¶çš„é™æ€æ¸²æŸ“ï¼ˆä¸è®¾åŠ¨æ€å£çº¸é—¨æ§ï¼‰ã€‚ä¸¤ä¸ªç”¨é€”ï¼šä¸€æ˜¯ GlassCapture å¯¹å£çº¸å±‚
-	// åšçº¯å‡€åº¦æ ¡éªŒæ—¶çš„â€œå¹²å‡€å‚è€ƒå›¾â€ï¼ŒäºŒæ˜¯å£çº¸å±‚è¢«å® ç‰©/æ‚¬æµ®çª—æ±¡æŸ“æˆ–ä¸å¯ç”¨æ—¶çš„å¹²å‡€å›é€€ã€‚
+	// ±ÚÖ½ÎÄ¼şµÄ¾²Ì¬äÖÈ¾£¨²»Éè¶¯Ì¬±ÚÖ½ÃÅ¿Ø£©¡£Á½¸öÓÃÍ¾£ºÒ»ÊÇ GlassCapture ¶Ô±ÚÖ½²ã
+	// ×ö´¿¾»¶ÈĞ£ÑéÊ±µÄ¡°¸É¾»²Î¿¼Í¼¡±£¬¶şÊÇ±ÚÖ½²ã±»³èÎï/Ğü¸¡´°ÎÛÈ¾»ò²»¿ÉÓÃÊ±µÄ¸É¾»»ØÍË¡£
 	internal static Bitmap RenderStatic(Native.RECT rect)
 	{
 		try
@@ -125,7 +125,7 @@ internal static class WallpaperSource
 			}
 			monitors = FitMonitors(monitors, vm);
 			DesktopWallpaperPosition pos = Position(dw);
-			// è·¨å±æ¨¡å¼æ•´å¼ å›¾é“ºæ»¡è™šæ‹Ÿå±å¹•ï¼›å¦åˆ™é€‰åŒ…å«åŒºåŸŸä¸­å¿ƒçš„æ˜¾ç¤ºå™¨
+			// ¿çÆÁÄ£Ê½ÕûÕÅÍ¼ÆÌÂúĞéÄâÆÁÄ»£»·ñÔòÑ¡°üº¬ÇøÓòÖĞĞÄµÄÏÔÊ¾Æ÷
 			MonitorInfo unit;
 			if (pos == DesktopWallpaperPosition.Span)
 			{
@@ -147,9 +147,9 @@ internal static class WallpaperSource
 				unit = match ?? new MonitorInfo(monitors[0].Id, vm);
 			}
 			dw.GetWallpaper(unit.Id, out string path);
-			// LiveBlur é™æœ¬ï¼šåŒä¸€ tick æ³¢å†…ï¼ˆçº¦ 250msï¼‰å¤šä¸ªç»ç’ƒçª—å£å…±äº«åŒä¸€å¼ æ•´å•å…ƒæ¸²æŸ“å›¾ï¼Œ
-			// åªåšä¸€æ¬¡å£çº¸æ–‡ä»¶å…¨å°ºå¯¸ç¼©æ”¾ï¼Œå…¶ä½™çª—å£ 1:1 è£åˆ‡ã€‚è¶…å¤§è·¨å±å•å…ƒï¼ˆ>12MPï¼‰
-			// ä¸ç¼“å­˜ï¼šæ•´å¼ æ¸²æŸ“çš„å†…å­˜/è€—æ—¶åè¶…æŒ‰åŒºç›´æ¸²ã€‚é”å†…ä¸²è¡Œè¯»å›¾+è£åˆ‡ï¼Œæœç»å¹¶å‘ GDI+ å…±äº«å¯¹è±¡è¯»å†™ã€‚
+			// LiveBlur ½µ±¾£ºÍ¬Ò» tick ²¨ÄÚ£¨Ô¼ 250ms£©¶à¸ö²£Á§´°¿Ú¹²ÏíÍ¬Ò»ÕÅÕûµ¥ÔªäÖÈ¾Í¼£¬
+			// Ö»×öÒ»´Î±ÚÖ½ÎÄ¼şÈ«³ß´çËõ·Å£¬ÆäÓà´°¿Ú 1:1 ²ÃÇĞ¡£³¬´ó¿çÆÁµ¥Ôª£¨>12MP£©
+			// ²»»º´æ£ºÕûÕÅäÖÈ¾µÄÄÚ´æ/ºÄÊ±·´³¬°´ÇøÖ±äÖ¡£ËøÄÚ´®ĞĞ¶ÁÍ¼+²ÃÇĞ£¬¶Å¾ø²¢·¢ GDI+ ¹²Ïí¶ÔÏó¶ÁĞ´¡£
 			long unitArea = (long)(unit.Rect.Right - unit.Rect.Left) * (unit.Rect.Bottom - unit.Rect.Top);
 			if (unitArea <= 12000000L)
 			{
@@ -197,7 +197,7 @@ internal static class WallpaperSource
 
 	private const long FULL_UNIT_TTL = 250L;
 
-	// ä»å…±äº«æ•´å•å…ƒæ¸²æŸ“å›¾ 1:1 è£å‡ºç›®æ ‡çŸ©å½¢ï¼ˆå¿…é¡»åœ¨ renderLock å†…è°ƒç”¨ï¼‰ã€‚
+	// ´Ó¹²ÏíÕûµ¥ÔªäÖÈ¾Í¼ 1:1 ²Ã³öÄ¿±ê¾ØĞÎ£¨±ØĞëÔÚ renderLock ÄÚµ÷ÓÃ£©¡£
 	private static Bitmap CropUnit(Native.RECT unit, Native.RECT rect)
 	{
 		int w = rect.Right - rect.Left;
@@ -219,7 +219,7 @@ internal static class WallpaperSource
 		Bitmap image = LoadImage(path);
 		if (image == null)
 		{
-			// å£çº¸æ–‡ä»¶ç¼ºå¤±/ä¸å¯è§£ç ï¼šä¸è‡†é€ çº¯è‰²ç»“æœï¼Œè¿”å› null è®©è°ƒç”¨æ–¹èµ°æ¡Œé¢å±‚æ¸²æŸ“
+			// ±ÚÖ½ÎÄ¼şÈ±Ê§/²»¿É½âÂë£º²»ÒÜÔì´¿É«½á¹û£¬·µ»Ø null ÈÃµ÷ÓÃ·½×ß×ÀÃæ²ãäÖÈ¾
 			return null;
 		}
 		Color bg = BackgroundColor(dw);
@@ -269,7 +269,7 @@ internal static class WallpaperSource
 				}
 				else
 				{
-					// Fillï¼ˆé»˜è®¤ï¼‰ä¸ Spanï¼šç­‰æ¯”æ”¾å¤§é“ºæ»¡ï¼Œè£æ‰è¶…å‡ºéƒ¨åˆ†
+					// Fill£¨Ä¬ÈÏ£©Óë Span£ºµÈ±È·Å´óÆÌÂú£¬²Ãµô³¬³ö²¿·Ö
 					double scale = Math.Max(mw / iw, mh / ih);
 					double dx = iw * scale;
 					double dy = ih * scale;
@@ -278,7 +278,7 @@ internal static class WallpaperSource
 					sw = w / scale;
 					sh = h / scale;
 				}
-				// æºçŸ©å½¢éƒ¨åˆ†è¶Šç•Œæ—¶ GDI+ è‡ªåŠ¨è£å‰ªåˆ°å›¾åƒå†…å¹¶åŒæ­¥ç§»åŠ¨ç›®æ ‡ï¼Œéœ²å‡ºçš„éƒ¨åˆ†æ˜¾ç¤ºèƒŒæ™¯è‰²
+				// Ô´¾ØĞÎ²¿·ÖÔ½½çÊ± GDI+ ×Ô¶¯²Ã¼ôµ½Í¼ÏñÄÚ²¢Í¬²½ÒÆ¶¯Ä¿±ê£¬Â¶³öµÄ²¿·ÖÏÔÊ¾±³¾°É«
 				g.DrawImage(image, new RectangleF(0f, 0f, w, h), new RectangleF((float)sx, (float)sy, (float)sw, (float)sh), GraphicsUnit.Pixel);
 			}
 		}
@@ -312,7 +312,7 @@ internal static class WallpaperSource
 		}
 	}
 
-	// åŠ è½½å¹¶ç¼“å­˜å£çº¸æ–‡ä»¶ï¼ˆEXIF æ–¹å‘å½’ä¸€ï¼šæ‰‹æœºç«–æ‹ç›´æ¥è®¾å£çº¸çš„æ–‡ä»¶æ–¹å‘æ˜¯æ¨ªçš„ï¼‰
+	// ¼ÓÔØ²¢»º´æ±ÚÖ½ÎÄ¼ş£¨EXIF ·½Ïò¹éÒ»£ºÊÖ»úÊúÅÄÖ±½ÓÉè±ÚÖ½µÄÎÄ¼ş·½ÏòÊÇºáµÄ£©
 	private static Bitmap LoadImage(string path)
 	{
 		if (string.IsNullOrWhiteSpace(path))
@@ -467,9 +467,9 @@ internal static class WallpaperSource
 		}
 	}
 
-	// æ¡Œé¢å£çº¸å°±ç»ªæ¢æµ‹ï¼ˆå¼€æœºè‡ªå¯ç”¨ï¼‰ï¼šIDesktopWallpaper å¯ç”¨ä¸”å½“å‰å£çº¸æ–‡ä»¶å¯è¯»ã€‚
-	// å¼€æœºæ—©æœŸ explorer å°šæœªå†™å…¥å£çº¸æ³¨å†Œè¡¨é¡¹æ—¶æ–‡ä»¶ç›´è¯»å¤±è´¥â€”â€”é€€é¿é‡è¯•ç›´åˆ°å°±ç»ªã€‚
-	// å°±ç»ªæ—¶æ¸…ç©ºæ–‡ä»¶ç¼“å­˜ï¼šå£çº¸å¯èƒ½å·²åˆ‡æ¢æˆæ–°æ–‡ä»¶ï¼Œé¿å…æ—§ç¼“å­˜ä¸²å›¾ã€‚
+	// ×ÀÃæ±ÚÖ½¾ÍĞ÷Ì½²â£¨¿ª»ú×ÔÆôÓÃ£©£ºIDesktopWallpaper ¿ÉÓÃÇÒµ±Ç°±ÚÖ½ÎÄ¼ş¿É¶Á¡£
+	// ¿ª»úÔçÆÚ explorer ÉĞÎ´Ğ´Èë±ÚÖ½×¢²á±íÏîÊ±ÎÄ¼şÖ±¶ÁÊ§°Ü¡ª¡ªÍË±ÜÖØÊÔÖ±µ½¾ÍĞ÷¡£
+	// ¾ÍĞ÷Ê±Çå¿ÕÎÄ¼ş»º´æ£º±ÚÖ½¿ÉÄÜÒÑÇĞ»»³ÉĞÂÎÄ¼ş£¬±ÜÃâ¾É»º´æ´®Í¼¡£
 	public static bool ProbeReady()
 	{
 		try
@@ -507,8 +507,8 @@ internal static class WallpaperSource
 		}
 	}
 
-	// æ˜¾ç¤ºå™¨çŸ©å½¢å…œåº•ï¼šshell æ­£å¸¸è¿”å›ç‰©ç†åƒç´ ï¼ˆä¸è™šæ‹Ÿå±å¹•ä¸€è‡´ï¼‰ï¼›å¼‚å¸¸ç¯å¢ƒï¼ˆä¸ªåˆ« shell/DPI ç»„åˆ
-	// è¿”å›é€»è¾‘åƒç´ ï¼‰æ—¶æŒ‰ç³»ç»Ÿ DPI å½’ä¸€ï¼Œä¿è¯ä¸ GetWindowRect çš„ç‰©ç†åæ ‡åœ¨åŒä¸€åæ ‡ç³»ã€‚
+	// ÏÔÊ¾Æ÷¾ØĞÎ¶µµ×£ºshell Õı³£·µ»ØÎïÀíÏñËØ£¨ÓëĞéÄâÆÁÄ»Ò»ÖÂ£©£»Òì³£»·¾³£¨¸ö±ğ shell/DPI ×éºÏ
+	// ·µ»ØÂß¼­ÏñËØ£©Ê±°´ÏµÍ³ DPI ¹éÒ»£¬±£Ö¤Óë GetWindowRect µÄÎïÀí×ø±êÔÚÍ¬Ò»×ø±êÏµ¡£
 	private static List<MonitorInfo> FitMonitors(List<MonitorInfo> raw, Native.RECT vm)
 	{
 		long uL = long.MaxValue;
@@ -562,9 +562,9 @@ internal static class WallpaperSource
 		}
 	}
 
-	// åŠ¨æ€å£çº¸è¿›ç¨‹ï¼ˆWallpaper Engine / Lively / å…ƒæ°” / ç«è¤ / DeskScapesï¼‰ï¼šå£çº¸æ–‡ä»¶ â‰ 
-	// ç”¨æˆ·çœ‹åˆ°çš„æ¡Œé¢ï¼Œç›´è¯»ä¼šå¾—åˆ°é™æ€å«åº•å›¾ï¼Œä¸æ‰€è§ä¸ç¬¦ â†’ æ–‡ä»¶ç›´è¯»æ”¾å¼ƒï¼Œäº¤ç»™è°ƒç”¨æ–¹èµ°
-	// å£çº¸å±‚æ¸²æŸ“ï¼ˆç»çº¯å‡€åº¦æ ¡éªŒï¼‰ï¼›å£çº¸å±‚ä¹Ÿä¸å¯ç”¨/è¢«æ±¡æŸ“åˆ™é‡‡ç”¨ RenderStatic çš„é™æ€æ¸²æŸ“ã€‚
+	// ¶¯Ì¬±ÚÖ½½ø³Ì£¨Wallpaper Engine / Lively / ÔªÆø / »ğÓ© / DeskScapes£©£º±ÚÖ½ÎÄ¼ş ¡Ù
+	// ÓÃ»§¿´µ½µÄ×ÀÃæ£¬Ö±¶Á»áµÃµ½¾²Ì¬µæµ×Í¼£¬ÓëËù¼û²»·û ¡ú ÎÄ¼şÖ±¶Á·ÅÆú£¬½»¸øµ÷ÓÃ·½×ß
+	// ±ÚÖ½²ãäÖÈ¾£¨¾­´¿¾»¶ÈĞ£Ñé£©£»±ÚÖ½²ãÒ²²»¿ÉÓÃ/±»ÎÛÈ¾Ôò²ÉÓÃ RenderStatic µÄ¾²Ì¬äÖÈ¾¡£
 	internal static bool DynamicWallpaperActive()
 	{
 		long now = Environment.TickCount;
@@ -581,8 +581,8 @@ internal static class WallpaperSource
 				{
 					dynamicActive = Process.GetProcesses().Any((Process p) =>
 						p.ProcessName.StartsWith("Lively", StringComparison.OrdinalIgnoreCase) ||
-						p.ProcessName.StartsWith("å…ƒæ°”", StringComparison.Ordinal) ||
-						p.ProcessName.StartsWith("ç«è¤", StringComparison.Ordinal) ||
+						p.ProcessName.StartsWith("ÔªÆø", StringComparison.Ordinal) ||
+						p.ProcessName.StartsWith("»ğÓ©", StringComparison.Ordinal) ||
 						p.ProcessName.StartsWith("DeskScapes", StringComparison.OrdinalIgnoreCase));
 				}
 			}
@@ -594,9 +594,9 @@ internal static class WallpaperSource
 		return dynamicActive || VideoWallpaper.IsActive;
 	}
 
-	// å£çº¸è½¯ä»¶æ¸²æŸ“çª—å£çš„è¿›ç¨‹ id é›†åˆã€‚å£çº¸è½¯ä»¶ç”¨è‡ªå·±çš„é¡¶å±‚çª—å£ç”»å£çº¸ï¼ˆç³»ç»Ÿå£çº¸
-	// WorkerW åªå‰©é™ˆæ—§çš„é™æ€å«åº•å›¾ï¼‰ï¼Œè°ƒç”¨æ–¹æšä¸¾è¿™äº›è¿›ç¨‹çš„å¯è§å¤§çª—å£ä½œä¸ºå£çº¸å±‚
-	// å€™é€‰ï¼›çª—å£çº§è¿‡æ»¤ï¼ˆå¯è§æ€§ã€å°ºå¯¸ï¼‰ç”±è°ƒç”¨æ–¹å®Œæˆã€‚
+	// ±ÚÖ½Èí¼şäÖÈ¾´°¿ÚµÄ½ø³Ì id ¼¯ºÏ¡£±ÚÖ½Èí¼şÓÃ×Ô¼ºµÄ¶¥²ã´°¿Ú»­±ÚÖ½£¨ÏµÍ³±ÚÖ½
+	// WorkerW Ö»Ê£³Â¾ÉµÄ¾²Ì¬µæµ×Í¼£©£¬µ÷ÓÃ·½Ã¶¾ÙÕâĞ©½ø³ÌµÄ¿É¼û´ó´°¿Ú×÷Îª±ÚÖ½²ã
+	// ºòÑ¡£»´°¿Ú¼¶¹ıÂË£¨¿É¼ûĞÔ¡¢³ß´ç£©ÓÉµ÷ÓÃ·½Íê³É¡£
 	internal static HashSet<int> WallpaperProcessIds()
 	{
 		HashSet<int> ids = new HashSet<int>();
@@ -616,8 +616,8 @@ internal static class WallpaperSource
 				if (name.Equals("wallpaper64", StringComparison.OrdinalIgnoreCase) ||
 					name.Equals("wallpaper32", StringComparison.OrdinalIgnoreCase) ||
 					name.StartsWith("Lively", StringComparison.OrdinalIgnoreCase) ||
-					name.StartsWith("å…ƒæ°”", StringComparison.Ordinal) ||
-					name.StartsWith("ç«è¤", StringComparison.Ordinal) ||
+					name.StartsWith("ÔªÆø", StringComparison.Ordinal) ||
+					name.StartsWith("»ğÓ©", StringComparison.Ordinal) ||
 					name.StartsWith("DeskScapes", StringComparison.OrdinalIgnoreCase))
 				{
 					ids.Add(p.Id);

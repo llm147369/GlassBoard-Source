@@ -8,10 +8,10 @@ using System.Windows.Threading;
 
 namespace GlassBoard;
 
-// 菜单自动消失：Dock 是 ShowActivated=false + Topmost + AllowsTransparency 的窗口，
-// WPF 对"点击菜单外自动关闭"的判定在这些窗口上会失效（点击桌面/其他应用时收不到输入事件）。
-// 用全局低级鼠标钩子兜底：菜单打开期间钩住鼠标按下，点击落在菜单与已打开子菜单的屏幕
-// 矩形之外时关闭菜单，矩形之内则放行（保证菜单项/子菜单点击正常）。
+// �˵��Զ���ʧ��Dock �� ShowActivated=false + Topmost + AllowsTransparency �Ĵ��ڣ�
+// WPF ��"����˵����Զ��ر�"���ж�����Щ�����ϻ�ʧЧ���������/����Ӧ��ʱ�ղ��������¼�����
+// ��ȫ�ֵͼ���깳�Ӷ��ף��˵����ڼ乳ס��갴�£�������ڲ˵����Ѵ��Ӳ˵�����Ļ
+// ����֮��ʱ�رղ˵�������֮������У���֤�˵���/�Ӳ˵������������
 public static class MenuAutoDismiss
 {
 	private delegate IntPtr LowLevelMouseProc(int code, IntPtr wParam, IntPtr lParam);
@@ -53,13 +53,13 @@ public static class MenuAutoDismiss
 	{
 		if (code >= 0 && (wParam == (IntPtr)513 || wParam == (IntPtr)516 || wParam == (IntPtr)519) && openMenu != null)
 		{
-			// 菜单打开后 400ms 宽限期：菜单 Popup 刚 Show 完布局尚未完成，此刻判定
-			// 矩形可能为 0，会把"点菜单项"误判为"点菜单外"提前关菜单吞掉点击。
+			// �˵��򿪺� 400ms �����ڣ��˵� Popup �� Show �겼����δ��ɣ��˿��ж�
+			// ���ο���Ϊ 0�����"��˵���"����Ϊ"��˵���"��ǰ�ز˵��̵������
 			if (unchecked((uint)(Environment.TickCount - openedTick)) < 400u)
 			{
 				return CallNextHookEx(IntPtr.Zero, code, wParam, lParam);
 			}
-			// MSLLHOOKSTRUCT: POINT pt 在偏移 0/4（x/y 各 4 字节）
+			// MSLLHOOKSTRUCT: POINT pt ��ƫ�� 0/4��x/y �� 4 �ֽڣ�
 			int x = Marshal.ReadInt32(lParam, 0);
 			int y = Marshal.ReadInt32(lParam, 4);
 			ContextMenu menu = openMenu;
@@ -80,15 +80,15 @@ public static class MenuAutoDismiss
 		{
 			if (menu.IsOpen)
 			{
-				// 布局尚未完成时无法判定：宁可放行，绝不在此时关菜单（吞点击的根源）。
+				// ������δ���ʱ�޷��ж������ɷ��У������ڴ�ʱ�ز˵����̵���ĸ�Դ����
 				if (menu.ActualWidth <= 0.0 || menu.ActualHeight <= 0.0)
 				{
 					return true;
 				}
-				// PointToScreen 返回物理像素，而 ActualWidth/Height 是 DIP——高 DPI 下直接把
-				// DIP 尺寸当物理像素会让判定矩形缩水（125% 时只有实际的 80%），点击菜单
-				// 右下区域被误判"点菜单外"提前关菜单、吞掉点击（"移除没反应"根因）。
-				// 用两个 PointToScreen 对角点构造矩形，让 WPF 自己完成 DIP→物理换算。
+				// PointToScreen �����������أ��� ActualWidth/Height �� DIP������ DPI ��ֱ�Ӱ�
+				// DIP �ߴ統�������ػ����ж�������ˮ��125% ʱֻ��ʵ�ʵ� 80%��������˵�
+				// ������������"��˵���"��ǰ�ز˵����̵������"�Ƴ�û��Ӧ"���򣩡�
+				// ������ PointToScreen �Խǵ㹹����Σ��� WPF �Լ���� DIP���������㡣
 				Point topLeft = menu.PointToScreen(new Point(0.0, 0.0));
 				Point bottomRight = menu.PointToScreen(new Point(menu.ActualWidth, menu.ActualHeight));
 				if (new Rect(topLeft, bottomRight).Contains(x, y))
@@ -106,7 +106,7 @@ public static class MenuAutoDismiss
 		}
 		catch
 		{
-			// 任何判定异常都放行（不关菜单）。
+			// �κ��ж��쳣�����У����ز˵�����
 			return true;
 		}
 		return false;

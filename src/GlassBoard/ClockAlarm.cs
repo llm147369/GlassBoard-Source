@@ -10,7 +10,7 @@ public class ClockAlarm
 	public string Id = Guid.NewGuid().ToString("N");
 
 	[DataMember]
-	public string Label = "é—¹é’Ÿ";
+	public string Label = "ÄÖÖÓ";
 
 	[DataMember]
 	public int Hour;
@@ -38,7 +38,7 @@ public class ClockAlarm
 		{
 			Id = Guid.NewGuid().ToString("N");
 		}
-		Label = (string.IsNullOrWhiteSpace(Label) ? "é—¹é’Ÿ" : Label.Trim());
+		Label = (string.IsNullOrWhiteSpace(Label) ? "ÄÖÖÓ" : Label.Trim());
 		if (Label.Length > 80)
 		{
 			Label = Label.Substring(0, 80);

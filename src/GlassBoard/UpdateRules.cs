@@ -131,7 +131,7 @@ public static class UpdateRules
 		{
 			if (item3 != null && item3.Type == "file")
 			{
-				UpdateOffer updateOffer2 = Offer(item3, "ä»“åº“ç›´æ¥å‘å¸ƒçš„ç”¨æˆ·ç‰ˆæ›´æ–°åŒ…ã€‚");
+				UpdateOffer updateOffer2 = Offer(item3, "²Ö¿âÖ±½Ó·¢²¼µÄÓÃ»§°æ¸üĞÂ°ü¡£");
 				if (updateOffer2 != null)
 				{
 					list.Add(updateOffer2);
@@ -169,11 +169,11 @@ public static class UpdateRules
 	{
 		if (bytes.LongLength != offer.Size || bytes.LongLength > 16777216)
 		{
-			throw new InvalidDataException("æ›´æ–°åŒ…å¤§å°ä¸ä¸€è‡´");
+			throw new InvalidDataException("¸üĞÂ°ü´óĞ¡²»Ò»ÖÂ");
 		}
 		if ((offer.Sha256 != null && !string.Equals(Hash(bytes), offer.Sha256, StringComparison.OrdinalIgnoreCase)) || (offer.BlobSha != null && !string.Equals(BlobHash(bytes), offer.BlobSha, StringComparison.OrdinalIgnoreCase)))
 		{
-			throw new InvalidDataException("æ›´æ–°åŒ…æ ¡éªŒå¤±è´¥ï¼Œè¯·é‡æ–°æ£€æŸ¥ç‰ˆæœ¬åä¸‹è½½");
+			throw new InvalidDataException("¸üĞÂ°üĞ£ÑéÊ§°Ü£¬ÇëÖØĞÂ¼ì²é°æ±¾ºóÏÂÔØ");
 		}
 	}
 

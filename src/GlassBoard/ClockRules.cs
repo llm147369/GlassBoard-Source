@@ -71,7 +71,7 @@ public static class ClockRules
 		}
 		if (o.TimerDueUtc.HasValue && o.TimerDueUtc.Value <= utc)
 		{
-			list.Add("å€’è®¡æ—¶ç»“æŸ");
+			list.Add("µ¹¼ÆÊ±½áÊø");
 			Cancel(o);
 		}
 		return list;
@@ -82,7 +82,7 @@ public static class ClockRules
 		double num = Remaining(o, utc);
 		if (num > 0.0)
 		{
-			return (o.TimerDueUtc.HasValue ? "å€’è®¡æ—¶ " : "å·²æš‚åœ ") + ((int)(Math.Ceiling(num) / 3600.0)).ToString("00") + ":" + TimeSpan.FromSeconds(Math.Ceiling(num)).ToString("mm\\:ss");
+			return (o.TimerDueUtc.HasValue ? "µ¹¼ÆÊ± " : "ÒÑÔİÍ£ ") + ((int)(Math.Ceiling(num) / 3600.0)).ToString("00") + ":" + TimeSpan.FromSeconds(Math.Ceiling(num)).ToString("mm\\:ss");
 		}
 		ClockAlarm clockAlarm = (from a in o.Alarms
 			where a.Enabled
@@ -90,7 +90,7 @@ public static class ClockRules
 			select a).FirstOrDefault();
 		if (clockAlarm != null)
 		{
-			return "é—¹é’Ÿ " + clockAlarm.DueLocal.ToString("M/d HH:mm") + " Â· " + clockAlarm.Label;
+			return "ÄÖÖÓ " + clockAlarm.DueLocal.ToString("M/d HH:mm") + " ¡¤ " + clockAlarm.Label;
 		}
 		return "";
 	}

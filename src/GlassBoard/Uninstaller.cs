@@ -4,8 +4,8 @@ using System.Windows;
 
 namespace GlassBoard;
 
-// å¸è½½å™¨ï¼šè‡ªåŠ¨æ£€ç´¢ GlassBoard çš„æ•°æ®ä½ç½®ä¸å¼€æœºå¯åŠ¨é¡¹ï¼›æŒ‰ç”¨æˆ·é€‰æ‹©æ¸…ç†ã€‚
-// è‡ªåˆ æ–¹æ¡ˆï¼šçº¯ ASCII æ‰¹å¤„ç† + ç¯å¢ƒå˜é‡æ³¨å…¥è·¯å¾„ï¼ˆä¸­æ–‡è·¯å¾„å®‰å…¨ï¼Œä¸åœ¨çº¿æ›´æ–°é‡å¯è„šæœ¬åŒæ–¹æ¡ˆï¼‰ã€‚
+// Ğ¶ÔØÆ÷£º×Ô¶¯¼ìË÷ GlassBoard µÄÊı¾İÎ»ÖÃÓë¿ª»úÆô¶¯Ïî£»°´ÓÃ»§Ñ¡ÔñÇåÀí¡£
+// ×ÔÉ¾·½°¸£º´¿ ASCII Åú´¦Àí + »·¾³±äÁ¿×¢ÈëÂ·¾¶£¨ÖĞÎÄÂ·¾¶°²È«£¬ÓëÔÚÏß¸üĞÂÖØÆô½Å±¾Í¬·½°¸£©¡£
 public static class Uninstaller
 {
 	public static string InstallDir
@@ -53,19 +53,19 @@ public static class Uninstaller
 		}
 	}
 
-	// æ£€ç´¢ç»“æœæ‘˜è¦ï¼ˆè®¾ç½®é¡µå¸è½½åŒºå—å±•ç¤ºï¼‰
+	// ¼ìË÷½á¹ûÕªÒª£¨ÉèÖÃÒ³Ğ¶ÔØÇø¿éÕ¹Ê¾£©
 	public static string Summary()
 	{
-		string startup = HasRunEntry() ? "æ³¨å†Œè¡¨ Run é”®" : "æœªå¯ç”¨å¼€æœºå¯åŠ¨";
+		string startup = HasRunEntry() ? "×¢²á±í Run ¼ü" : "Î´ÆôÓÃ¿ª»úÆô¶¯";
 		string lnk = StartupShortcut();
 		if (lnk != null)
 		{
-			startup += " Â· å¯åŠ¨æ–‡ä»¶å¤¹å¿«æ·æ–¹å¼";
+			startup += " ¡¤ Æô¶¯ÎÄ¼ş¼Ğ¿ì½İ·½Ê½";
 		}
-		return "ç¨‹åºä½ç½®ï¼š" + InstallDir + "\næ•°æ®ä½ç½®ï¼š" + DataDir + "\nå¼€æœºå¯åŠ¨ï¼š" + startup;
+		return "³ÌĞòÎ»ÖÃ£º" + InstallDir + "\nÊı¾İÎ»ÖÃ£º" + DataDir + "\n¿ª»úÆô¶¯£º" + startup;
 	}
 
-	// æ‰§è¡Œå¸è½½ï¼šdeleteData=åˆ é™¤é…ç½®æ•°æ®ï¼›deleteInstall=åˆ é™¤ç¨‹åºç›®å½•
+	// Ö´ĞĞĞ¶ÔØ£ºdeleteData=É¾³ıÅäÖÃÊı¾İ£»deleteInstall=É¾³ı³ÌĞòÄ¿Â¼
 	public static void Run(bool deleteData, bool deleteInstall)
 	{
 		try
@@ -101,7 +101,7 @@ public static class Uninstaller
 		}
 		catch (Exception ex)
 		{
-			MessageBox.Show("å¯åŠ¨å¸è½½å¤±è´¥ï¼š" + ex.Message, "GlassBoard");
+			MessageBox.Show("Æô¶¯Ğ¶ÔØÊ§°Ü£º" + ex.Message, "GlassBoard");
 		}
 	}
 }

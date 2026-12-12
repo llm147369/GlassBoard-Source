@@ -23,7 +23,7 @@ public sealed class WeatherEngine
 
 	public WeatherSnapshot Snapshot;
 
-	public string Message = "è®¾ç½®åŸå¸‚åè·å–å¤©æ°”";
+	public string Message = "ÉèÖÃ³ÇÊĞºó»ñÈ¡ÌìÆø";
 
 	public event Action Changed;
 
@@ -37,7 +37,7 @@ public sealed class WeatherEngine
 		if (!closed && (C.Prefs.Widgets.Weather || (C.Prefs.Island != null && C.Prefs.Island.Enabled)))
 		{
 			string text = C.Prefs.Widgets.City;
-			// åŸå¸‚ç•™ç©º = è‡ªåŠ¨å®šä½ï¼šæŒ‰è®¾å¤‡å½“å‰ç½‘ç»œ IP å®šä½ï¼Œæ— éœ€æ‰‹åŠ¨è®¾ç½®
+			// ³ÇÊĞÁô¿Õ = ×Ô¶¯¶¨Î»£º°´Éè±¸µ±Ç°ÍøÂç IP ¶¨Î»£¬ÎŞĞèÊÖ¶¯ÉèÖÃ
 			bool auto = string.IsNullOrWhiteSpace(text);
 			if (text != city || auto != autoCityMode)
 			{
@@ -63,7 +63,7 @@ public sealed class WeatherEngine
 		}
 		if (!autoCityMode && string.IsNullOrWhiteSpace(city))
 		{
-			Message = "åœ¨ç»„ä»¶è®¾ç½®ä¸­å¡«å†™å¤©æ°”åŸå¸‚";
+			Message = "ÔÚ×é¼şÉèÖÃÖĞÌîĞ´ÌìÆø³ÇÊĞ";
 			next = DateTime.UtcNow.AddMinutes(30.0);
 			Notify();
 			return;
@@ -71,7 +71,7 @@ public sealed class WeatherEngine
 		int version = serial;
 		string requested = city;
 		busy = true;
-		Message = "æ­£åœ¨æŸ¥è¯¢å¤©æ°”â€¦";
+		Message = "ÕıÔÚ²éÑ¯ÌìÆø¡­";
 		Notify();
 		try
 		{
@@ -93,7 +93,7 @@ public sealed class WeatherEngine
 			{
 				Snapshot = weatherSnapshot;
 				failures = 0;
-				// ç»„ä»¶ä¸çµåŠ¨å²›ç›´æ¥ä» Snapshot å–æ•°æ®å±•ç¤ºï¼›çŠ¶æ€æ–‡æ¡ˆä¸æ˜¾ç¤ºâ€œè‡ªåŠ¨å®šä½/æ•°æ®æº/æ›´æ–°æ—¶é—´â€
+				// ×é¼şÓëÁé¶¯µºÖ±½Ó´Ó Snapshot È¡Êı¾İÕ¹Ê¾£»×´Ì¬ÎÄ°¸²»ÏÔÊ¾¡°×Ô¶¯¶¨Î»/Êı¾İÔ´/¸üĞÂÊ±¼ä¡±
 				Message = "";
 				Store.Trace("WEATHER ok provider=" + weatherSnapshot.Provider + " auto=" + autoCityMode + " place=" + weatherSnapshot.Place.Name);
 			}
@@ -103,10 +103,10 @@ public sealed class WeatherEngine
 			if (!closed && version == serial)
 			{
 				failures++;
-				Message = ((Snapshot == null) ? "" : "æ˜¾ç¤ºä¸Šæ¬¡æ•°æ® Â· ") + WeatherClient.Failure(ex) + " Â· ç¨åè‡ªåŠ¨é‡è¯•ï¼Œä¹Ÿå¯ç‚¹å‡»åˆ·æ–°";
+				Message = ((Snapshot == null) ? "" : "ÏÔÊ¾ÉÏ´ÎÊı¾İ ¡¤ ") + WeatherClient.Failure(ex) + " ¡¤ ÉÔºó×Ô¶¯ÖØÊÔ£¬Ò²¿Éµã»÷Ë¢ĞÂ";
 				if (WeatherClient.IsRateLimited(ex))
 				{
-					// æœåŠ¡ç«¯é™æµï¼ˆHTTP 429ï¼‰æ˜¯æ­£å¸¸é…é¢ç°è±¡ï¼Œåªè®°ä¼šè¯æ—¥å¿—ï¼Œä¸æ±¡æŸ“ error.log
+					// ·şÎñ¶ËÏŞÁ÷£¨HTTP 429£©ÊÇÕı³£Åä¶îÏÖÏó£¬Ö»¼Ç»á»°ÈÕÖ¾£¬²»ÎÛÈ¾ error.log
 					Store.Trace("WEATHER rate-limited: " + ex.Message);
 				}
 				else

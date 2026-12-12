@@ -9,17 +9,17 @@ namespace GlassBoard;
 
 public static class Program
 {
-	// 进程启动时刻（Environment.TickCount）：窗口初始化/背景捕获等诊断日志用它换算相对耗时。
+	// ��������ʱ�̣�Environment.TickCount�������ڳ�ʼ��/��������������־����������Ժ�ʱ��
 	internal static readonly long ProcessStartTick = Environment.TickCount;
 
-	// 开机自启（Run 键带 --startup）：非关键服务错峰缓冲，让 Dock 首帧与交互先就绪。
+	// ����������Run ���� --startup�����ǹؼ�������建�壬�� Dock ��֡�뽻���Ⱦ�����
 	internal static bool StartupMode;
 
-	// 会话结束（关机/注销）：系统开始拆 RPC/COM 后，任何 COM 调用都会抛 c0020001 之类的
-	// 未处理异常导致进程崩溃（.NET Runtime 事件 1026）。所有后台轮询循环以此标志自查退出。
+	// �Ự�������ػ�/ע������ϵͳ��ʼ�� RPC/COM ���κ� COM ���ö����� c0020001 ֮���
+	// δ�����쳣���½��̱�����.NET Runtime �¼� 1026�������к�̨��ѯѭ���Դ˱�־�Բ��˳���
 	internal static volatile bool Exiting;
 
-	// 会话结束期间捕获的最后一次未处理异常（仅记录一次，避免关机瞬间刷写盘）。
+	// �Ự�����ڼ䲶������һ��δ�����쳣������¼һ�Σ�����ػ�˲��ˢд�̣���
 	private static volatile Exception shutdownException;
 
 	private static void LogShutdownException(Exception ex)
@@ -100,7 +100,7 @@ public static class Program
 					Store.Log(ex);
 				}
 				DesktopVisibility.ShowAll();
-				MessageBox.Show("已执行任务栏和桌面图标恢复。", "GlassBoard-Source");
+				MessageBox.Show("��ִ��������������ͼ��ָ���", "GlassBoard-Source");
 				return 0;
 			}
 			catch (Exception ex2)
@@ -109,12 +109,12 @@ public static class Program
 				return 1;
 			}
 		}
-		// 每次启动自动清除旧版在线更新器残留（%LOCALAPPDATA%\GlassBoard\updates 与
-		// GlassBoard.Updater.exe）。旧版卸载只删安装目录，更新器缓存里的旧版程序会在
-		// 重启后被旧计划任务恢复出来——"装了新版、重启又变回 0.9.17"的元凶。
+		// ÿ�������Զ�����ɰ����߸�����������%LOCALAPPDATA%\GlassBoard\updates ��
+		// GlassBoard.Updater.exe�����ɰ�ж��ֻɾ��װĿ¼��������������ľɰ�������
+		// �����󱻾ɼƻ�����ָ���������"װ���°桢�����ֱ�� 0.9.17"��Ԫ�ס�
 		CleanLegacyUpdater();
-		// 自愈开机自启动路径：程序被移动后 Run 键指向旧路径会导致自启动失效，
-		// 这里每次启动自动修正为当前路径（未开启自启动时无操作）。
+		// ��������������·���������ƶ��� Run ��ָ���·���ᵼ��������ʧЧ��
+		// ����ÿ�������Զ�����Ϊ��ǰ·����δ����������ʱ�޲�������
 		StartupService.Ensure();
 		if (args.Length != 0 && Array.Exists(args, (string a) => a == "--startup"))
 		{
@@ -125,9 +125,9 @@ public static class Program
 		{
 			if (!createdNew)
 			{
-				// 已有实例在运行：先判断它是不是旧版（0.9.18 之前的二改前版本）。
-				// 若是，直接结束旧版并重启本进程接管——否则旧版抢先自启（计划任务/Run 键
-				// 指向旧目录）时，新版本每次都会被"已有实例"顶掉，用户看到的永远是旧程序。
+				// ����ʵ�������У����ж����ǲ��Ǿɰ棨0.9.18 ֮ǰ�Ķ���ǰ�汾����
+				// ���ǣ�ֱ�ӽ����ɰ沢���������̽ӹܡ�������ɰ������������ƻ�����/Run ��
+				// ָ���Ŀ¼��ʱ���°汾ÿ�ζ��ᱻ"����ʵ��"�������û���������Զ�Ǿɳ���
 				int takeover = 0;
 				for (int ai = 1; ai < args.Length; ai++)
 				{
@@ -136,9 +136,9 @@ public static class Program
 						int.TryParse(args[ai].Substring("--takeover=".Length), out takeover);
 					}
 				}
-				// 找出所有 GlassBoard 进程里"非本机路径"的实例：旧版可能藏在别的目录
-				// 或更新器缓存里，读 FileVersion 会因权限/WOW64 失败——比较进程路径更可靠，
-				// 路径不同（或读不到路径）即视为外来实例，一律结束并接管。
+				// �ҳ����� GlassBoard ������"�Ǳ���·��"��ʵ�����ɰ���ܲ��ڱ��Ŀ¼
+				// �������������� FileVersion ����Ȩ��/WOW64 ʧ�ܡ����ȽϽ���·�����ɿ���
+				// ·����ͬ���������·��������Ϊ����ʵ����һ�ɽ������ӹܡ�
 				string selfPath = Assembly.GetExecutingAssembly().Location.ToLowerInvariant();
 				System.Collections.Generic.List<System.Diagnostics.Process> foreign = new System.Collections.Generic.List<System.Diagnostics.Process>();
 				try
@@ -187,9 +187,9 @@ public static class Program
 					}
 					return 0;
 				}
-				// 唤起已有实例的 Dock 后静默退出。
-				// 不再弹"已有 GlassBoard 在运行"提示框——开机自启动、重复点击 EXE
-				// 都不应打扰用户，第二个实例直接把请求转发给第一个实例。
+				// ��������ʵ���� Dock ��Ĭ�˳���
+				// ���ٵ�"���� GlassBoard ������"��ʾ�򡪡��������������ظ���� EXE
+				// ����Ӧ�����û����ڶ���ʵ��ֱ�Ӱ�����ת������һ��ʵ����
 				try
 				{
 					Native.RequestRestore();
@@ -205,8 +205,8 @@ public static class Program
 				Store.Trace("START phase=enter exe=" + Assembly.GetExecutingAssembly().Location + " OS=" + Environment.OSVersion?.ToString() + " CLR=" + Environment.Version);
 				try
 				{
-					// 崩溃恢复前先读偏好：新会话本就要隐藏任务栏/图标时不做"还原再重隐"，
-					// 避免两次桌面级变更导致 Wallpaper Engine 等动态壁纸瞬间黑屏。
+					// �����ָ�ǰ�ȶ�ƫ�ã��»Ự����Ҫ����������/ͼ��ʱ����"��ԭ������"��
+					// �����������漶������� Wallpaper Engine �ȶ�̬��ֽ˲�������
 					Preferences recoveryPrefs = null;
 					try
 					{
@@ -251,8 +251,8 @@ public static class Program
 					}
 					try
 					{
-						// 隐藏桌面图标是持久偏好：退出时保留隐藏状态，下次启动免广播、
-						// 免重新隐藏（Wallpaper Engine 兼容修复的一部分）。
+						// ��������ͼ���ǳ־�ƫ�ã��˳�ʱ��������״̬���´�������㲥��
+						// ���������أ�Wallpaper Engine �����޸���һ���֣���
 						DesktopVisibility.RestoreOriginal(keepIconsHidden: controller != null && controller.Prefs.HideDesktopIcons);
 					}
 					catch (Exception ex6)
@@ -270,17 +270,17 @@ public static class Program
 				};
 				application.DispatcherUnhandledException += (object s, DispatcherUnhandledExceptionEventArgs e) =>
 				{
-					HealthMonitor.Report("界面异常", e.Exception?.ToString() ?? "未知");
+					HealthMonitor.Report("�����쳣", e.Exception?.ToString() ?? "δ֪");
 					Store.Log(e.Exception);
-					// 不在此处自动保存配置：异常瞬间的内存态可能已被破坏（如排序越界把 Apps 删空），
-					// 保存损坏态 = 永久丢图标（Bug 反馈 2026-11-24 面板图标全部消失即此路径）。
-					// 正常编辑每次都会即时保存；崩溃前最多丢最后一次编辑，有 .previous/.last-good/snapshots 兜底。
-					MessageBox.Show("操作失败，详情已记录在配置文件夹 error.log。\n" + e.Exception.Message, "GlassBoard-Source");
+					// ���ڴ˴��Զ��������ã��쳣˲����ڴ�̬�����ѱ��ƻ���������Խ��� Apps ɾ�գ���
+					// ������̬ = ���ö�ͼ�꣨Bug ���� 2026-11-24 ���ͼ��ȫ����ʧ����·������
+					// �����༭ÿ�ζ��ἴʱ���棻����ǰ��ඪ���һ�α༭���� .previous/.last-good/snapshots ���ס�
+					MessageBox.Show("����ʧ�ܣ������Ѽ�¼�������ļ��� error.log��\n" + e.Exception.Message, "GlassBoard-Source");
 					e.Handled = true;
 				};
-				// 关机/注销时系统拆 RPC 会让 UIA/GSMTC/WASAPI 等调用抛 c0020001 之类的未处理异常。
-				// HealthMonitor 已注册全局 UnhandledException/UnobservedTaskException 记录；
-				// 这里在 Exiting 期间额外静默记录一次（关机瞬间写盘要轻），杜绝 .NET Runtime 1026 崩溃弹窗。
+				// �ػ�/ע��ʱϵͳ�� RPC ���� UIA/GSMTC/WASAPI �ȵ����� c0020001 ֮���δ�����쳣��
+				// HealthMonitor ��ע��ȫ�� UnhandledException/UnobservedTaskException ��¼��
+				// ������ Exiting �ڼ���⾲Ĭ��¼һ�Σ��ػ�˲��д��Ҫ�ᣩ���ž� .NET Runtime 1026 ����������
 				AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs e)
 				{
 					if (Exiting)
@@ -308,9 +308,9 @@ public static class Program
 			}
 			catch (Exception ex5)
 			{
-				HealthMonitor.Report("启动失败", ex5.ToString());
+				HealthMonitor.Report("����ʧ��", ex5.ToString());
 				Store.Log(ex5);
-				MessageBox.Show("启动失败：" + ex5.Message, "GlassBoard-Source");
+				MessageBox.Show("����ʧ�ܣ�" + ex5.Message, "GlassBoard-Source");
 				return 1;
 			}
 		}

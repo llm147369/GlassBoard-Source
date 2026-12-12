@@ -14,7 +14,7 @@ public static class WeatherPresentation
 		{
 			return resolved.Name;
 		}
-		return "æœªçŸ¥åœ°ç‚¹";
+		return "Î´ÖªµØµã";
 	}
 
 	public static string Description(int code, string description)
@@ -27,15 +27,15 @@ public static class WeatherPresentation
 		string text2 = text.ToLowerInvariant();
 		if (text2.Contains("thunder"))
 		{
-			return "é›·é›¨";
+			return "À×Óê";
 		}
 		if (text2.Contains("blizzard"))
 		{
-			return "æš´é£é›ª";
+			return "±©·çÑ©";
 		}
 		if (text2.Contains("sleet"))
 		{
-			return "é›¨å¤¹é›ª";
+			return "Óê¼ĞÑ©";
 		}
 		if (text2.Contains("snow"))
 		{
@@ -43,15 +43,15 @@ public static class WeatherPresentation
 			{
 				if (!text2.Contains("light"))
 				{
-					return "é›ª";
+					return "Ñ©";
 				}
-				return "å°é›ª";
+				return "Ğ¡Ñ©";
 			}
-			return "å¤§é›ª";
+			return "´óÑ©";
 		}
 		if (text2.Contains("freezing") && (text2.Contains("rain") || text2.Contains("drizzle")))
 		{
-			return "å†»é›¨";
+			return "¶³Óê";
 		}
 		if (text2.Contains("rain") || text2.Contains("drizzle"))
 		{
@@ -63,39 +63,39 @@ public static class WeatherPresentation
 					{
 						if (!text2.Contains("shower"))
 						{
-							return "é›¨";
+							return "Óê";
 						}
-						return "é˜µé›¨";
+						return "ÕóÓê";
 					}
-					return "å°é›¨";
+					return "Ğ¡Óê";
 				}
-				return "ä¸­é›¨";
+				return "ÖĞÓê";
 			}
-			return "å¤§é›¨";
+			return "´óÓê";
 		}
 		if (text2.Contains("fog") || text2.Contains("mist"))
 		{
-			return "é›¾";
+			return "Îí";
 		}
 		if (text2.Contains("overcast"))
 		{
-			return "é˜´";
+			return "Òõ";
 		}
 		if (text2.Contains("cloud"))
 		{
-			return "å¤šäº‘";
+			return "¶àÔÆ";
 		}
 		if (text2.Contains("sunny"))
 		{
-			return "æ™´";
+			return "Çç";
 		}
 		if (text2.Contains("clear"))
 		{
-			return "æ™´";
+			return "Çç";
 		}
 		if (text2.Contains("ice") || text2.Contains("hail"))
 		{
-			return "å†°ç²’";
+			return "±ùÁ£";
 		}
 		return WmoDescription(code);
 	}
@@ -105,55 +105,55 @@ public static class WeatherPresentation
 		switch (code)
 		{
 		case 0:
-			return "æ™´";
+			return "Çç";
 		case 1:
-			return "æ™´é—´å¤šäº‘";
+			return "Çç¼ä¶àÔÆ";
 		case 2:
-			return "å¤šäº‘";
+			return "¶àÔÆ";
 		case 3:
-			return "é˜´";
+			return "Òõ";
 		case 45:
 		case 48:
-			return "é›¾";
+			return "Îí";
 		case 51:
 		case 53:
 		case 55:
-			return "æ¯›æ¯›é›¨";
+			return "Ã«Ã«Óê";
 		case 56:
 		case 57:
 		case 66:
 		case 67:
-			return "å†»é›¨";
+			return "¶³Óê";
 		case 61:
-			return "å°é›¨";
+			return "Ğ¡Óê";
 		case 63:
-			return "ä¸­é›¨";
+			return "ÖĞÓê";
 		case 65:
-			return "å¤§é›¨";
+			return "´óÓê";
 		case 71:
-			return "å°é›ª";
+			return "Ğ¡Ñ©";
 		case 73:
-			return "ä¸­é›ª";
+			return "ÖĞÑ©";
 		case 75:
-			return "å¤§é›ª";
+			return "´óÑ©";
 		case 77:
-			return "é›ªç²’";
+			return "Ñ©Á£";
 		case 80:
 		case 81:
 		case 82:
-			return "é˜µé›¨";
+			return "ÕóÓê";
 		default:
 			switch (code)
 			{
 			case 85:
 			case 86:
-				return "é˜µé›ª";
+				return "ÕóÑ©";
 			case 95:
 			case 96:
 			case 99:
-				return "é›·é›¨";
+				return "À×Óê";
 			default:
-				return "å¤©æ°”æš‚æœªçŸ¥";
+				return "ÌìÆøÔİÎ´Öª";
 			}
 		}
 	}
@@ -161,27 +161,27 @@ public static class WeatherPresentation
 	public static string Icon(int code, string description)
 	{
 		string text = Description(code, description);
-		if (text.Contains("é›·"))
+		if (text.Contains("À×"))
 		{
 			return "storm";
 		}
-		if (text.Contains("é›ª") || text.Contains("å†°"))
+		if (text.Contains("Ñ©") || text.Contains("±ù"))
 		{
 			return "snow";
 		}
-		if (text.Contains("é›¨"))
+		if (text.Contains("Óê"))
 		{
 			return "rain";
 		}
-		if (text.Contains("é›¾"))
+		if (text.Contains("Îí"))
 		{
 			return "fog";
 		}
-		if (text.Contains("äº‘") || text.Contains("é˜´"))
+		if (text.Contains("ÔÆ") || text.Contains("Òõ"))
 		{
 			return "cloud";
 		}
-		if (text == "æ™´")
+		if (text == "Çç")
 		{
 			return "sun";
 		}

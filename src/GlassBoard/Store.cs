@@ -22,9 +22,9 @@ public static class Store
 
 	private static DateTime lastSnapshot;
 
-	// Trace é«˜é¢‘è·¯å¾„ä¼˜åŒ–ï¼šç›®å½•å­˜åœ¨ä¸æ—¥å¿—é•¿åº¦æ£€æŸ¥éƒ½æ˜¯æ–‡ä»¶ç³»ç»Ÿè°ƒç”¨ï¼Œé«˜é¢‘æ—¥å¿—ï¼ˆæ¯ç§’æ•°æ¡ï¼‰
-	// æ—¶æ¯æ¬¡ Trace åš 3 æ¬¡ IO ä¼šæ”¾å¤§æˆ UI çº¿ç¨‹çš„æŒç»­å°å¡ã€‚ç›®å½•åªç¡®è®¤ä¸€æ¬¡ï¼Œé•¿åº¦æ¯ 30 ç§’
-	// æ‰å¤æŸ¥ä¸€æ¬¡ï¼ˆè½®è½¬æ£€æŸ¥ä¸è¦æ±‚å³æ—¶ï¼‰ã€‚
+	// Trace ¸ßÆµÂ·¾¶ÓÅ»¯£ºÄ¿Â¼´æÔÚÓëÈÕÖ¾³¤¶È¼ì²é¶¼ÊÇÎÄ¼şÏµÍ³µ÷ÓÃ£¬¸ßÆµÈÕÖ¾£¨Ã¿ÃëÊıÌõ£©
+	// Ê±Ã¿´Î Trace ×ö 3 ´Î IO »á·Å´ó³É UI Ïß³ÌµÄ³ÖĞøĞ¡¿¨¡£Ä¿Â¼Ö»È·ÈÏÒ»´Î£¬³¤¶ÈÃ¿ 30 Ãë
+	// ²Å¸´²éÒ»´Î£¨ÂÖ×ª¼ì²é²»ÒªÇó¼´Ê±£©¡£
 	private static bool folderEnsured;
 
 	private static int lastSizeCheckTick;
@@ -76,8 +76,8 @@ public static class Store
 		}
 	}
 
-	// çº¯æ–‡æœ¬é”™è¯¯è®°å½•ï¼ˆerror.logï¼Œä¸ Trace çš„ session.log åˆ†å¼€ï¼‰ï¼š
-	// å¼¹çª—æç¤º"æŸ¥çœ‹ error.log"çš„åœºæ™¯å¿…é¡»æœ‰å¯¹åº”æ¡ç›®ï¼Œé¿å…ç”¨æˆ·æ‰‘ç©ºã€‚
+	// ´¿ÎÄ±¾´íÎó¼ÇÂ¼£¨error.log£¬Óë Trace µÄ session.log ·Ö¿ª£©£º
+	// µ¯´°ÌáÊ¾"²é¿´ error.log"µÄ³¡¾°±ØĞëÓĞ¶ÔÓ¦ÌõÄ¿£¬±ÜÃâÓÃ»§ÆË¿Õ¡£
 	public static void LogError(string message)
 	{
 		try
@@ -90,14 +90,14 @@ public static class Store
 		}
 	}
 
-	// å¸¦å¼‚å¸¸å¯¹è±¡çš„é‡è½½ï¼šä½ç½®ä¸Šä¸‹æ–‡ + ex.ToString() å…¨é‡å†™ error.logã€‚
-	// ä¸¤å‚å½¢å¼æ˜¯ç©º catch è¡¥æ—¥å¿—çš„ç»Ÿä¸€å…¥å£ï¼ˆå¦‚ Store.LogError("IslandWindow.ApplyLayout", ex)ï¼‰ã€‚
+	// ´øÒì³£¶ÔÏóµÄÖØÔØ£ºÎ»ÖÃÉÏÏÂÎÄ + ex.ToString() È«Á¿Ğ´ error.log¡£
+	// Á½²ÎĞÎÊ½ÊÇ¿Õ catch ²¹ÈÕÖ¾µÄÍ³Ò»Èë¿Ú£¨Èç Store.LogError("IslandWindow.ApplyLayout", ex)£©¡£
 	public static void LogError(string message, Exception ex)
 	{
 		try
 		{
 			Directory.CreateDirectory(Folder);
-			File.AppendAllText(Path.Combine(Folder, "error.log"), DateTime.Now.ToString("s") + " [" + Assembly.GetExecutingAssembly().GetName().Version?.ToString() + "] " + message + "ï¼š" + ex?.ToString() + Environment.NewLine);
+			File.AppendAllText(Path.Combine(Folder, "error.log"), DateTime.Now.ToString("s") + " [" + Assembly.GetExecutingAssembly().GetName().Version?.ToString() + "] " + message + "£º" + ex?.ToString() + Environment.NewLine);
 		}
 		catch
 		{
@@ -115,11 +115,11 @@ public static class Store
 	{
 		if (bytes == null || bytes.Length > 8388608)
 		{
-			throw new InvalidDataException("é…ç½®æ–‡ä»¶è¿‡å¤§");
+			throw new InvalidDataException("ÅäÖÃÎÄ¼ş¹ı´ó");
 		}
-		// UTF-8 BOM å®¹é”™ï¼šè®°äº‹æœ¬/éƒ¨åˆ†è„šæœ¬ä¿å­˜çš„ json å¸¦ EF BB BF å‰ç¼€ï¼Œ
-		// DataContractJsonSerializer ç›´æ¥è¯»ä¼šæŠ¥"é‡åˆ°æ„å¤–å­—ç¬¦'Ã¯'"å¹¶è§¦å‘æ•´ä»½é…ç½®å›é€€ã€‚
-		// å‰¥æ‰ BOM å†ååºåˆ—åŒ–ï¼Œä¿è¯ä»»ä½•ç¼–è¾‘å™¨äº§å‡ºçš„é…ç½®æ–‡ä»¶éƒ½èƒ½æ­£å¸¸åŠ è½½ã€‚
+		// UTF-8 BOM Èİ´í£º¼ÇÊÂ±¾/²¿·Ö½Å±¾±£´æµÄ json ´ø EF BB BF Ç°×º£¬
+		// DataContractJsonSerializer Ö±½Ó¶Á»á±¨"Óöµ½ÒâÍâ×Ö·û'?'"²¢´¥·¢Õû·İÅäÖÃ»ØÍË¡£
+		// °şµô BOM ÔÙ·´ĞòÁĞ»¯£¬±£Ö¤ÈÎºÎ±à¼­Æ÷²ú³öµÄÅäÖÃÎÄ¼ş¶¼ÄÜÕı³£¼ÓÔØ¡£
 		int offset = 0;
 		if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
 		{
@@ -129,7 +129,7 @@ public static class Store
 		Preferences preferences = (Preferences)new DataContractJsonSerializer(typeof(Preferences)).ReadObject((Stream)stream);
 		if (preferences == null || preferences.Apps == null)
 		{
-			throw new InvalidDataException("é…ç½®ç¼ºå°‘å…¥å£æ¸…å•");
+			throw new InvalidDataException("ÅäÖÃÈ±ÉÙÈë¿ÚÇåµ¥");
 		}
 		return preferences;
 	}
@@ -246,7 +246,7 @@ public static class Store
 						{
 							bytes = File.ReadAllBytes(item);
 							preferences = ReadLayout(bytes);
-							RecoveryMessage = "å·²ä»å®‰å…¨å‰¯æœ¬æ¢å¤å¸ƒå±€ã€‚å¯åœ¨è®¾ç½® â†’ é€šç”¨ â†’ æ‰¾å›æ—§ç‰ˆå…¥å£ä¸­æ£€æŸ¥å†å²æ¡ç›®ã€‚";
+							RecoveryMessage = "ÒÑ´Ó°²È«¸±±¾»Ö¸´²¼¾Ö¡£¿ÉÔÚÉèÖÃ ¡ú Í¨ÓÃ ¡ú ÕÒ»Ø¾É°æÈë¿ÚÖĞ¼ì²éÀúÊ·ÌõÄ¿¡£";
 						}
 						catch (Exception ex2)
 						{
@@ -262,7 +262,7 @@ public static class Store
 			{
 				if (flag)
 				{
-					throw new InvalidDataException("é…ç½®å’Œå®‰å…¨å‰¯æœ¬å‡æ— æ³•è¯»å–ï¼ŒåŸæ–‡ä»¶å·²ä¿ç•™ã€‚è¯·ä½¿ç”¨å®Œæ•´å¤‡ä»½æ¢å¤ï¼Œé¿å…è¦†ç›–åŸé…ç½®ã€‚é…ç½®ç›®å½•ï¼š" + Folder);
+					throw new InvalidDataException("ÅäÖÃºÍ°²È«¸±±¾¾ùÎŞ·¨¶ÁÈ¡£¬Ô­ÎÄ¼şÒÑ±£Áô¡£ÇëÊ¹ÓÃÍêÕû±¸·İ»Ö¸´£¬±ÜÃâ¸²¸ÇÔ­ÅäÖÃ¡£ÅäÖÃÄ¿Â¼£º" + Folder);
 				}
 				preferences = new Preferences();
 			}
@@ -381,7 +381,7 @@ public static class Store
 		List<ZipArchiveEntry> list = zipArchive.Entries.Where((ZipArchiveEntry e) => e.FullName == "layout.json").ToList();
 		if (list.Count != 1 || list[0].Length > 8388608)
 		{
-			throw new InvalidDataException("å¤‡ä»½å¸ƒå±€ä¸å®Œæ•´æˆ–è¿‡å¤§");
+			throw new InvalidDataException("±¸·İ²¼¾Ö²»ÍêÕû»ò¹ı´ó");
 		}
 		using Stream stream2 = list[0].Open();
 		using MemoryStream memoryStream = new MemoryStream();
@@ -391,7 +391,7 @@ public static class Store
 		{
 			if (memoryStream.Length + num > 8388608)
 			{
-				throw new InvalidDataException("å¤‡ä»½å¸ƒå±€è¿‡å¤§");
+				throw new InvalidDataException("±¸·İ²¼¾Ö¹ı´ó");
 			}
 			memoryStream.Write(array, 0, num);
 		}

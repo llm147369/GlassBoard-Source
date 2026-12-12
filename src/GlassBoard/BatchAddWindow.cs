@@ -24,7 +24,7 @@ public class BatchAddWindow : Window
 
 	private readonly List<AddCandidate> candidates = new List<AddCandidate>();
 
-	// æœç´¢è¿‡æ»¤åçš„å¯è§å€™é€‰ï¼ˆæœªè¿‡æ»¤æ—¶ä¸ candidates ç›¸åŒï¼‰
+	// ËÑË÷¹ıÂËºóµÄ¿É¼ûºòÑ¡£¨Î´¹ıÂËÊ±Óë candidates ÏàÍ¬£©
 	private readonly List<AddCandidate> visible = new List<AddCandidate>();
 
 	private System.Windows.Controls.ListBox list;
@@ -51,7 +51,7 @@ public class BatchAddWindow : Window
 	{
 		C = controller;
 		Polish.ApplyFont(this);
-		Title = "GlassBoard-Source Â· æ‰¹é‡æ·»åŠ ";
+		Title = "GlassBoard-Source ¡¤ ÅúÁ¿Ìí¼Ó";
 		Width = Math.Min(800.0, SystemParameters.WorkArea.Width - 40.0);
 		Height = Math.Min(670.0, SystemParameters.WorkArea.Height - 50.0);
 		WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -76,29 +76,29 @@ public class BatchAddWindow : Window
 		grid.Children.Add(stackPanel);
 		stackPanel.Children.Add(new TextBlock
 		{
-			Text = "ä¸€æ¬¡åŠ å…¥åº”ç”¨ã€æ–‡ä»¶ä¸æ–‡ä»¶å¤¹",
+			Text = "Ò»´Î¼ÓÈëÓ¦ÓÃ¡¢ÎÄ¼şÓëÎÄ¼ş¼Ğ",
 			FontSize = 22.0,
 			Margin = new Thickness(0.0, 0.0, 0.0, 8.0)
 		});
 		stackPanel.Children.Add(new TextBlock
 		{
-			Text = "é€‰æ‹©æ¥æºå¹¶å‹¾é€‰ï¼Œå·²æœ‰å…¥å£ä¼šè‡ªåŠ¨å»é‡ã€‚ä¹Ÿå¯ä»¥ç›´æ¥æŠŠæ–‡ä»¶æˆ–æ–‡ä»¶å¤¹æ‹–è¿›è¿™ä¸ªçª—å£ã€‚",
+			Text = "Ñ¡ÔñÀ´Ô´²¢¹´Ñ¡£¬ÒÑÓĞÈë¿Ú»á×Ô¶¯È¥ÖØ¡£Ò²¿ÉÒÔÖ±½Ó°ÑÎÄ¼ş»òÎÄ¼ş¼ĞÍÏ½øÕâ¸ö´°¿Ú¡£",
 			Foreground = Brushes.LightGray,
 			Margin = new Thickness(0.0, 0.0, 0.0, 12.0)
 		});
 		sources = new WrapPanel();
 		stackPanel.Children.Add(sources);
-		sources.Children.Add(MakeButton("é€‰æ‹©å¤šä¸ªæ–‡ä»¶", PickFiles));
-		sources.Children.Add(MakeButton("æ·»åŠ æ–‡ä»¶å¤¹å…¥å£", () =>
+		sources.Children.Add(MakeButton("Ñ¡Ôñ¶à¸öÎÄ¼ş", PickFiles));
+		sources.Children.Add(MakeButton("Ìí¼ÓÎÄ¼ş¼ĞÈë¿Ú", () =>
 		{
-			string text = FeatureUi.PickFolder(this, "æ·»åŠ æ–‡ä»¶å¤¹æœ¬èº«ä½œä¸ºå…¥å£ï¼ˆä¸æ‰«æé‡Œé¢çš„æ–‡ä»¶ï¼‰");
+			string text = FeatureUi.PickFolder(this, "Ìí¼ÓÎÄ¼ş¼Ğ±¾Éí×÷ÎªÈë¿Ú£¨²»É¨ÃèÀïÃæµÄÎÄ¼ş£©");
 			if (text != null)
 			{
 				Merge(new string[1] { text });
 			}
 		}));
-		sources.Children.Add(MakeButton("æ‰«ææ–‡ä»¶å¤¹", PickFolder));
-		sources.Children.Add(MakeButton("è¯»å–æ¡Œé¢", () =>
+		sources.Children.Add(MakeButton("É¨ÃèÎÄ¼ş¼Ğ", PickFolder));
+		sources.Children.Add(MakeButton("¶ÁÈ¡×ÀÃæ", () =>
 		{
 			Scan(new string[2]
 			{
@@ -106,7 +106,7 @@ public class BatchAddWindow : Window
 				Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory)
 			}, recurse: false);
 		}));
-		sources.Children.Add(MakeButton("è¯»å–å¼€å§‹èœå•", () =>
+		sources.Children.Add(MakeButton("¶ÁÈ¡¿ªÊ¼²Ëµ¥", () =>
 		{
 			Scan(new string[2]
 			{
@@ -116,7 +116,7 @@ public class BatchAddWindow : Window
 		}));
 		recursive = new System.Windows.Controls.CheckBox
 		{
-			Content = "æ‰«ææ–‡ä»¶å¤¹æ—¶åŒ…å«å­æ–‡ä»¶å¤¹",
+			Content = "É¨ÃèÎÄ¼ş¼ĞÊ±°üº¬×ÓÎÄ¼ş¼Ğ",
 			IsChecked = true,
 			Foreground = Brushes.White,
 			Margin = new Thickness(0.0, 8.0, 0.0, 12.0)
@@ -124,7 +124,7 @@ public class BatchAddWindow : Window
 		stackPanel.Children.Add(recursive);
 		launchOnly = new System.Windows.Controls.CheckBox
 		{
-			Content = "åªæ‰«æå¯åŠ¨å…¥å£ï¼ˆè¿‡æ»¤å¸è½½ã€æ›´æ–°ã€è¾…åŠ©è¿›ç¨‹å’Œç½‘é¡µä¹¦ç­¾ï¼‰",
+			Content = "Ö»É¨ÃèÆô¶¯Èë¿Ú£¨¹ıÂËĞ¶ÔØ¡¢¸üĞÂ¡¢¸¨Öú½ø³ÌºÍÍøÒ³ÊéÇ©£©",
 			IsChecked = true,
 			Foreground = Brushes.White,
 			Margin = new Thickness(0.0, 0.0, 0.0, 10.0)
@@ -137,7 +137,7 @@ public class BatchAddWindow : Window
 			Background = new SolidColorBrush(Color.FromRgb(25, 27, 34)),
 			Foreground = Brushes.White,
 			BorderBrush = new SolidColorBrush(Color.FromRgb(58, 62, 76)),
-			ToolTip = "è¾“å…¥å…³é”®è¯è¿‡æ»¤åˆ—è¡¨ï¼ˆæŒ‰åç§°æˆ–è·¯å¾„ï¼‰"
+			ToolTip = "ÊäÈë¹Ø¼ü´Ê¹ıÂËÁĞ±í£¨°´Ãû³Æ»òÂ·¾¶£©"
 		};
 		filter.TextChanged += (object s, TextChangedEventArgs e) =>
 		{
@@ -190,22 +190,22 @@ public class BatchAddWindow : Window
 		grid.Children.Add(stackPanel2);
 		status = new TextBlock
 		{
-			Text = "è¯·é€‰æ‹©æ–‡ä»¶ï¼Œæˆ–è¯»å–æ¡Œé¢ / å¼€å§‹èœå•ã€‚",
+			Text = "ÇëÑ¡ÔñÎÄ¼ş£¬»ò¶ÁÈ¡×ÀÃæ / ¿ªÊ¼²Ëµ¥¡£",
 			Margin = new Thickness(0.0, 0.0, 0.0, 10.0),
 			Foreground = Brushes.LightGray
 		};
 		stackPanel2.Children.Add(status);
 		WrapPanel wrapPanel = new WrapPanel();
 		stackPanel2.Children.Add(wrapPanel);
-		wrapPanel.Children.Add(MakeButton("å…¨é€‰", () =>
+		wrapPanel.Children.Add(MakeButton("È«Ñ¡", () =>
 		{
 			SelectAll(value: true);
 		}));
-		wrapPanel.Children.Add(MakeButton("å–æ¶ˆå…¨é€‰", () =>
+		wrapPanel.Children.Add(MakeButton("È¡ÏûÈ«Ñ¡", () =>
 		{
 			SelectAll(value: false);
 		}));
-		add = MakeButton("æ·»åŠ å·²é€‰ï¼ˆ0ï¼‰", () =>
+		add = MakeButton("Ìí¼ÓÒÑÑ¡£¨0£©", () =>
 		{
 			string[] paths = (from x in candidates
 				where x.Selected
@@ -214,19 +214,19 @@ public class BatchAddWindow : Window
 			C.Add(paths, manual: true);
 			C.Board.ClearSearch();
 			int added = C.Prefs.Apps.Count - num;
-			C.Board.SetStatus("å·²æ·»åŠ  " + added + " ä¸ªå…¥å£");
-			// å·²æ·»åŠ çš„ä»åˆ—è¡¨ç§»é™¤ï¼Œçª—å£ä¿ç•™ï¼Œå¯ç»§ç»­æ·»åŠ å…¶ä»–æ¥æº
+			C.Board.SetStatus("ÒÑÌí¼Ó " + added + " ¸öÈë¿Ú");
+			// ÒÑÌí¼ÓµÄ´ÓÁĞ±íÒÆ³ı£¬´°¿Ú±£Áô£¬¿É¼ÌĞøÌí¼ÓÆäËûÀ´Ô´
 			candidates.RemoveAll((AddCandidate c) => c.Selected);
 			ApplyFilter();
-			status.Text = "å·²æ·»åŠ  " + added + " ä¸ªå…¥å£ï¼Œå¯ç»§ç»­é€‰æ‹©å…¶ä»–æ–‡ä»¶æˆ–æ–‡ä»¶å¤¹ã€‚";
+			status.Text = "ÒÑÌí¼Ó " + added + " ¸öÈë¿Ú£¬¿É¼ÌĞøÑ¡ÔñÆäËûÎÄ¼ş»òÎÄ¼ş¼Ğ¡£";
 		});
 		add.IsEnabled = false;
 		wrapPanel.Children.Add(add);
-		wrapPanel.Children.Add(MakeButton("å…³é—­", () =>
+		wrapPanel.Children.Add(MakeButton("¹Ø±Õ", () =>
 		{
 			Close();
 		}));
-		// æ‹–æ‹½æ”¯æŒï¼šæ–‡ä»¶ â†’ å€™é€‰åˆ—è¡¨ï¼›æ–‡ä»¶å¤¹ â†’ æŒ‰ã€ŒåŒ…å«å­æ–‡ä»¶å¤¹ã€è®¾ç½®æ‰«æ
+		// ÍÏ×§Ö§³Ö£ºÎÄ¼ş ¡ú ºòÑ¡ÁĞ±í£»ÎÄ¼ş¼Ğ ¡ú °´¡¸°üº¬×ÓÎÄ¼ş¼Ğ¡¹ÉèÖÃÉ¨Ãè
 		AllowDrop = true;
 		DragOver += (object s, System.Windows.DragEventArgs e) =>
 		{
@@ -301,7 +301,7 @@ public class BatchAddWindow : Window
 		UpdateCount();
 	}
 
-	// æŒ‰æœç´¢æ¡†å†…å®¹è¿‡æ»¤å¯è§åˆ—è¡¨ï¼ˆåç§°æˆ–è·¯å¾„åŒ…å«å…³é”®è¯ï¼Œå¿½ç•¥å¤§å°å†™ï¼‰
+	// °´ËÑË÷¿òÄÚÈİ¹ıÂË¿É¼ûÁĞ±í£¨Ãû³Æ»òÂ·¾¶°üº¬¹Ø¼ü´Ê£¬ºöÂÔ´óĞ¡Ğ´£©
 	private void ApplyFilter()
 	{
 		string query = filter?.Text ?? "";
@@ -322,11 +322,11 @@ public class BatchAddWindow : Window
 	private void UpdateCount()
 	{
 		int num = visible.Count((AddCandidate x) => x.Selected);
-		add.Content = "æ·»åŠ å·²é€‰ï¼ˆ" + num + "ï¼‰";
+		add.Content = "Ìí¼ÓÒÑÑ¡£¨" + num + "£©";
 		add.IsEnabled = !busy && num > 0;
 		if (!busy)
 		{
-			status.Text = "å…± " + visible.Count + " ä¸ªå…¥å£ Â· å·²é€‰ " + num + " ä¸ª" + (string.IsNullOrWhiteSpace(filter?.Text) ? "" : "ï¼ˆå·²æŒ‰å…³é”®è¯è¿‡æ»¤ï¼‰");
+			status.Text = "¹² " + visible.Count + " ¸öÈë¿Ú ¡¤ ÒÑÑ¡ " + num + " ¸ö" + (string.IsNullOrWhiteSpace(filter?.Text) ? "" : "£¨ÒÑ°´¹Ø¼ü´Ê¹ıÂË£©");
 		}
 	}
 
@@ -360,9 +360,9 @@ public class BatchAddWindow : Window
 	{
 		Microsoft.Win32.OpenFileDialog openFileDialog = new Microsoft.Win32.OpenFileDialog
 		{
-			Title = "æŒ‰ Ctrl / Shift å¤šé€‰è½¯ä»¶ã€å¿«æ·æ–¹å¼æˆ–æ–‡ä»¶",
+			Title = "°´ Ctrl / Shift ¶àÑ¡Èí¼ş¡¢¿ì½İ·½Ê½»òÎÄ¼ş",
 			Multiselect = true,
-			Filter = "åº”ç”¨ã€æ–‡æ¡£ä¸è¡¨æ ¼|*.exe;*.lnk;*.appref-ms;*.url;*.cmd;*.bat;*.doc;*.docx;*.docm;*.xls;*.xlsx;*.xlsm;*.csv;*.ppt;*.pptx;*.pptm;*.wps;*.et;*.dps;*.xlsb;*.pdf;*.txt;*.rtf;*.md|æ‰€æœ‰æ–‡ä»¶|*.*"
+			Filter = "Ó¦ÓÃ¡¢ÎÄµµÓë±í¸ñ|*.exe;*.lnk;*.appref-ms;*.url;*.cmd;*.bat;*.doc;*.docx;*.docm;*.xls;*.xlsx;*.xlsm;*.csv;*.ppt;*.pptx;*.pptm;*.wps;*.et;*.dps;*.xlsb;*.pdf;*.txt;*.rtf;*.md|ËùÓĞÎÄ¼ş|*.*"
 		};
 		if (openFileDialog.ShowDialog(this) == true)
 		{
@@ -378,7 +378,7 @@ public class BatchAddWindow : Window
 	{
 		using FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog
 		{
-			Description = "é€‰æ‹©è¦æ‰«æçš„è½¯ä»¶æˆ–å¿«æ·æ–¹å¼æ–‡ä»¶å¤¹",
+			Description = "Ñ¡ÔñÒªÉ¨ÃèµÄÈí¼ş»ò¿ì½İ·½Ê½ÎÄ¼ş¼Ğ",
 			ShowNewFolderButton = false
 		};
 		NativeWindow nativeWindow = new NativeWindow();
@@ -407,7 +407,7 @@ public class BatchAddWindow : Window
 		recursive.IsEnabled = false;
 		add.IsEnabled = false;
 		list.IsEnabled = false;
-		status.Text = "æ­£åœ¨æ‰«æï¼Œå¯å…³é—­çª—å£å–æ¶ˆâ€¦";
+		status.Text = "ÕıÔÚÉ¨Ãè£¬¿É¹Ø±Õ´°¿ÚÈ¡Ïû¡­";
 		try
 		{
 			bool only = launchOnly.IsChecked == true;
@@ -431,11 +431,11 @@ public class BatchAddWindow : Window
 				if (scanResult.Skipped > 0)
 				{
 					TextBlock textBlock = status;
-					textBlock.Text = textBlock.Text + " Â· è·³è¿‡ " + scanResult.Skipped + " ä¸ªæ— æ³•è¯»å–çš„ç›®å½•";
+					textBlock.Text = textBlock.Text + " ¡¤ Ìø¹ı " + scanResult.Skipped + " ¸öÎŞ·¨¶ÁÈ¡µÄÄ¿Â¼";
 				}
 				if (scanResult.Limited)
 				{
-					status.Text += " Â· è¾¾åˆ°æ‰«æä¸Šé™ï¼Œè¯·åˆ†æ–‡ä»¶å¤¹æ·»åŠ ";
+					status.Text += " ¡¤ ´ïµ½É¨ÃèÉÏÏŞ£¬Çë·ÖÎÄ¼ş¼ĞÌí¼Ó";
 				}
 			}
 		}
@@ -447,7 +447,7 @@ public class BatchAddWindow : Window
 			if (!closed)
 			{
 				Store.Log(ex2);
-				status.Text = "æ‰«æå¤±è´¥ï¼š" + ex2.Message;
+				status.Text = "É¨ÃèÊ§°Ü£º" + ex2.Message;
 			}
 		}
 		finally

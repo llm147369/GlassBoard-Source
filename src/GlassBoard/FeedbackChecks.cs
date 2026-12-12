@@ -31,12 +31,12 @@ public static class FeedbackChecks
 				SetGlassOpacity(0.0);
 				if (Surface.Effect != null || Surface.BorderBrush != Brushes.Transparent || Surface.Background != Brushes.Transparent || Root.Children.OfType<Border>().Any((Border b) => b.Tag as string == "material" && b.Opacity != 0.0))
 				{
-					throw new Exception("ç»ç’ƒ 100% é€æ˜ä»æœ‰åº•è‰²ã€é˜´å½±æˆ–çº¹ç†");
+					throw new Exception("²£Á§ 100% Í¸Ã÷ÈÔÓĞµ×É«¡¢ÒõÓ°»òÎÆÀí");
 				}
 				SetGlassOpacity(72.0);
 				if (Surface.Background == Brushes.Transparent)
 				{
-					throw new Exception("æè´¨æ¢å¤å¤±è´¥");
+					throw new Exception("²ÄÖÊ»Ö¸´Ê§°Ü");
 				}
 			}
 		}
@@ -68,7 +68,7 @@ public static class FeedbackChecks
 			WidgetWindow widgetWindow = widgetManager.SnapshotWindows.FirstOrDefault();
 			if (widgetWindow == null || widgetWindow.ContextMenu == null || widgetWindow.ContextMenu.Items.Count == 0)
 			{
-				throw new Exception("éšè—æŒ‰é’®åç¼ºå°‘å³é”®æ¢å¤å…¥å£");
+				throw new Exception("Òş²Ø°´Å¥ºóÈ±ÉÙÓÒ¼ü»Ö¸´Èë¿Ú");
 			}
 		}
 		finally

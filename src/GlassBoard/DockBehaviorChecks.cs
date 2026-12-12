@@ -15,7 +15,7 @@ public static class DockBehaviorChecks
 		string text = RunningWindows.ProcessPath((uint)Process.GetCurrentProcess().Id);
 		if (string.IsNullOrEmpty(text))
 		{
-			throw new Exception("çª—å£è¿›ç¨‹è·¯å¾„è¯»å–å¤±è´¥");
+			throw new Exception("´°¿Ú½ø³ÌÂ·¾¶¶ÁÈ¡Ê§°Ü");
 		}
 		Window window = new Window
 		{
@@ -30,7 +30,7 @@ public static class DockBehaviorChecks
 			window.WindowState = WindowState.Minimized;
 			if (!RunningWindows.ActivateHandle(handle))
 			{
-				throw new Exception("æ¢å¤å·²æœ‰çª—å£å¤±è´¥");
+				throw new Exception("»Ö¸´ÒÑÓĞ´°¿ÚÊ§°Ü");
 			}
 		}
 		finally
@@ -61,7 +61,7 @@ public static class DockBehaviorChecks
 			Entry entry2 = controller.Prefs.Apps[3];
 			if (!DockOrderRules.Move(controller.Prefs, entry.Path, entry2.Path, before: false))
 			{
-				throw new Exception("Dock æ’åºå¤±è´¥");
+				throw new Exception("Dock ÅÅĞòÊ§°Ü");
 			}
 			controller.Dock.Refresh(capture: false);
 			StackPanel stackPanel = FindPanel(controller.Dock);
@@ -71,7 +71,7 @@ public static class DockBehaviorChecks
 			Entry[] source = DockOrderRules.Ordered(controller.Prefs).Take(array.Length).ToArray();
 			if (array.Length < 1 || !array.Select((Button b) => ((Entry)b.Tag).Path).SequenceEqual(source.Select((Entry a) => a.Path)) || array.Any((Button b) => b.Tag == null))
 			{
-				throw new Exception("Dock æ¸²æŸ“é¡ºåºæˆ–æ’åºå…¥å£é”™è¯¯");
+				throw new Exception("Dock äÖÈ¾Ë³Ğò»òÅÅĞòÈë¿Ú´íÎó");
 			}
 			controller.Dock.CheckPointerReorder();
 			controller.Dock.CheckTaskDock();

@@ -35,7 +35,7 @@ public sealed class MediaSessionBridge : IDisposable
 				{
 					return new MediaSnapshot
 					{
-						Status = "æ’­æ”¾å™¨å·²å…³é—­"
+						Status = "²¥·ÅÆ÷ÒÑ¹Ø±Õ"
 					};
 				}
 				MediaRequest request = new MediaRequest
@@ -59,7 +59,7 @@ public sealed class MediaSessionBridge : IDisposable
 				{
 					return new MediaSnapshot
 					{
-						Status = ex.GetType().Name + "ï¼š" + ex.Message
+						Status = ex.GetType().Name + "£º" + ex.Message
 					};
 				}
 			}

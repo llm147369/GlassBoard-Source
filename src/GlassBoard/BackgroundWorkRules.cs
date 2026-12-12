@@ -10,7 +10,7 @@ public static class BackgroundWorkRules
 			{
 				if (!playing)
 				{
-					// 鏆傚仠鏃朵篃瑕佸揩閫熻疆璇細鎭㈠鎾斁/鎷栧姩杩涘害閮藉彂鐢熷湪鏆傚仠鎬侊紝鎱㈣疆璇細閫犳垚姝岃瘝婊炲悗鏁扮
+					// 暂停时也要快速轮询：恢复播放/拖动进度都发生在暂停态，慢轮询会造成歌词滞后数秒
 					return 0.6;
 				}
 				return 1.0;

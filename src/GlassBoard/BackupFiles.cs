@@ -62,13 +62,13 @@ public static class BackupFiles
 			using ZipArchive zipArchive = new ZipArchive(stream, ZipArchiveMode.Read);
 			if (zipArchive.Entries.Count > 4096)
 			{
-				throw new InvalidDataException("å¤‡ä»½é¡¹ç›®è¿‡å¤š");
+				throw new InvalidDataException("±¸·İÏîÄ¿¹ı¶à");
 			}
 			foreach (ZipArchiveEntry entry in zipArchive.Entries)
 			{
 				if (!Allowed(entry.FullName) || dictionary.ContainsKey(entry.FullName) || entry.Length > 8388608)
 				{
-					throw new InvalidDataException("å¤‡ä»½ä¸­å«æœ‰æ— æ•ˆé¡¹ç›®");
+					throw new InvalidDataException("±¸·İÖĞº¬ÓĞÎŞĞ§ÏîÄ¿");
 				}
 				using Stream stream2 = entry.Open();
 				using MemoryStream memoryStream = new MemoryStream();
@@ -79,7 +79,7 @@ public static class BackupFiles
 					num += num2;
 					if (memoryStream.Length + num2 > 8388608 || num > 33554432)
 					{
-						throw new InvalidDataException("å¤‡ä»½æ•°æ®è¿‡å¤§");
+						throw new InvalidDataException("±¸·İÊı¾İ¹ı´ó");
 					}
 					memoryStream.Write(array, 0, num2);
 				}
@@ -94,18 +94,18 @@ public static class BackupFiles
 	{
 		if (!data.ContainsKey("manifest.json") || !data.ContainsKey("layout.json") || !data.ContainsKey("notes.json"))
 		{
-			throw new InvalidDataException("ä¸æ˜¯å®Œæ•´çš„ GlassBoard-Source å¤‡ä»½");
+			throw new InvalidDataException("²»ÊÇÍêÕûµÄ GlassBoard-Source ±¸·İ");
 		}
 		BackupManifest backupManifest = Json<BackupManifest>(data["manifest.json"]);
 		if (backupManifest == null || backupManifest.Version != 1)
 		{
-			throw new InvalidDataException("ä¸æ”¯æŒçš„å¤‡ä»½ç‰ˆæœ¬");
+			throw new InvalidDataException("²»Ö§³ÖµÄ±¸·İ°æ±¾");
 		}
 		Preferences preferences = Json<Preferences>(data["layout.json"]);
 		NoteBook noteBook = Json<NoteBook>(data["notes.json"]);
 		if (preferences == null || noteBook == null)
 		{
-			throw new InvalidDataException("å¤‡ä»½é…ç½®ä¸ºç©º");
+			throw new InvalidDataException("±¸·İÅäÖÃÎª¿Õ");
 		}
 		preferences.Normalize();
 		noteBook.Normalize();
@@ -115,7 +115,7 @@ public static class BackupFiles
 			{
 				if (!icon.Value.StartsWith("icons/", StringComparison.Ordinal) || !Allowed(icon.Value) || !data.ContainsKey(icon.Value))
 				{
-					throw new InvalidDataException("å›¾æ ‡å¤‡ä»½å¼•ç”¨æ— æ•ˆ");
+					throw new InvalidDataException("Í¼±ê±¸·İÒıÓÃÎŞĞ§");
 				}
 			}
 		}
@@ -124,7 +124,7 @@ public static class BackupFiles
 			AppearanceScheme appearanceScheme = Json<AppearanceScheme>(item.Value);
 			if (appearanceScheme == null || appearanceScheme.Version != 1 || appearanceScheme.Dock == null)
 			{
-				throw new InvalidDataException("å¤–è§‚æ–¹æ¡ˆæ— æ•ˆ");
+				throw new InvalidDataException("Íâ¹Û·½°¸ÎŞĞ§");
 			}
 		}
 	}
@@ -153,7 +153,7 @@ public static class BackupFiles
 				string text = "schemes/" + Path.GetFileName(path3);
 				if (!Allowed(text))
 				{
-					throw new InvalidDataException("å¤–è§‚æ–¹æ¡ˆæ–‡ä»¶åæ— æ•ˆ");
+					throw new InvalidDataException("Íâ¹Û·½°¸ÎÄ¼şÃûÎŞĞ§");
 				}
 				dictionary[text] = File.ReadAllBytes(path3);
 			}
@@ -186,7 +186,7 @@ public static class BackupFiles
 		});
 		if (dictionary.Count > 4096 || dictionary.Values.Any((byte[] b) => b.Length > 8388608) || ((IEnumerable<byte[]>)dictionary.Values).Sum((Func<byte[], long>)((byte[] b) => b.Length)) > 33554432)
 		{
-			throw new InvalidDataException("å¤‡ä»½æ•°æ®è¿‡å¤§");
+			throw new InvalidDataException("±¸·İÊı¾İ¹ı´ó");
 		}
 		Validate(dictionary);
 		string text5 = destination + ".tmp-" + Guid.NewGuid().ToString("N");
@@ -287,11 +287,11 @@ public static class BackupFiles
 		{
 			if (!Allowed(item3))
 			{
-				throw new InvalidDataException("é…ç½®ç›®å½•åŒ…å«æ— æ•ˆæ–‡ä»¶å");
+				throw new InvalidDataException("ÅäÖÃÄ¿Â¼°üº¬ÎŞĞ§ÎÄ¼şÃû");
 			}
 			if (Directory.Exists(Path.Combine(folder, item3.Replace('/', Path.DirectorySeparatorChar))))
 			{
-				throw new IOException("æ¢å¤ç›®æ ‡è¢«æ–‡ä»¶å¤¹å ç”¨ï¼š" + item3);
+				throw new IOException("»Ö¸´Ä¿±ê±»ÎÄ¼ş¼ĞÕ¼ÓÃ£º" + item3);
 			}
 		}
 		string text = Path.Combine(folder, ".restore-" + Guid.NewGuid().ToString("N"));
@@ -357,7 +357,7 @@ public static class BackupFiles
 				if (ex != null)
 				{
 					flag = false;
-					throw new IOException("æ¢å¤å›æ»šæœªå®Œæˆï¼ŒåŸå§‹æ•°æ®ä»ä¿å­˜åœ¨ï¼š" + text, ex);
+					throw new IOException("»Ö¸´»Ø¹öÎ´Íê³É£¬Ô­Ê¼Êı¾İÈÔ±£´æÔÚ£º" + text, ex);
 				}
 				throw;
 			}

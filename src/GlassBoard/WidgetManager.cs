@@ -25,9 +25,9 @@ public sealed class WidgetManager : IDisposable
 
 	private readonly Dictionary<string, WidgetWindow> windows = new Dictionary<string, WidgetWindow>();
 
-	// Send ä¼˜å…ˆçº§ï¼šBackground é˜Ÿåˆ—é‡Œå †ç§¯çš„åˆ·æ–°ä»»åŠ¡ï¼ˆè¿è¡Œæ‰«æ/éŸ³ä¹è½®è¯¢ç­‰ï¼‰ä¼šæŠŠå®ƒæ‹–å
-	// 2-3 ç§’ï¼Œæ—¶é’Ÿç§’æ•°å°±â€œéš”ä¸¤ä¸‰ç§’è·³ä¸€ä¸‹â€ã€‚Send ä¼˜å…ˆçº§ tick æ’é˜Ÿåˆ°æ¸²æŸ“/è¾“å…¥ä¹‹å‰ï¼Œ
-	// tick å†…åªæœ‰é—¹é’Ÿæ£€æŸ¥+æ–‡æœ¬èµ‹å€¼ï¼Œæ— é£é™©ã€‚
+	// Send ÓÅÏÈ¼¶£ºBackground ¶ÓÁĞÀï¶Ñ»ıµÄË¢ĞÂÈÎÎñ£¨ÔËĞĞÉ¨Ãè/ÒôÀÖÂÖÑ¯µÈ£©»á°ÑËüÍÏºó
+	// 2-3 Ãë£¬Ê±ÖÓÃëÊı¾Í¡°¸ôÁ½ÈıÃëÌøÒ»ÏÂ¡±¡£Send ÓÅÏÈ¼¶ tick ²å¶Óµ½äÖÈ¾/ÊäÈëÖ®Ç°£¬
+	// tick ÄÚÖ»ÓĞÄÖÖÓ¼ì²é+ÎÄ±¾¸³Öµ£¬ÎŞ·çÏÕ¡£
 	private readonly DispatcherTimer timer = new DispatcherTimer(DispatcherPriority.Send)
 	{
 		Interval = TimeSpan.FromSeconds(1.0)
@@ -48,8 +48,8 @@ public sealed class WidgetManager : IDisposable
 
 	public string LastError = "";
 
-	// ç»„ä»¶æ‰“å¼€å¤±è´¥å†·å´ï¼šåŒä¸€ kind 60s å†…ä¸åå¤é‡è¯•ï¼ˆé˜²æ­¢ error.log/å¼¹çª—é£æš´ï¼‰ï¼Œ
-	// ç”¨æˆ·ç‚¹"é‡æ–°æ‰“å¼€ç»„ä»¶"ï¼ˆReopenï¼‰æ—¶æ¸…ç©ºå¼ºåˆ¶é‡è¯•ã€‚
+	// ×é¼ş´ò¿ªÊ§°ÜÀäÈ´£ºÍ¬Ò» kind 60s ÄÚ²»·´¸´ÖØÊÔ£¨·ÀÖ¹ error.log/µ¯´°·ç±©£©£¬
+	// ÓÃ»§µã"ÖØĞÂ´ò¿ª×é¼ş"£¨Reopen£©Ê±Çå¿ÕÇ¿ÖÆÖØÊÔ¡£
 	private readonly Dictionary<string, DateTime> failedKinds = new Dictionary<string, DateTime>();
 
 	private readonly List<Window> reminderWindows = new List<Window>();
@@ -80,7 +80,7 @@ public sealed class WidgetManager : IDisposable
 			{
 				return;
 			}
-			// è¯Šæ–­ï¼šDispatcherTimer 1s è‹¥è¢« UI çº¿ç¨‹é˜»å¡ï¼Œå®é™…é—´éš”ä¼šæ‹‰é•¿åˆ° 2-3sï¼ˆæ—¶é’Ÿç§’æ•°è·³æ ¼ï¼‰ã€‚
+			// Õï¶Ï£ºDispatcherTimer 1s Èô±» UI Ïß³Ì×èÈû£¬Êµ¼Ê¼ä¸ô»áÀ­³¤µ½ 2-3s£¨Ê±ÖÓÃëÊıÌø¸ñ£©¡£
 			double gapMs = (DateTime.UtcNow - lastTickUtc).TotalMilliseconds;
 			if (lastTickUtc != DateTime.MinValue && gapMs > 1150.0)
 			{
@@ -111,7 +111,7 @@ public sealed class WidgetManager : IDisposable
 
 	private void ShowReminder(List<string> messages)
 	{
-		Window w = FeatureUi.Dialog("æ—¶é—´åˆ°äº†", null, 380.0, 230.0);
+		Window w = FeatureUi.Dialog("Ê±¼äµ½ÁË", null, 380.0, 230.0);
 		w.Topmost = true;
 		w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
 		StackPanel stackPanel = new StackPanel
@@ -128,7 +128,7 @@ public sealed class WidgetManager : IDisposable
 		});
 		WrapPanel wrapPanel = new WrapPanel();
 		stackPanel.Children.Add(wrapPanel);
-		wrapPanel.Children.Add(FeatureUi.Button("5 åˆ†é’Ÿåæé†’", () =>
+		wrapPanel.Children.Add(FeatureUi.Button("5 ·ÖÖÓºóÌáĞÑ", () =>
 		{
 			DateTime dueLocal = DateTime.Now.AddMinutes(5.0);
 			C.Prefs.Widgets.Alarms.Add(new ClockAlarm
@@ -142,7 +142,7 @@ public sealed class WidgetManager : IDisposable
 			C.Save();
 			w.Close();
 		}));
-		wrapPanel.Children.Add(FeatureUi.Button("çŸ¥é“äº†", () =>
+		wrapPanel.Children.Add(FeatureUi.Button("ÖªµÀÁË", () =>
 		{
 			w.Close();
 		}));
@@ -173,7 +173,7 @@ public sealed class WidgetManager : IDisposable
 		sound.Start();
 		if (C.Tray != null)
 		{
-			C.Tray.ShowBalloonTip(5000, "GlassBoard æ—¶é—´æé†’", string.Join(" Â· ", messages), ToolTipIcon.Info);
+			C.Tray.ShowBalloonTip(5000, "GlassBoard Ê±¼äÌáĞÑ", string.Join(" ¡¤ ", messages), ToolTipIcon.Info);
 		}
 	}
 
@@ -198,13 +198,13 @@ public sealed class WidgetManager : IDisposable
 			catch (Exception ex)
 			{
 				Store.Log(ex);
-				LastError = "ç»„ä»¶åˆ·æ–°å¤±è´¥ï¼š" + ex.Message;
+				LastError = "×é¼şË¢ĞÂÊ§°Ü£º" + ex.Message;
 				Store.Trace("WIDGET QUEUED FAILED " + ex);
 			}
 		}));
 	}
 
-	// å¾‹åŠ¨å®æ—¶é¢„è§ˆï¼šåªé‡å»ºå¾‹åŠ¨åœºæ™¯ï¼Œä¸æ•´çª— Syncã€‚
+	// ÂÉ¶¯ÊµÊ±Ô¤ÀÀ£ºÖ»ÖØ½¨ÂÉ¶¯³¡¾°£¬²»Õû´° Sync¡£
 	public void PreviewVisualizer()
 	{
 		foreach (WidgetWindow value in windows.Values.ToList())
@@ -216,7 +216,7 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
-	// å¾‹åŠ¨ä½ç½®å®æ—¶é¢„è§ˆï¼šæ‹–åŠ¨åç§»æ»‘æ†æ—¶åªé‡ç®—çª—å£ä½ç½®ï¼Œä¸é‡å»ºåœºæ™¯ã€‚
+	// ÂÉ¶¯Î»ÖÃÊµÊ±Ô¤ÀÀ£ºÍÏ¶¯Æ«ÒÆ»¬¸ËÊ±Ö»ÖØËã´°¿ÚÎ»ÖÃ£¬²»ÖØ½¨³¡¾°¡£
 	public void PreviewVisualizerPosition()
 	{
 		foreach (WidgetWindow value in windows.Values.ToList())
@@ -247,7 +247,7 @@ public sealed class WidgetManager : IDisposable
 		}
 		if (visible)
 		{
-			// ç»„ä»¶ï¼ˆå¾‹åŠ¨ç­‰ï¼‰æ˜¾ç¤ºåæŠŠ Dock æåˆ° Z åºæœ€é¡¶ï¼šDock æ‹–åŠ¨/æ‚¬æµ®æ—¶ç»ä¸è½åœ¨ç»„ä»¶ä¸‹æ–¹ã€‚
+			// ×é¼ş£¨ÂÉ¶¯µÈ£©ÏÔÊ¾ºó°Ñ Dock Ìáµ½ Z Ğò×î¶¥£ºDock ÍÏ¶¯/Ğü¸¡Ê±¾ø²»ÂäÔÚ×é¼şÏÂ·½¡£
 			C.Dock.RaiseAboveWidgets();
 			if (Music != null)
 			{
@@ -263,7 +263,7 @@ public sealed class WidgetManager : IDisposable
 		Sync();
 	}
 
-	// Dock è¦æ±‚ç»„ä»¶æ²‰åˆ°è‡ªå·±æ­£ä¸‹æ–¹ï¼ˆåªå¯¹å¾‹åŠ¨ç”Ÿæ•ˆï¼šå¾‹åŠ¨æ°¸è¿œè´´æ¡Œé¢æœ€åº•å±‚ï¼‰ã€‚
+	// Dock ÒªÇó×é¼ş³Áµ½×Ô¼ºÕıÏÂ·½£¨Ö»¶ÔÂÉ¶¯ÉúĞ§£ºÂÉ¶¯ÓÀÔ¶Ìù×ÀÃæ×îµ×²ã£©¡£
 	internal void SinkWidgetsBelow(IntPtr dockHwnd)
 	{
 		foreach (WidgetWindow value in windows.Values)
@@ -303,9 +303,9 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
-	// å…¨åˆ†ç¦»æ”¹é€ åçª—å£é«˜åº¦ä¸€å¾‹ç”±å†…å®¹è‡ªé€‚åº”ï¼ˆFitContentï¼‰ï¼ŒDIY é«˜åº¦æ»‘æ†ä¹‹å¤–ä¸åº”æœ‰å›ºå®šé«˜åº¦ã€‚
-	// è€ç‰ˆæœ¬è¿ç§»æ—¶æ›¾æŠŠæ—§é¢æ¿é«˜åº¦å¹³æ‘Šè¿› Heightâ€”â€”è¿™é‡Œä¸€æ¬¡æ€§é‡Šæ”¾ï¼ˆå¾‹åŠ¨é™¤å¤–ï¼Œå…¶å°ºå¯¸å®Œå…¨ç”± DIY å†³å®šï¼‰ï¼Œ
-	// ä¹‹åæ–°å»º/æ¢å¤çš„ç»„ä»¶éƒ½æŒ‰å†…å®¹è‡ªç„¶é«˜åº¦è½ä½ã€‚
+	// È«·ÖÀë¸ÄÔìºó´°¿Ú¸ß¶ÈÒ»ÂÉÓÉÄÚÈİ×ÔÊÊÓ¦£¨FitContent£©£¬DIY ¸ß¶È»¬¸ËÖ®Íâ²»Ó¦ÓĞ¹Ì¶¨¸ß¶È¡£
+	// ÀÏ°æ±¾Ç¨ÒÆÊ±Ôø°Ñ¾ÉÃæ°å¸ß¶ÈÆ½Ì¯½ø Height¡ª¡ªÕâÀïÒ»´ÎĞÔÊÍ·Å£¨ÂÉ¶¯³ıÍâ£¬Æä³ß´çÍêÈ«ÓÉ DIY ¾ö¶¨£©£¬
+	// Ö®ºóĞÂ½¨/»Ö¸´µÄ×é¼ş¶¼°´ÄÚÈİ×ÔÈ»¸ß¶ÈÂäÎ»¡£
 	private void ReleaseLegacyHeights(WidgetOptions o)
 	{
 		if (o.KindHeightsReleased)
@@ -357,14 +357,14 @@ public sealed class WidgetManager : IDisposable
 			{
 				Store.Log(ex);
 			}
-			// å¼•æ“å·²é”€æ¯ï¼šè®©çµåŠ¨å²›è§£ç»‘æ—§å®ä¾‹ï¼ˆå¦åˆ™å²›æŒ‚æ­»ï¼‰
+			// ÒıÇæÒÑÏú»Ù£ºÈÃÁé¶¯µº½â°ó¾ÉÊµÀı£¨·ñÔòµº¹ÒËÀ£©
 			C.ReattachMusic();
 		}
 		if (C.MusicNeeded && Music == null)
 		{
 			Music = new MusicEngine(C);
 			Music.Changed += RefreshMusic;
-			// æ–°å®ä¾‹ï¼šè®©çµåŠ¨å²›é‡æ–°ç»‘å®šï¼Œä¿è¯éŸ³ä¹é¡µ/æ”¶èµ·æ¡ç»§ç»­å·¥ä½œ
+			// ĞÂÊµÀı£ºÈÃÁé¶¯µºÖØĞÂ°ó¶¨£¬±£Ö¤ÒôÀÖÒ³/ÊÕÆğÌõ¼ÌĞø¹¤×÷
 			C.ReattachMusic();
 		}
 		foreach (string kind in enabled)
@@ -380,7 +380,7 @@ public sealed class WidgetManager : IDisposable
 			}
 			if (value3.DragActive)
 			{
-				// æ‹–åŠ¨å®ˆå«ï¼šçª—å£æ­£åœ¨è¢«æ‹–æ—¶è·³è¿‡é€‰é¡¹åŒæ­¥/é‡å»ºï¼Œç»ä¸æŠŠçª—å£æ‹½å›å­˜æ¡£ä½ç½®ã€‚
+				// ÍÏ¶¯ÊØÎÀ£º´°¿ÚÕıÔÚ±»ÍÏÊ±Ìø¹ıÑ¡ÏîÍ¬²½/ÖØ½¨£¬¾ø²»°Ñ´°¿Ú×§»Ø´æµµÎ»ÖÃ¡£
 				continue;
 			}
 			try
@@ -393,7 +393,7 @@ public sealed class WidgetManager : IDisposable
 				else if (!value3.IsVisible)
 				{
 					value3.Show();
-					// é¦–æ¬¡æ˜¾ç¤ºæ²‰åˆ°æ™®é€šçª—å£å±‚åº•éƒ¨ï¼šå¼€å¯ç»„ä»¶ä¸ç›–ç”¨æˆ·åº”ç”¨çª—å£ã€‚
+					// Ê×´ÎÏÔÊ¾³Áµ½ÆÕÍ¨´°¿Ú²ãµ×²¿£º¿ªÆô×é¼ş²»¸ÇÓÃ»§Ó¦ÓÃ´°¿Ú¡£
 					value3.SinkToBottom();
 				}
 				failedKinds.Remove(kind);
@@ -406,9 +406,9 @@ public sealed class WidgetManager : IDisposable
 				Store.Log(ex2);
 				Store.Trace("WIDGET FAILED kind=" + kind + " error=" + ex2);
 				failedKinds[kind] = DateTime.UtcNow.AddSeconds(60.0);
-				string firstFrame = (ex2.StackTrace ?? "").Split('\n').FirstOrDefault((string l) => l.Trim().StartsWith("åœ¨ GlassBoard") || l.Trim().StartsWith("at GlassBoard")) ?? "";
+				string firstFrame = (ex2.StackTrace ?? "").Split('\n').FirstOrDefault((string l) => l.Trim().StartsWith("ÔÚ GlassBoard") || l.Trim().StartsWith("at GlassBoard")) ?? "";
 				firstFrame = firstFrame.Trim();
-				LastError = "ç»„ä»¶ " + WidgetRules.Names[Array.IndexOf(WidgetRules.Kinds, kind)] + " æ‰“å¼€å¤±è´¥ï¼š" + ex2.GetType().Name + "ï¼š" + ex2.Message + (string.IsNullOrEmpty(firstFrame) ? "" : (" @" + firstFrame));
+				LastError = "×é¼ş " + WidgetRules.Names[Array.IndexOf(WidgetRules.Kinds, kind)] + " ´ò¿ªÊ§°Ü£º" + ex2.GetType().Name + "£º" + ex2.Message + (string.IsNullOrEmpty(firstFrame) ? "" : (" @" + firstFrame));
 			}
 		}
 		timer.Interval = TimeSpan.FromSeconds((enabled.Count != 0 || o.Clock || !o.Alarms.All((ClockAlarm a) => !a.Enabled) || o.TimerDueUtc.HasValue) ? 1 : 30);
@@ -422,7 +422,7 @@ public sealed class WidgetManager : IDisposable
 			catch (Exception ex3)
 			{
 				Store.Log(ex3);
-				LastError = "éŸ³ä¹åˆå§‹åŒ–å¤±è´¥ï¼š" + ex3.Message;
+				LastError = "ÒôÀÖ³õÊ¼»¯Ê§°Ü£º" + ex3.Message;
 			}
 		}
 		Weather.Update();
@@ -430,10 +430,10 @@ public sealed class WidgetManager : IDisposable
 		ResolveKindOverlaps();
 	}
 
-	// é¢æ¿åˆ¶ â†’ å…¨åˆ†ç¦»çš„ä¸€æ¬¡æ€§è¿ç§»ï¼šæ¯ä¸ªå·²å¯ç”¨ kind çš„åˆå§‹ä½ç½® = åŸé¢æ¿ä½ç½® + çº§è”åç§»ï¼ˆ+28px/çª—ï¼Œ
-	// æŒ‰ Kinds æ•°ç»„åºå·ï¼‰ï¼Œå¹¶åšå·¥ä½œåŒºé’³åˆ¶ï¼Œä¿è¯ä¸é‡å ã€ä¸å‡ºå±ï¼›Width/OpacityPercent ä»åŸé¢æ¿å¹³æ‘Š
-	// ï¼ˆHeight ä¸å¹³æ‘Šï¼Œäº¤ç»™å†…å®¹è‡ªé€‚åº”ï¼›HideControls å·²åºŸå¼ƒï¼Œä¸è¿ç§»ï¼‰ã€‚å¾‹åŠ¨ä¿æŒé”šç‚¹å®šä½ï¼ˆLeft/Top ä»…è®°å½•ï¼Œçª—å£ä»æŒ‰é”šç‚¹+åç§»æ‘†æ”¾ï¼‰ã€‚
-	// å®Œæˆå³ KindLayoutMigrated=true å¹¶è½ç›˜â€”â€”æ­¤å *Panel å­—æ®µä¸ Panels ä¸å†è¢«ä»»ä½•é€»è¾‘è¯»å–ã€‚
+	// Ãæ°åÖÆ ¡ú È«·ÖÀëµÄÒ»´ÎĞÔÇ¨ÒÆ£ºÃ¿¸öÒÑÆôÓÃ kind µÄ³õÊ¼Î»ÖÃ = Ô­Ãæ°åÎ»ÖÃ + ¼¶ÁªÆ«ÒÆ£¨+28px/´°£¬
+	// °´ Kinds Êı×éĞòºÅ£©£¬²¢×ö¹¤×÷ÇøÇ¯ÖÆ£¬±£Ö¤²»ÖØµş¡¢²»³öÆÁ£»Width/OpacityPercent ´ÓÔ­Ãæ°åÆ½Ì¯
+	// £¨Height ²»Æ½Ì¯£¬½»¸øÄÚÈİ×ÔÊÊÓ¦£»HideControls ÒÑ·ÏÆú£¬²»Ç¨ÒÆ£©¡£ÂÉ¶¯±£³ÖÃªµã¶¨Î»£¨Left/Top ½ö¼ÇÂ¼£¬´°¿ÚÈÔ°´Ãªµã+Æ«ÒÆ°Ú·Å£©¡£
+	// Íê³É¼´ KindLayoutMigrated=true ²¢ÂäÅÌ¡ª¡ª´Ëºó *Panel ×Ö¶ÎÓë Panels ²»ÔÙ±»ÈÎºÎÂß¼­¶ÁÈ¡¡£
 	private void MigrateKindLayout(WidgetOptions o)
 	{
 		if (o.KindLayoutMigrated)
@@ -485,9 +485,9 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
-	// é€æ˜åº¦ â†’ å››æ¡£é¢„è®¾çš„ä¸€æ¬¡æ€§å½’æ¡£ï¼šæŒ‰æ—§è§£æï¼ˆper-kind è¦†ç›– â†’ ç»Ÿä¸€å¤–è§‚å€¼ â†’ ç»„ä»¶å…¨å±€ï¼‰çš„ç”Ÿæ•ˆæµ“åº¦è½æ¡£ã€‚
-	// =0 æˆ–åŸæœ¬ Frameless â†’ 3ï¼ˆæ— æ¡†ï¼‰ï¼›>=85 â†’ 1ï¼ˆæµ“éƒï¼‰ï¼›55-84 â†’ 0ï¼ˆæ ‡å‡†ï¼‰ï¼›<55 â†’ 2ï¼ˆè½»é€ï¼‰ã€‚
-	// å®Œæˆå BgPresetMigrated=trueï¼Œæ­¤å BgPreset æ˜¯å”¯ä¸€èƒŒæ™¯æ¥æºï¼ˆOpacityPercent åªç•™ä½œæ—§æ¡£å…¼å®¹ï¼‰ã€‚
+	// Í¸Ã÷¶È ¡ú ËÄµµÔ¤ÉèµÄÒ»´ÎĞÔ¹éµµ£º°´¾É½âÎö£¨per-kind ¸²¸Ç ¡ú Í³Ò»Íâ¹ÛÖµ ¡ú ×é¼şÈ«¾Ö£©µÄÉúĞ§Å¨¶ÈÂäµµ¡£
+	// =0 »òÔ­±¾ Frameless ¡ú 3£¨ÎŞ¿ò£©£»>=85 ¡ú 1£¨Å¨Óô£©£»55-84 ¡ú 0£¨±ê×¼£©£»<55 ¡ú 2£¨ÇáÍ¸£©¡£
+	// Íê³Éºó BgPresetMigrated=true£¬´Ëºó BgPreset ÊÇÎ¨Ò»±³¾°À´Ô´£¨OpacityPercent Ö»Áô×÷¾Éµµ¼æÈİ£©¡£
 	private void MigrateBgPreset(WidgetOptions o)
 	{
 		if (o.BgPresetMigrated)
@@ -533,17 +533,17 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
-	// â€”â€” ç»Ÿä¸€ placement è§£ç®—å…¥å£ï¼ˆå››æ¡è·¯å¾„å…±ç”¨ï¼šæ‹–åŠ¨ / DIY æ”¹å°ºå¯¸ / é‡ç½®ä½ç½® / åŠ è½½è‡ªæ„ˆï¼‰â€”â€”
-	// è¾“å…¥ kind + æœŸæœ›çŸ©å½¢ï¼Œè¾“å‡ºåˆæ³•çŸ©å½¢ï¼šå·¥ä½œåŒºé’³åˆ¶ â†’ï¼ˆå¯é€‰ï¼‰å±å¹•è¾¹å¸é™„ â†’ï¼ˆå¯é€‰ï¼‰é‚»å±…å¸é™„ â†’
-	// å†²çªè§£ç®—ï¼šå…ˆå¹³ç§»è‡ªå·±è®©ä½ï¼ˆå–ä½ç§»æœ€å°çš„æ–¹å‘ï¼Œé”šä½è¿œç¦»éšœç¢ç‰©çš„ä¸€è¾¹ï¼‰ï¼›ä»æ”¾ä¸ä¸‹å†é’³åˆ¶è‡ªèº«
-	// å°ºå¯¸åˆ°åˆšå¥½ä¸é‡å ï¼ˆä¸ä½äºæœ€å° 240Ã—140ï¼‰ã€‚**æ°¸ä¸ä¿®æ”¹å…¶ä»–ç»„ä»¶çš„ Left/Top**ã€‚
-	// æ‹–åŠ¨è·¯å¾„ä¼  snapEdges/snapNeighbors=trueï¼ˆè´´è¾¹æ»‘åŠ¨ã€é‚»å±…å¸é™„ä½“éªŒï¼‰ï¼Œå…¶ä½™è·¯å¾„ falseã€‚
+	// ¡ª¡ª Í³Ò» placement ½âËãÈë¿Ú£¨ËÄÌõÂ·¾¶¹²ÓÃ£ºÍÏ¶¯ / DIY ¸Ä³ß´ç / ÖØÖÃÎ»ÖÃ / ¼ÓÔØ×ÔÓú£©¡ª¡ª
+	// ÊäÈë kind + ÆÚÍû¾ØĞÎ£¬Êä³öºÏ·¨¾ØĞÎ£º¹¤×÷ÇøÇ¯ÖÆ ¡ú£¨¿ÉÑ¡£©ÆÁÄ»±ßÎü¸½ ¡ú£¨¿ÉÑ¡£©ÁÚ¾ÓÎü¸½ ¡ú
+	// ³åÍ»½âËã£ºÏÈÆ½ÒÆ×Ô¼ºÈÃÎ»£¨È¡Î»ÒÆ×îĞ¡µÄ·½Ïò£¬Ãª×¡Ô¶ÀëÕÏ°­ÎïµÄÒ»±ß£©£»ÈÔ·Å²»ÏÂÔÙÇ¯ÖÆ×ÔÉí
+	// ³ß´çµ½¸ÕºÃ²»ÖØµş£¨²»µÍÓÚ×îĞ¡ 240¡Á140£©¡£**ÓÀ²»ĞŞ¸ÄÆäËû×é¼şµÄ Left/Top**¡£
+	// ÍÏ¶¯Â·¾¶´« snapEdges/snapNeighbors=true£¨Ìù±ß»¬¶¯¡¢ÁÚ¾ÓÎü¸½ÌåÑé£©£¬ÆäÓàÂ·¾¶ false¡£
 	internal Rect SolvePlacement(string kind, Rect want, bool snapEdges, bool snapNeighbors, bool allowShrink)
 	{
 		windows.TryGetValue(kind, out WidgetWindow self);
 		if (self != null && self.DragActive)
 		{
-			// æ‹–åŠ¨å®ˆå«ï¼šæ­£åœ¨è¢«æ‹–çš„çª—å£ä¸åšä»»ä½•è§£ç®—ï¼ŒåŸæ ·è¿”å›æœŸæœ›çŸ©å½¢ã€‚
+			// ÍÏ¶¯ÊØÎÀ£ºÕıÔÚ±»ÍÏµÄ´°¿Ú²»×öÈÎºÎ½âËã£¬Ô­Ñù·µ»ØÆÚÍû¾ØĞÎ¡£
 			return want;
 		}
 		Rect work = (self != null ? DesktopWindowPolicy.WorkArea(self) : SystemParameters.WorkArea);
@@ -628,8 +628,8 @@ public sealed class WidgetManager : IDisposable
 				}
 			}
 		}
-		// å†²çªè§£ç®—ï¼šåªåŠ¨è‡ªå·±ã€‚é€è½®æ‰¾é‡å éšœç¢ç‰©ï¼Œé€‰ä½ç§»æœ€å°çš„å¹³ç§»å€™é€‰ï¼ˆå·¦/å³/ä¸Š/ä¸‹å››æ–¹å‘ï¼‰ï¼Œ
-		// å¹³ç§»ä¸å¯è¡Œï¼ˆè¶Šç•Œæˆ–ä»ç›¸äº¤ï¼‰æ—¶å†ç¼©å°ºå¯¸ï¼ˆä»… allowShrinkï¼‰ã€‚
+		// ³åÍ»½âËã£ºÖ»¶¯×Ô¼º¡£ÖğÂÖÕÒÖØµşÕÏ°­Îï£¬Ñ¡Î»ÒÆ×îĞ¡µÄÆ½ÒÆºòÑ¡£¨×ó/ÓÒ/ÉÏ/ÏÂËÄ·½Ïò£©£¬
+		// Æ½ÒÆ²»¿ÉĞĞ£¨Ô½½ç»òÈÔÏà½»£©Ê±ÔÙËõ³ß´ç£¨½ö allowShrink£©¡£
 		List<WidgetWindow> obs = Obstacles(self);
 		for (int guard = 0; guard < 16; guard++)
 		{
@@ -655,7 +655,7 @@ public sealed class WidgetManager : IDisposable
 				top = bestT;
 				continue;
 			}
-			// å¹³ç§»ä¸å¯è¡Œ â†’ é’³åˆ¶è‡ªèº«å°ºå¯¸åˆ°åˆšå¥½ä¸é‡å ï¼ˆè´´è¿‘éšœç¢ç‰©è¾¹ç¼˜ï¼‰
+			// Æ½ÒÆ²»¿ÉĞĞ ¡ú Ç¯ÖÆ×ÔÉí³ß´çµ½¸ÕºÃ²»ÖØµş£¨Ìù½üÕÏ°­Îï±ßÔµ£©
 			if (!allowShrink)
 			{
 				break;
@@ -689,7 +689,7 @@ public sealed class WidgetManager : IDisposable
 		return new Rect(left, top, w, h);
 	}
 
-	// å¹³ç§»å€™é€‰ï¼šé’³å›å·¥ä½œåŒºåä¸éšœç¢ç‰©ä¸é‡å æ‰å…¥é€‰ï¼Œå–ä½ç§»æœ€å°è€…ã€‚
+	// Æ½ÒÆºòÑ¡£ºÇ¯»Ø¹¤×÷ÇøºóÓëÕÏ°­Îï²»ÖØµş²ÅÈëÑ¡£¬È¡Î»ÒÆ×îĞ¡Õß¡£
 	private static void TryShift(double nl, double nt, ref double left, ref double top, ref double best, ref double bestL, ref double bestT, double w, double h, List<WidgetWindow> obs, Rect work)
 	{
 		double nl2 = FeatureRules.Position(nl, work.Left, work.Width, w);
@@ -707,7 +707,7 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
-	// éšœç¢ç‰© = å…¶ä½™å¯è§ç»„ä»¶çª—å£ï¼ˆæ’é™¤è‡ªå·±ä¸ visualizer æ¡Œé¢è£…é¥°å±‚ï¼›Locked ç»„ä»¶ä¸å¯æ‹–ä½†ä»æ˜¯éšœç¢ç‰©ï¼‰ã€‚
+	// ÕÏ°­Îï = ÆäÓà¿É¼û×é¼ş´°¿Ú£¨ÅÅ³ı×Ô¼ºÓë visualizer ×ÀÃæ×°ÊÎ²ã£»Locked ×é¼ş²»¿ÉÍÏµ«ÈÔÊÇÕÏ°­Îï£©¡£
 	private List<WidgetWindow> Obstacles(WidgetWindow self)
 	{
 		List<WidgetWindow> list = new List<WidgetWindow>();
@@ -726,8 +726,8 @@ public sealed class WidgetManager : IDisposable
 		return !(l + w <= p.Left || p.Left + p.Width <= l || t + h <= p.Top || p.Top + p.Height <= t);
 	}
 
-	// DIY å°ºå¯¸æ»‘æ†å®æ—¶è·¯å¾„ï¼šåº”ç”¨å®½åº¦/é«˜åº¦ â†’ UpdateOptions â†’ SolvePlacement è§£ç®—è‡ªèº«ä½ç½®ï¼ˆå«å¿…è¦æ—¶
-	// æ”¶ç¼©åˆ°ä¸é‡å ï¼‰â†’ è½ä½ã€‚åªåŠ¨è‡ªå·±ï¼›visualizer ä¸è§£ç®—ï¼ˆé”šç‚¹å®šä½ï¼‰ã€‚è°ƒç”¨æ–¹è´Ÿè´£è½ç›˜ã€‚
+	// DIY ³ß´ç»¬¸ËÊµÊ±Â·¾¶£ºÓ¦ÓÃ¿í¶È/¸ß¶È ¡ú UpdateOptions ¡ú SolvePlacement ½âËã×ÔÉíÎ»ÖÃ£¨º¬±ØÒªÊ±
+	// ÊÕËõµ½²»ÖØµş£©¡ú ÂäÎ»¡£Ö»¶¯×Ô¼º£»visualizer ²»½âËã£¨Ãªµã¶¨Î»£©¡£µ÷ÓÃ·½¸ºÔğÂäÅÌ¡£
 	internal void ResizeKind(string kind, double? width, double? height)
 	{
 		if (kind == "visualizer")
@@ -781,8 +781,8 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
-	// é‡ç½®ä½ç½®ï¼šæ¸…é™¤æ—§ä½ç½®åæŒ‰**å®é™…å°ºå¯¸**çº§è”æ’å¸ƒï¼ˆçº§è”æ­¥è¿› = ä¸Šä¸€ä¸ªç»„ä»¶çš„å®é™…å®½/é«˜ + 16px é—´è·ï¼‰ï¼Œ
-	// å³ä¸Šè§’èµ·å‘ä¸‹æ’ã€è§¦åº•æ¢åˆ—ï¼›å¾‹åŠ¨ä¿æŒé”šç‚¹å®šä½ã€‚æ’å¸ƒç»“æœç«‹å³è½ç›˜ã€‚
+	// ÖØÖÃÎ»ÖÃ£ºÇå³ı¾ÉÎ»ÖÃºó°´**Êµ¼Ê³ß´ç**¼¶ÁªÅÅ²¼£¨¼¶Áª²½½ø = ÉÏÒ»¸ö×é¼şµÄÊµ¼Ê¿í/¸ß + 16px ¼ä¾à£©£¬
+	// ÓÒÉÏ½ÇÆğÏòÏÂÅÅ¡¢´¥µ×»»ÁĞ£»ÂÉ¶¯±£³ÖÃªµã¶¨Î»¡£ÅÅ²¼½á¹ûÁ¢¼´ÂäÅÌ¡£
 	internal void ResetLayout()
 	{
 		WidgetOptions o = C.Prefs.Widgets;
@@ -824,8 +824,8 @@ public sealed class WidgetManager : IDisposable
 		Store.Trace("WIDGET RESET layout actual-size cascade");
 	}
 
-	// åŠ è½½è‡ªæ„ˆï¼šä»…å½“çª—å£ä¸éšœç¢ç‰©é‡å æ—¶æ‰è§£ç®—ï¼ˆåŒä¸€ SolvePlacement å…¥å£ï¼Œå…è®¸å¿…è¦æ—¶æ”¶ç¼©è‡ªèº«å°ºå¯¸ï¼‰ï¼Œ
-	// ä¸€æ¬¡åˆ°ä½â€”â€”è§£ç®—ç»“æœä¿è¯ä¸ä¸ä»»ä½•éšœç¢ç‰©ç›¸äº¤ï¼Œå› æ­¤ä¸ä¼šåƒæ—§å®ç°é‚£æ ·çº§è”æ¨æŒ¤é‚»å±…ã€‚
+	// ¼ÓÔØ×ÔÓú£º½öµ±´°¿ÚÓëÕÏ°­ÎïÖØµşÊ±²Å½âËã£¨Í¬Ò» SolvePlacement Èë¿Ú£¬ÔÊĞí±ØÒªÊ±ÊÕËõ×ÔÉí³ß´ç£©£¬
+	// Ò»´Îµ½Î»¡ª¡ª½âËã½á¹û±£Ö¤²»ÓëÈÎºÎÕÏ°­ÎïÏà½»£¬Òò´Ë²»»áÏñ¾ÉÊµÏÖÄÇÑù¼¶ÁªÍÆ¼·ÁÚ¾Ó¡£
 	private void ResolveKindOverlaps()
 	{
 		try
@@ -834,7 +834,7 @@ public sealed class WidgetManager : IDisposable
 			{
 				if (w == null || !w.IsVisible || w.Kind == "visualizer" || w.DragActive)
 				{
-					// DragActiveï¼šæ‹–åŠ¨å®ˆå«â€”â€”æ­£åœ¨è¢«æ‹–çš„çª—å£æ—¢ä¸æŒªåŠ¨ä¹Ÿä¸æ”¶ç¼©ï¼Œä½ç½®å®Œå…¨äº¤ç»™é¼ æ ‡ã€‚
+					// DragActive£ºÍÏ¶¯ÊØÎÀ¡ª¡ªÕıÔÚ±»ÍÏµÄ´°¿Ú¼È²»Å²¶¯Ò²²»ÊÕËõ£¬Î»ÖÃÍêÈ«½»¸øÊó±ê¡£
 					continue;
 				}
 				if (!Obstacles(w).Any((WidgetWindow p) => Intersects(w.Left, w.Top, w.Width, w.Height, p)))

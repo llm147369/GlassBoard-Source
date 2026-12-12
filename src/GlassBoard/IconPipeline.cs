@@ -7,21 +7,21 @@ using System.Windows.Threading;
 
 namespace GlassBoard;
 
-// å›¾æ ‡åå°åŠ è½½ç®¡çº¿ï¼š
-// æŠŠã€Œç£ç›˜ç¼“å­˜è¯»å– / PNG è§£ç  / Shell å›¾æ ‡æå– / ç¼©ç•¥å›¾æå– / SVG å…‰æ …åŒ– / ç£ç›˜ç¼“å­˜å†™å…¥ã€
-// å…¨éƒ¨ç§»å‡º UI çº¿ç¨‹ã€‚UI çº¿ç¨‹åªåšå†…å­˜ç¼“å­˜å‘½ä¸­æ£€æŸ¥ï¼ˆFeatureUi.Cachedï¼Œçº¯å­—å…¸æŸ¥è¯¢ï¼‰ï¼›
-// æœªå‘½ä¸­æ—¶ç«‹å³è¿”å› nullï¼ˆè°ƒç”¨æ–¹å…ˆæ¸²æŸ“å ä½ç¬¦ï¼‰ï¼Œç”±å•åå° STA çº¿ç¨‹ä¸²è¡Œæå–
-// ï¼ˆä¸²è¡Œé¿å… Shell COM å¹¶å‘é—®é¢˜ï¼‰ï¼Œå®ŒæˆåæŠŠå·²å†»ç»“çš„ ImageSource æ´¾å‘å› UI çº¿ç¨‹å›è°ƒæ¢å›¾ã€‚
-// å¯åŠ¨é¢„çƒ­ï¼ˆController.WarmIconCacheï¼‰åŒæ ·èµ°æœ¬ç®¡çº¿ï¼Œä¸å†ç”¨ç©ºé—²å®šæ—¶å™¨å ç”¨ UI çº¿ç¨‹ã€‚
+// Í¼±êºóÌ¨¼ÓÔØ¹ÜÏß£º
+// °Ñ¡¸´ÅÅÌ»º´æ¶ÁÈ¡ / PNG ½âÂë / Shell Í¼±êÌáÈ¡ / ËõÂÔÍ¼ÌáÈ¡ / SVG ¹âÕ¤»¯ / ´ÅÅÌ»º´æĞ´Èë¡¹
+// È«²¿ÒÆ³ö UI Ïß³Ì¡£UI Ïß³ÌÖ»×öÄÚ´æ»º´æÃüÖĞ¼ì²é£¨FeatureUi.Cached£¬´¿×Öµä²éÑ¯£©£»
+// Î´ÃüÖĞÊ±Á¢¼´·µ»Ø null£¨µ÷ÓÃ·½ÏÈäÖÈ¾Õ¼Î»·û£©£¬ÓÉµ¥ºóÌ¨ STA Ïß³Ì´®ĞĞÌáÈ¡
+// £¨´®ĞĞ±ÜÃâ Shell COM ²¢·¢ÎÊÌâ£©£¬Íê³Éºó°ÑÒÑ¶³½áµÄ ImageSource ÅÉ·¢»Ø UI Ïß³Ì»Øµ÷»»Í¼¡£
+// Æô¶¯Ô¤ÈÈ£¨Controller.WarmIconCache£©Í¬Ñù×ß±¾¹ÜÏß£¬²»ÔÙÓÃ¿ÕÏĞ¶¨Ê±Æ÷Õ¼ÓÃ UI Ïß³Ì¡£
 public static class IconPipeline
 {
 	private sealed class IconJob
 	{
 		public Entry Entry;
 		public bool Overlays;
-		public bool Tile;                  // trueï¼šç£è´´ç®¡çº¿ MediaThumb.TileIconï¼›falseï¼šDock ç®¡çº¿ FeatureUi.Icon
+		public bool Tile;                  // true£º´ÅÌù¹ÜÏß MediaThumb.TileIcon£»false£ºDock ¹ÜÏß FeatureUi.Icon
 		public Action<ImageSource> Callback;
-		public bool DoneSentinel;          // é¢„çƒ­å®Œæˆå“¨å…µï¼ˆæ— å›¾æ ‡å·¥ä½œï¼Œåªå›å†™å®Œæˆæ—¥å¿—ï¼‰
+		public bool DoneSentinel;          // Ô¤ÈÈÍê³ÉÉÚ±ø£¨ÎŞÍ¼±ê¹¤×÷£¬Ö»»ØĞ´Íê³ÉÈÕÖ¾£©
 		public int WarmTotal;
 	}
 
@@ -40,8 +40,8 @@ public static class IconPipeline
 		worker.Start();
 	}
 
-	// è¯·æ±‚å›¾æ ‡ï¼šå†…å­˜ç¼“å­˜å‘½ä¸­ â†’ åŒæ­¥è¿”å›ï¼ˆä¸è§¦å‘å›è°ƒï¼‰ï¼›æœªå‘½ä¸­ â†’ è¿”å› null å¹¶åå°æå–ï¼Œ
-	// å®Œæˆååœ¨ UI çº¿ç¨‹å›è°ƒã€‚å¿…é¡»åœ¨ UI çº¿ç¨‹è°ƒç”¨ã€‚
+	// ÇëÇóÍ¼±ê£ºÄÚ´æ»º´æÃüÖĞ ¡ú Í¬²½·µ»Ø£¨²»´¥·¢»Øµ÷£©£»Î´ÃüÖĞ ¡ú ·µ»Ø null ²¢ºóÌ¨ÌáÈ¡£¬
+	// Íê³ÉºóÔÚ UI Ïß³Ì»Øµ÷¡£±ØĞëÔÚ UI Ïß³Ìµ÷ÓÃ¡£
 	public static ImageSource Request(Entry entry, bool overlays, bool sharper, bool tile, Action<ImageSource> onReady)
 	{
 		if (entry == null)
@@ -67,7 +67,7 @@ public static class IconPipeline
 		return null;
 	}
 
-	// å¯åŠ¨é¢„çƒ­ï¼šæ•´æ‰¹å…¥é˜Ÿï¼ˆæ— å›è°ƒï¼‰ï¼Œåå°é€ä¸ªæå–å¡«æ»¡å†…å­˜ + ç£ç›˜ç¼“å­˜
+	// Æô¶¯Ô¤ÈÈ£ºÕûÅúÈë¶Ó£¨ÎŞ»Øµ÷£©£¬ºóÌ¨Öğ¸öÌáÈ¡ÌîÂúÄÚ´æ + ´ÅÅÌ»º´æ
 	public static void Warm(List<Entry> entries, bool overlays)
 	{
 		if (ui == null)

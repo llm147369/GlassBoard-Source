@@ -9,12 +9,12 @@ using Microsoft.Win32;
 
 namespace GlassBoard;
 
-// çµåŠ¨å²›å¤–è§‚æ¸²æŸ“å…±äº«é€»è¾‘ + è®¾ç½®é¡µå®æ—¶é¢„è§ˆã€‚
-// IslandWindow ä¸è®¾ç½®é¡µé¢„è§ˆå…±ç”¨ IslandChrome.Applyï¼Œä¿è¯æ‰€è§å³æ‰€å¾—ã€‚
+// Áé¶¯µºÍâ¹ÛäÖÈ¾¹²ÏíÂß¼­ + ÉèÖÃÒ³ÊµÊ±Ô¤ÀÀ¡£
+// IslandWindow ÓëÉèÖÃÒ³Ô¤ÀÀ¹²ÓÃ IslandChrome.Apply£¬±£Ö¤Ëù¼û¼´ËùµÃ¡£
 public static class IslandChrome
 {
-	// æŠŠ IslandOptions åº”ç”¨åˆ° Surface Borderï¼ˆèƒŒæ™¯ã€è¾¹æ¡†ã€é˜´å½±ã€åœ†è§’ã€èƒŒæ™¯å›¾ï¼‰ã€‚
-	// ä¸è®¾ç½® Width/Height/ä½ç½®â€”â€”ç”±è°ƒç”¨æ–¹å†³å®šã€‚
+	// °Ñ IslandOptions Ó¦ÓÃµ½ Surface Border£¨±³¾°¡¢±ß¿ò¡¢ÒõÓ°¡¢Ô²½Ç¡¢±³¾°Í¼£©¡£
+	// ²»ÉèÖÃ Width/Height/Î»ÖÃ¡ª¡ªÓÉµ÷ÓÃ·½¾ö¶¨¡£
 	public static void Apply(Border surface, IslandOptions o, bool light, bool unified = false)
 	{
 		if (o == null)
@@ -31,7 +31,7 @@ public static class IslandChrome
 				string root = Path.GetFullPath(Store.Folder);
 				if (!path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
 				{
-					path = ""; // è¶Šç•Œè·¯å¾„ä¸è¯»å–
+					path = ""; // Ô½½çÂ·¾¶²»¶ÁÈ¡
 				}
 			}
 			catch
@@ -44,7 +44,7 @@ public static class IslandChrome
 				{
 					BitmapImage img = new BitmapImage(new Uri(path));
 					Stretch stretch = o.ImageCrop == 0 ? Stretch.UniformToFill : o.ImageCrop == 1 ? Stretch.Uniform : Stretch.Fill;
-					// èƒŒæ™¯å›¾ + é®ç½©æµ“åº¦åˆæˆè¿›åŒä¸€ä¸ªç”»åˆ·ï¼Œä¸è§¦ç¢° surface.Childï¼ˆå†…å®¹æ˜¯è°ƒç”¨æ–¹çš„ï¼‰
+					// ±³¾°Í¼ + ÕÚÕÖÅ¨¶ÈºÏ³É½øÍ¬Ò»¸ö»­Ë¢£¬²»´¥Åö surface.Child£¨ÄÚÈİÊÇµ÷ÓÃ·½µÄ£©
 					DrawingGroup group = new DrawingGroup();
 					group.Children.Add(new ImageDrawing(img, new Rect(0, 0, img.PixelWidth, img.PixelHeight)));
 					double darken = Math.Max(0.0, Math.Min(1.0, o.ImageDarken));
@@ -69,8 +69,8 @@ public static class IslandChrome
 				}
 			}
 		}
-		// ç»Ÿä¸€æè´¨å…œåº•ï¼šCustomImage å¤±è´¥/æœªè®¾æ—¶èµ°ä¸ Dock åŒä¸€æ¡å¡«å……ç®¡çº¿ï¼Œ
-		// ç¦æ­¢ SolidFill çº¯è‰²è¦†ç›–ï¼ˆç»Ÿä¸€+Apple ç»ç’ƒä¸‹å²›å¿…é¡»ä¸ Dock åŒè§‚æ„Ÿï¼‰ã€‚
+		// Í³Ò»²ÄÖÊ¶µµ×£ºCustomImage Ê§°Ü/Î´ÉèÊ±×ßÓë Dock Í¬Ò»ÌõÌî³ä¹ÜÏß£¬
+		// ½ûÖ¹ SolidFill ´¿É«¸²¸Ç£¨Í³Ò»+Apple ²£Á§ÏÂµº±ØĞëÓë Dock Í¬¹Û¸Ğ£©¡£
 		if (bg == null && unified)
 		{
 			try
@@ -82,8 +82,8 @@ public static class IslandChrome
 			}
 		}
 		surface.Background = bg ?? SolidFill(o, light);
-		// åœ†è§’å”¯ä¸€æ¥æºï¼šç”±è°ƒç”¨æ–¹ç»Ÿä¸€è®¡ç®—å¹¶ä¸‹å‘å››å±‚ï¼ˆSurface/backdrop/material/é˜´å½±è£åˆ‡åŒå‡ ä½•ï¼‰ã€‚
-		// Apply ä¸å†å•ç‹¬å†™ Surface.CornerRadiusï¼ˆä¼šè¦†ç›– TopGap=0 å¸é™„é¡¶è§’ 0ï¼‰ï¼›è®¾ç½®é¡µé¢„è§ˆç”± IslandPreview è°ƒç”¨åæŒ‰ o.CornerRadius è¡¥è®¾ã€‚
+		// Ô²½ÇÎ¨Ò»À´Ô´£ºÓÉµ÷ÓÃ·½Í³Ò»¼ÆËã²¢ÏÂ·¢ËÄ²ã£¨Surface/backdrop/material/ÒõÓ°²ÃÇĞÍ¬¼¸ºÎ£©¡£
+		// Apply ²»ÔÙµ¥¶ÀĞ´ Surface.CornerRadius£¨»á¸²¸Ç TopGap=0 Îü¸½¶¥½Ç 0£©£»ÉèÖÃÒ³Ô¤ÀÀÓÉ IslandPreview µ÷ÓÃºó°´ o.CornerRadius ²¹Éè¡£
 		Color bc = ParseColor(o.BorderColor, light ? "#33000000" : "#33FFFFFF");
 		bc.A = (byte)Math.Round(255 * Math.Max(0.0, Math.Min(1.0, o.BorderOpacity)));
 		surface.BorderBrush = new SolidColorBrush(bc);
@@ -92,11 +92,11 @@ public static class IslandChrome
 		surface.Effect = Shadow(o);
 	}
 
-	// é˜´å½±å•ç‹¬æŠ½å‡ºï¼šè¿‡æ¸¡åŠ¨ç”»æœŸé—´ä¸´æ—¶æ‘˜é™¤ Surface.Effectï¼ˆDropShadowEffect æ¯å¸§éƒ½è¦
-	// æŠŠå­æ ‘å…‰æ …åŒ–è¿›ä¸­é—´ç¼“å†²å†æ¨¡ç³Šâ€”â€”å®ƒæ˜¯ WPF åŠ¨ç”»å¡é¡¿çš„ç»å…¸æ¥æºï¼‰ï¼ŒåŠ¨ç”»ç»“æŸå†è£…å›ã€‚
-	// æè´¨è§„èŒƒ v1ï¼šä¸ GlassWindow å…±ç”¨åŒä¸€ç»„é˜´å½±å‚æ•°ï¼ˆGlassWindow.BuildShadow å”¯ä¸€æ¥æºï¼‰ï¼Œ
-	// ä¸Šé™ BlurRadiusâ‰¤12 / ShadowDepthâ‰¤4 / Opacityâ‰¤0.32ã€æ–¹å‘å‘ä¸‹ä¸ºä¸»ï¼›TopGap=0 å¸é™„æ€
-	// é¡¶éƒ¨æ— é˜´å½±ç”± IslandWindow.RefreshClip çš„é¡¶éƒ¨é½å¹³è£åˆ‡ä¿è¯ï¼ˆå·¦å³ä¸‹ä¿ç•™ï¼‰ã€‚
+	// ÒõÓ°µ¥¶À³é³ö£º¹ı¶É¶¯»­ÆÚ¼äÁÙÊ±Õª³ı Surface.Effect£¨DropShadowEffect Ã¿Ö¡¶¼Òª
+	// °Ñ×ÓÊ÷¹âÕ¤»¯½øÖĞ¼ä»º³åÔÙÄ£ºı¡ª¡ªËüÊÇ WPF ¶¯»­¿¨¶ÙµÄ¾­µäÀ´Ô´£©£¬¶¯»­½áÊøÔÙ×°»Ø¡£
+	// ²ÄÖÊ¹æ·¶ v1£ºÓë GlassWindow ¹²ÓÃÍ¬Ò»×éÒõÓ°²ÎÊı£¨GlassWindow.BuildShadow Î¨Ò»À´Ô´£©£¬
+	// ÉÏÏŞ BlurRadius¡Ü12 / ShadowDepth¡Ü4 / Opacity¡Ü0.32¡¢·½ÏòÏòÏÂÎªÖ÷£»TopGap=0 Îü¸½Ì¬
+	// ¶¥²¿ÎŞÒõÓ°ÓÉ IslandWindow.RefreshClip µÄ¶¥²¿ÆëÆ½²ÃÇĞ±£Ö¤£¨×óÓÒÏÂ±£Áô£©¡£
 	public static Effect Shadow(IslandOptions o)
 	{
 		double shadow = o == null ? 0.0 : Math.Max(0.0, Math.Min(1.0, o.ShadowStrength));
@@ -107,15 +107,15 @@ public static class IslandChrome
 		return GlassWindow.BuildShadow(shadow);
 	}
 
-	// çµåŠ¨å²›åªç”¨ä¸€å±‚æ‰å¹³åº•è‰²ï¼šé»‘ç™½é…è‰² + ä¸é€æ˜åº¦ï¼Œä¸å æ¸å˜/å™ªç‚¹ã€‚
-	// æ¨¡ç³Šç”±çª—å£èƒŒæ™¯æˆªå›¾å±‚æä¾›ï¼ˆâ€œæ¨¡ç³Šç¨‹åº¦â€æ§åˆ¶å…¶ BlurEffect åŠå¾„ï¼‰ã€‚
+	// Áé¶¯µºÖ»ÓÃÒ»²ã±âÆ½µ×É«£ººÚ°×ÅäÉ« + ²»Í¸Ã÷¶È£¬²»µş½¥±ä/Ôëµã¡£
+	// Ä£ºıÓÉ´°¿Ú±³¾°½ØÍ¼²ãÌá¹©£¨¡°Ä£ºı³Ì¶È¡±¿ØÖÆÆä BlurEffect °ë¾¶£©¡£
 	private static Brush SolidFill(IslandOptions o, bool light)
 	{
-		// æè´¨è§„èŒƒ v1 æ ‡å‡† Tint è‰²ï¼ˆä¸ GlassMaterials.Fill é»˜è®¤ä¸€è‡´ï¼‰ï¼Œä»…éç»Ÿä¸€æ¨¡å¼ä½¿ç”¨ã€‚
+		// ²ÄÖÊ¹æ·¶ v1 ±ê×¼ Tint É«£¨Óë GlassMaterials.Fill Ä¬ÈÏÒ»ÖÂ£©£¬½ö·ÇÍ³Ò»Ä£Ê½Ê¹ÓÃ¡£
 		Color c = light ? Color.FromRgb(240, 242, 248) : Color.FromRgb(28, 30, 38);
 		if (TryParseColor(o.BackgroundColor, out Color custom))
 		{
-			c = custom; // å…¼å®¹æ—§é¢„è®¾çš®è‚¤å†™å…¥çš„èƒŒæ™¯è‰²
+			c = custom; // ¼æÈİ¾ÉÔ¤ÉèÆ¤·ôĞ´ÈëµÄ±³¾°É«
 		}
 		c.A = (byte)Math.Round(Math.Max(0.0, Math.Min(100.0, o.OpacityPercent)) * 255.0 / 100.0);
 		return new SolidColorBrush(c);
@@ -177,15 +177,15 @@ public static class IslandChrome
 		return new SolidColorBrush(light ? Color.FromArgb(170, 60, 60, 70) : Color.FromArgb(160, 190, 195, 210));
 	}
 
-	// é¢„è®¾çš®è‚¤ä¸»é¢˜è‰²æ˜¯å¦ç®—â€œè·Ÿéšä¸»é¢˜â€ï¼šé¢„è§ˆä¸çª—å£éƒ½åªç”¨ options.Lightï¼ˆç”±è°ƒç”¨æ–¹ä¼ å…¥é¢æ¿æ˜æš—ï¼‰ã€‚
-	// FollowSystemTheme è¯­ä¹‰ = è·Ÿéšå…¨å±€é¢æ¿ä¸»é¢˜ï¼ˆdock/å¤§é¢æ¿çš„â€œä½¿ç”¨æµ…è‰²ç»ç’ƒâ€ï¼‰ï¼Œè€Œé Windows ç³»ç»Ÿä¸»é¢˜ã€‚
+	// Ô¤ÉèÆ¤·ôÖ÷ÌâÉ«ÊÇ·ñËã¡°¸úËæÖ÷Ìâ¡±£ºÔ¤ÀÀÓë´°¿Ú¶¼Ö»ÓÃ options.Light£¨ÓÉµ÷ÓÃ·½´«ÈëÃæ°åÃ÷°µ£©¡£
+	// FollowSystemTheme ÓïÒå = ¸úËæÈ«¾ÖÃæ°åÖ÷Ìâ£¨dock/´óÃæ°åµÄ¡°Ê¹ÓÃÇ³É«²£Á§¡±£©£¬¶ø·Ç Windows ÏµÍ³Ö÷Ìâ¡£
 	public static bool EffectiveLight(IslandOptions o, bool panelLight)
 	{
 		return o.FollowSystemTheme ? panelLight : o.Light;
 	}
 
-	// å››è§’ç‹¬ç«‹åœ†è§’çš„åœ†è§’çŸ©å½¢å‡ ä½•ï¼ˆç”¨äºçª—å£å†…å®¹è£åˆ‡ä¸èƒŒæ™¯å±‚ï¼‰ã€‚é¡¶éƒ¨å¸é™„æ¨¡å¼ä¸‹
-	// é¡¶è§’ä¸º 0ã€åº•è§’å¤§åœ†è§’ï¼Œå‘ˆç°â€œä¸¤ä¾§æ³¢æµªæ»‘ä¸‹ã€è¿æ¥åº•éƒ¨â€çš„æ‚¬æŒ‚æ¨ªå¹…å½¢æ€ã€‚
+	// ËÄ½Ç¶ÀÁ¢Ô²½ÇµÄÔ²½Ç¾ØĞÎ¼¸ºÎ£¨ÓÃÓÚ´°¿ÚÄÚÈİ²ÃÇĞÓë±³¾°²ã£©¡£¶¥²¿Îü¸½Ä£Ê½ÏÂ
+	// ¶¥½ÇÎª 0¡¢µ×½Ç´óÔ²½Ç£¬³ÊÏÖ¡°Á½²à²¨ÀË»¬ÏÂ¡¢Á¬½Óµ×²¿¡±µÄĞü¹Òºá·ùĞÎÌ¬¡£
 	public static Geometry RoundedRect(double w, double h, double tl, double tr, double br, double bl)
 	{
 		try
@@ -224,7 +224,7 @@ public static class IslandChrome
 	}
 }
 
-// ç³»ç»Ÿæ˜æš—ä¸»é¢˜è·Ÿéšï¼šæ³¨å†Œè¡¨è¯»å– + ç³»ç»Ÿä¸»é¢˜å˜åŒ–äº‹ä»¶ã€‚
+// ÏµÍ³Ã÷°µÖ÷Ìâ¸úËæ£º×¢²á±í¶ÁÈ¡ + ÏµÍ³Ö÷Ìâ±ä»¯ÊÂ¼ş¡£
 public static class IslandTheme
 {
 	private static volatile bool systemLight = true;
@@ -243,9 +243,9 @@ public static class IslandTheme
 		}
 		hooked = true;
 		ReadSystemTheme();
-		// Windows 10/11 è®¾ç½®é‡Œåˆ‡æ¢æ·±/æµ…è‰²åªå¹¿æ’­ WM_SETTINGCHANGE("ImmersiveColorSet")ï¼Œ
-		// SystemEvents.UserPreferenceChanged ä¸ä¼šè§¦å‘ï¼›è¿™é‡Œç”¨æ¶ˆæ¯çª—å£ç›‘å¬ WM_SETTINGCHANGE(0x001A)
-		// ä¸ WM_DWMCOLORIZATIONCOLORCHANGED(0x0320)ï¼Œé¢œè‰²å€¼å˜åŒ–æ‰å‘ Changedã€‚
+		// Windows 10/11 ÉèÖÃÀïÇĞ»»Éî/Ç³É«Ö»¹ã²¥ WM_SETTINGCHANGE("ImmersiveColorSet")£¬
+		// SystemEvents.UserPreferenceChanged ²»»á´¥·¢£»ÕâÀïÓÃÏûÏ¢´°¿Ú¼àÌı WM_SETTINGCHANGE(0x001A)
+		// Óë WM_DWMCOLORIZATIONCOLORCHANGED(0x0320)£¬ÑÕÉ«Öµ±ä»¯²Å·¢ Changed¡£
 		SystemEvents.UserPreferenceChanged += OnUserPreference;
 		try
 		{
@@ -255,7 +255,7 @@ public static class IslandTheme
 				Height = 0,
 				PositionX = 0,
 				PositionY = 0,
-				ParentWindow = new IntPtr(-3), // HWND_MESSAGEï¼šæ¶ˆæ¯çª—å£ï¼Œä¸å ä»»åŠ¡æ 
+				ParentWindow = new IntPtr(-3), // HWND_MESSAGE£ºÏûÏ¢´°¿Ú£¬²»Õ¼ÈÎÎñÀ¸
 				WindowStyle = 0,
 				ExtendedWindowStyle = 0
 			};

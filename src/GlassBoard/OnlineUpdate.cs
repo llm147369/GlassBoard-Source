@@ -17,10 +17,10 @@ using System.Windows.Controls;
 
 namespace GlassBoard;
 
-// åœ¨çº¿æ›´æ–°ï¼šè¯»å– GitHub Release æœ€æ–°ç‰ˆæœ¬ï¼Œä¸‹è½½ä¾¿æºåŒ…è§£å‹ï¼Œ
-// å†™å…¥é‡å¯è„šæœ¬ï¼ˆç­‰å¾…æœ¬è¿›ç¨‹é€€å‡º â†’ è¦†ç›–ç¨‹åºæ–‡ä»¶ â†’ é‡æ–°å¯åŠ¨ï¼‰å®ŒæˆåŸåœ°å‡çº§ã€‚
-// ç½‘ç»œå›é€€ï¼šapi.github.com / github.com ç›´è¿å¤±è´¥æ—¶è‡ªåŠ¨åˆ‡æ¢å›½å†…å¯è¾¾çš„åŠ é€Ÿé•œåƒï¼Œ
-// è®©æ— æ³•è®¿é—® GitHub çš„ç”¨æˆ·ä¹Ÿèƒ½æ£€æŸ¥ä¸ä¸‹è½½æ›´æ–°ã€‚
+// ÔÚÏß¸üĞÂ£º¶ÁÈ¡ GitHub Release ×îĞÂ°æ±¾£¬ÏÂÔØ±ãĞ¯°ü½âÑ¹£¬
+// Ğ´ÈëÖØÆô½Å±¾£¨µÈ´ı±¾½ø³ÌÍË³ö ¡ú ¸²¸Ç³ÌĞòÎÄ¼ş ¡ú ÖØĞÂÆô¶¯£©Íê³ÉÔ­µØÉı¼¶¡£
+// ÍøÂç»ØÍË£ºapi.github.com / github.com Ö±Á¬Ê§°ÜÊ±×Ô¶¯ÇĞ»»¹úÄÚ¿É´ïµÄ¼ÓËÙ¾µÏñ£¬
+// ÈÃÎŞ·¨·ÃÎÊ GitHub µÄÓÃ»§Ò²ÄÜ¼ì²éÓëÏÂÔØ¸üĞÂ¡£
 public static class OnlineUpdate
 {
 	private const string RepoOwner = "llm147369";
@@ -29,8 +29,8 @@ public static class OnlineUpdate
 	private const string LatestApi = "https://api.github.com/" + ApiPath;
 	private const string ReleasePage = "https://github.com/" + RepoOwner + "/" + RepoName + "/releases/latest";
 
-	// å‰ç¼€å¼åŠ é€Ÿé•œåƒï¼šä»»æ„ github.com / api.github.com åœ°å€æ‹¼åœ¨å…¶åå³å¯ä»£ç†ã€‚
-	// æŒ‰é¡ºåºå°è¯•ï¼Œå…¨éƒ¨å¤±è´¥æ‰ç®—æ£€æŸ¥å¤±è´¥ã€‚
+	// Ç°×ºÊ½¼ÓËÙ¾µÏñ£ºÈÎÒâ github.com / api.github.com µØÖ·Æ´ÔÚÆäºó¼´¿É´úÀí¡£
+	// °´Ë³Ğò³¢ÊÔ£¬È«²¿Ê§°Ü²ÅËã¼ì²éÊ§°Ü¡£
 	private static readonly string[] Mirrors = new string[3]
 	{
 		"https://ghfast.top/",
@@ -38,7 +38,7 @@ public static class OnlineUpdate
 		"https://ghproxy.net/"
 	};
 
-	// æœ€è¿‘ä¸€æ¬¡æˆåŠŸçš„ä¸‹è½½åŸºå€ï¼ˆ""=ç›´è¿ï¼Œ"https://ghfast.top/" ç­‰ï¼‰ï¼Œä¸‹æ¬¡ä¸‹è½½ä¼˜å…ˆå¤ç”¨
+	// ×î½üÒ»´Î³É¹¦µÄÏÂÔØ»ùÖ·£¨""=Ö±Á¬£¬"https://ghfast.top/" µÈ£©£¬ÏÂ´ÎÏÂÔØÓÅÏÈ¸´ÓÃ
 	private static string lastWorkingBase = "";
 
 	[DataContract]
@@ -76,7 +76,7 @@ public static class OnlineUpdate
 		return Assembly.GetExecutingAssembly().GetName().Version.ToString();
 	}
 
-	// è¯­ä¹‰åŒ–ç‰ˆæœ¬æ¯”è¾ƒï¼ˆå…è®¸ v å‰ç¼€ä¸ - åç¼€ï¼‰ï¼ša>b è¿”å› 1ï¼Œç›¸ç­‰è¿”å› 0ï¼Œå¦åˆ™ -1
+	// ÓïÒå»¯°æ±¾±È½Ï£¨ÔÊĞí v Ç°×ºÓë - ºó×º£©£ºa>b ·µ»Ø 1£¬ÏàµÈ·µ»Ø 0£¬·ñÔò -1
 	public static int CompareVersion(string a, string b)
 	{
 		int[] left = Split(a);
@@ -119,7 +119,7 @@ public static class OnlineUpdate
 		return client;
 	}
 
-	// æ£€æŸ¥ç‰ˆæœ¬ API çš„å€™é€‰åœ°å€ï¼šç›´è¿ä¼˜å…ˆï¼Œå¤±è´¥åé€ä¸ªå°è¯•é•œåƒ
+	// ¼ì²é°æ±¾ API µÄºòÑ¡µØÖ·£ºÖ±Á¬ÓÅÏÈ£¬Ê§°ÜºóÖğ¸ö³¢ÊÔ¾µÏñ
 	private static IEnumerable<string> ApiCandidates()
 	{
 		yield return LatestApi;
@@ -136,7 +136,7 @@ public static class OnlineUpdate
 		{
 			try
 			{
-				// API åªå–ä¸€ä¸ªå° JSONï¼š12 ç§’å¿«é€Ÿå¤±è´¥ï¼Œå°½å¿«åˆ‡ä¸‹ä¸€ä¸ªé•œåƒ
+				// API Ö»È¡Ò»¸öĞ¡ JSON£º12 Ãë¿ìËÙÊ§°Ü£¬¾¡¿ìÇĞÏÂÒ»¸ö¾µÏñ
 				using (HttpClient client = Client(12))
 				{
 					string json = await client.GetStringAsync(url);
@@ -147,7 +147,7 @@ public static class OnlineUpdate
 						{
 							continue;
 						}
-						// è®°å½•æœ¬æ¬¡æˆåŠŸç”¨çš„åŸºå€ï¼Œä¸‹è½½æ—¶ä¼˜å…ˆå¤ç”¨ï¼ˆç›´è¿æˆåŠŸè®° ""ï¼‰
+						// ¼ÇÂ¼±¾´Î³É¹¦ÓÃµÄ»ùÖ·£¬ÏÂÔØÊ±ÓÅÏÈ¸´ÓÃ£¨Ö±Á¬³É¹¦¼Ç ""£©
 						lastWorkingBase = url.StartsWith(LatestApi, StringComparison.Ordinal) ? "" : url.Substring(0, url.IndexOf(LatestApi, StringComparison.Ordinal));
 						return info;
 					}
@@ -158,17 +158,17 @@ public static class OnlineUpdate
 				lastError = ex;
 			}
 		}
-		throw new Exception("æ— æ³•è¿æ¥ GitHub æ›´æ–°æœåŠ¡ï¼Œç½‘ç»œå¯èƒ½å—é™ã€‚", lastError);
+		throw new Exception("ÎŞ·¨Á¬½Ó GitHub ¸üĞÂ·şÎñ£¬ÍøÂç¿ÉÄÜÊÜÏŞ¡£", lastError);
 	}
 
-	// å¯åŠ¨è‡ªåŠ¨æ£€æŸ¥åªå–æœ€æ–°ç‰ˆæœ¬å·
+	// Æô¶¯×Ô¶¯¼ì²éÖ»È¡×îĞÂ°æ±¾ºÅ
 	public static async Task<string> FetchLatestTagAsync()
 	{
 		ReleaseInfo info = await FetchLatestAsync();
 		return info == null ? "" : (info.TagName ?? "");
 	}
 
-	// æŠŠ Release è¯´æ˜ï¼ˆGitHub release bodyï¼‰æ•´ç†æˆå¯æ˜¾ç¤ºçš„çº¯æ–‡æœ¬æ‘˜è¦ï¼Œè¶…é•¿æŒ‰æ¢è¡Œæˆªæ–­
+	// °Ñ Release ËµÃ÷£¨GitHub release body£©ÕûÀí³É¿ÉÏÔÊ¾µÄ´¿ÎÄ±¾ÕªÒª£¬³¬³¤°´»»ĞĞ½Ø¶Ï
 	public static string ReleaseNotesSummary(ReleaseInfo info, int max)
 	{
 		try
@@ -192,7 +192,7 @@ public static class OnlineUpdate
 				{
 					text = text.Substring(0, cut);
 				}
-				text = text.TrimEnd() + " â€¦";
+				text = text.TrimEnd() + " ¡­";
 			}
 			return text;
 		}
@@ -202,8 +202,8 @@ public static class OnlineUpdate
 		}
 	}
 
-	// åŒç‰ˆæœ¬å·ä½†è¿œç«¯æ„å»ºæ›´æ–°ï¼ˆä¾‹å¦‚åŒ tag é‡æ–°æ‰“åŒ…äº†æ–°ä¿®å¤ï¼‰çš„åˆ¤å®šï¼š
-	// ç”¨ Release æ—¶é—´æˆ³ä¸æœ¬åœ° exe æ–‡ä»¶æ—¶é—´æ¯”è¾ƒï¼ˆ2 åˆ†é’Ÿä½™é‡ï¼‰ï¼Œå¼¥è¡¥çº¯ç‰ˆæœ¬å·æ¯”è¾ƒçš„ç›²åŒºã€‚
+	// Í¬°æ±¾ºÅµ«Ô¶¶Ë¹¹½¨¸üĞÂ£¨ÀıÈçÍ¬ tag ÖØĞÂ´ò°üÁËĞÂĞŞ¸´£©µÄÅĞ¶¨£º
+	// ÓÃ Release Ê±¼ä´ÁÓë±¾µØ exe ÎÄ¼şÊ±¼ä±È½Ï£¨2 ·ÖÖÓÓàÁ¿£©£¬ÃÖ²¹´¿°æ±¾ºÅ±È½ÏµÄÃ¤Çø¡£
 	public static bool RemoteBuildNewer(ReleaseInfo info, ReleaseAsset asset)
 	{
 		try
@@ -228,7 +228,7 @@ public static class OnlineUpdate
 		}
 	}
 
-	// è¿”å›ã€Œæœ‰å¯ç”¨æ›´æ–°æ—¶çš„ç‰ˆæœ¬ä¿¡æ¯ã€ï¼Œæ— æ›´æ–°è¿”å› nullï¼šç‰ˆæœ¬æ›´é«˜ï¼Œæˆ–åŒç‰ˆæœ¬ä½†è¿œç«¯æ„å»ºæ›´æ–°ã€‚
+	// ·µ»Ø¡¸ÓĞ¿ÉÓÃ¸üĞÂÊ±µÄ°æ±¾ĞÅÏ¢¡¹£¬ÎŞ¸üĞÂ·µ»Ø null£º°æ±¾¸ü¸ß£¬»òÍ¬°æ±¾µ«Ô¶¶Ë¹¹½¨¸üĞÂ¡£
 	public static async Task<ReleaseInfo> LatestAvailableAsync()
 	{
 		ReleaseInfo info = await FetchLatestAsync();
@@ -252,15 +252,15 @@ public static class OnlineUpdate
 		return null;
 	}
 
-	// è¿”å›ã€Œæœ‰å¯ç”¨æ›´æ–°æ—¶çš„ç‰ˆæœ¬å·ã€ï¼Œæ— æ›´æ–°è¿”å›ç©ºä¸²
+	// ·µ»Ø¡¸ÓĞ¿ÉÓÃ¸üĞÂÊ±µÄ°æ±¾ºÅ¡¹£¬ÎŞ¸üĞÂ·µ»Ø¿Õ´®
 	public static async Task<string> LatestAvailableTagAsync()
 	{
 		ReleaseInfo info = await LatestAvailableAsync();
 		return info == null ? "" : (info.TagName ?? "");
 	}
 
-	// å¯åŠ¨è‡ªåŠ¨æ£€æŸ¥ç”¨çš„æ‰˜ç›˜æç¤ºæ–‡æ¡ˆï¼šåŒºåˆ†ã€Œä¸»æ›´æ–°ã€ï¼ˆç‰ˆæœ¬å·æ›´é«˜ï¼‰ä¸ã€Œæ¬¡æ›´æ–°ã€
-	// ï¼ˆåŒç‰ˆæœ¬å·çš„æ–°æ„å»ºï¼ŒåŒ…å«æœ€æ–°ä¿®å¤ï¼‰ï¼›æ— æ›´æ–°è¿”å› (null, null)ã€‚
+	// Æô¶¯×Ô¶¯¼ì²éÓÃµÄÍĞÅÌÌáÊ¾ÎÄ°¸£ºÇø·Ö¡¸Ö÷¸üĞÂ¡¹£¨°æ±¾ºÅ¸ü¸ß£©Óë¡¸´Î¸üĞÂ¡¹
+	// £¨Í¬°æ±¾ºÅµÄĞÂ¹¹½¨£¬°üº¬×îĞÂĞŞ¸´£©£»ÎŞ¸üĞÂ·µ»Ø (null, null)¡£
 	public static async Task<(string title, string body)> AutoUpdateNoticeAsync()
 	{
 		ReleaseInfo info = await LatestAvailableAsync();
@@ -270,17 +270,17 @@ public static class OnlineUpdate
 		}
 		string tag = info.TagName.TrimStart('v', 'V');
 		string summary = ReleaseNotesSummary(info, 200);
-		string body = string.IsNullOrEmpty(summary) ? "è®¾ç½® â†’ é€šç”¨ â†’ æ£€æŸ¥æ›´æ–°ï¼Œä¸€é”®å‡çº§åˆ°æœ€æ–°ç‰ˆã€‚" : summary;
+		string body = string.IsNullOrEmpty(summary) ? "ÉèÖÃ ¡ú Í¨ÓÃ ¡ú ¼ì²é¸üĞÂ£¬Ò»¼üÉı¼¶µ½×îĞÂ°æ¡£" : summary;
 		int cmp = CompareVersion(info.TagName, CurrentVersion());
 		if (cmp > 0)
 		{
-			return ("å‘ç°ä¸»æ›´æ–° v" + tag, body);
+			return ("·¢ÏÖÖ÷¸üĞÂ v" + tag, body);
 		}
-		return ("å‘ç°æ¬¡æ›´æ–° v" + tag + "ï¼ˆåŒç‰ˆæœ¬å·æ–°æ„å»ºï¼Œå«æœ€æ–°ä¿®å¤ï¼‰", body);
+		return ("·¢ÏÖ´Î¸üĞÂ v" + tag + "£¨Í¬°æ±¾ºÅĞÂ¹¹½¨£¬º¬×îĞÂĞŞ¸´£©", body);
 	}
 
-	// WPF çš„ MessageBox.Show(owner=null, â€¦) ä¼šæŠ› ArgumentNullException("window")ï¼›
-	// æ‰˜ç›˜èœå•è°ƒç”¨æ—¶æ²¡æœ‰æ‰€å±çª—å£ï¼Œèµ°æ—  owner é‡è½½ã€‚
+	// WPF µÄ MessageBox.Show(owner=null, ¡­) »áÅ× ArgumentNullException("window")£»
+	// ÍĞÅÌ²Ëµ¥µ÷ÓÃÊ±Ã»ÓĞËùÊô´°¿Ú£¬×ßÎŞ owner ÖØÔØ¡£
 	private static MessageBoxResult ShowDialog(Window owner, string text, string caption, MessageBoxButton buttons = MessageBoxButton.OK)
 	{
 		return owner == null
@@ -288,7 +288,7 @@ public static class OnlineUpdate
 			: MessageBox.Show(owner, text, caption, buttons);
 	}
 
-	// æ‰‹åŠ¨æ£€æŸ¥å…¥å£ï¼ˆè®¾ç½®é¡µ / æ‰˜ç›˜èœå•ï¼‰ï¼šçŠ¶æ€æ ä¸è¿›åº¦æ¡å®æ—¶åé¦ˆ
+	// ÊÖ¶¯¼ì²éÈë¿Ú£¨ÉèÖÃÒ³ / ÍĞÅÌ²Ëµ¥£©£º×´Ì¬À¸Óë½ø¶ÈÌõÊµÊ±·´À¡
 	public static async Task CheckManualAsync(Window owner, TextBlock status = null, ProgressBar bar = null)
 	{
 		void Set(string text, bool showBar = false, double value = 0.0)
@@ -306,11 +306,11 @@ public static class OnlineUpdate
 		string current = CurrentVersion();
 		try
 		{
-			Set("æ­£åœ¨æ£€æŸ¥æ–°ç‰ˆæœ¬â€¦");
+			Set("ÕıÔÚ¼ì²éĞÂ°æ±¾¡­");
 			ReleaseInfo info = await FetchLatestAsync();
 			if (info == null || string.IsNullOrEmpty(info.TagName))
 			{
-				Set("æ£€æŸ¥å¤±è´¥ï¼šæ— æ³•è¯»å–ç‰ˆæœ¬ä¿¡æ¯ï¼Œè¯·ç¨åé‡è¯•ã€‚");
+				Set("¼ì²éÊ§°Ü£ºÎŞ·¨¶ÁÈ¡°æ±¾ĞÅÏ¢£¬ÇëÉÔºóÖØÊÔ¡£");
 				return;
 			}
 			ReleaseAsset asset = info.Assets == null ? null : info.Assets.FirstOrDefault((ReleaseAsset a) => !string.IsNullOrEmpty(a.DownloadUrl) && a.DownloadUrl.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
@@ -318,58 +318,58 @@ public static class OnlineUpdate
 			bool sameBuild = (cmp == 0) && RemoteBuildNewer(info, asset);
 			if (cmp < 0 || (cmp == 0 && !sameBuild))
 			{
-				Set("å½“å‰ç‰ˆæœ¬ v" + current + " å·²æ˜¯æœ€æ–°ã€‚");
-				ShowDialog(owner, "å½“å‰ç‰ˆæœ¬ v" + current + " å·²æ˜¯æœ€æ–°ç‰ˆæœ¬ã€‚", "GlassBoard-Source åœ¨çº¿æ›´æ–°");
+				Set("µ±Ç°°æ±¾ v" + current + " ÒÑÊÇ×îĞÂ¡£");
+				ShowDialog(owner, "µ±Ç°°æ±¾ v" + current + " ÒÑÊÇ×îĞÂ°æ±¾¡£", "GlassBoard-Source ÔÚÏß¸üĞÂ");
 				return;
 			}
 			string tag = info.TagName.TrimStart('v', 'V');
 			string notes = ReleaseNotesSummary(info, 400);
-			string noteBlock = string.IsNullOrEmpty(notes) ? "" : ("\n\næ›´æ–°å†…å®¹ï¼š\n" + notes);
+			string noteBlock = string.IsNullOrEmpty(notes) ? "" : ("\n\n¸üĞÂÄÚÈİ£º\n" + notes);
 			string prompt = (cmp > 0)
-				? ("å‘ç°ä¸»æ›´æ–° v" + tag + noteBlock + "\n\nä¸»æ›´æ–°ï¼šæ–°ç‰ˆæœ¬å·ï¼ŒåŠŸèƒ½ä¸ä¿®å¤è¾ƒå¤šï¼Œå»ºè®®å°½å¿«æ›´æ–°ã€‚\næ›´æ–°åªæ›¿æ¢ç¨‹åºæ–‡ä»¶ï¼Œé…ç½®ä¸è‡ªå®šä¹‰å›¾æ ‡ä¸å—å½±å“ã€‚\nç°åœ¨ä¸‹è½½å¹¶æ›´æ–°ï¼Ÿ")
-				: ("å‘ç°æ¬¡æ›´æ–° v" + tag + "ï¼ˆåŒç‰ˆæœ¬å·æ–°æ„å»ºï¼ŒåŒ…å«æœ€æ–°ä¿®å¤ï¼‰ã€‚" + noteBlock + "\n\næ¬¡æ›´æ–°ï¼šåŒç‰ˆæœ¬å·çš„æœ€æ–°æ„å»ºï¼Œæ”¹åŠ¨è¾ƒå°ã€‚\næ›´æ–°åªæ›¿æ¢ç¨‹åºæ–‡ä»¶ï¼Œé…ç½®ä¸è‡ªå®šä¹‰å›¾æ ‡ä¸å—å½±å“ã€‚\nç°åœ¨ä¸‹è½½å¹¶æ›´æ–°ï¼Ÿ");
-			if (ShowDialog(owner, prompt, "GlassBoard-Source åœ¨çº¿æ›´æ–°", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+				? ("·¢ÏÖÖ÷¸üĞÂ v" + tag + noteBlock + "\n\nÖ÷¸üĞÂ£ºĞÂ°æ±¾ºÅ£¬¹¦ÄÜÓëĞŞ¸´½Ï¶à£¬½¨Òé¾¡¿ì¸üĞÂ¡£\n¸üĞÂÖ»Ìæ»»³ÌĞòÎÄ¼ş£¬ÅäÖÃÓë×Ô¶¨ÒåÍ¼±ê²»ÊÜÓ°Ïì¡£\nÏÖÔÚÏÂÔØ²¢¸üĞÂ£¿")
+				: ("·¢ÏÖ´Î¸üĞÂ v" + tag + "£¨Í¬°æ±¾ºÅĞÂ¹¹½¨£¬°üº¬×îĞÂĞŞ¸´£©¡£" + noteBlock + "\n\n´Î¸üĞÂ£ºÍ¬°æ±¾ºÅµÄ×îĞÂ¹¹½¨£¬¸Ä¶¯½ÏĞ¡¡£\n¸üĞÂÖ»Ìæ»»³ÌĞòÎÄ¼ş£¬ÅäÖÃÓë×Ô¶¨ÒåÍ¼±ê²»ÊÜÓ°Ïì¡£\nÏÖÔÚÏÂÔØ²¢¸üĞÂ£¿");
+			if (ShowDialog(owner, prompt, "GlassBoard-Source ÔÚÏß¸üĞÂ", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
 			{
-				Set("å·²å–æ¶ˆæ›´æ–°ï¼Œå½“å‰ç‰ˆæœ¬ v" + current + "ã€‚");
+				Set("ÒÑÈ¡Ïû¸üĞÂ£¬µ±Ç°°æ±¾ v" + current + "¡£");
 				return;
 			}
 			if (asset == null)
 			{
-				Set("æ›´æ–°å¤±è´¥ï¼šå‘å¸ƒåŒ…ä¸­æœªæ‰¾åˆ°ä¾¿æºåŒ…ä¸‹è½½åœ°å€ã€‚");
+				Set("¸üĞÂÊ§°Ü£º·¢²¼°üÖĞÎ´ÕÒµ½±ãĞ¯°üÏÂÔØµØÖ·¡£");
 				return;
 			}
 			string zipPath = Path.Combine(Path.GetTempPath(), "GlassBoard-update-" + tag + ".zip");
 			string extractDir = Path.Combine(Path.GetTempPath(), "GlassBoard-update-" + tag);
-			Set("æ­£åœ¨ä¸‹è½½ v" + tag + "ï¼ˆ0%ï¼‰â€¦", showBar: true);
+			Set("ÕıÔÚÏÂÔØ v" + tag + "£¨0%£©¡­", showBar: true);
 			await DownloadAsync(asset, zipPath, (long done, long total) =>
 			{
 				double percent = total > 0 ? done * 100.0 / total : 0.0;
-				Set("æ­£åœ¨ä¸‹è½½ v" + tag + "ï¼ˆ" + (int)percent + "%ï¼‰â€¦", showBar: true, value: percent);
+				Set("ÕıÔÚÏÂÔØ v" + tag + "£¨" + (int)percent + "%£©¡­", showBar: true, value: percent);
 			});
-			Set("ä¸‹è½½å®Œæˆï¼Œæ­£åœ¨è§£å‹â€¦", showBar: true, value: 100.0);
+			Set("ÏÂÔØÍê³É£¬ÕıÔÚ½âÑ¹¡­", showBar: true, value: 100.0);
 			if (Directory.Exists(extractDir))
 			{
 				Directory.Delete(extractDir, recursive: true);
 			}
 			ZipFile.ExtractToDirectory(zipPath, extractDir);
 			File.Delete(zipPath);
-			if (ShowDialog(owner, "æ›´æ–°åŒ…å·²å°±ç»ªã€‚\n\nç‚¹å‡»ã€Œç¡®å®šã€åç¨‹åºä¼šè‡ªåŠ¨é‡å¯å¹¶å®Œæˆå‡çº§ã€‚", "GlassBoard-Source åœ¨çº¿æ›´æ–°", MessageBoxButton.OKCancel) != MessageBoxResult.OK)
+			if (ShowDialog(owner, "¸üĞÂ°üÒÑ¾ÍĞ÷¡£\n\nµã»÷¡¸È·¶¨¡¹ºó³ÌĞò»á×Ô¶¯ÖØÆô²¢Íê³ÉÉı¼¶¡£", "GlassBoard-Source ÔÚÏß¸üĞÂ", MessageBoxButton.OKCancel) != MessageBoxResult.OK)
 			{
-				Set("å·²å–æ¶ˆæ›´æ–°ï¼Œå½“å‰ç‰ˆæœ¬ v" + current + "ã€‚");
+				Set("ÒÑÈ¡Ïû¸üĞÂ£¬µ±Ç°°æ±¾ v" + current + "¡£");
 				return;
 			}
-			Set("æ­£åœ¨é‡å¯å¹¶åº”ç”¨æ›´æ–°â€¦", showBar: true, value: 100.0);
+			Set("ÕıÔÚÖØÆô²¢Ó¦ÓÃ¸üĞÂ¡­", showBar: true, value: 100.0);
 			InstallAndRestart(extractDir);
 		}
 		catch (Exception ex)
 		{
-			Store.Log(new Exception("åœ¨çº¿æ›´æ–°å¤±è´¥", ex));
-			Set("æ›´æ–°å¤±è´¥ï¼š" + ex.Message);
-			ShowDialog(owner, "æ›´æ–°å¤±è´¥ï¼š" + ex.Message + "\n\nç½‘ç»œå—é™æ—¶å¯æ‰“å¼€ä»¥ä¸‹é“¾æ¥æ‰‹åŠ¨ä¸‹è½½ä¾¿æºåŒ…ï¼Œè§£å‹è¦†ç›–å³å¯ï¼š\n" + ReleasePage, "GlassBoard-Source åœ¨çº¿æ›´æ–°");
+			Store.Log(new Exception("ÔÚÏß¸üĞÂÊ§°Ü", ex));
+			Set("¸üĞÂÊ§°Ü£º" + ex.Message);
+			ShowDialog(owner, "¸üĞÂÊ§°Ü£º" + ex.Message + "\n\nÍøÂçÊÜÏŞÊ±¿É´ò¿ªÒÔÏÂÁ´½ÓÊÖ¶¯ÏÂÔØ±ãĞ¯°ü£¬½âÑ¹¸²¸Ç¼´¿É£º\n" + ReleasePage, "GlassBoard-Source ÔÚÏß¸üĞÂ");
 		}
 	}
 
-	// ä¸‹è½½å€™é€‰åœ°å€ï¼šä¸Šæ¬¡æˆåŠŸçš„åŸºå€ä¼˜å…ˆï¼Œå…¶æ¬¡ç›´è¿ï¼Œæœ€åé€ä¸ªé•œåƒ
+	// ÏÂÔØºòÑ¡µØÖ·£ºÉÏ´Î³É¹¦µÄ»ùÖ·ÓÅÏÈ£¬Æä´ÎÖ±Á¬£¬×îºóÖğ¸ö¾µÏñ
 	private static IEnumerable<string> DownloadCandidates(ReleaseAsset asset)
 	{
 		HashSet<string> tried = new HashSet<string>(StringComparer.Ordinal);
@@ -423,7 +423,7 @@ public static class OnlineUpdate
 			}
 			catch (Exception ex)
 			{
-				// è¯¥åœ°å€å¤±è´¥ï¼ˆæ–­æµ/è¶…æ—¶/ç½‘ç»œå—é™ï¼‰â†’ å°è¯•ä¸‹ä¸€ä¸ªé•œåƒ
+				// ¸ÃµØÖ·Ê§°Ü£¨¶ÏÁ÷/³¬Ê±/ÍøÂçÊÜÏŞ£©¡ú ³¢ÊÔÏÂÒ»¸ö¾µÏñ
 				lastError = ex;
 				try
 				{
@@ -437,15 +437,15 @@ public static class OnlineUpdate
 				}
 			}
 		}
-		throw new Exception("ä¸‹è½½æ›´æ–°åŒ…å¤±è´¥ï¼Œç½‘ç»œå¯èƒ½å—é™ã€‚", lastError);
+		throw new Exception("ÏÂÔØ¸üĞÂ°üÊ§°Ü£¬ÍøÂç¿ÉÄÜÊÜÏŞ¡£", lastError);
 	}
 
-	// å†™å…¥é‡å¯è„šæœ¬ï¼šç­‰å¾…æœ¬è¿›ç¨‹é€€å‡º â†’ robocopy è¦†ç›–ç¨‹åºæ–‡ä»¶ â†’ é‡æ–°å¯åŠ¨ã€‚
-	// ç”¨æˆ·é…ç½®ä¸è¦†ç›–ï¼šç›®æ ‡ç›®å½•å·²æœ‰ DefaultConfig.json æˆ– .done æ—¶ï¼Œä¸¢å¼ƒåŒ…å†…é…ç½®ã€‚
+	// Ğ´ÈëÖØÆô½Å±¾£ºµÈ´ı±¾½ø³ÌÍË³ö ¡ú robocopy ¸²¸Ç³ÌĞòÎÄ¼ş ¡ú ÖØĞÂÆô¶¯¡£
+	// ÓÃ»§ÅäÖÃ²»¸²¸Ç£ºÄ¿±êÄ¿Â¼ÒÑÓĞ DefaultConfig.json »ò .done Ê±£¬¶ªÆú°üÄÚÅäÖÃ¡£
 	private static void InstallAndRestart(string extractedDir)
 	{
 		string appDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
-		// ç›®å½•ä¸å¯å†™ï¼ˆProgram Files ç­‰ï¼‰ï¼šrobocopy è¦†ç›–ä¼šé™é»˜å¤±è´¥ï¼Œç›´æ¥å¼•å¯¼æ‰‹åŠ¨æ›´æ–°
+		// Ä¿Â¼²»¿ÉĞ´£¨Program Files µÈ£©£ºrobocopy ¸²¸Ç»á¾²Ä¬Ê§°Ü£¬Ö±½ÓÒıµ¼ÊÖ¶¯¸üĞÂ
 		try
 		{
 			string probe = Path.Combine(appDir, "GlassBoard-write-test.tmp");
@@ -454,7 +454,7 @@ public static class OnlineUpdate
 		}
 		catch
 		{
-			MessageBox.Show("ç¨‹åºç›®å½•ä¸å¯å†™ï¼ˆå¯èƒ½éœ€è¦ç®¡ç†å‘˜æƒé™ï¼‰ï¼Œæ— æ³•è‡ªåŠ¨è¦†ç›–ç¨‹åºæ–‡ä»¶ã€‚\n\nè¯·ä»¥ç®¡ç†å‘˜èº«ä»½è¿è¡Œ GlassBoard-Source åé‡è¯•ï¼Œæˆ–æ‰‹åŠ¨ä¸‹è½½ä¾¿æºåŒ…è¦†ç›–ï¼š\n" + ReleasePage, "GlassBoard-Source åœ¨çº¿æ›´æ–°");
+			MessageBox.Show("³ÌĞòÄ¿Â¼²»¿ÉĞ´£¨¿ÉÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©£¬ÎŞ·¨×Ô¶¯¸²¸Ç³ÌĞòÎÄ¼ş¡£\n\nÇëÒÔ¹ÜÀíÔ±Éí·İÔËĞĞ GlassBoard-Source ºóÖØÊÔ£¬»òÊÖ¶¯ÏÂÔØ±ãĞ¯°ü¸²¸Ç£º\n" + ReleasePage, "GlassBoard-Source ÔÚÏß¸üĞÂ");
 			return;
 		}
 		if (File.Exists(Path.Combine(appDir, "DefaultConfig.json")) || File.Exists(Path.Combine(appDir, "DefaultConfig.json.done")))
@@ -480,9 +480,9 @@ public static class OnlineUpdate
 			"rmdir /S /Q \"%GB_EXTRACT%\"",
 			"del \"%~f0\""
 		};
-		// è„šæœ¬ä¿æŒçº¯ ASCIIï¼›è·¯å¾„ï¼ˆå¯èƒ½å«ä¸­æ–‡ï¼Œå¦‚ D:\è½¯ä»¶\...ï¼‰ç»ç¯å¢ƒå˜é‡ä»¥ Unicode ä¼ å…¥ï¼Œ
-		// é¿å… WriteAllLines æŒ‰ ASCII è½ç›˜æ—¶æŠŠé ASCII å­—ç¬¦æ›¿æ¢æˆ ??ï¼Œå¯¼è‡´ robocopy é™é»˜å¤±è´¥ã€
-		// é‡å¯æŠ¥ã€ŒWindows æ‰¾ä¸åˆ°æ–‡ä»¶ã€ã€‚
+		// ½Å±¾±£³Ö´¿ ASCII£»Â·¾¶£¨¿ÉÄÜº¬ÖĞÎÄ£¬Èç D:\Èí¼ş\...£©¾­»·¾³±äÁ¿ÒÔ Unicode ´«Èë£¬
+		// ±ÜÃâ WriteAllLines °´ ASCII ÂäÅÌÊ±°Ñ·Ç ASCII ×Ö·ûÌæ»»³É ??£¬µ¼ÖÂ robocopy ¾²Ä¬Ê§°Ü¡¢
+		// ÖØÆô±¨¡¸Windows ÕÒ²»µ½ÎÄ¼ş¡¹¡£
 		File.WriteAllLines(script, lines, Encoding.ASCII);
 		ProcessStartInfo psi = new ProcessStartInfo(script)
 		{
@@ -492,8 +492,8 @@ public static class OnlineUpdate
 		psi.EnvironmentVariables["GB_EXTRACT"] = extractedDir;
 		psi.EnvironmentVariables["GB_APPDIR"] = appDir;
 		Process.Start(psi);
-		// æ›´æ–°é‡å¯å±äºæ­£å¸¸é€€å‡ºï¼šå…ˆæ ‡è®°ä¼šè¯ç»“æŸï¼Œå¦åˆ™ç»„ä»¶çª—å£çš„ Closed äº‹ä»¶ä¼šæŠŠæ¯ä¸ª
-		// ç»„ä»¶å½“ä½œ"ç”¨æˆ·ä¸»åŠ¨å…³é—­"è€Œå…¨éƒ¨ç¦ç”¨å¹¶ä¿å­˜â€”â€”æ¯æ¬¡åœ¨çº¿æ›´æ–°åç»„ä»¶é…ç½®å…¨éƒ¨ä¸¢å¤±ã€‚
+		// ¸üĞÂÖØÆôÊôÓÚÕı³£ÍË³ö£ºÏÈ±ê¼Ç»á»°½áÊø£¬·ñÔò×é¼ş´°¿ÚµÄ Closed ÊÂ¼ş»á°ÑÃ¿¸ö
+		// ×é¼şµ±×÷"ÓÃ»§Ö÷¶¯¹Ø±Õ"¶øÈ«²¿½ûÓÃ²¢±£´æ¡ª¡ªÃ¿´ÎÔÚÏß¸üĞÂºó×é¼şÅäÖÃÈ«²¿¶ªÊ§¡£
 		foreach (Window window in Application.Current.Windows)
 		{
 			if (window is WidgetWindow widgetWindow)

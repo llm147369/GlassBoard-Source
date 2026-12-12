@@ -4,20 +4,20 @@ using System.Linq;
 
 namespace GlassBoard;
 
-// çµåŠ¨å²›é€šçŸ¥å†…å®¹æ¨¡å‹ã€‚åªä¿å­˜æ¥æºåº”ç”¨ã€æ ‡é¢˜ã€æ­£æ–‡å’Œæ—¶é—´æˆ³â€”â€”ä¸ä¿å­˜ä»»ä½•é€šçŸ¥çš„
-// åŸå§‹ idï¼Œä¸ä¼ªé€ æœªè¯»æ•°ï¼›æ­£æ–‡ç»ä¸æ‰“æ—¥å¿—ã€‚å†…å®¹ä»…åœ¨ UI çº¿ç¨‹è¯»å†™ï¼ˆç”± NotificationCenter
-// åœ¨ UI çº¿ç¨‹ä¸Šæ¨é€ï¼‰ã€‚
+// Áé¶¯µºÍ¨ÖªÄÚÈİÄ£ĞÍ¡£Ö»±£´æÀ´Ô´Ó¦ÓÃ¡¢±êÌâ¡¢ÕıÎÄºÍÊ±¼ä´Á¡ª¡ª²»±£´æÈÎºÎÍ¨ÖªµÄ
+// Ô­Ê¼ id£¬²»Î±ÔìÎ´¶ÁÊı£»ÕıÎÄ¾ø²»´òÈÕÖ¾¡£ÄÚÈİ½öÔÚ UI Ïß³Ì¶ÁĞ´£¨ÓÉ NotificationCenter
+// ÔÚ UI Ïß³ÌÉÏÍÆËÍ£©¡£
 public sealed class IslandNotification
 {
-	public string AppName; // æ¥æºåº”ç”¨æ˜¾ç¤ºåï¼›å–ä¸åˆ°æ—¶ä¸ºç©º
-	public string Aumid; // AppUserModelIdï¼ˆå°å†™ï¼‰ï¼›ç”¨äºè®¾ç½®é¡µæŒ‰åº”ç”¨æ§åˆ¶ï¼Œä¸å±•ç¤ºã€ä¸è®°æ—¥å¿—
+	public string AppName; // À´Ô´Ó¦ÓÃÏÔÊ¾Ãû£»È¡²»µ½Ê±Îª¿Õ
+	public string Aumid; // AppUserModelId£¨Ğ¡Ğ´£©£»ÓÃÓÚÉèÖÃÒ³°´Ó¦ÓÃ¿ØÖÆ£¬²»Õ¹Ê¾¡¢²»¼ÇÈÕÖ¾
 	public string Title;
 	public string Body;
 	public DateTime Stamp;
-	public bool AlwaysFresh; // å¼¹çª—é€šé“ä¸“ç”¨ï¼šåŒåº”ç”¨åŒæ ‡é¢˜åŒæ­£æ–‡çš„æ–°æ¶ˆæ¯ä¹Ÿè¦é‡æ–°å¼¹å¡ï¼ˆå»é‡ç”±é€šé“è‡ªèº«è´Ÿè´£ï¼‰
+	public bool AlwaysFresh; // µ¯´°Í¨µÀ×¨ÓÃ£ºÍ¬Ó¦ÓÃÍ¬±êÌâÍ¬ÕıÎÄµÄĞÂÏûÏ¢Ò²ÒªÖØĞÂµ¯¿¨£¨È¥ÖØÓÉÍ¨µÀ×ÔÉí¸ºÔğ£©
 }
 
-// çµåŠ¨å²›é€šçŸ¥çš„ä¸­å¤®å­˜å‚¨ï¼šæœ€è¿‘ N æ¡ + äº‹ä»¶ã€‚IslandWindow è®¢é˜… Arrived æ˜¾ç¤ºäº‹ä»¶å¡ä¸åˆ—è¡¨ã€‚
+// Áé¶¯µºÍ¨ÖªµÄÖĞÑë´æ´¢£º×î½ü N Ìõ + ÊÂ¼ş¡£IslandWindow ¶©ÔÄ Arrived ÏÔÊ¾ÊÂ¼ş¿¨ÓëÁĞ±í¡£
 public static class IslandNotifications
 {
 	private const int MaxItems = 50;
@@ -34,7 +34,7 @@ public static class IslandNotifications
 		}
 	}
 
-	// NotificationCenter åœ¨ UI çº¿ç¨‹è°ƒç”¨ã€‚
+	// NotificationCenter ÔÚ UI Ïß³Ìµ÷ÓÃ¡£
 	public static void Push(IslandNotification n)
 	{
 		if (n == null)
@@ -43,13 +43,13 @@ public static class IslandNotifications
 		}
 		if (string.IsNullOrWhiteSpace(n.AppName) && string.IsNullOrWhiteSpace(n.Title) && string.IsNullOrWhiteSpace(n.Body))
 		{
-			return; // æ— ä»»ä½•å¯è¯»å†…å®¹ï¼šä¸çŒœæµ‹ã€ä¸æç¤º
+			return; // ÎŞÈÎºÎ¿É¶ÁÄÚÈİ£º²»²Â²â¡¢²»ÌáÊ¾
 		}
 		lock (recent)
 		{
-			// ä¸å†æŒ‰â€œåŒåº”ç”¨åŒæ ‡é¢˜åŒæ­£æ–‡â€å»é‡ï¼šèŠå¤©è½¯ä»¶åŒä¸€å¥â€œåœ¨å—â€è¿å‘æ˜¯æ­£å¸¸æ¶ˆæ¯ï¼Œ
-			// æŒ‰å†…å®¹åˆå¹¶ä¼šåæ‰çœŸå®é€šçŸ¥ã€‚å»é‡ç”±å„é€šé“æŒ‰ç³»ç»Ÿé€šçŸ¥ ID å®Œæˆ
-			//ï¼ˆNotificationCenter.islandSeenï¼›å¾®ä¿¡é—ªçƒé€šé“ç”¨ AlwaysFreshï¼‰ã€‚
+			// ²»ÔÙ°´¡°Í¬Ó¦ÓÃÍ¬±êÌâÍ¬ÕıÎÄ¡±È¥ÖØ£ºÁÄÌìÈí¼şÍ¬Ò»¾ä¡°ÔÚÂğ¡±Á¬·¢ÊÇÕı³£ÏûÏ¢£¬
+			// °´ÄÚÈİºÏ²¢»áÍÌµôÕæÊµÍ¨Öª¡£È¥ÖØÓÉ¸÷Í¨µÀ°´ÏµÍ³Í¨Öª ID Íê³É
+			//£¨NotificationCenter.islandSeen£»Î¢ĞÅÉÁË¸Í¨µÀÓÃ AlwaysFresh£©¡£
 			recent.Insert(0, n);
 			while (recent.Count > MaxItems)
 			{
@@ -68,7 +68,7 @@ public static class IslandNotifications
 		Cleared?.Invoke();
 	}
 
-	// æ‰“å¼€å¯¹åº”åº”ç”¨åæŒ‰è°“è¯æ¸…ç†â€œå·²çœ‹â€é€šçŸ¥ï¼›è¿”å›å®é™…ç§»é™¤æ¡æ•°ã€‚
+	// ´ò¿ª¶ÔÓ¦Ó¦ÓÃºó°´Î½´ÊÇåÀí¡°ÒÑ¿´¡±Í¨Öª£»·µ»ØÊµ¼ÊÒÆ³ıÌõÊı¡£
 	public static int RemoveMatching(Func<IslandNotification, bool> pred)
 	{
 		int removed = 0;

@@ -8,11 +8,11 @@ using System.Windows.Threading;
 
 namespace GlassBoard
 {
-	// ç³»ç»Ÿç›‘æ§å…±ç”¨æœåŠ¡ï¼ˆçµåŠ¨å²›ç›‘æ§é¡µ + æ¡Œé¢ç»„ä»¶ monitor å¡å…±ç”¨ï¼‰ï¼šCPU / å†…å­˜ / ç½‘ç»œ / GPU å››è¡ŒæŒ‡æ ‡ã€‚
-	// é‡‡æ ·æ–¹æ¡ˆï¼ˆå†™æ­»ï¼‰ï¼šCPU=GetSystemTimes ä¸¤æ¬¡é‡‡æ ·å·®å€¼ï¼›å†…å­˜=GlobalMemoryStatusExï¼›
-	// ç½‘ç»œ=NetworkInterface æ±‡æ€»é Loopback/Tunnel ç½‘å¡å·®å€¼ï¼ˆåˆ—è¡¨ 10s ç¼“å­˜ï¼‰ï¼›
-	// GPU=PerformanceCounter "GPU Engine" engtype_3D æ±‚å’Œï¼ˆç±»åˆ«ä¸å­˜åœ¨æ•´è¡Œéšè—ï¼‰ã€‚
-	// çºªå¾‹ï¼š1 ç§’ä¸€æ‹ï¼›æ¶ˆè´¹è€…æŒ‰éœ€ä¸ŠæŠ¥ï¼ˆå¼•ç”¨è®¡æ•°ï¼‰ï¼Œå…¨éƒ¨ä¸éœ€è¦æ‰åœè¡¨ï¼›å¼‚å¸¸å…¨åã€‚
+	// ÏµÍ³¼à¿Ø¹²ÓÃ·şÎñ£¨Áé¶¯µº¼à¿ØÒ³ + ×ÀÃæ×é¼ş monitor ¿¨¹²ÓÃ£©£ºCPU / ÄÚ´æ / ÍøÂç / GPU ËÄĞĞÖ¸±ê¡£
+	// ²ÉÑù·½°¸£¨Ğ´ËÀ£©£ºCPU=GetSystemTimes Á½´Î²ÉÑù²îÖµ£»ÄÚ´æ=GlobalMemoryStatusEx£»
+	// ÍøÂç=NetworkInterface »ã×Ü·Ç Loopback/Tunnel Íø¿¨²îÖµ£¨ÁĞ±í 10s »º´æ£©£»
+	// GPU=PerformanceCounter "GPU Engine" engtype_3D ÇóºÍ£¨Àà±ğ²»´æÔÚÕûĞĞÒş²Ø£©¡£
+	// ¼ÍÂÉ£º1 ÃëÒ»ÅÄ£»Ïû·ÑÕß°´ĞèÉÏ±¨£¨ÒıÓÃ¼ÆÊı£©£¬È«²¿²»ĞèÒª²ÅÍ£±í£»Òì³£È«ÍÌ¡£
 	public static class MonitorService
 	{
 		[StructLayout(LayoutKind.Sequential)]
@@ -54,9 +54,9 @@ namespace GlassBoard
 		public static double DownRate { get; private set; }
 		public static bool GpuAvailable { get; private set; }
 		public static double GpuPercent { get; private set; }
-		public static bool Latest { get; private set; } // æ˜¯å¦å·²æœ‰ä¸€æ‹æ•°æ®
+		public static bool Latest { get; private set; } // ÊÇ·ñÒÑÓĞÒ»ÅÄÊı¾İ
 
-		// æ¯æ‹é‡‡æ ·å®Œæˆååœ¨ UI çº¿ç¨‹å›è°ƒï¼ˆDispatcherTimer.Tick è§¦å‘ï¼Œè®¢é˜…æ–¹ç›´æ¥åˆ· UIï¼‰
+		// Ã¿ÅÄ²ÉÑùÍê³ÉºóÔÚ UI Ïß³Ì»Øµ÷£¨DispatcherTimer.Tick ´¥·¢£¬¶©ÔÄ·½Ö±½ÓË¢ UI£©
 		public static event Action Updated;
 
 		private static DispatcherTimer timer;
@@ -77,8 +77,8 @@ namespace GlassBoard
 			return ((long)ft.dwHighDateTime << 32) | ft.dwLowDateTime;
 		}
 
-		// æ¶ˆè´¹è€…æŒ‰ key ä¸ŠæŠ¥éœ€æ±‚ï¼ˆå²› "island"ã€ç»„ä»¶ "widget:<panelId>"ï¼‰ï¼š
-		// ä»»ä¸€æ¶ˆè´¹è€…éœ€è¦å°±é‡‡æ ·ï¼Œå…¨éƒ¨ä¸éœ€è¦æ‰åœè¡¨â€”â€”ä¸çµåŠ¨å²›å…±ç”¨åŒä¸€èŠ‚æ‹å™¨ã€‚
+		// Ïû·ÑÕß°´ key ÉÏ±¨ĞèÇó£¨µº "island"¡¢×é¼ş "widget:<panelId>"£©£º
+		// ÈÎÒ»Ïû·ÑÕßĞèÒª¾Í²ÉÑù£¬È«²¿²»ĞèÒª²ÅÍ£±í¡ª¡ªÓëÁé¶¯µº¹²ÓÃÍ¬Ò»½ÚÅÄÆ÷¡£
 		public static void SetActive(string key, bool on)
 		{
 			lock (demand)
@@ -95,7 +95,7 @@ namespace GlassBoard
 				}
 				if (!timer.IsEnabled)
 				{
-					Tick(); // ç«‹åˆ»å‡ºä¸€æ‹ï¼Œé¦–å±å³æœ‰æ•°æ®
+					Tick(); // Á¢¿Ì³öÒ»ÅÄ£¬Ê×ÆÁ¼´ÓĞÊı¾İ
 					timer.Start();
 				}
 			}
@@ -105,7 +105,7 @@ namespace GlassBoard
 			}
 		}
 
-		// çª—å£å…³é—­ï¼šé‡Šæ”¾ GPU è®¡æ•°å™¨ï¼Œå…è®¸å†æ¬¡é‡å»ºã€‚
+		// ´°¿Ú¹Ø±Õ£ºÊÍ·Å GPU ¼ÆÊıÆ÷£¬ÔÊĞíÔÙ´ÎÖØ½¨¡£
 		public static void Release()
 		{
 			try
@@ -221,7 +221,7 @@ namespace GlassBoard
 			lastNetTime = now;
 		}
 
-		// ç½‘å¡åˆ—è¡¨ç¼“å­˜ï¼šæ¯ 10 ç§’æ‰é‡æ–°æšä¸¾ä¸€æ¬¡ï¼ˆæšä¸¾æœ¬èº«è¦éå†æ³¨å†Œè¡¨ï¼Œä½é¢‘åŒ–ï¼‰ã€‚
+		// Íø¿¨ÁĞ±í»º´æ£ºÃ¿ 10 Ãë²ÅÖØĞÂÃ¶¾ÙÒ»´Î£¨Ã¶¾Ù±¾ÉíÒª±éÀú×¢²á±í£¬µÍÆµ»¯£©¡£
 		private static NetworkInterface[] GetNetInterfaces()
 		{
 			DateTime now = DateTime.UtcNow;
@@ -260,7 +260,7 @@ namespace GlassBoard
 						.Select((string n) => new PerformanceCounter("GPU Engine", "Utilization Percentage", n, true))
 						.ToList();
 					gpuCounters = list.ToArray();
-					// NextValue é¦–æ‹æ’ä¸º 0ï¼šé¢„çƒ­ä¸€æ‹
+					// NextValue Ê×ÅÄºãÎª 0£ºÔ¤ÈÈÒ»ÅÄ
 					foreach (PerformanceCounter c in gpuCounters)
 					{
 						try
@@ -311,7 +311,7 @@ namespace GlassBoard
 			}
 		}
 
-		// é€Ÿç‡æ ¼å¼åŒ–ï¼šè‡ªåŠ¨ KB/s / MB/s / GB/s
+		// ËÙÂÊ¸ñÊ½»¯£º×Ô¶¯ KB/s / MB/s / GB/s
 		public static string FormatRate(double bytesPerSec)
 		{
 			if (bytesPerSec >= 1024.0 * 1024.0 * 1024.0)

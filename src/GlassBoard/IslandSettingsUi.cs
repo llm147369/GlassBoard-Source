@@ -9,14 +9,14 @@ using System.Windows.Threading;
 
 namespace GlassBoard;
 
-// â€œä¸ªæ€§åŒ– â†’ çµåŠ¨å²›â€è®¾ç½®é¡µã€‚å…¨éƒ¨æ”¹åŠ¨ç«‹å³å†™å…¥ Prefs.Island å¹¶åº”ç”¨åˆ°çµåŠ¨å²›ï¼Œ
-// åŒæ—¶åˆ·æ–°æ”¶èµ·/å±•å¼€ä¸¤ä¸ªå®æ—¶é¢„è§ˆï¼›ä¿å­˜/é‡ç½®/æ¢å¤é»˜è®¤å‡æœ‰ç‹¬ç«‹æ“ä½œã€‚
-// åªä½œç”¨äºçµåŠ¨å²›ï¼šä¸è§¦ç¢° Dockã€Boardã€æ¡Œé¢ç»„ä»¶ç­‰å…¶å®ƒé…ç½®ã€‚
-// åˆ†ç»„é¡ºåºï¼ˆ9 ç»„ï¼‰ï¼šâ‘ æ€»å¼€å…³ä¸ä½ç½® â‘¡å¤–è§‚å°ºå¯¸ â‘¢æè´¨çš®è‚¤ â‘£æ”¶èµ·æ€å†…å®¹ â‘¤äº‹ä»¶ä¸åŠ¨æ•ˆ
-// â‘¥é€šçŸ¥ â‘¦å‰ªè´´æ¿å†å² â‘§éŸ³ä¹ â‘¨ä¸“æ³¨ä¸å¿«æ·å…¥å£ + è¯Šæ–­/ç”µé‡/ä¿å­˜ä¸é‡ç½®ã€‚
+// ¡°¸öĞÔ»¯ ¡ú Áé¶¯µº¡±ÉèÖÃÒ³¡£È«²¿¸Ä¶¯Á¢¼´Ğ´Èë Prefs.Island ²¢Ó¦ÓÃµ½Áé¶¯µº£¬
+// Í¬Ê±Ë¢ĞÂÊÕÆğ/Õ¹¿ªÁ½¸öÊµÊ±Ô¤ÀÀ£»±£´æ/ÖØÖÃ/»Ö¸´Ä¬ÈÏ¾ùÓĞ¶ÀÁ¢²Ù×÷¡£
+// Ö»×÷ÓÃÓÚÁé¶¯µº£º²»´¥Åö Dock¡¢Board¡¢×ÀÃæ×é¼şµÈÆäËüÅäÖÃ¡£
+// ·Ö×éË³Ğò£¨9 ×é£©£º¢Ù×Ü¿ª¹ØÓëÎ»ÖÃ ¢ÚÍâ¹Û³ß´ç ¢Û²ÄÖÊÆ¤·ô ¢ÜÊÕÆğÌ¬ÄÚÈİ ¢İÊÂ¼şÓë¶¯Ğ§
+// ¢ŞÍ¨Öª ¢ß¼ôÌù°åÀúÊ· ¢àÒôÀÖ ¢á×¨×¢Óë¿ì½İÈë¿Ú + Õï¶Ï/µçÁ¿/±£´æÓëÖØÖÃ¡£
 public static class IslandSettingsUi
 {
-	// ä¸ Controller.Settings() å†… func2/func3/func4 ç±»å‹å®Œå…¨ä¸€è‡´
+	// Óë Controller.Settings() ÄÚ func2/func3/func4 ÀàĞÍÍêÈ«Ò»ÖÂ
 	public static void Build(StackPanel p, Controller C, bool light,
 		Func<StackPanel, string, double, double, double, double, string, Action<double>, Slider> slider,
 		Func<StackPanel, string, bool, Action<bool>, System.Windows.Controls.CheckBox> check,
@@ -25,7 +25,7 @@ public static class IslandSettingsUi
 	{
 		IslandOptions draft = (C.Prefs.Island ?? new IslandOptions()).Copy();
 		draft.Normalize();
-		// é¢„è§ˆæ§ä»¶æ¯æ¬¡ Render éƒ½æ–°å»ºï¼ˆæ—§çš„éšé¡µé¢é‡å»ºä¸¢å¼ƒï¼‰ï¼Œé¿å…æŠŠåŒä¸€æ§ä»¶é‡å¤æŒ‚åˆ°æ–°æ§ä»¶æ ‘
+		// Ô¤ÀÀ¿Ø¼şÃ¿´Î Render ¶¼ĞÂ½¨£¨¾ÉµÄËæÒ³ÃæÖØ½¨¶ªÆú£©£¬±ÜÃâ°ÑÍ¬Ò»¿Ø¼şÖØ¸´¹Òµ½ĞÂ¿Ø¼şÊ÷
 		IslandPreview collapsedPreview = null;
 		IslandPreview expandedPreview = null;
 		bool enableSuppress = false;
@@ -42,15 +42,15 @@ public static class IslandSettingsUi
 			expandedPreview.Render(copy);
 		}
 
-		// æ”¹åŠ¨å³åº”ç”¨ï¼šå†™å› Prefsã€ä¿å­˜ã€å®æ—¶åˆ·æ–°çµåŠ¨å²›ä¸é¢„è§ˆ
+		// ¸Ä¶¯¼´Ó¦ÓÃ£ºĞ´»Ø Prefs¡¢±£´æ¡¢ÊµÊ±Ë¢ĞÂÁé¶¯µºÓëÔ¤ÀÀ
 		bool applyQueued = false;
 		void Apply()
 		{
 			draft.Normalize();
 			C.Prefs.Island = draft;
 			RenderPreviews();
-			// å†™ç›˜ä¸çµåŠ¨å²›çª—å£é‡å»º/æ ·å¼åº”ç”¨ç§»åˆ°ç©ºé—²ä¼˜å…ˆçº§æ‰§è¡Œï¼šå¤é€‰æ¡†ç‚¹å‡»è·¯å¾„ï¼ˆMouseUp å¤„ç†å™¨ï¼‰
-			// ç«‹å³è¿”å›ï¼Œé¿å…ç‚¹å‡»ç¬é—´ UI å†»ç»“è¯±å‘é‡å¤ç‚¹å‡»ï¼ˆâ€œé—ªä¸€ä¸‹ç„¶åæ¶ˆå¤±â€ï¼‰ã€‚è¿ç»­æ”¹åŠ¨åˆå¹¶ä¸ºä¸€æ¬¡ã€‚
+			// Ğ´ÅÌÓëÁé¶¯µº´°¿ÚÖØ½¨/ÑùÊ½Ó¦ÓÃÒÆµ½¿ÕÏĞÓÅÏÈ¼¶Ö´ĞĞ£º¸´Ñ¡¿òµã»÷Â·¾¶£¨MouseUp ´¦ÀíÆ÷£©
+			// Á¢¼´·µ»Ø£¬±ÜÃâµã»÷Ë²¼ä UI ¶³½áÓÕ·¢ÖØ¸´µã»÷£¨¡°ÉÁÒ»ÏÂÈ»ºóÏûÊ§¡±£©¡£Á¬Ğø¸Ä¶¯ºÏ²¢ÎªÒ»´Î¡£
 			if (applyQueued)
 			{
 				return;
@@ -73,7 +73,7 @@ public static class IslandSettingsUi
 			}
 			catch (Exception ex)
 			{
-				// è®¾ç½®é¡µé‡å»ºå¤±è´¥ä¸èƒ½é™é»˜ï¼šè®°å½•å®Œæ•´å¼‚å¸¸ï¼Œæ¢å¤é¡¶éƒ¨å¼€å…³ä¸é”™è¯¯æç¤º
+				// ÉèÖÃÒ³ÖØ½¨Ê§°Ü²»ÄÜ¾²Ä¬£º¼ÇÂ¼ÍêÕûÒì³££¬»Ö¸´¶¥²¿¿ª¹ØÓë´íÎóÌáÊ¾
 				Store.Trace("ISLAND settings rebuild failed: " + ex.GetType().FullName + " " + ex.Message + "\n" + ex.StackTrace);
 				RenderFailure(p, light, ex);
 			}
@@ -81,11 +81,11 @@ public static class IslandSettingsUi
 
 		void Render(IslandOptions d)
 		{
-			// â€”â€” â‘  æ€»å¼€å…³ä¸ä½ç½® â€”â€”
-			Border main = Polish.Section("çµåŠ¨å²›", "é¡¶éƒ¨å±…ä¸­çš„åŠ¨æ€æµ®å±‚ï¼šéŸ³ä¹ã€ç”µé‡ã€é€šçŸ¥ä¸å¿«æ·æ§åˆ¶ã€‚æ‰€æœ‰è®¾ç½®ä»…å½±å“çµåŠ¨å²›ã€‚", light);
+			// ¡ª¡ª ¢Ù ×Ü¿ª¹ØÓëÎ»ÖÃ ¡ª¡ª
+			Border main = Polish.Section("Áé¶¯µº", "¶¥²¿¾ÓÖĞµÄ¶¯Ì¬¸¡²ã£ºÒôÀÖ¡¢µçÁ¿¡¢Í¨ÖªÓë¿ì½İ¿ØÖÆ¡£ËùÓĞÉèÖÃ½öÓ°ÏìÁé¶¯µº¡£", light);
 			StackPanel mainPanel = (StackPanel)main.Child;
 			System.Windows.Controls.CheckBox enableBox = null;
-			enableBox = check(mainPanel, "å¯ç”¨çµåŠ¨å²›", d.Enabled, delegate (bool on)
+			enableBox = check(mainPanel, "ÆôÓÃÁé¶¯µº", d.Enabled, delegate (bool on)
 			{
 				if (enableSuppress)
 				{
@@ -98,7 +98,7 @@ public static class IslandSettingsUi
 				}
 				else if (IslandEnableGuard.RejectQuickDisable())
 				{
-					// å¯ç”¨å 1.5 ç§’å†…çš„å…³é—­è¯·æ±‚è§†ä¸ºè¯¯è§¦ï¼šå¤é€‰æ¡†å›å¼¹å¹¶ä¿æŒå¯ç”¨
+					// ÆôÓÃºó 1.5 ÃëÄÚµÄ¹Ø±ÕÇëÇóÊÓÎªÎó´¥£º¸´Ñ¡¿ò»Øµ¯²¢±£³ÖÆôÓÃ
 					Store.Trace("ISLAND quick-disable ignored (settings)");
 					enableSuppress = true;
 					enableBox.IsChecked = true;
@@ -111,7 +111,7 @@ public static class IslandSettingsUi
 				}
 				Apply();
 			});
-			// æ¯æ¬¡é‡å»ºéƒ½åˆ›å»ºæ–°çš„é¢„è§ˆæ§ä»¶ï¼Œæœç»â€œå·²å±äºå¦ä¸€æ§ä»¶æ ‘â€çš„é‡å¤æŒ‚è½½å¼‚å¸¸
+			// Ã¿´ÎÖØ½¨¶¼´´½¨ĞÂµÄÔ¤ÀÀ¿Ø¼ş£¬¶Å¾ø¡°ÒÑÊôÓÚÁíÒ»¿Ø¼şÊ÷¡±µÄÖØ¸´¹ÒÔØÒì³£
 			StackPanel previewRow = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
 			collapsedPreview = new IslandPreview(C, false);
 			expandedPreview = new IslandPreview(C, true);
@@ -119,77 +119,77 @@ public static class IslandSettingsUi
 			previewRow.Children.Add(expandedPreview);
 			mainPanel.Children.Add(previewRow);
 			StackPanel viewRow = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
-			viewRow.Children.Add(PreviewButton("æ”¶èµ·æ€é¢„è§ˆ", light, delegate { RenderPreviews(); }));
-			viewRow.Children.Add(PreviewButton("å±•å¼€æ€é¢„è§ˆ", light, delegate { RenderPreviews(); }));
+			viewRow.Children.Add(PreviewButton("ÊÕÆğÌ¬Ô¤ÀÀ", light, delegate { RenderPreviews(); }));
+			viewRow.Children.Add(PreviewButton("Õ¹¿ªÌ¬Ô¤ÀÀ", light, delegate { RenderPreviews(); }));
 			mainPanel.Children.Add(viewRow);
-			check(mainPanel, "ä¿æŒåœ¨çª—å£æœ€ä¸Šæ–¹", d.AlwaysOnTop, delegate (bool v) { d.AlwaysOnTop = v; Apply(); });
-			check(mainPanel, "å…¨å±åº”ç”¨æ—¶æ˜¾ç¤º", d.ShowOnFullscreen, delegate (bool v) { d.ShowOnFullscreen = v; Apply(); });
+			check(mainPanel, "±£³ÖÔÚ´°¿Ú×îÉÏ·½", d.AlwaysOnTop, delegate (bool v) { d.AlwaysOnTop = v; Apply(); });
+			check(mainPanel, "È«ÆÁÓ¦ÓÃÊ±ÏÔÊ¾", d.ShowOnFullscreen, delegate (bool v) { d.ShowOnFullscreen = v; Apply(); });
 			RenderPreviews();
 			p.Children.Add(main);
 
-			// â€”â€” â‘¡ å¤–è§‚å°ºå¯¸ â€”â€”
-			Border layout = Polish.Section("å¤–è§‚å°ºå¯¸", "å®½åº¦ä¸é«˜åº¦ç‹¬ç«‹è°ƒèŠ‚ï¼ˆå•ä½ï¼šåƒç´ ï¼Œ80%â€“200%ï¼‰ï¼›æ”¶èµ·æ€å¸ƒå±€å†³å®šæ”¶èµ·æ¡çš„ä¿¡æ¯ç»„ç»‡æ–¹å¼ã€‚", light);
+			// ¡ª¡ª ¢Ú Íâ¹Û³ß´ç ¡ª¡ª
+			Border layout = Polish.Section("Íâ¹Û³ß´ç", "¿í¶ÈÓë¸ß¶È¶ÀÁ¢µ÷½Ú£¨µ¥Î»£ºÏñËØ£¬80%¨C200%£©£»ÊÕÆğÌ¬²¼¾Ö¾ö¶¨ÊÕÆğÌõµÄĞÅÏ¢×éÖ¯·½Ê½¡£", light);
 			StackPanel layoutPanel = (StackPanel)layout.Child;
-			combo(layoutPanel, "æ”¶èµ·æ€å¸ƒå±€", new[] { "ç»å…¸ä¸‰æ®µï¼ˆå°é¢Â·ä¿¡æ¯Â·çŠ¶æ€ï¼‰", "æç®€ï¼ˆå°é¢Â·ä¿¡æ¯ï¼‰", "ä¿¡æ¯ä¼˜å…ˆï¼ˆæ—¶é’ŸÂ·å¤©æ°”ï¼‰" }, d.CollapsedLayout, delegate (int v) { d.CollapsedLayout = v; Apply(); });
-			combo(layoutPanel, "å½¢çŠ¶", new[] { "èƒ¶å›Š", "åœ†è§’çŸ©å½¢" }, d.Shape, delegate (int v) { d.Shape = v; Apply(); });
-			slider(layoutPanel, "åœ†è§’", 4, 48, d.CornerRadius, 1, "px", delegate (double v) { d.CornerRadius = v; Apply(); });
-			slider(layoutPanel, "é«˜åº¦", 40, 128, Math.Round(d.CollapsedHeight), 2, "px", delegate (double v) { d.HeightScale = v / 64.0; Apply(); });
-			slider(layoutPanel, "é¡¶éƒ¨é—´è·", 0, 160, d.TopGap, 2, "px", delegate (double v) { d.TopGap = v; Apply(); });
-			slider(layoutPanel, "æ°´å¹³åç§»", -800, 800, d.HorizontalOffset, 4, "px", delegate (double v) { d.HorizontalOffset = v; Apply(); });
+			combo(layoutPanel, "ÊÕÆğÌ¬²¼¾Ö", new[] { "¾­µäÈı¶Î£¨·âÃæ¡¤ĞÅÏ¢¡¤×´Ì¬£©", "¼«¼ò£¨·âÃæ¡¤ĞÅÏ¢£©", "ĞÅÏ¢ÓÅÏÈ£¨Ê±ÖÓ¡¤ÌìÆø£©" }, d.CollapsedLayout, delegate (int v) { d.CollapsedLayout = v; Apply(); });
+			combo(layoutPanel, "ĞÎ×´", new[] { "½ºÄÒ", "Ô²½Ç¾ØĞÎ" }, d.Shape, delegate (int v) { d.Shape = v; Apply(); });
+			slider(layoutPanel, "Ô²½Ç", 4, 48, d.CornerRadius, 1, "px", delegate (double v) { d.CornerRadius = v; Apply(); });
+			slider(layoutPanel, "¸ß¶È", 40, 128, Math.Round(d.CollapsedHeight), 2, "px", delegate (double v) { d.HeightScale = v / 64.0; Apply(); });
+			slider(layoutPanel, "¶¥²¿¼ä¾à", 0, 160, d.TopGap, 2, "px", delegate (double v) { d.TopGap = v; Apply(); });
+			slider(layoutPanel, "Ë®Æ½Æ«ÒÆ", -800, 800, d.HorizontalOffset, 4, "px", delegate (double v) { d.HorizontalOffset = v; Apply(); });
 			string[] monitors = MonitorChoices();
-			combo(layoutPanel, "æ˜¾ç¤ºå™¨", monitors, Math.Min(Math.Max(d.MonitorIndex, 0), monitors.Length - 1), delegate (int v) { d.MonitorIndex = v; Apply(); });
-			check(layoutPanel, "è‡ªé€‚åº”å¯¹æ¯”åº¦ï¼ˆæµ…è‰²å£çº¸ä¸Šè‡ªåŠ¨åŠ æ·±æ–‡å­—ä¸åº•è¡¬ï¼‰", d.AdaptiveContrast, delegate (bool v) { d.AdaptiveContrast = v; Apply(); });
-			check(layoutPanel, "ç»å…¸å¸ƒå±€ï¼ˆå›é€€åˆ°æ—§ç‰ˆå±•å¼€é¢æ¿ï¼šæ— èšåˆé¦–é¡µã€æ— å¡ç‰‡åŒ–ï¼‰", d.ClassicLayout, delegate (bool v) { d.ClassicLayout = v; Apply(); });
+			combo(layoutPanel, "ÏÔÊ¾Æ÷", monitors, Math.Min(Math.Max(d.MonitorIndex, 0), monitors.Length - 1), delegate (int v) { d.MonitorIndex = v; Apply(); });
+			check(layoutPanel, "×ÔÊÊÓ¦¶Ô±È¶È£¨Ç³É«±ÚÖ½ÉÏ×Ô¶¯¼ÓÉîÎÄ×ÖÓëµ×³Ä£©", d.AdaptiveContrast, delegate (bool v) { d.AdaptiveContrast = v; Apply(); });
+			check(layoutPanel, "¾­µä²¼¾Ö£¨»ØÍËµ½¾É°æÕ¹¿ªÃæ°å£ºÎŞ¾ÛºÏÊ×Ò³¡¢ÎŞ¿¨Æ¬»¯£©", d.ClassicLayout, delegate (bool v) { d.ClassicLayout = v; Apply(); });
 			p.Children.Add(layout);
 
-			// â€”â€” â‘¢ é…è‰²ä¸è´¨æ„Ÿ â€”â€”
-			Border mat = Polish.Section("æè´¨çš®è‚¤", "é»‘ç™½é…è‰²ã€é€æ˜åº¦ä¸æ¨¡ç³Šç¨‹åº¦ï¼›å…¶ä½™ç»ç’ƒè´¨æ„Ÿå‚æ•°æŒ‰å†…ç½®é»˜è®¤ã€‚", light);
+			// ¡ª¡ª ¢Û ÅäÉ«ÓëÖÊ¸Ğ ¡ª¡ª
+			Border mat = Polish.Section("²ÄÖÊÆ¤·ô", "ºÚ°×ÅäÉ«¡¢Í¸Ã÷¶ÈÓëÄ£ºı³Ì¶È£»ÆäÓà²£Á§ÖÊ¸Ğ²ÎÊı°´ÄÚÖÃÄ¬ÈÏ¡£", light);
 			StackPanel matPanel = (StackPanel)mat.Child;
-			combo(matPanel, "é»‘ç™½é…è‰²", new[] { "è·Ÿéšä¸»é¢˜", "æµ…è‰²", "æ·±è‰²" }, d.FollowSystemTheme ? 0 : (d.Light ? 1 : 2), delegate (int v)
+			combo(matPanel, "ºÚ°×ÅäÉ«", new[] { "¸úËæÖ÷Ìâ", "Ç³É«", "ÉîÉ«" }, d.FollowSystemTheme ? 0 : (d.Light ? 1 : 2), delegate (int v)
 			{
 				d.FollowSystemTheme = v == 0;
 				d.Light = v != 2;
 				Apply();
 			});
-			slider(matPanel, "ä¸é€æ˜åº¦", 10, 100, d.OpacityPercent, 1, "%", delegate (double v) { d.OpacityPercent = v; Apply(); });
-			slider(matPanel, "æ¨¡ç³Šç¨‹åº¦", 0, 40, d.BlurRadius, 1, "px", delegate (double v) { d.BlurRadius = v; Apply(); });
+			slider(matPanel, "²»Í¸Ã÷¶È", 10, 100, d.OpacityPercent, 1, "%", delegate (double v) { d.OpacityPercent = v; Apply(); });
+			slider(matPanel, "Ä£ºı³Ì¶È", 0, 40, d.BlurRadius, 1, "px", delegate (double v) { d.BlurRadius = v; Apply(); });
 			p.Children.Add(mat);
 
-			// â€”â€” â‘£ æ”¶èµ·æ€å†…å®¹ â€”â€”
-			Border content = Polish.Section("æ”¶èµ·æ€å†…å®¹", "æ”¶èµ·æ¡ä¸Šçš„ä¿¡æ¯èŠ¯ç‰‡ä¸æç¤ºå¼€å…³ï¼›æœ‰æ•°æ®æ‰æ˜¾ç¤ºå¯¹åº”èŠ¯ç‰‡ã€‚", light);
+			// ¡ª¡ª ¢Ü ÊÕÆğÌ¬ÄÚÈİ ¡ª¡ª
+			Border content = Polish.Section("ÊÕÆğÌ¬ÄÚÈİ", "ÊÕÆğÌõÉÏµÄĞÅÏ¢Ğ¾Æ¬ÓëÌáÊ¾¿ª¹Ø£»ÓĞÊı¾İ²ÅÏÔÊ¾¶ÔÓ¦Ğ¾Æ¬¡£", light);
 			StackPanel contentPanel = (StackPanel)content.Child;
-			check(contentPanel, "æ˜¾ç¤ºæ—¶é—´", d.ShowTimeChip, delegate (bool v) { d.ShowTimeChip = v; Apply(); });
-			check(contentPanel, "æ˜¾ç¤ºå¤©æ°”", d.ShowWeatherChip, delegate (bool v) { d.ShowWeatherChip = v; Apply(); });
-			check(contentPanel, "æ˜¾ç¤ºç”µé‡", d.ShowBatteryChip, delegate (bool v) { d.ShowBatteryChip = v; Apply(); });
-			check(contentPanel, "å……ç”µåŠ¨æ•ˆï¼ˆå……ç”µç»¿è„‰å†² / ä½ç”µæ©™å‘¼å¸ï¼‰", d.ChargeAnim, delegate (bool v) { d.ChargeAnim = v; Apply(); });
-			check(contentPanel, "å»ºè®®è¯­è½®æ’­", d.SuggestionEnabled, delegate (bool v) { d.SuggestionEnabled = v; Apply(); });
-			check(contentPanel, "æ˜¾ç¤ºéŸ³ä¹è·³åŠ¨æ¡", d.EqualizerEnabled, delegate (bool v) { d.EqualizerEnabled = v; Apply(); });
-			combo(contentPanel, "è·³åŠ¨æ¡æ ·å¼", new string[] { "éœ“è™¹è¾‰å…‰", "å½©è™¹", "æå…‰æè¾¹ï¼ˆå³°å€¼å¸½ï¼‰", "ç»ç’ƒå¼¹ç°§", "é¢‘è°±æ›²çº¿" }, Math.Max(0, Math.Min(4, d.EqualizerStyle)), delegate (int v) { d.EqualizerStyle = v; Apply(); });
-			combo(contentPanel, "æ ‡é¢˜ä¸æ­Œè¯å¯¹é½", new[] { "å±…ä¸­", "é å·¦" }, d.MusicAlignCenter ? 0 : 1, delegate (int v) { d.MusicAlignCenter = v == 0; Apply(); });
-			slider(contentPanel, "ä½ç”µé‡æé†’é˜ˆå€¼", 10, 50, d.LowBatteryThreshold, 1, "%", delegate (double v) { d.LowBatteryThreshold = (int)Math.Round(v); Apply(); });
-			check(contentPanel, "æ–‡ä»¶æš‚å­˜æ¶ï¼ˆæŠŠæ–‡ä»¶æ‹–åˆ°å²›ä¸Šæš‚å­˜ï¼Œä¸Šé™ 12 ä¸ªï¼‰", d.ShelfEnabled, delegate (bool v) { d.ShelfEnabled = v; Apply(); });
-			check(contentPanel, "ç›‘æ§èŠ¯ç‰‡ï¼ˆæ”¶èµ·æ€æ˜¾ç¤º CPU ä¸å†…å­˜å ç”¨ï¼‰", d.ShowMonitorChip, delegate (bool v) { d.ShowMonitorChip = v; Apply(); });
+			check(contentPanel, "ÏÔÊ¾Ê±¼ä", d.ShowTimeChip, delegate (bool v) { d.ShowTimeChip = v; Apply(); });
+			check(contentPanel, "ÏÔÊ¾ÌìÆø", d.ShowWeatherChip, delegate (bool v) { d.ShowWeatherChip = v; Apply(); });
+			check(contentPanel, "ÏÔÊ¾µçÁ¿", d.ShowBatteryChip, delegate (bool v) { d.ShowBatteryChip = v; Apply(); });
+			check(contentPanel, "³äµç¶¯Ğ§£¨³äµçÂÌÂö³å / µÍµç³ÈºôÎü£©", d.ChargeAnim, delegate (bool v) { d.ChargeAnim = v; Apply(); });
+			check(contentPanel, "½¨ÒéÓïÂÖ²¥", d.SuggestionEnabled, delegate (bool v) { d.SuggestionEnabled = v; Apply(); });
+			check(contentPanel, "ÏÔÊ¾ÒôÀÖÌø¶¯Ìõ", d.EqualizerEnabled, delegate (bool v) { d.EqualizerEnabled = v; Apply(); });
+			combo(contentPanel, "Ìø¶¯ÌõÑùÊ½", new string[] { "ÄŞºç»Ô¹â", "²Êºç", "¼«¹âÃè±ß£¨·åÖµÃ±£©", "²£Á§µ¯»É", "ÆµÆ×ÇúÏß" }, Math.Max(0, Math.Min(4, d.EqualizerStyle)), delegate (int v) { d.EqualizerStyle = v; Apply(); });
+			combo(contentPanel, "±êÌâÓë¸è´Ê¶ÔÆë", new[] { "¾ÓÖĞ", "¿¿×ó" }, d.MusicAlignCenter ? 0 : 1, delegate (int v) { d.MusicAlignCenter = v == 0; Apply(); });
+			slider(contentPanel, "µÍµçÁ¿ÌáĞÑãĞÖµ", 10, 50, d.LowBatteryThreshold, 1, "%", delegate (double v) { d.LowBatteryThreshold = (int)Math.Round(v); Apply(); });
+			check(contentPanel, "ÎÄ¼şÔİ´æ¼Ü£¨°ÑÎÄ¼şÍÏµ½µºÉÏÔİ´æ£¬ÉÏÏŞ 12 ¸ö£©", d.ShelfEnabled, delegate (bool v) { d.ShelfEnabled = v; Apply(); });
+			check(contentPanel, "¼à¿ØĞ¾Æ¬£¨ÊÕÆğÌ¬ÏÔÊ¾ CPU ÓëÄÚ´æÕ¼ÓÃ£©", d.ShowMonitorChip, delegate (bool v) { d.ShowMonitorChip = v; Apply(); });
 			p.Children.Add(content);
 
-			// â€”â€” â‘¤ äº‹ä»¶ä¸åŠ¨æ•ˆ â€”â€”
-			Border motion = Polish.Section("äº‹ä»¶ä¸åŠ¨æ•ˆ", "å±•å¼€/æ”¶èµ·åŠ¨ç”»ã€é€šçŸ¥åˆ°è¾¾åŠ¨ç”»ä¸éŸ³é‡äº®åº¦ HUDã€‚", light);
+			// ¡ª¡ª ¢İ ÊÂ¼şÓë¶¯Ğ§ ¡ª¡ª
+			Border motion = Polish.Section("ÊÂ¼şÓë¶¯Ğ§", "Õ¹¿ª/ÊÕÆğ¶¯»­¡¢Í¨Öªµ½´ï¶¯»­ÓëÒôÁ¿ÁÁ¶È HUD¡£", light);
 			StackPanel motionPanel = (StackPanel)motion.Child;
-			check(motionPanel, "å±•å¼€åŠ¨ç”»", d.AnimationEnabled, delegate (bool v) { d.AnimationEnabled = v; Apply(); });
-			slider(motionPanel, "åŠ¨ç”»é€Ÿåº¦", 0.5, 3, d.ExpandSpeed, 0.1, "Ã—", delegate (double v) { d.ExpandSpeed = v; Apply(); });
-			combo(motionPanel, "åŠ¨ç”»é£æ ¼", new[] { "å¹³æ»‘ï¼ˆé»˜è®¤ï¼‰", "å¼¹è·³ï¼ˆå°å¹…å›å¼¹ï¼‰", "åˆ©è½ï¼ˆæ›´å¿«ï¼‰" }, Math.Max(0, Math.Min(2, d.MotionStyle)), delegate (int v) { d.MotionStyle = v; Apply(); });
-			combo(motionPanel, "é€šçŸ¥åˆ°è¾¾åŠ¨ç”»", new[] { "é“ƒé“›æ‘‡åŠ¨ + æ•°å­—å¾½æ ‡", "ä»…æ•°å­—å¾½æ ‡", "ä¸æ˜¾ç¤º" }, d.NotifyArrivalStyle, delegate (int v) { d.NotifyArrivalStyle = v; Apply(); });
-			slider(motionPanel, "äº‹ä»¶å¡åœç•™æ—¶é—´", 2, 15, d.NotifyDurationSec, 1, "ç§’", delegate (double v) { d.NotifyDurationSec = v; Apply(); });
-			check(motionPanel, "éŸ³é‡ / äº®åº¦ HUD", d.HudEnabled, delegate (bool v) { d.HudEnabled = v; Apply(); });
-			slider(motionPanel, "HUD åœç•™æ—¶é—´", 0.8, 3, d.HudDurationSec, 0.1, "ç§’", delegate (double v) { d.HudDurationSec = v; Apply(); });
+			check(motionPanel, "Õ¹¿ª¶¯»­", d.AnimationEnabled, delegate (bool v) { d.AnimationEnabled = v; Apply(); });
+			slider(motionPanel, "¶¯»­ËÙ¶È", 0.5, 3, d.ExpandSpeed, 0.1, "¡Á", delegate (double v) { d.ExpandSpeed = v; Apply(); });
+			combo(motionPanel, "¶¯»­·ç¸ñ", new[] { "Æ½»¬£¨Ä¬ÈÏ£©", "µ¯Ìø£¨Ğ¡·ù»Øµ¯£©", "ÀûÂä£¨¸ü¿ì£©" }, Math.Max(0, Math.Min(2, d.MotionStyle)), delegate (int v) { d.MotionStyle = v; Apply(); });
+			combo(motionPanel, "Í¨Öªµ½´ï¶¯»­", new[] { "ÁåîõÒ¡¶¯ + Êı×Ö»Õ±ê", "½öÊı×Ö»Õ±ê", "²»ÏÔÊ¾" }, d.NotifyArrivalStyle, delegate (int v) { d.NotifyArrivalStyle = v; Apply(); });
+			slider(motionPanel, "ÊÂ¼ş¿¨Í£ÁôÊ±¼ä", 2, 15, d.NotifyDurationSec, 1, "Ãë", delegate (double v) { d.NotifyDurationSec = v; Apply(); });
+			check(motionPanel, "ÒôÁ¿ / ÁÁ¶È HUD", d.HudEnabled, delegate (bool v) { d.HudEnabled = v; Apply(); });
+			slider(motionPanel, "HUD Í£ÁôÊ±¼ä", 0.8, 3, d.HudDurationSec, 0.1, "Ãë", delegate (double v) { d.HudDurationSec = v; Apply(); });
 			p.Children.Add(motion);
 
-			// â€”â€” â‘¥ é€šçŸ¥ â€”â€”
-			Border notify = Polish.Section("é€šçŸ¥", "äº‹ä»¶å¡å¿«æ·æ“ä½œã€åˆ—è¡¨åˆ†ç»„ä¸æŒ‰åº”ç”¨å±è”½ã€‚", light);
+			// ¡ª¡ª ¢Ş Í¨Öª ¡ª¡ª
+			Border notify = Polish.Section("Í¨Öª", "ÊÂ¼ş¿¨¿ì½İ²Ù×÷¡¢ÁĞ±í·Ö×éÓë°´Ó¦ÓÃÆÁ±Î¡£", light);
 			StackPanel notifyPanel = (StackPanel)notify.Child;
-			check(notifyPanel, "â€œé€šçŸ¥â€é¡µé¢", d.ShowNotificationsPage, delegate (bool v) { d.ShowNotificationsPage = v; Apply(); });
-			check(notifyPanel, "äº‹ä»¶å¡å¿«æ·æ“ä½œï¼ˆå·²è¯» / é™é»˜è¯¥åº”ç”¨ï¼‰", d.ToastActions, delegate (bool v) { d.ToastActions = v; Apply(); });
-			check(notifyPanel, "é€šçŸ¥åˆ—è¡¨æŒ‰åº”ç”¨åˆ†ç»„", d.NotifyGrouping, delegate (bool v) { d.NotifyGrouping = v; Apply(); });
-			check(notifyPanel, "éšè—é€šçŸ¥æ­£æ–‡", d.HideNotifyBody, delegate (bool v) { d.HideNotifyBody = v; Apply(); });
+			check(notifyPanel, "¡°Í¨Öª¡±Ò³Ãæ", d.ShowNotificationsPage, delegate (bool v) { d.ShowNotificationsPage = v; Apply(); });
+			check(notifyPanel, "ÊÂ¼ş¿¨¿ì½İ²Ù×÷£¨ÒÑ¶Á / ¾²Ä¬¸ÃÓ¦ÓÃ£©", d.ToastActions, delegate (bool v) { d.ToastActions = v; Apply(); });
+			check(notifyPanel, "Í¨ÖªÁĞ±í°´Ó¦ÓÃ·Ö×é", d.NotifyGrouping, delegate (bool v) { d.NotifyGrouping = v; Apply(); });
+			check(notifyPanel, "Òş²ØÍ¨ÖªÕıÎÄ", d.HideNotifyBody, delegate (bool v) { d.HideNotifyBody = v; Apply(); });
 			Dictionary<string, string> known = IslandNotifications.Recent()
 				.GroupBy((IslandNotification n) => string.IsNullOrEmpty(n.Aumid) ? n.AppName : n.Aumid)
 				.Select((IGrouping<string, IslandNotification> g) => g.First())
@@ -198,7 +198,7 @@ public static class IslandSettingsUi
 			foreach (KeyValuePair<string, string> kv in known)
 			{
 				string key = kv.Value ?? kv.Key.Split('\n')[0];
-				check(notifyPanel, "å±è”½ " + kv.Key.Split('\n')[0], d.MutedApps.Contains(key, StringComparer.OrdinalIgnoreCase), delegate (bool v)
+				check(notifyPanel, "ÆÁ±Î " + kv.Key.Split('\n')[0], d.MutedApps.Contains(key, StringComparer.OrdinalIgnoreCase), delegate (bool v)
 				{
 					if (v)
 					{
@@ -218,39 +218,39 @@ public static class IslandSettingsUi
 			{
 				notifyPanel.Children.Add(new TextBlock
 				{
-					Text = "è¿˜æ²¡æœ‰æ”¶åˆ°è¿‡é€šçŸ¥ã€‚æ”¶åˆ°åå³å¯åœ¨æ­¤æŒ‰åº”ç”¨æ§åˆ¶ã€‚",
+					Text = "»¹Ã»ÓĞÊÕµ½¹ıÍ¨Öª¡£ÊÕµ½ºó¼´¿ÉÔÚ´Ë°´Ó¦ÓÃ¿ØÖÆ¡£",
 					FontSize = 11,
 					Foreground = Polish.Muted(light)
 				});
 			}
 			p.Children.Add(notify);
 
-			// â€”â€” â‘¦ å‰ªè´´æ¿å†å² â€”â€”
-			Border clip = Polish.Section("å‰ªè´´æ¿å†å²", "ä½¿ç”¨ç³»ç»Ÿå‰ªè´´æ¿æ›´æ–°é€šçŸ¥ï¼ˆéè½®è¯¢ï¼‰ã€‚å†…å®¹åªä¿å­˜åœ¨æœ¬æœºï¼›é”å±/éšç§æ¨¡å¼ä¸‹éšè—é¢„è§ˆã€‚", light);
+			// ¡ª¡ª ¢ß ¼ôÌù°åÀúÊ· ¡ª¡ª
+			Border clip = Polish.Section("¼ôÌù°åÀúÊ·", "Ê¹ÓÃÏµÍ³¼ôÌù°å¸üĞÂÍ¨Öª£¨·ÇÂÖÑ¯£©¡£ÄÚÈİÖ»±£´æÔÚ±¾»ú£»ËøÆÁ/ÒşË½Ä£Ê½ÏÂÒş²ØÔ¤ÀÀ¡£", light);
 			StackPanel clipPanel = (StackPanel)clip.Child;
-			check(clipPanel, "å¯ç”¨å‰ªè´´æ¿å†å²", d.ClipboardEnabled, delegate (bool v)
+			check(clipPanel, "ÆôÓÃ¼ôÌù°åÀúÊ·", d.ClipboardEnabled, delegate (bool v)
 			{
 				d.ClipboardEnabled = v;
 				IslandClipboard.SetEnabled(v, d.ClipboardMaxItems, d.ClipboardRetainDays);
 				Apply();
 			});
-			check(clipPanel, "æš‚åœè®°å½•", d.ClipboardPaused, delegate (bool v)
+			check(clipPanel, "ÔİÍ£¼ÇÂ¼", d.ClipboardPaused, delegate (bool v)
 			{
 				d.ClipboardPaused = v;
 				IslandClipboard.SetPaused(v);
 				Apply();
 			});
-			check(clipPanel, "åˆ—è¡¨æœç´¢æ¡†", d.ClipSearch, delegate (bool v) { d.ClipSearch = v; Apply(); });
-			check(clipPanel, "ç±»å‹å›¾æ ‡ï¼ˆæ–‡å­— / å›¾ç‰‡ / æ–‡ä»¶ï¼‰", d.ClipTypeIcons, delegate (bool v) { d.ClipTypeIcons = v; Apply(); });
-			check(clipPanel, "åŒå‡»æ¡ç›®ç²˜è´´åˆ°å‰å°çª—å£", d.ClipDoublePaste, delegate (bool v) { d.ClipDoublePaste = v; Apply(); });
-			slider(clipPanel, "å†å²æ¡æ•°ä¸Šé™", 10, 500, d.ClipboardMaxItems, 10, "æ¡", delegate (double v) { d.ClipboardMaxItems = (int)Math.Round(v); IslandClipboard.SetEnabled(d.ClipboardEnabled, (int)Math.Round(v), d.ClipboardRetainDays); Apply(); });
-			slider(clipPanel, "ä¿ç•™æ—¶é—´", 1, 90, d.ClipboardRetainDays, 1, "å¤©", delegate (double v) { d.ClipboardRetainDays = (int)Math.Round(v); IslandClipboard.SetEnabled(d.ClipboardEnabled, d.ClipboardMaxItems, (int)Math.Round(v)); Apply(); });
+			check(clipPanel, "ÁĞ±íËÑË÷¿ò", d.ClipSearch, delegate (bool v) { d.ClipSearch = v; Apply(); });
+			check(clipPanel, "ÀàĞÍÍ¼±ê£¨ÎÄ×Ö / Í¼Æ¬ / ÎÄ¼ş£©", d.ClipTypeIcons, delegate (bool v) { d.ClipTypeIcons = v; Apply(); });
+			check(clipPanel, "Ë«»÷ÌõÄ¿Õ³Ìùµ½Ç°Ì¨´°¿Ú", d.ClipDoublePaste, delegate (bool v) { d.ClipDoublePaste = v; Apply(); });
+			slider(clipPanel, "ÀúÊ·ÌõÊıÉÏÏŞ", 10, 500, d.ClipboardMaxItems, 10, "Ìõ", delegate (double v) { d.ClipboardMaxItems = (int)Math.Round(v); IslandClipboard.SetEnabled(d.ClipboardEnabled, (int)Math.Round(v), d.ClipboardRetainDays); Apply(); });
+			slider(clipPanel, "±£ÁôÊ±¼ä", 1, 90, d.ClipboardRetainDays, 1, "Ìì", delegate (double v) { d.ClipboardRetainDays = (int)Math.Round(v); IslandClipboard.SetEnabled(d.ClipboardEnabled, d.ClipboardMaxItems, (int)Math.Round(v)); Apply(); });
 			StackPanel clipBtns = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
-			clipBtns.Children.Add(FeatureUi.Button("æ¸…ç©ºå‰ªè´´æ¿å†å²", delegate { IslandClipboard.Clear(); Apply(); }));
+			clipBtns.Children.Add(FeatureUi.Button("Çå¿Õ¼ôÌù°åÀúÊ·", delegate { IslandClipboard.Clear(); Apply(); }));
 			clipPanel.Children.Add(clipBtns);
 			clipPanel.Children.Add(new TextBlock
 			{
-				Text = "æ³¨æ„ï¼šæ— æ³•ä¿è¯è¯†åˆ«æ‰€æœ‰å¯†ç æˆ–æ•æ„Ÿå†…å®¹ï¼›éšç§æ¨¡å¼ä¸‹è‡ªåŠ¨éšè—æ­£æ–‡é¢„è§ˆã€‚",
+				Text = "×¢Òâ£ºÎŞ·¨±£Ö¤Ê¶±ğËùÓĞÃÜÂë»òÃô¸ĞÄÚÈİ£»ÒşË½Ä£Ê½ÏÂ×Ô¶¯Òş²ØÕıÎÄÔ¤ÀÀ¡£",
 				FontSize = 11,
 				Foreground = Polish.Muted(light),
 				TextWrapping = TextWrapping.Wrap,
@@ -258,31 +258,31 @@ public static class IslandSettingsUi
 			});
 			p.Children.Add(clip);
 
-			// â€”â€” â‘§ éŸ³ä¹ â€”â€”
-			Border musicSet = Polish.Section("éŸ³ä¹", "éŸ³ä¹é¡µå¢å¼ºä¸æœ¬åœ°/ç³»ç»Ÿæ’­æ”¾æºã€‚", light);
+			// ¡ª¡ª ¢à ÒôÀÖ ¡ª¡ª
+			Border musicSet = Polish.Section("ÒôÀÖ", "ÒôÀÖÒ³ÔöÇ¿Óë±¾µØ/ÏµÍ³²¥·ÅÔ´¡£", light);
 			StackPanel musicSetPanel = (StackPanel)musicSet.Child;
-			check(musicSetPanel, "â€œæ­£åœ¨æ’­æ”¾â€é¡µé¢", d.ShowMusicPage, delegate (bool v) { d.ShowMusicPage = v; Apply(); });
-			check(musicSetPanel, "æ”¶è—æŒ‰é’®ï¼ˆæœ¬åœ°æ”¶è—åˆ—è¡¨ï¼‰", d.MusicFavorite, delegate (bool v) { d.MusicFavorite = v; Apply(); });
-			check(musicSetPanel, "åª’ä½“æºåˆ‡æ¢ï¼ˆæœ¬åœ° / ç³»ç»Ÿï¼‰", d.MusicSourceSwitch, delegate (bool v) { d.MusicSourceSwitch = v; Apply(); });
-			check(musicSetPanel, "æ‚¬åœè¿›åº¦æ¡é¢„è§ˆæ—¶é—´", d.MusicProgressPeek, delegate (bool v) { d.MusicProgressPeek = v; Apply(); });
-			check(musicSetPanel, "æ»šè½®è°ƒèŠ‚éŸ³é‡", d.MusicWheelVolume, delegate (bool v) { d.MusicWheelVolume = v; Apply(); });
-			combo(musicSetPanel, "æ­Œè¯é¢œè‰²", new[] { "è·Ÿéšä¸»é¢˜", "ç™½è‰²", "ç±³ç™½", "æµ…è“", "æµ…ç»¿", "æµ…ç²‰", "æµ…ç´«", "æµ…æ©™" },
+			check(musicSetPanel, "¡°ÕıÔÚ²¥·Å¡±Ò³Ãæ", d.ShowMusicPage, delegate (bool v) { d.ShowMusicPage = v; Apply(); });
+			check(musicSetPanel, "ÊÕ²Ø°´Å¥£¨±¾µØÊÕ²ØÁĞ±í£©", d.MusicFavorite, delegate (bool v) { d.MusicFavorite = v; Apply(); });
+			check(musicSetPanel, "Ã½ÌåÔ´ÇĞ»»£¨±¾µØ / ÏµÍ³£©", d.MusicSourceSwitch, delegate (bool v) { d.MusicSourceSwitch = v; Apply(); });
+			check(musicSetPanel, "ĞüÍ£½ø¶ÈÌõÔ¤ÀÀÊ±¼ä", d.MusicProgressPeek, delegate (bool v) { d.MusicProgressPeek = v; Apply(); });
+			check(musicSetPanel, "¹öÂÖµ÷½ÚÒôÁ¿", d.MusicWheelVolume, delegate (bool v) { d.MusicWheelVolume = v; Apply(); });
+			combo(musicSetPanel, "¸è´ÊÑÕÉ«", new[] { "¸úËæÖ÷Ìâ", "°×É«", "Ã×°×", "Ç³À¶", "Ç³ÂÌ", "Ç³·Û", "Ç³×Ï", "Ç³³È" },
 				LyricColorIndex(d.LyricColor), delegate (int v) { d.LyricColor = LyricColorHex(v); Apply(); });
-			combo(musicSetPanel, "æ­Œè¯é«˜äº®è‰²", new[] { "è·Ÿéšå¼ºè°ƒè‰²", "é‡‘è‰²", "äº®è“", "äº®ç»¿", "æ©™è‰²", "ç²‰è‰²", "ç´«è‰²", "çº¢è‰²" },
+			combo(musicSetPanel, "¸è´Ê¸ßÁÁÉ«", new[] { "¸úËæÇ¿µ÷É«", "½ğÉ«", "ÁÁÀ¶", "ÁÁÂÌ", "³ÈÉ«", "·ÛÉ«", "×ÏÉ«", "ºìÉ«" },
 				LyricActiveColorIndex(d.LyricActiveColor), delegate (int v) { d.LyricActiveColor = LyricActiveColorHex(v); Apply(); });
-			slider(musicSetPanel, "æ­Œè¯åŒæ­¥æ ¡å‡†", -5, 5, d.LyricOffset, 0.1, "ç§’", delegate (double v) { d.LyricOffset = Math.Round(v, 1); Apply(); });
+			slider(musicSetPanel, "¸è´ÊÍ¬²½Ğ£×¼", -5, 5, d.LyricOffset, 0.1, "Ãë", delegate (double v) { d.LyricOffset = Math.Round(v, 1); Apply(); });
 			p.Children.Add(musicSet);
 
-			// â€”â€” â‘¨ å¿«æ·å…¥å£ â€”â€”
-			// ä¸“æ³¨æ¨¡å¼è®¾ç½®å·²ç§»å…¥çµåŠ¨å²›é¦–é¡µâ€œä¸“æ³¨â€ç£è´´é¢æ¿ï¼ˆæ—¶é•¿/ä¼‘æ¯/ç»“æŸæé†’éƒ½åœ¨å²›ä¸Šè°ƒï¼‰ã€‚
-			Border focus = Polish.Section("å¿«æ·å…¥å£", "æ§åˆ¶ä¸­å¿ƒé¡µé¢ä¸å²›å†…å¿«æ·å¯åŠ¨å™¨ã€‚ä¸“æ³¨æ¨¡å¼è¯·åœ¨çµåŠ¨å²›é¦–é¡µçš„â€œä¸“æ³¨â€ç£è´´ä¸Šç›´æ¥è®¾ç½®æ—¶é•¿ã€‚", light);
+			// ¡ª¡ª ¢á ¿ì½İÈë¿Ú ¡ª¡ª
+			// ×¨×¢Ä£Ê½ÉèÖÃÒÑÒÆÈëÁé¶¯µºÊ×Ò³¡°×¨×¢¡±´ÅÌùÃæ°å£¨Ê±³¤/ĞİÏ¢/½áÊøÌáĞÑ¶¼ÔÚµºÉÏµ÷£©¡£
+			Border focus = Polish.Section("¿ì½İÈë¿Ú", "¿ØÖÆÖĞĞÄÒ³ÃæÓëµºÄÚ¿ì½İÆô¶¯Æ÷¡£×¨×¢Ä£Ê½ÇëÔÚÁé¶¯µºÊ×Ò³µÄ¡°×¨×¢¡±´ÅÌùÉÏÖ±½ÓÉèÖÃÊ±³¤¡£", light);
 			StackPanel focusPanel = (StackPanel)focus.Child;
-			check(focusPanel, "â€œæ§åˆ¶ä¸­å¿ƒâ€é¡µé¢", d.ShowControlPage, delegate (bool v) { d.ShowControlPage = v; Apply(); });
-			check(focusPanel, "å¿«æ·å¯åŠ¨å™¨ï¼ˆå²›å†…æœç´¢å›è½¦å‘¼å‡ºåº”ç”¨é¢æ¿ï¼‰", d.QuickLauncher, delegate (bool v) { d.QuickLauncher = v; Apply(); });
+			check(focusPanel, "¡°¿ØÖÆÖĞĞÄ¡±Ò³Ãæ", d.ShowControlPage, delegate (bool v) { d.ShowControlPage = v; Apply(); });
+			check(focusPanel, "¿ì½İÆô¶¯Æ÷£¨µºÄÚËÑË÷»Ø³µºô³öÓ¦ÓÃÃæ°å£©", d.QuickLauncher, delegate (bool v) { d.QuickLauncher = v; Apply(); });
 			p.Children.Add(focus);
 
-			// â€”â€” é€šçŸ¥ç›‘å¬è¯Šæ–­ â€”â€”
-			Border diag = Polish.Section("é€šçŸ¥ç›‘å¬çŠ¶æ€", "ç›‘å¬ Windows é€šçŸ¥éœ€è¦â€œé€šçŸ¥â€è®¿é—®æƒé™ã€‚æˆæƒè¢«æ‹’ç»æˆ–æ’¤é”€æ—¶ï¼ŒçµåŠ¨å²›æ”¶ä¸åˆ°æ–°é€šçŸ¥ï¼›æ­£æ–‡æ— æ³•è¯»å–æ—¶åªæ˜¾ç¤ºæ¥æºåº”ç”¨ã€‚", light);
+			// ¡ª¡ª Í¨Öª¼àÌıÕï¶Ï ¡ª¡ª
+			Border diag = Polish.Section("Í¨Öª¼àÌı×´Ì¬", "¼àÌı Windows Í¨ÖªĞèÒª¡°Í¨Öª¡±·ÃÎÊÈ¨ÏŞ¡£ÊÚÈ¨±»¾Ü¾ø»ò³·ÏúÊ±£¬Áé¶¯µºÊÕ²»µ½ĞÂÍ¨Öª£»ÕıÎÄÎŞ·¨¶ÁÈ¡Ê±Ö»ÏÔÊ¾À´Ô´Ó¦ÓÃ¡£", light);
 			StackPanel diagPanel = (StackPanel)diag.Child;
 			diagPanel.Children.Add(new TextBlock
 			{
@@ -300,13 +300,13 @@ public static class IslandSettingsUi
 				Margin = new Thickness(0, 3, 0, 0)
 			});
 			StackPanel diagBtns = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
-			diagBtns.Children.Add(FeatureUi.Button("é‡æ–°æ£€æŸ¥æˆæƒ", delegate
+			diagBtns.Children.Add(FeatureUi.Button("ÖØĞÂ¼ì²éÊÚÈ¨", delegate
 			{
 				NotificationCenter.Recheck();
 				Apply();
 				Rebuild();
 			}));
-			diagBtns.Children.Add(FeatureUi.Button("æ‰“å¼€ Windows é€šçŸ¥è®¾ç½®", delegate
+			diagBtns.Children.Add(FeatureUi.Button("´ò¿ª Windows Í¨ÖªÉèÖÃ", delegate
 			{
 				try
 				{
@@ -320,8 +320,8 @@ public static class IslandSettingsUi
 			diagPanel.Children.Add(diagBtns);
 			p.Children.Add(diag);
 
-			// â€”â€” ç”µé‡æ£€æµ‹è¯´æ˜ â€”â€”
-			Border battery = Polish.Section("ç”µé‡æ£€æµ‹", "ç”µè„‘ç”µæ± ç» Windows ç”µæºçŠ¶æ€æ¥å£è¯»å–ï¼›é¼ æ ‡/é”®ç›˜ç» HID ç”µæ± æœåŠ¡è¯»å–ã€‚æ²¡æœ‰æœ‰æ•ˆæ•°æ®çš„é¡¹ç›®ä¼šè¢«å®Œå…¨éšè—ã€‚", light);
+			// ¡ª¡ª µçÁ¿¼ì²âËµÃ÷ ¡ª¡ª
+			Border battery = Polish.Section("µçÁ¿¼ì²â", "µçÄÔµç³Ø¾­ Windows µçÔ´×´Ì¬½Ó¿Ú¶ÁÈ¡£»Êó±ê/¼üÅÌ¾­ HID µç³Ø·şÎñ¶ÁÈ¡¡£Ã»ÓĞÓĞĞ§Êı¾İµÄÏîÄ¿»á±»ÍêÈ«Òş²Ø¡£", light);
 			StackPanel batteryPanel = (StackPanel)battery.Child;
 			batteryPanel.Children.Add(new TextBlock
 			{
@@ -330,15 +330,15 @@ public static class IslandSettingsUi
 				Foreground = Polish.Muted(light),
 				TextWrapping = TextWrapping.Wrap
 			});
-			batteryPanel.Children.Add(FeatureUi.Button("é‡æ–°æ£€æµ‹", delegate { BatteryCore.Start(System.Windows.Threading.Dispatcher.CurrentDispatcher); Apply(); }));
+			batteryPanel.Children.Add(FeatureUi.Button("ÖØĞÂ¼ì²â", delegate { BatteryCore.Start(System.Windows.Threading.Dispatcher.CurrentDispatcher); Apply(); }));
 			p.Children.Add(battery);
 
-			// â€”â€” ä¿å­˜ / é‡ç½® / æ¢å¤é»˜è®¤ â€”â€”
-			Border actions = Polish.Section("ä¿å­˜ä¸é‡ç½®", "æ‰€æœ‰æ”¹åŠ¨å³æ—¶ç”Ÿæ•ˆï¼›â€œé‡ç½®æ ·å¼â€åªæ¢å¤å¤–è§‚å‚æ•°ï¼Œä¿ç•™åŠŸèƒ½å¼€å…³ä¸æ•°æ®ï¼›â€œæ¢å¤é»˜è®¤â€æ¢å¤å…¨éƒ¨é»˜è®¤å€¼ã€‚", light);
+			// ¡ª¡ª ±£´æ / ÖØÖÃ / »Ö¸´Ä¬ÈÏ ¡ª¡ª
+			Border actions = Polish.Section("±£´æÓëÖØÖÃ", "ËùÓĞ¸Ä¶¯¼´Ê±ÉúĞ§£»¡°ÖØÖÃÑùÊ½¡±Ö»»Ö¸´Íâ¹Û²ÎÊı£¬±£Áô¹¦ÄÜ¿ª¹ØÓëÊı¾İ£»¡°»Ö¸´Ä¬ÈÏ¡±»Ö¸´È«²¿Ä¬ÈÏÖµ¡£", light);
 			StackPanel actionPanel = (StackPanel)actions.Child;
 			StackPanel actionRow = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-			actionRow.Children.Add(FeatureUi.Button("ä¿å­˜å½“å‰è®¾ç½®", delegate { Apply(); }));
-			actionRow.Children.Add(FeatureUi.Button("é‡ç½®æ ·å¼", delegate
+			actionRow.Children.Add(FeatureUi.Button("±£´æµ±Ç°ÉèÖÃ", delegate { Apply(); }));
+			actionRow.Children.Add(FeatureUi.Button("ÖØÖÃÑùÊ½", delegate
 			{
 				bool enabled = draft.Enabled;
 				bool clipEnabled = draft.ClipboardEnabled;
@@ -358,7 +358,7 @@ public static class IslandSettingsUi
 				Apply();
 				Rebuild();
 			}));
-			actionRow.Children.Add(FeatureUi.Button("æ¢å¤é»˜è®¤", delegate
+			actionRow.Children.Add(FeatureUi.Button("»Ö¸´Ä¬ÈÏ", delegate
 			{
 				draft = new IslandOptions { Enabled = draft.Enabled };
 				IslandClipboard.SetEnabled(false, draft.ClipboardMaxItems, draft.ClipboardRetainDays);
@@ -372,10 +372,10 @@ public static class IslandSettingsUi
 		Render(draft);
 	}
 
-	// æ­Œè¯é¢œè‰²å¯é€‰é¡¹ï¼ˆç©ºä¸²=è·Ÿéšä¸»é¢˜ï¼‰
+	// ¸è´ÊÑÕÉ«¿ÉÑ¡Ïî£¨¿Õ´®=¸úËæÖ÷Ìâ£©
 	private static readonly string[] LyricColors = new[] { "", "#FFFFFF", "#F5EFDC", "#A8D8FF", "#B8F0C8", "#FFC8E0", "#D8C8FF", "#FFD9A8" };
 
-	// æ­Œè¯é«˜äº®è‰²å¯é€‰é¡¹ï¼ˆç©ºä¸²=è·Ÿéšå¼ºè°ƒè‰²ï¼‰
+	// ¸è´Ê¸ßÁÁÉ«¿ÉÑ¡Ïî£¨¿Õ´®=¸úËæÇ¿µ÷É«£©
 	private static readonly string[] LyricActiveColors = new[] { "", "#FFC94D", "#4DA8FF", "#5AE082", "#FF8A3D", "#FF6FA5", "#B48CFF", "#FF5A5A" };
 
 	private static int LyricColorIndex(string hex)
@@ -412,12 +412,12 @@ public static class IslandSettingsUi
 		return index >= 0 && index < LyricActiveColors.Length ? LyricActiveColors[index] : "";
 	}
 
-	// è®¾ç½®é¡µé‡å»ºå¤±è´¥æ—¶æ˜¾ç¤ºå¯è¯»çš„é”™è¯¯ä¿¡æ¯ï¼ˆå®Œæ•´å¼‚å¸¸å·²å†™æ—¥å¿—ï¼‰ï¼Œä¿è¯è®¾ç½®é¡µä¸ä¼šæ•´ä½“ä¸å¯ç”¨ã€‚
+	// ÉèÖÃÒ³ÖØ½¨Ê§°ÜÊ±ÏÔÊ¾¿É¶ÁµÄ´íÎóĞÅÏ¢£¨ÍêÕûÒì³£ÒÑĞ´ÈÕÖ¾£©£¬±£Ö¤ÉèÖÃÒ³²»»áÕûÌå²»¿ÉÓÃ¡£
 	private static void RenderFailure(StackPanel p, bool light, Exception ex)
 	{
 		try
 		{
-			Border fail = Polish.Section("çµåŠ¨å²›", "è®¾ç½®é¡µé‡å»ºå¤±è´¥ã€‚å¯å°è¯•â€œæ¢å¤é»˜è®¤â€ï¼Œæˆ–å…³é—­åé‡æ–°æ‰“å¼€è®¾ç½®é¡µã€‚", light);
+			Border fail = Polish.Section("Áé¶¯µº", "ÉèÖÃÒ³ÖØ½¨Ê§°Ü¡£¿É³¢ÊÔ¡°»Ö¸´Ä¬ÈÏ¡±£¬»ò¹Ø±ÕºóÖØĞÂ´ò¿ªÉèÖÃÒ³¡£", light);
 			StackPanel failPanel = (StackPanel)fail.Child;
 			failPanel.Children.Add(new TextBlock
 			{
@@ -453,12 +453,12 @@ public static class IslandSettingsUi
 		Screen[] screens = Screen.AllScreens;
 		if (screens.Length == 0)
 		{
-			return new[] { "ä¸»æ˜¾ç¤ºå™¨" };
+			return new[] { "Ö÷ÏÔÊ¾Æ÷" };
 		}
 		string[] result = new string[screens.Length];
 		for (int i = 0; i < screens.Length; i++)
 		{
-			result[i] = "æ˜¾ç¤ºå™¨ " + (i + 1) + (screens[i].Primary ? "ï¼ˆä¸»ï¼‰" : "") + " " + screens[i].Bounds.Width + "Ã—" + screens[i].Bounds.Height;
+			result[i] = "ÏÔÊ¾Æ÷ " + (i + 1) + (screens[i].Primary ? "£¨Ö÷£©" : "") + " " + screens[i].Bounds.Width + "¡Á" + screens[i].Bounds.Height;
 		}
 		return result;
 	}

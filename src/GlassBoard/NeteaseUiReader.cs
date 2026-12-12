@@ -122,7 +122,7 @@ public sealed class NeteaseUiReader
 			try
 			{
 				string text = item.Current.Name ?? "";
-				if (text.IndexOf("éŸ³é‡", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("volume", StringComparison.OrdinalIgnoreCase) >= 0 || !item.TryGetCurrentPattern(RangeValuePattern.Pattern, out var patternObject))
+				if (text.IndexOf("ÒôÁ¿", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("volume", StringComparison.OrdinalIgnoreCase) >= 0 || !item.TryGetCurrentPattern(RangeValuePattern.Pattern, out var patternObject))
 				{
 					continue;
 				}
@@ -132,7 +132,7 @@ public sealed class NeteaseUiReader
 					continue;
 				}
 				Rect boundingRectangle2 = item.Current.BoundingRectangle;
-				bool flag = text.IndexOf("è¿›åº¦", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("progress", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("seek", StringComparison.OrdinalIgnoreCase) >= 0;
+				bool flag = text.IndexOf("½ø¶È", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("progress", StringComparison.OrdinalIgnoreCase) >= 0 || text.IndexOf("seek", StringComparison.OrdinalIgnoreCase) >= 0;
 				if (flag || (!boundingRectangle2.IsEmpty && !boundingRectangle.IsEmpty && !(boundingRectangle2.Width < 200.0) && !(Math.Abs(boundingRectangle2.Top - boundingRectangle.Top) > 65.0)))
 				{
 					double num2 = (double)(flag ? 100000 : 0) + boundingRectangle2.Width;
@@ -158,8 +158,8 @@ public sealed class NeteaseUiReader
 			Key = r.Key,
 			Source = r.Source,
 			Backend = "Netease UIA",
-			Status = "æœªæ‰¾åˆ°ç½‘æ˜“äº‘è¿›åº¦æ–‡æœ¬ï¼›è¯·æ˜¾ç¤ºä¸»çª—å£å¹¶å°†é¼ æ ‡ç§»åˆ°æ’­æ”¾å™¨è¿›åº¦æ¡",
-			TimelineStatus = "æœªæ‰¾åˆ°è¿›åº¦æ–‡æœ¬"
+			Status = "Î´ÕÒµ½ÍøÒ×ÔÆ½ø¶ÈÎÄ±¾£»ÇëÏÔÊ¾Ö÷´°¿Ú²¢½«Êó±êÒÆµ½²¥·ÅÆ÷½ø¶ÈÌõ",
+			TimelineStatus = "Î´ÕÒµ½½ø¶ÈÎÄ±¾"
 		};
 		if (!NeteaseTimelineRules.Source(r.Source))
 		{
@@ -181,7 +181,7 @@ public sealed class NeteaseUiReader
 			mediaSnapshot.Rate = 0.0;
 			mediaSnapshot.CanSeek = false;
 			mediaSnapshot.Status = "OK";
-			mediaSnapshot.TimelineStatus = "Now Playing COM UIAï¼›çœŸå®è¿›åº¦ï¼ˆåªè¯»ï¼‰";
+			mediaSnapshot.TimelineStatus = "Now Playing COM UIA£»ÕæÊµ½ø¶È£¨Ö»¶Á£©";
 			return mediaSnapshot;
 		}
 		if (r.Key != key)
@@ -196,7 +196,7 @@ public sealed class NeteaseUiReader
 		}
 		if ((DateTime.UtcNow - changedAt).TotalMilliseconds < 700.0)
 		{
-			mediaSnapshot.Status = "ç­‰å¾…åˆ‡æ­Œåçš„ç•Œé¢æ›´æ–°";
+			mediaSnapshot.Status = "µÈ´ıÇĞ¸èºóµÄ½çÃæ¸üĞÂ";
 			return mediaSnapshot;
 		}
 		try
@@ -219,7 +219,7 @@ public sealed class NeteaseUiReader
 		}
 		if (window == null)
 		{
-			mediaSnapshot.Status = "è¯·æ‰“å¼€ç½‘æ˜“äº‘ä¸»çª—å£ï¼Œå¹¶ä¿æŒæ’­æ”¾è¿›åº¦å¯è§";
+			mediaSnapshot.Status = "Çë´ò¿ªÍøÒ×ÔÆÖ÷´°¿Ú£¬²¢±£³Ö²¥·Å½ø¶È¿É¼û";
 			return mediaSnapshot;
 		}
 		if (!ReadText(progress, out var current, out var total))
@@ -227,7 +227,7 @@ public sealed class NeteaseUiReader
 			progress = FindProgress(out current, out total);
 			if (progress == null)
 			{
-				mediaSnapshot.Status = "Now Playing å°šæœªè¯»åˆ°è¿›åº¦ï¼›" + (string.IsNullOrEmpty(NeteaseMusicHelper.LastError) ? "è¯·æ˜¾ç¤ºç½‘æ˜“äº‘ä¸»çª—å£è¿›åº¦æ¡" : NeteaseMusicHelper.LastError);
+				mediaSnapshot.Status = "Now Playing ÉĞÎ´¶Áµ½½ø¶È£»" + (string.IsNullOrEmpty(NeteaseMusicHelper.LastError) ? "ÇëÏÔÊ¾ÍøÒ×ÔÆÖ÷´°¿Ú½ø¶ÈÌõ" : NeteaseMusicHelper.LastError);
 				return mediaSnapshot;
 			}
 		}
@@ -239,7 +239,7 @@ public sealed class NeteaseUiReader
 		else if (r.Playing && (DateTime.UtcNow - lastAdvance).TotalSeconds > 4.0)
 		{
 			progress = null;
-			mediaSnapshot.Status = "è¿›åº¦æ–‡æœ¬æœªæ›´æ–°ï¼Œè¯·æ˜¾ç¤ºç½‘æ˜“äº‘çª—å£çš„è¿›åº¦æ¡";
+			mediaSnapshot.Status = "½ø¶ÈÎÄ±¾Î´¸üĞÂ£¬ÇëÏÔÊ¾ÍøÒ×ÔÆ´°¿ÚµÄ½ø¶ÈÌõ";
 			return mediaSnapshot;
 		}
 		RangeValuePattern rangeValuePattern = FindSeekRange();
@@ -256,7 +256,7 @@ public sealed class NeteaseUiReader
 		{
 			if (rangeValuePattern == null)
 			{
-				mediaSnapshot.Status = "æ’­æ”¾å™¨æœªå¼€æ”¾å¯å†™è¿›åº¦æ§ä»¶";
+				mediaSnapshot.Status = "²¥·ÅÆ÷Î´¿ª·Å¿ÉĞ´½ø¶È¿Ø¼ş";
 				return mediaSnapshot;
 			}
 			rangeValuePattern.SetValue(NeteaseTimelineRules.RangeTarget(r.Seconds, total, rangeValuePattern.Current.Minimum, rangeValuePattern.Current.Maximum));
@@ -284,7 +284,7 @@ public sealed class NeteaseUiReader
 				try
 				{
 					using StreamWriter streamWriter = new StreamWriter(Console.OpenStandardError(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-					streamWriter.WriteLine(ex.GetType().Name + "ï¼š" + ex.Message);
+					streamWriter.WriteLine(ex.GetType().Name + "£º" + ex.Message);
 				}
 				catch
 				{

@@ -19,7 +19,7 @@ public class TrackMetadata
 		TrackMetadata trackMetadata = new TrackMetadata
 		{
 			Title = Path.GetFileNameWithoutExtension(path),
-			Artist = "æœ¬åœ°éŸ³ä¹"
+			Artist = "±¾µØÒôÀÖ"
 		};
 		try
 		{

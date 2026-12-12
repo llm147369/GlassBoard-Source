@@ -13,24 +13,24 @@ using Windows.Devices.Power;
 
 namespace GlassBoard;
 
-// çµåŠ¨å²›ç”µé‡æ£€æµ‹ã€‚
+// Áé¶¯µºµçÁ¿¼ì²â¡£
 //
-// èŒƒå›´ä¸é™åˆ¶ï¼š
-// - ç”µè„‘ç”µæ± ï¼šSystemInformation.PowerStatusï¼ˆWindows ç³»ç»Ÿæ¥å£ï¼‰ã€‚å°å¼æœº/æ— ç”µæ± è®¾å¤‡è¿”å›
-//   NoSystemBattery æˆ–æœªçŸ¥æ—¶è§†ä¸ºâ€œæ— æœ‰æ•ˆæ•°æ®â€ï¼Œç•Œé¢å®Œå…¨éšè—ï¼Œç»ä¸çŒœæµ‹ã€‚
-// - é¼ æ ‡/é”®ç›˜ï¼ˆHIDï¼‰ï¼šæšä¸¾ HID ç±»è®¾å¤‡ï¼ˆSetupAPIï¼‰ï¼Œéå†è®¾å¤‡å…¨éƒ¨é“¾æ¥é›†åˆï¼Œåˆ†ç±»é¡¶å±‚é›†åˆ
-//   UsagePage=0x0001ã€Usage=0x0002(é¼ æ ‡)/0x0006(é”®ç›˜)ï¼Œå†åœ¨ä»»æ„é›†åˆä¸­è¯»å–ç”µæ± å¼ºåº¦ usage
-//   ï¼ˆUsagePage=0x0006 Usage=0x0020ï¼Œå³ HID æ ‡å‡†ç”µæ± æœåŠ¡ï¼‰ï¼Œè¦†ç›–å¤šé›†åˆæ¥æ”¶å™¨ã€‚
-// - é¼ æ ‡/é”®ç›˜ï¼ˆè“ç‰™ LEï¼‰ï¼šWindows ä¸ºå¸¦æ ‡å‡†ç”µæ± æœåŠ¡çš„å¤–è®¾åˆ›å»ºç”µæ± è®¾å¤‡æ¥å£ï¼Œç”¨
-//   Battery.GetDeviceSelector æšä¸¾åæŒ‰è“ç‰™å¤–è§‚ï¼ˆAppearanceï¼‰åŒºåˆ†é¼ æ ‡/é”®ç›˜ï¼›
-//   æ¥å£æ— å®¹é‡æ•°æ®æ—¶ç›´æ¥è¯» GATT 0x180F/0x2A19ã€‚å‚è€ƒ DockHub çš„å¼€æºæ–¹æ¡ˆ
-//   ï¼ˆgithub.com/sametgurtuna/DockHub docs/battery-devices.mdï¼‰ã€‚
-//   ä»…å½“è®¾å¤‡ç¡®å®å…¬å¼€æœ‰æ•ˆç”µé‡ï¼ˆ0..100ï¼‰æ—¶æ‰æ˜¾ç¤ºï¼›æœªå…¬å¼€çš„ HID/è“ç‰™è®¾å¤‡ä¸æ˜¾ç¤ºï¼Œç»ä¸ä¼°ç®—ã€‚
-//   Logitech 2.4G æ¥æ”¶å™¨ï¼ˆUnifying/Boltï¼‰ä½¿ç”¨ç§æœ‰ HID++ åè®®ã€ä¸å…¬å¼€æ ‡å‡†ç”µæ±  usageï¼Œ
-//   å±å·²çŸ¥é™åˆ¶ï¼ˆå‚è€ƒ LGSTrayBattery/Solaarï¼‰ï¼›Logitech è“ç‰™æ¨¡å¼ä»å¯è¯»å–ã€‚
-// - è½®è¯¢å‘¨æœŸ 60 ç§’ï¼Œç»ä¸é«˜é¢‘æ‰«æï¼›è¯»å–åœ¨ç‹¬ç«‹åå°çº¿ç¨‹æ‰§è¡Œï¼Œå¤±è´¥é™é»˜é™çº§ï¼Œ
-//   ä¸å½±å“è®¾å¤‡è¿æ¥ä¸ä¸»ç•Œé¢ã€‚
-// - è®¾å¤‡ä»æšä¸¾ä¸­æ¶ˆå¤±ï¼ˆæ–­å¼€/å¸è½½ï¼‰åï¼Œå¯¹åº”æ•°æ®åœ¨ä¸‹ä¸€è½®è‡ªåŠ¨æ¸…é™¤ã€‚
+// ·¶Î§ÓëÏŞÖÆ£º
+// - µçÄÔµç³Ø£ºSystemInformation.PowerStatus£¨Windows ÏµÍ³½Ó¿Ú£©¡£Ì¨Ê½»ú/ÎŞµç³ØÉè±¸·µ»Ø
+//   NoSystemBattery »òÎ´ÖªÊ±ÊÓÎª¡°ÎŞÓĞĞ§Êı¾İ¡±£¬½çÃæÍêÈ«Òş²Ø£¬¾ø²»²Â²â¡£
+// - Êó±ê/¼üÅÌ£¨HID£©£ºÃ¶¾Ù HID ÀàÉè±¸£¨SetupAPI£©£¬±éÀúÉè±¸È«²¿Á´½Ó¼¯ºÏ£¬·ÖÀà¶¥²ã¼¯ºÏ
+//   UsagePage=0x0001¡¢Usage=0x0002(Êó±ê)/0x0006(¼üÅÌ)£¬ÔÙÔÚÈÎÒâ¼¯ºÏÖĞ¶ÁÈ¡µç³ØÇ¿¶È usage
+//   £¨UsagePage=0x0006 Usage=0x0020£¬¼´ HID ±ê×¼µç³Ø·şÎñ£©£¬¸²¸Ç¶à¼¯ºÏ½ÓÊÕÆ÷¡£
+// - Êó±ê/¼üÅÌ£¨À¶ÑÀ LE£©£ºWindows Îª´ø±ê×¼µç³Ø·şÎñµÄÍâÉè´´½¨µç³ØÉè±¸½Ó¿Ú£¬ÓÃ
+//   Battery.GetDeviceSelector Ã¶¾Ùºó°´À¶ÑÀÍâ¹Û£¨Appearance£©Çø·ÖÊó±ê/¼üÅÌ£»
+//   ½Ó¿ÚÎŞÈİÁ¿Êı¾İÊ±Ö±½Ó¶Á GATT 0x180F/0x2A19¡£²Î¿¼ DockHub µÄ¿ªÔ´·½°¸
+//   £¨github.com/sametgurtuna/DockHub docs/battery-devices.md£©¡£
+//   ½öµ±Éè±¸È·Êµ¹«¿ªÓĞĞ§µçÁ¿£¨0..100£©Ê±²ÅÏÔÊ¾£»Î´¹«¿ªµÄ HID/À¶ÑÀÉè±¸²»ÏÔÊ¾£¬¾ø²»¹ÀËã¡£
+//   Logitech 2.4G ½ÓÊÕÆ÷£¨Unifying/Bolt£©Ê¹ÓÃË½ÓĞ HID++ Ğ­Òé¡¢²»¹«¿ª±ê×¼µç³Ø usage£¬
+//   ÊôÒÑÖªÏŞÖÆ£¨²Î¿¼ LGSTrayBattery/Solaar£©£»Logitech À¶ÑÀÄ£Ê½ÈÔ¿É¶ÁÈ¡¡£
+// - ÂÖÑ¯ÖÜÆÚ 60 Ãë£¬¾ø²»¸ßÆµÉ¨Ãè£»¶ÁÈ¡ÔÚ¶ÀÁ¢ºóÌ¨Ïß³ÌÖ´ĞĞ£¬Ê§°Ü¾²Ä¬½µ¼¶£¬
+//   ²»Ó°ÏìÉè±¸Á¬½ÓÓëÖ÷½çÃæ¡£
+// - Éè±¸´ÓÃ¶¾ÙÖĞÏûÊ§£¨¶Ï¿ª/Ğ¶ÔØ£©ºó£¬¶ÔÓ¦Êı¾İÔÚÏÂÒ»ÂÖ×Ô¶¯Çå³ı¡£
 public static class BatteryCore
 {
 	public sealed class BatteryState
@@ -69,7 +69,7 @@ public static class BatteryCore
 
 	public static volatile BatteryState Current = new BatteryState();
 
-	// åœ¨ UI çº¿ç¨‹è§¦å‘ï¼›è®¢é˜…æ–¹è‡ªè¡ŒèŠ‚æµåˆ·æ–°ã€‚
+	// ÔÚ UI Ïß³Ì´¥·¢£»¶©ÔÄ·½×ÔĞĞ½ÚÁ÷Ë¢ĞÂ¡£
 	public static event Action Changed;
 
 	private static Thread worker;
@@ -92,7 +92,7 @@ public static class BatteryCore
 				Name = "GlassBoard.BatteryCore"
 			};
 			worker.Start();
-			// è®¢é˜…ç§»åˆ°é”å†…ï¼šä¿è¯æ¯ä¸ª worker ç”Ÿå‘½å‘¨æœŸåªè®¢é˜…ä¸€æ¬¡ï¼ˆå¤–éƒ¨é‡å¤ Start å¹‚ç­‰ï¼‰ã€‚
+			// ¶©ÔÄÒÆµ½ËøÄÚ£º±£Ö¤Ã¿¸ö worker ÉúÃüÖÜÆÚÖ»¶©ÔÄÒ»´Î£¨Íâ²¿ÖØ¸´ Start ÃİµÈ£©¡£
 			SystemEvents.PowerModeChanged += OnPowerModeChanged;
 		}
 	}
@@ -110,7 +110,7 @@ public static class BatteryCore
 
 	private static void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
 	{
-		// ç”µæºçŠ¶æ€å˜åŒ–ï¼ˆæ’æ‹”ç”µæº/æ¢å¤ï¼‰æ—¶ç«‹å³é‡è¯»ä¸€æ¬¡ã€‚
+		// µçÔ´×´Ì¬±ä»¯£¨²å°ÎµçÔ´/»Ö¸´£©Ê±Á¢¼´ÖØ¶ÁÒ»´Î¡£
 		if (e.Mode == PowerModes.StatusChange || e.Mode == PowerModes.Resume)
 		{
 			WakeSignal.Set();
@@ -137,13 +137,13 @@ public static class BatteryCore
 					}
 					catch
 					{
-						// çª—å£å·²å…³é—­æ—¶é™é»˜ã€‚
+						// ´°¿ÚÒÑ¹Ø±ÕÊ±¾²Ä¬¡£
 					}
 				}
 			}
 			catch (Exception ex)
 			{
-				// å…³æœºç¬é—´ HID/SetupAPI è°ƒç”¨å¯èƒ½å¤±è´¥ï¼›å•æ‹å¤±è´¥ä¸å½±å“ä¸‹ä¸€æ‹ã€‚
+				// ¹Ø»úË²¼ä HID/SetupAPI µ÷ÓÃ¿ÉÄÜÊ§°Ü£»µ¥ÅÄÊ§°Ü²»Ó°ÏìÏÂÒ»ÅÄ¡£
 				Store.Trace("BATTERY read error " + ex.Message);
 			}
 			WakeSignal.Wait(TimeSpan.FromSeconds(60));
@@ -180,7 +180,7 @@ public static class BatteryCore
 		return state;
 	}
 
-	// â€”â€” ç”µè„‘ç”µæ±  â€”â€”
+	// ¡ª¡ª µçÄÔµç³Ø ¡ª¡ª
 
 	public static double? ReadPc(out bool charging)
 	{
@@ -191,7 +191,7 @@ public static class BatteryCore
 			BatteryChargeStatus status = ps.BatteryChargeStatus;
 			if (status == BatteryChargeStatus.NoSystemBattery || status == BatteryChargeStatus.Unknown)
 			{
-				return null; // æ— å†…ç½®ç”µæ± æˆ–ç³»ç»Ÿæœªæä¾›æ•°æ®
+				return null; // ÎŞÄÚÖÃµç³Ø»òÏµÍ³Î´Ìá¹©Êı¾İ
 			}
 			float fraction = ps.BatteryLifePercent;
 			if (!(fraction >= 0f && fraction <= 1f))
@@ -207,7 +207,7 @@ public static class BatteryCore
 		}
 	}
 
-	// â€”â€” é¼ æ ‡ / é”®ç›˜ï¼ˆHID æ ‡å‡†ç”µæ± æœåŠ¡ï¼šUsagePage 0x0006, Usage 0x0020ï¼‰ â€”â€”
+	// ¡ª¡ª Êó±ê / ¼üÅÌ£¨HID ±ê×¼µç³Ø·şÎñ£ºUsagePage 0x0006, Usage 0x0020£© ¡ª¡ª
 
 	private static readonly Guid HidGuid = new Guid("745a17a0-74d3-11d0-b6fe-00a0c90f57da");
 
@@ -343,7 +343,7 @@ public static class BatteryCore
 					iface.cbSize = Marshal.SizeOf(typeof(SP_DEVICE_INTERFACE_DATA));
 					if (!SetupDiEnumDeviceInterfaces(set, IntPtr.Zero, ref hid, index++, ref iface))
 					{
-						break; // æšä¸¾ç»“æŸæˆ–å¤±è´¥
+						break; // Ã¶¾Ù½áÊø»òÊ§°Ü
 					}
 					uint needed = 0;
 					SP_DEVINFO_DATA devData = default(SP_DEVINFO_DATA);
@@ -371,7 +371,7 @@ public static class BatteryCore
 						double? level = ReadDeviceBattery(path, wantMouse, out bool ok);
 						if (ok && level.HasValue)
 						{
-							deviceName = ReadDeviceName(set, ref dev) ?? "HID è®¾å¤‡";
+							deviceName = ReadDeviceName(set, ref dev) ?? "HID Éè±¸";
 							return level;
 						}
 					}
@@ -388,18 +388,18 @@ public static class BatteryCore
 		}
 		catch
 		{
-			// é™é»˜ï¼šè¯»ä¸åˆ°å°±å½“è®¾å¤‡æ²¡æš´éœ²ç”µé‡ã€‚
+			// ¾²Ä¬£º¶Á²»µ½¾Íµ±Éè±¸Ã»±©Â¶µçÁ¿¡£
 		}
 		return null;
 	}
 
-	// â€”â€” è“ç‰™ LE ç”µé‡ï¼ˆWindows ç”µæ± è®¾å¤‡æ¥å£ + GATT 0x180F/0x2A19 ç›´è¯»ï¼‰â€”â€”
-	// Windows ä¼šä¸ºå¸¦æ ‡å‡†ç”µæ± æœåŠ¡çš„å¤–è®¾åˆ›å»ºè®¾å¤‡æ¥å£ï¼ˆSystem.Devices.Aep.DeviceAddress æä¾›
-	// è“ç‰™ MACï¼‰ï¼›å…ˆç”¨ Battery.FromIdAsync æ‹¿ç³»ç»Ÿèšåˆå€¼ï¼ˆæ»¡å……/å‰©ä½™å®¹é‡ç™¾åˆ†æ¯”ï¼‰ï¼Œæ¥å£æ— 
-	// å®¹é‡æ•°æ®æ—¶ç›´è¯» GATT Battery Levelã€‚ç”¨è“ç‰™å¤–è§‚ï¼ˆBT SIG Appearanceï¼‰åŒºåˆ†é¼ æ ‡/é”®ç›˜ï¼Œ
-	// æœªåˆ†ç±»æˆ–é HID å¤–è§‚çš„è“ç‰™è®¾å¤‡ä¸€å¾‹è·³è¿‡ï¼Œç»ä¸çŒœæµ‹ã€‚å‚è€ƒ DockHub å¼€æºæ–¹æ¡ˆ
-	// ï¼ˆgithub.com/sametgurtuna/DockHub, docs/battery-devices.mdï¼‰ã€‚
-	// å¤±è´¥ç¼“å­˜ 5 åˆ†é’Ÿï¼Œé¿å…æ¯ 60 ç§’é‡å¤æšä¸¾åŠ é‡è“ç‰™æ ˆè´Ÿæ‹…ã€‚
+	// ¡ª¡ª À¶ÑÀ LE µçÁ¿£¨Windows µç³ØÉè±¸½Ó¿Ú + GATT 0x180F/0x2A19 Ö±¶Á£©¡ª¡ª
+	// Windows »áÎª´ø±ê×¼µç³Ø·şÎñµÄÍâÉè´´½¨Éè±¸½Ó¿Ú£¨System.Devices.Aep.DeviceAddress Ìá¹©
+	// À¶ÑÀ MAC£©£»ÏÈÓÃ Battery.FromIdAsync ÄÃÏµÍ³¾ÛºÏÖµ£¨Âú³ä/Ê£ÓàÈİÁ¿°Ù·Ö±È£©£¬½Ó¿ÚÎŞ
+	// ÈİÁ¿Êı¾İÊ±Ö±¶Á GATT Battery Level¡£ÓÃÀ¶ÑÀÍâ¹Û£¨BT SIG Appearance£©Çø·ÖÊó±ê/¼üÅÌ£¬
+	// Î´·ÖÀà»ò·Ç HID Íâ¹ÛµÄÀ¶ÑÀÉè±¸Ò»ÂÉÌø¹ı£¬¾ø²»²Â²â¡£²Î¿¼ DockHub ¿ªÔ´·½°¸
+	// £¨github.com/sametgurtuna/DockHub, docs/battery-devices.md£©¡£
+	// Ê§°Ü»º´æ 5 ·ÖÖÓ£¬±ÜÃâÃ¿ 60 ÃëÖØ¸´Ã¶¾Ù¼ÓÖØÀ¶ÑÀÕ»¸ºµ£¡£
 
 	private static DateTime bleMouseFailAt = DateTime.MinValue;
 	private static DateTime bleKeyboardFailAt = DateTime.MinValue;
@@ -488,7 +488,7 @@ public static class BatteryCore
 				{
 					continue;
 				}
-				// BT SIG Appearanceï¼šHID é¼ æ ‡ 0x03C2ã€é”®ç›˜ 0x03C1ï¼ˆä½ 10 ä½æ¯”è¾ƒï¼‰
+				// BT SIG Appearance£ºHID Êó±ê 0x03C2¡¢¼üÅÌ 0x03C1£¨µÍ 10 Î»±È½Ï£©
 				ushort raw = led.Appearance.RawValue;
 				bool isMouse = (raw & 0x03FF) == 0x03C2;
 				bool isKeyboard = (raw & 0x03FF) == 0x03C1;
@@ -552,7 +552,7 @@ public static class BatteryCore
 			}
 			catch
 			{
-				// å•ä¸ªè®¾å¤‡å¤±è´¥ç»§ç»­ä¸‹ä¸€ä¸ª
+				// µ¥¸öÉè±¸Ê§°Ü¼ÌĞøÏÂÒ»¸ö
 			}
 			finally
 			{
@@ -592,8 +592,8 @@ public static class BatteryCore
 					return null;
 				}
 				ushort wantUsage = wantMouse ? (ushort)0x0002 : (ushort)0x0006;
-				// æšä¸¾å…¨éƒ¨é“¾æ¥é›†åˆï¼šä»»ä¸€é›†åˆæ˜¯é¼ æ ‡/é”®ç›˜å³è§†ä¸ºç›®æ ‡è®¾å¤‡ï¼ˆè¦†ç›–å¤šé›†åˆæ¥æ”¶å™¨ï¼Œ
-				// ä¾‹å¦‚é”®ç›˜+é¼ æ ‡äºŒåˆä¸€æ¥æ”¶å™¨ï¼Œå…¶é¼ æ ‡é›†åˆä¸ä¸€å®šæ˜¯é›†åˆ 0ï¼‰ã€‚
+				// Ã¶¾ÙÈ«²¿Á´½Ó¼¯ºÏ£ºÈÎÒ»¼¯ºÏÊÇÊó±ê/¼üÅÌ¼´ÊÓÎªÄ¿±êÉè±¸£¨¸²¸Ç¶à¼¯ºÏ½ÓÊÕÆ÷£¬
+				// ÀıÈç¼üÅÌ+Êó±ê¶şºÏÒ»½ÓÊÕÆ÷£¬ÆäÊó±ê¼¯ºÏ²»Ò»¶¨ÊÇ¼¯ºÏ 0£©¡£
 				uint count = (uint)Math.Max(1, (int)caps.NumberLinkCollectionNodes);
 				HIDP_LINK_COLLECTION_NODE[] nodes = new HIDP_LINK_COLLECTION_NODE[count];
 				bool matches = HidP_GetLinkCollectionNodes(nodes, ref count, preparsed) == StatusSuccess && count > 0;
@@ -611,10 +611,10 @@ public static class BatteryCore
 				}
 				if (!isTarget && !(caps.UsagePage == 0x0001 && caps.Usage == wantUsage))
 				{
-					return null; // æ²¡æœ‰ä»»ä½•é›†åˆæ˜¯ç›®æ ‡è®¾å¤‡ç±»å‹
+					return null; // Ã»ÓĞÈÎºÎ¼¯ºÏÊÇÄ¿±êÉè±¸ÀàĞÍ
 				}
-				// é€ä¸ªé›†åˆæŸ¥æ‰¾ç”µæ± å¼ºåº¦ usageï¼ˆå…ˆ Feature å Inputï¼‰ï¼šéƒ¨åˆ†æ¥æ”¶å™¨æŠŠç”µæ± 
-				// æ”¾åœ¨éé¡¶å±‚é›†åˆé‡Œï¼Œå›ºå®š LinkCollection=0 ä¼šæ¼æ‰ã€‚
+				// Öğ¸ö¼¯ºÏ²éÕÒµç³ØÇ¿¶È usage£¨ÏÈ Feature ºó Input£©£º²¿·Ö½ÓÊÕÆ÷°Ñµç³Ø
+				// ·ÅÔÚ·Ç¶¥²ã¼¯ºÏÀï£¬¹Ì¶¨ LinkCollection=0 »áÂ©µô¡£
 				int maxCollections = matches ? (int)Math.Min(count, nodes.Length) : 1;
 				for (int c = 0; c < maxCollections; c++)
 				{
@@ -692,7 +692,7 @@ public static class BatteryCore
 		}
 	}
 
-	// Input æŠ¥è¡¨è¯»å–ä¸ªåˆ«è®¾å¤‡å¯èƒ½ä¸å›åŒ…ï¼šæ”¾åˆ°å¯æ”¾å¼ƒçš„ä»»åŠ¡é‡Œï¼Œ1500ms è¶…æ—¶åæ”¾å¼ƒè¯¥è®¾å¤‡ã€‚
+	// Input ±¨±í¶ÁÈ¡¸ö±ğÉè±¸¿ÉÄÜ²»»Ø°ü£º·Åµ½¿É·ÅÆúµÄÈÎÎñÀï£¬1500ms ³¬Ê±ºó·ÅÆú¸ÃÉè±¸¡£
 	private static double? ReadBatteryUsageGuarded(int reportType, ushort reportByteLength, IntPtr handle, IntPtr preparsed, ushort linkCollection)
 	{
 		System.Threading.Tasks.Task<double?> task = System.Threading.Tasks.Task.Run(() => ReadBatteryUsage(reportType, reportByteLength, handle, preparsed, linkCollection));
@@ -736,14 +736,14 @@ public static class BatteryCore
 		return null;
 	}
 
-	// è¯´æ˜æ£€æµ‹èŒƒå›´ä¸é™åˆ¶ï¼Œç”¨äºè®¾ç½®/è¯Šæ–­ä¿¡æ¯ã€‚
+	// ËµÃ÷¼ì²â·¶Î§ÓëÏŞÖÆ£¬ÓÃÓÚÉèÖÃ/Õï¶ÏĞÅÏ¢¡£
 	public static string Diagnostic()
 	{
-		return "ç”µè„‘ç”µæ± ï¼šWindows ç³»ç»Ÿç”µæºçŠ¶æ€ï¼ˆæ— å†…ç½®ç”µæ± æ—¶è‡ªåŠ¨éšè—ï¼‰ã€‚"
-			+ "é¼ æ ‡/é”®ç›˜ï¼šHID æ ‡å‡†ç”µæ± æœåŠ¡ï¼ˆBattery Strengthï¼Œéå†è®¾å¤‡å…¨éƒ¨é“¾æ¥é›†åˆï¼Œè¦†ç›–å¤šé›†åˆæ¥æ”¶å™¨ï¼‰"
-			+ "+ è“ç‰™ LE æ ‡å‡†ç”µæ± æœåŠ¡ï¼ˆWindows ç”µæ± æ¥å£ / GATT 0x180F-0x2A19ï¼ŒæŒ‰è“ç‰™å¤–è§‚è¯†åˆ«é¼ æ ‡é”®ç›˜ï¼‰ã€‚"
-			+ "ä»…æ˜¾ç¤ºè®¾å¤‡/é©±åŠ¨å‘ç³»ç»Ÿå…¬å¼€çš„æœ‰æ•ˆç”µé‡ï¼ˆ0-100ï¼‰ï¼›ä½¿ç”¨ç§æœ‰åè®®çš„ 2.4G æ¥æ”¶å™¨"
-			+ "ï¼ˆå¦‚ Logitech ä¼˜è”/Boltï¼‰å±å·²çŸ¥é™åˆ¶ï¼Œä¸æ˜¾ç¤ºä¹Ÿä¸ä¼°ç®—ã€‚"
-			+ "æ£€æµ‹å‘¨æœŸ 60 ç§’ï¼Œæ–­å¼€æˆ–å¸è½½è®¾å¤‡åè‡ªåŠ¨æ¸…é™¤å¯¹åº”é¡¹ç›®ã€‚";
+		return "µçÄÔµç³Ø£ºWindows ÏµÍ³µçÔ´×´Ì¬£¨ÎŞÄÚÖÃµç³ØÊ±×Ô¶¯Òş²Ø£©¡£"
+			+ "Êó±ê/¼üÅÌ£ºHID ±ê×¼µç³Ø·şÎñ£¨Battery Strength£¬±éÀúÉè±¸È«²¿Á´½Ó¼¯ºÏ£¬¸²¸Ç¶à¼¯ºÏ½ÓÊÕÆ÷£©"
+			+ "+ À¶ÑÀ LE ±ê×¼µç³Ø·şÎñ£¨Windows µç³Ø½Ó¿Ú / GATT 0x180F-0x2A19£¬°´À¶ÑÀÍâ¹ÛÊ¶±ğÊó±ê¼üÅÌ£©¡£"
+			+ "½öÏÔÊ¾Éè±¸/Çı¶¯ÏòÏµÍ³¹«¿ªµÄÓĞĞ§µçÁ¿£¨0-100£©£»Ê¹ÓÃË½ÓĞĞ­ÒéµÄ 2.4G ½ÓÊÕÆ÷"
+			+ "£¨Èç Logitech ÓÅÁª/Bolt£©ÊôÒÑÖªÏŞÖÆ£¬²»ÏÔÊ¾Ò²²»¹ÀËã¡£"
+			+ "¼ì²âÖÜÆÚ 60 Ãë£¬¶Ï¿ª»òĞ¶ÔØÉè±¸ºó×Ô¶¯Çå³ı¶ÔÓ¦ÏîÄ¿¡£";
 	}
 }

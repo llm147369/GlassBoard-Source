@@ -6,9 +6,9 @@ using System.Windows.Shapes;
 
 namespace GlassBoard;
 
-// çµåŠ¨å²›ä¸“ç”¨å›¾æ ‡ï¼šå…¨éƒ¨åœ¨ 24x24 è§†çª—å†…è‡ªç»˜ï¼ˆViewbox ç¼©æ”¾ï¼‰ï¼Œä¸ä¾èµ– IconPacksã€‚
-// ç°æˆ IconPacks é‡Œæ²¡æœ‰ç”µæ± /é¼ æ ‡/é”®ç›˜ç­‰å›¾æ ‡ï¼Œä¸”è¿™äº›å›¾æ ‡éœ€è¦åœ¨ç´§å‡‘å°ºå¯¸ä¸‹
-// æŒ‰ç”µé‡ç™¾åˆ†æ¯”åŠ¨æ€å¡«å……ï¼Œè‡ªç»˜æ›´å¯æ§ã€‚
+// Áé¶¯µº×¨ÓÃÍ¼±ê£ºÈ«²¿ÔÚ 24x24 ÊÓ´°ÄÚ×Ô»æ£¨Viewbox Ëõ·Å£©£¬²»ÒÀÀµ IconPacks¡£
+// ÏÖ³É IconPacks ÀïÃ»ÓĞµç³Ø/Êó±ê/¼üÅÌµÈÍ¼±ê£¬ÇÒÕâĞ©Í¼±êĞèÒªÔÚ½ô´Õ³ß´çÏÂ
+// °´µçÁ¿°Ù·Ö±È¶¯Ì¬Ìî³ä£¬×Ô»æ¸ü¿É¿Ø¡£
 public static class IslandIcons
 {
 	public static FrameworkElement PathIcon(string data, Brush brush, double size, bool fill = true, double strokeWidth = 1.6)
@@ -34,13 +34,13 @@ public static class IslandIcons
 		return new Viewbox { Width = size, Height = size, Child = p };
 	}
 
-	// level: null=ä¸ç»˜åˆ¶ï¼ˆæ— æ•°æ®ï¼‰ï¼›0..1 å¡«å……æ¯”ä¾‹ï¼›charging ç”»ç»¿è‰²é—ªç”µã€‚
-	// é‡ç”»ç‰ˆï¼šå¤–å£³åœ†è§’é¥±æ»¡å±…ä¸­ã€é—ªç”µæ”¶è¿›ç”µæ± å†…éƒ¨ï¼Œä¸å†æ¨ªè·¨æ•´ä¸ªç”»å¸ƒã€‚
+	// level: null=²»»æÖÆ£¨ÎŞÊı¾İ£©£»0..1 Ìî³ä±ÈÀı£»charging »­ÂÌÉ«ÉÁµç¡£
+	// ÖØ»­°æ£ºÍâ¿ÇÔ²½Ç±¥Âú¾ÓÖĞ¡¢ÉÁµçÊÕ½øµç³ØÄÚ²¿£¬²»ÔÙºá¿çÕû¸ö»­²¼¡£
 	public static FrameworkElement Battery(double? level, bool charging, Brush brush, Brush trackBrush, double size)
 	{
 		Canvas c = new Canvas { Width = 24, Height = 24 };
 		Brush boltBrush = charging ? trackBrush : brush;
-		// å¤–å£³ï¼ˆåœ†è§’çŸ©å½¢ï¼Œå±…ä¸­é¥±æ»¡ï¼‰
+		// Íâ¿Ç£¨Ô²½Ç¾ØĞÎ£¬¾ÓÖĞ±¥Âú£©
 		Path shell = new Path
 		{
 			Data = Geometry.Parse("M4 7.5 H15 A2.5 2.5 0 0 1 17.5 10 V14 A2.5 2.5 0 0 1 15 16.5 H4 A2.5 2.5 0 0 1 1.5 14 V10 A2.5 2.5 0 0 1 4 7.5 Z"),
@@ -52,7 +52,7 @@ public static class IslandIcons
 			StrokeLineJoin = PenLineJoin.Round
 		};
 		c.Children.Add(shell);
-		// æ­£æè§¦ç‚¹ï¼ˆåœ†è§’å°å—ï¼‰
+		// Õı¼«´¥µã£¨Ô²½ÇĞ¡¿é£©
 		Path tip = new Path
 		{
 			Data = Geometry.Parse("M18.8 10 H20.9 A1.4 1.4 0 0 1 22.3 11.4 V12.6 A1.4 1.4 0 0 1 20.9 14 H18.8 Z"),
@@ -64,7 +64,7 @@ public static class IslandIcons
 		if (level.HasValue)
 		{
 			double lv = Math.Max(0.05, Math.Min(1.0, level.Value));
-			double w = 10.6 * lv; // å†…éƒ¨å¯ç”¨å®½åº¦ 13.6-3 ç•™è¾¹
+			double w = 10.6 * lv; // ÄÚ²¿¿ÉÓÃ¿í¶È 13.6-3 Áô±ß
 			System.Windows.Shapes.Rectangle fill = new System.Windows.Shapes.Rectangle
 			{
 				Width = Math.Max(1.6, w),
@@ -79,7 +79,7 @@ public static class IslandIcons
 		}
 		else
 		{
-			// æ— æ•°æ®ï¼šé—®å·
+			// ÎŞÊı¾İ£ºÎÊºÅ
 			Path q = new Path
 			{
 				Data = Geometry.Parse("M9 8.5 A3.2 3.2 0 1 1 12.4 13.2 V15"),
@@ -97,7 +97,7 @@ public static class IslandIcons
 		}
 		if (charging)
 		{
-			// é—ªç”µæ”¶è¿›ç”µæ± å†…éƒ¨ï¼šä¸Šç«¯ 8.2 ä¸‹ç«¯ 15.8ï¼Œä¸å¤–å£³åœ†è§’åŒå‘¼å¸
+			// ÉÁµçÊÕ½øµç³ØÄÚ²¿£ºÉÏ¶Ë 8.2 ÏÂ¶Ë 15.8£¬ÓëÍâ¿ÇÔ²½ÇÍ¬ºôÎü
 			Path bolt = new Path
 			{
 				Data = Geometry.Parse("M10.6 8.2 L7.2 13.1 H9.6 L8.9 15.8 L12.4 10.8 H10 Z"),
@@ -163,8 +163,8 @@ public static class IslandIcons
 
 	public static FrameworkElement Speaker(Brush brush, double size)
 	{
-		// ä¸¤æ¡å£°æ³¢å¼§çš„ç»ˆç‚¹æ›¾å†™æˆç›¸å¯¹åç§»(0,6.4)/(0,10.4)è€Œæœªæ¢ç®—æˆç»å¯¹åæ ‡ï¼Œ
-		// å¯¼è‡´åœ†å¼§æ¨ªç©¿æ•´ä¸ªå›¾æ ‡ã€æ˜¾ç¤ºæˆä¸€å›¢ä¹±çº¿ï¼ˆçµåŠ¨å²›ä¸Šçš„â€œè„ç™½ç‚¹/éŸ³é‡å›¾æ ‡ä¸æ˜¾ç¤ºâ€æ ¹å› ï¼‰ã€‚
+		// Á½ÌõÉù²¨»¡µÄÖÕµãÔøĞ´³ÉÏà¶ÔÆ«ÒÆ(0,6.4)/(0,10.4)¶øÎ´»»Ëã³É¾ø¶Ô×ø±ê£¬
+		// µ¼ÖÂÔ²»¡ºá´©Õû¸öÍ¼±ê¡¢ÏÔÊ¾³ÉÒ»ÍÅÂÒÏß£¨Áé¶¯µºÉÏµÄ¡°Ôà°×µã/ÒôÁ¿Í¼±ê²»ÏÔÊ¾¡±¸ùÒò£©¡£
 		return PathIcon("M4 9.5 V14.5 H7.5 L12.5 19 V5 L7.5 9.5 Z M15.5 8.8 A3.8 3.8 0 0 1 15.5 15.2 M17.5 6.8 A6.5 6.5 0 0 1 17.5 17.2", brush, size, fill: false, strokeWidth: 1.5);
 	}
 
@@ -178,9 +178,9 @@ public static class IslandIcons
 		return PathIcon("M4 4.5 H20 V15 H4 Z M9 19.5 H15 M12 15 V19.5", brush, size, fill: false, strokeWidth: 1.5);
 	}
 
-	// â€”â€” å±•å¼€é¡µç­¾å›¾æ ‡ï¼šLucide å®˜æ–¹å›¾æ ‡é›†ï¼ˆhttps://lucide.devï¼ŒISC åè®®ï¼Œå¯è‡ªç”±å•†ç”¨ï¼‰ã€‚
-	// 24x24 è§†çª—ã€2px åœ†å¤´æè¾¹ï¼Œä¸çµåŠ¨å²›å…¶ä½™è‡ªç»˜çº¿æ¡å›¾æ ‡åŒä¸€é£æ ¼ã€‚
-	// music-2 / bell / clipboard / sliders-horizontal çš„åŸå§‹è·¯å¾„æ•°æ®ï¼ˆå·²è½¬ WPF å‡ ä½•è¯­æ³•ï¼‰ã€‚
+	// ¡ª¡ª Õ¹¿ªÒ³Ç©Í¼±ê£ºLucide ¹Ù·½Í¼±ê¼¯£¨https://lucide.dev£¬ISC Ğ­Òé£¬¿É×ÔÓÉÉÌÓÃ£©¡£
+	// 24x24 ÊÓ´°¡¢2px Ô²Í·Ãè±ß£¬ÓëÁé¶¯µºÆäÓà×Ô»æÏßÌõÍ¼±êÍ¬Ò»·ç¸ñ¡£
+	// music-2 / bell / clipboard / sliders-horizontal µÄÔ­Ê¼Â·¾¶Êı¾İ£¨ÒÑ×ª WPF ¼¸ºÎÓï·¨£©¡£
 
 	public static FrameworkElement TabMusic(Brush brush, double size)
 	{
@@ -207,7 +207,7 @@ public static class IslandIcons
 		return PathIcon("M15.5 3 H5 A2 2 0 0 0 3 5 V19 A2 2 0 0 0 5 21 H19 A2 2 0 0 0 21 19 V8.5 L15.5 3 Z M15 3 V9 H21", brush, size, fill: false, strokeWidth: 2.0);
 	}
 
-	// æ— å°é¢æ—¶çš„å ä½ï¼šåœ†è§’æ¸å˜å— + éŸ³ç¬¦
+	// ÎŞ·âÃæÊ±µÄÕ¼Î»£ºÔ²½Ç½¥±ä¿é + Òô·û
 	public static FrameworkElement MusicPlaceholder(Brush foreground, Brush background, double size, double radius)
 	{
 		Grid g = new Grid { Width = size, Height = size };

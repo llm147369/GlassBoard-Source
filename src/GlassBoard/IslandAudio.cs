@@ -4,19 +4,19 @@ using NAudio.Dsp;
 
 namespace GlassBoard;
 
-// éŸ³ä¹è·³åŠ¨æ¡æ•°æ®æºï¼šWASAPI å›ç¯ï¼ˆloopbackï¼‰é‡‡é›†ç³»ç»Ÿæ‰¬å£°å™¨å®é™…è¾“å‡ºâ€”â€”è¦†ç›–æ‰€æœ‰éŸ³ä¹è½¯ä»¶ï¼Œ
-// ä¸ä¾èµ–ä»»ä½•æ’­æ”¾å™¨æ’ä»¶ã€‚FFT æ‹†æˆ 24 ä¸ªå¯¹æ•°é—´éš”é¢‘æ®µï¼ˆä½éŸ³åˆ†è¾¨ç‡é«˜ã€é«˜éŸ³å¹³æ»‘ï¼‰ï¼Œå¸¦å³°å€¼
-// è‡ªé€‚åº”å½’ä¸€ä¸å¿«æ”»æ…¢è¡°åŒ…ç»œï¼›äº‹ä»¶åœ¨é‡‡é›†çº¿ç¨‹è§¦å‘ï¼ŒUI ä¾§è‡ªè¡Œåˆ‡çº¿ç¨‹ã€‚ä¸åŒè·³åŠ¨æ¡æ ·å¼
-// ï¼ˆæŸ±çŠ¶/å³°å€¼å¸½/å¼¹ç°§/é¢‘è°±æ›²çº¿ï¼‰éƒ½ç”±åŒä¸€ä»½é¢‘è°±æ•°æ®é©±åŠ¨ï¼ŒèŠ‚å¥ä¸€è‡´ã€å½¢æ€å„å¼‚ã€‚
-// ä¾èµ– NAudio 2.2.1ï¼ˆMITï¼Œnet462 ç›®æ ‡å…¼å®¹ net48ï¼‰ï¼Œä»…æ­¤ä¸€ä¸ªç”¨é€”ï¼Œä¸å¼•å…¥å…¶ä»–ä¾èµ–ã€‚
+// ÒôÀÖÌø¶¯ÌõÊı¾İÔ´£ºWASAPI »Ø»·£¨loopback£©²É¼¯ÏµÍ³ÑïÉùÆ÷Êµ¼ÊÊä³ö¡ª¡ª¸²¸ÇËùÓĞÒôÀÖÈí¼ş£¬
+// ²»ÒÀÀµÈÎºÎ²¥·ÅÆ÷²å¼ş¡£FFT ²ğ³É 24 ¸ö¶ÔÊı¼ä¸ôÆµ¶Î£¨µÍÒô·Ö±æÂÊ¸ß¡¢¸ßÒôÆ½»¬£©£¬´ø·åÖµ
+// ×ÔÊÊÓ¦¹éÒ»Óë¿ì¹¥ÂıË¥°üÂç£»ÊÂ¼şÔÚ²É¼¯Ïß³Ì´¥·¢£¬UI ²à×ÔĞĞÇĞÏß³Ì¡£²»Í¬Ìø¶¯ÌõÑùÊ½
+// £¨Öù×´/·åÖµÃ±/µ¯»É/ÆµÆ×ÇúÏß£©¶¼ÓÉÍ¬Ò»·İÆµÆ×Êı¾İÇı¶¯£¬½Ú×àÒ»ÖÂ¡¢ĞÎÌ¬¸÷Òì¡£
+// ÒÀÀµ NAudio 2.2.1£¨MIT£¬net462 Ä¿±ê¼æÈİ net48£©£¬½ö´ËÒ»¸öÓÃÍ¾£¬²»ÒıÈëÆäËûÒÀÀµ¡£
 public static class IslandAudio
 {
-	// 24 æ¡£èƒ½é‡ 0..1ï¼ˆä½â†’é«˜ï¼‰ï¼Œé‡‡é›†çº¿ç¨‹è§¦å‘ï¼›æ•°ç»„ä¸ºå¿«ç…§æ‹·è´ï¼Œå¯å®‰å…¨è·¨çº¿ç¨‹æŒæœ‰ã€‚
+	// 24 µµÄÜÁ¿ 0..1£¨µÍ¡ú¸ß£©£¬²É¼¯Ïß³Ì´¥·¢£»Êı×éÎª¿ìÕÕ¿½±´£¬¿É°²È«¿çÏß³Ì³ÖÓĞ¡£
 	public const int BandCount = 24;
 
-	// 24 ä¸ªé¢‘æ®µçš„èµ·å§‹ bin è¾¹ç•Œï¼ˆå¯¹æ•°ç­‰åˆ† + ä¸¥æ ¼é€’å¢ï¼‰ï¼Œç±»å‹åˆå§‹åŒ–æ—¶ä¸€æ¬¡ç®—å¥½ã€‚
-	// æ—§å…¬å¼ (int)(24*Log(i/2)/Log(127.5)) åœ¨ä½é¢‘ bin ç¨€ç–å¤„ä¼šè·³é¢‘æ®µï¼š
-	// bin2â†’band0ã€bin3â†’band2ï¼Œband1 æ°¸è¿œæ—  bin è½å…¥ â†’ æŸ±çŠ¶æ¡ç¬¬ 2/3 æ ¹æŸ±å­æ’æ­»ã€‚
+	// 24 ¸öÆµ¶ÎµÄÆğÊ¼ bin ±ß½ç£¨¶ÔÊıµÈ·Ö + ÑÏ¸ñµİÔö£©£¬ÀàĞÍ³õÊ¼»¯Ê±Ò»´ÎËãºÃ¡£
+	// ¾É¹«Ê½ (int)(24*Log(i/2)/Log(127.5)) ÔÚµÍÆµ bin Ï¡Êè´¦»áÌøÆµ¶Î£º
+	// bin2¡úband0¡¢bin3¡úband2£¬band1 ÓÀÔ¶ÎŞ bin ÂäÈë ¡ú Öù×´ÌõµÚ 2/3 ¸ùÖù×ÓºãËÀ¡£
 	private static readonly int[] bandStart = BuildBandStart();
 
 	private static int[] BuildBandStart()
@@ -40,15 +40,15 @@ public static class IslandAudio
 	private static readonly object gate = new object();
 	private static bool running;
 
-	// åŒ…ç»œï¼ˆå¿«æ”»æ…¢è¡°ï¼Œé¿å…æ¡è·³åŠ¨é—ªçƒï¼‰ä¸å³°å€¼è‡ªé€‚åº”
+	// °üÂç£¨¿ì¹¥ÂıË¥£¬±ÜÃâÌõÌø¶¯ÉÁË¸£©Óë·åÖµ×ÔÊÊÓ¦
 	private static readonly double[] env = new double[BandCount];
 	private static readonly double[] peak = new double[BandCount];
 	private static readonly double[] sums = new double[BandCount];
 	private static readonly int[] counts = new int[BandCount];
 
 	private const int fftLength = 1024;
-	// å»¶è¿Ÿåˆ†é…ï¼šç±»å‹åˆå§‹åŒ–ä¸è§¦ç¢° NAudio ç±»å‹â€”â€”å‘å¸ƒåŒ…ç¼º NAudio.Core.dll æ—¶å¾‹åŠ¨é™é»˜
-	// é™çº§ï¼ˆStart å†… try/catch å…œåº•ï¼‰ï¼Œè€Œä¸æ˜¯æ•´ä¸ªçµåŠ¨å²›éšç±»å‹åˆå§‹åŒ–ä¸€èµ·å´©ã€‚
+	// ÑÓ³Ù·ÖÅä£ºÀàĞÍ³õÊ¼»¯²»´¥Åö NAudio ÀàĞÍ¡ª¡ª·¢²¼°üÈ± NAudio.Core.dll Ê±ÂÉ¶¯¾²Ä¬
+	// ½µ¼¶£¨Start ÄÚ try/catch ¶µµ×£©£¬¶ø²»ÊÇÕû¸öÁé¶¯µºËæÀàĞÍ³õÊ¼»¯Ò»Æğ±À¡£
 	private static Complex[] fftBuf;
 	private static readonly float[] samples = new float[fftLength];
 
@@ -73,8 +73,8 @@ public static class IslandAudio
 		get { lock (gate) { return running; } }
 	}
 
-	// å¼•ç”¨è®¡æ•°ï¼šçµåŠ¨å²›ä¸æ¡Œé¢å¾‹åŠ¨ç»„ä»¶å…±ç”¨åŒä¸€ä»½é‡‡é›†ã€‚è®¡æ•°å½’é›¶æ‰çœŸæ­£åœæ­¢ï¼Œ
-	// é¿å…ä»»ä¸€æ–¹é€€å‡ºæ—¶æŠŠå¦ä¸€æ–¹çš„æ•°æ®æºåœæ‰ã€‚
+	// ÒıÓÃ¼ÆÊı£ºÁé¶¯µºÓë×ÀÃæÂÉ¶¯×é¼ş¹²ÓÃÍ¬Ò»·İ²É¼¯¡£¼ÆÊı¹éÁã²ÅÕæÕıÍ£Ö¹£¬
+	// ±ÜÃâÈÎÒ»·½ÍË³öÊ±°ÑÁíÒ»·½µÄÊı¾İÔ´Í£µô¡£
 	private static int users;
 	private static int restartAttempts;
 	private static DateTime lastDataUtc = DateTime.UtcNow;
@@ -83,13 +83,13 @@ public static class IslandAudio
 	private static bool starting;
 	private static int startGen;
 
-	// é‡‡é›†é™é»˜çœ‹é—¨ç‹—ï¼šWASAPI å…±äº«æµå¶å‘é™é»˜åœå‘ï¼ˆæ—  RecordingStopped äº‹ä»¶ï¼‰ï¼Œ
-	// æ¯ 2s æ£€æŸ¥ä¸€æ¬¡ï¼Œæ•°æ®æ–­æµ >2.5s ä¸”ä»æœ‰ä½¿ç”¨è€…æ—¶å¼ºåˆ¶é‡å»ºé‡‡é›†ã€‚
+	// ²É¼¯¾²Ä¬¿´ÃÅ¹·£ºWASAPI ¹²ÏíÁ÷Å¼·¢¾²Ä¬Í£·¢£¨ÎŞ RecordingStopped ÊÂ¼ş£©£¬
+	// Ã¿ 2s ¼ì²éÒ»´Î£¬Êı¾İ¶ÏÁ÷ >2.5s ÇÒÈÔÓĞÊ¹ÓÃÕßÊ±Ç¿ÖÆÖØ½¨²É¼¯¡£
 	private static void OnStallCheck(object state)
 	{
 		if (Program.Exiting)
 		{
-			return; // å…³æœº/æ³¨é”€ï¼šä¸å†é‡å¯ WASAPIï¼ˆCOM å·²è¢«æ‹†ï¼‰
+			return; // ¹Ø»ú/×¢Ïú£º²»ÔÙÖØÆô WASAPI£¨COM ÒÑ±»²ğ£©
 		}
 		bool needRestart = false;
 		lock (gate)
@@ -111,7 +111,7 @@ public static class IslandAudio
 			{
 				old = capture;
 				capture = null;
-				running = false; // Start() ä»¥ running é˜²é‡å…¥ï¼šçœ‹é—¨ç‹—é‡å»ºå‰å¿…é¡»å…ˆå¤ä½
+				running = false; // Start() ÒÔ running ·ÀÖØÈë£º¿´ÃÅ¹·ÖØ½¨Ç°±ØĞëÏÈ¸´Î»
 			}
 			try
 			{
@@ -139,8 +139,8 @@ public static class IslandAudio
 		}
 	}
 
-	// è®¾å¤‡æ„å¤–åœé‡‡ï¼ˆé»˜è®¤æ ¼å¼åˆ‡æ¢/è®¾å¤‡é‡æšä¸¾ï¼‰åçš„è‡ªæ„ˆé‡å¯ï¼šå»¶è¿Ÿ 600ms å†æ‹‰ï¼Œæœ€å¤šè¿è¯•
-	// 10 æ¬¡ï¼ˆçº¦ 6 ç§’ï¼‰ï¼›æœŸé—´ OnData æ­£å¸¸åˆ°è¾¾å³æ¸…é›¶è®¡æ•°ã€‚é¿å…ä¸è®¾å¤‡çš„é‡æšä¸¾é£æš´å¯¹æ’ã€‚
+	// Éè±¸ÒâÍâÍ£²É£¨Ä¬ÈÏ¸ñÊ½ÇĞ»»/Éè±¸ÖØÃ¶¾Ù£©ºóµÄ×ÔÓúÖØÆô£ºÑÓ³Ù 600ms ÔÙÀ­£¬×î¶àÁ¬ÊÔ
+	// 10 ´Î£¨Ô¼ 6 Ãë£©£»ÆÚ¼ä OnData Õı³£µ½´ï¼´ÇåÁã¼ÆÊı¡£±ÜÃâÓëÉè±¸µÄÖØÃ¶¾Ù·ç±©¶Ô×²¡£
 	private static void ScheduleRestart()
 	{
 		System.Threading.ThreadPool.QueueUserWorkItem(delegate
@@ -148,8 +148,8 @@ public static class IslandAudio
 			System.Threading.Thread.Sleep(600);
 			lock (gate)
 			{
-				// users>0 ä¸”æœªåœ¨å¯åŠ¨ä¸­æ‰é‡è¯•ï¼šrunning ä¸å¦ä¸æ‹¦ï¼ˆå¯åŠ¨å¤±è´¥/è¶…æ—¶å
-				// running=false æ­£æ˜¯éœ€è¦é‡è¯•çš„åœºæ™¯ï¼›æˆåŠŸé‡‡é›†æœŸé—´ restartAttempts æ’ 0ï¼‰ã€‚
+				// users>0 ÇÒÎ´ÔÚÆô¶¯ÖĞ²ÅÖØÊÔ£ºrunning Óë·ñ²»À¹£¨Æô¶¯Ê§°Ü/³¬Ê±ºó
+				// running=false ÕıÊÇĞèÒªÖØÊÔµÄ³¡¾°£»³É¹¦²É¼¯ÆÚ¼ä restartAttempts ºã 0£©¡£
 				if (users <= 0 || starting || restartAttempts >= 10)
 				{
 					return;
@@ -198,12 +198,12 @@ public static class IslandAudio
 			starting = true;
 			myGen = ++startGen;
 		}
-		// NAudio çš„ MMDeviceEnumerator åˆ›å»º/å¯åŠ¨å…¨éƒ¨æ”¾åˆ°ä¸“ç”¨ STA çº¿ç¨‹ï¼šæŸäº›è¿›ç¨‹çŠ¶æ€ä¸‹
-		// MTA/ç•Œé¢çº¿ç¨‹ä¸Šçš„ COM æ¿€æ´»ä¼šè¿”å› __ComObject å¯¼è‡´ InvalidCastï¼ˆæœ¬æœºå®æµ‹å¹²å‡€
-		// STA ç¯å¢ƒæˆåŠŸï¼‰ã€‚è°ƒç”¨çº¿ç¨‹ç»ä¸ç­‰å¾…ï¼šå¼€å¯å¾‹åŠ¨æ—¶è®¾ç½®ç•Œé¢ä¸å†å¡æ­»ï¼ˆæ—§ç‰ˆåŒæ­¥ç­‰å¾…
-		// æœ€é•¿ 8 ç§’ï¼ŒCOM æ¿€æ´»æ…¢çš„æœºå™¨ä¸Šç›´æ¥å‡æ­»ï¼Œç”¨æˆ·ä»¥ä¸º"æ‰“ä¸å¼€"ï¼‰ã€‚
-		// å¤±è´¥/è¶…æ—¶åäº¤ç»™ ScheduleRestart è‡ªåŠ¨é‡è¯•ï¼ˆæœ€å¤š 10 æ¬¡çº¦ 6 ç§’å†…ï¼‰ï¼Œ
-		// éŸ³é¢‘è®¾å¤‡æ…¢çƒ­ï¼ˆå¼€æœºåã€è“ç‰™éŸ³ç®±ã€è™šæ‹Ÿæœºï¼‰æ—¶é‡‡é›†æœ€ç»ˆèƒ½æ¥ä¸Šã€‚
+		// NAudio µÄ MMDeviceEnumerator ´´½¨/Æô¶¯È«²¿·Åµ½×¨ÓÃ STA Ïß³Ì£ºÄ³Ğ©½ø³Ì×´Ì¬ÏÂ
+		// MTA/½çÃæÏß³ÌÉÏµÄ COM ¼¤»î»á·µ»Ø __ComObject µ¼ÖÂ InvalidCast£¨±¾»úÊµ²â¸É¾»
+		// STA »·¾³³É¹¦£©¡£µ÷ÓÃÏß³Ì¾ø²»µÈ´ı£º¿ªÆôÂÉ¶¯Ê±ÉèÖÃ½çÃæ²»ÔÙ¿¨ËÀ£¨¾É°æÍ¬²½µÈ´ı
+		// ×î³¤ 8 Ãë£¬COM ¼¤»îÂıµÄ»úÆ÷ÉÏÖ±½Ó¼ÙËÀ£¬ÓÃ»§ÒÔÎª"´ò²»¿ª"£©¡£
+		// Ê§°Ü/³¬Ê±ºó½»¸ø ScheduleRestart ×Ô¶¯ÖØÊÔ£¨×î¶à 10 ´ÎÔ¼ 6 ÃëÄÚ£©£¬
+		// ÒôÆµÉè±¸ÂıÈÈ£¨¿ª»úºó¡¢À¶ÑÀÒôÏä¡¢ĞéÄâ»ú£©Ê±²É¼¯×îÖÕÄÜ½ÓÉÏ¡£
 		System.Threading.ManualResetEvent done = new System.Threading.ManualResetEvent(false);
 		Exception failure = null;
 		System.Threading.Thread th = new System.Threading.Thread(new System.Threading.ThreadStart(delegate
@@ -225,7 +225,7 @@ public static class IslandAudio
 					}
 					else
 					{
-						// å·²è¢« Stop å–ä»£æˆ–æ— äººä½¿ç”¨ï¼šå›æ”¶æ™šåˆ°å®ä¾‹ï¼Œä¸ç•™åƒµå°¸é‡‡é›†ã€‚
+						// ÒÑ±» Stop È¡´ú»òÎŞÈËÊ¹ÓÃ£º»ØÊÕÍíµ½ÊµÀı£¬²»Áô½©Ê¬²É¼¯¡£
 						try
 						{
 							cap.StopRecording();
@@ -262,8 +262,8 @@ public static class IslandAudio
 		th.IsBackground = true;
 		th.SetApartmentState(System.Threading.ApartmentState.STA);
 		th.Start();
-		// ç‹¬ç«‹çœ‹æŠ¤çº¿ç¨‹é™æ—¶ 8 ç§’ï¼šCOM æ¿€æ´»æ°¸ä¹…å¡æ­»æ—¶æ”¾è¡Œåç»­é‡è¯•ï¼ˆstarting å¤ä½ï¼‰ï¼Œ
-		// æ™šåˆ°çš„æˆåŠŸå®ä¾‹ç”± myGen != startGen æˆ– users==0 è‡ªåŠ¨å›æ”¶ã€‚
+		// ¶ÀÁ¢¿´»¤Ïß³ÌÏŞÊ± 8 Ãë£ºCOM ¼¤»îÓÀ¾Ã¿¨ËÀÊ±·ÅĞĞºóĞøÖØÊÔ£¨starting ¸´Î»£©£¬
+		// Ííµ½µÄ³É¹¦ÊµÀıÓÉ myGen != startGen »ò users==0 ×Ô¶¯»ØÊÕ¡£
 		System.Threading.ThreadPool.QueueUserWorkItem(delegate
 		{
 			if (done.WaitOne(8000))
@@ -284,8 +284,8 @@ public static class IslandAudio
 		{
 			stallWatch = new System.Threading.Timer(OnStallCheck, null, 2000, 2000);
 		}
-		// å¤±è´¥åœ¨ STA çº¿ç¨‹é‡Œè®°å½•åç”± finally å¤ä½ startingï¼›è¿™é‡Œåªç™»è®°è¯Šæ–­ã€‚
-		// ç«‹å³å¤±è´¥ï¼ˆæ— éŸ³é¢‘è®¾å¤‡ç­‰ï¼‰ä¹Ÿè¦èµ°é‡è¯•ï¼Œå¦åˆ™ä¸€æ¬¡å¤±è´¥æ°¸è¿œé™æ­¢ï¼ˆçœ‹é—¨ç‹—ä¾èµ– runningï¼‰ã€‚
+		// Ê§°ÜÔÚ STA Ïß³ÌÀï¼ÇÂ¼ºóÓÉ finally ¸´Î» starting£»ÕâÀïÖ»µÇ¼ÇÕï¶Ï¡£
+		// Á¢¼´Ê§°Ü£¨ÎŞÒôÆµÉè±¸µÈ£©Ò²Òª×ßÖØÊÔ£¬·ñÔòÒ»´ÎÊ§°ÜÓÀÔ¶¾²Ö¹£¨¿´ÃÅ¹·ÒÀÀµ running£©¡£
 		System.Threading.ThreadPool.QueueUserWorkItem(delegate
 		{
 			done.WaitOne();
@@ -319,7 +319,7 @@ public static class IslandAudio
 			if (ReferenceEquals(capture, cap))
 			{
 				capture = null;
-				running = false; // å¤ä½å Start() æ‰å…è®¸é‡å»ºï¼ˆrunning æ˜¯é˜²é‡å…¥æ ‡å¿—ï¼‰
+				running = false; // ¸´Î»ºó Start() ²ÅÔÊĞíÖØ½¨£¨running ÊÇ·ÀÖØÈë±êÖ¾£©
 			}
 			restart = users > 0;
 		}
@@ -340,7 +340,7 @@ public static class IslandAudio
 		lock (gate)
 		{
 			running = false;
-			starting = false; // å…è®¸ Stop åç«‹å³é‡æ–° Acquireâ†’Startï¼ˆåœ¨é€” STA çº¿ç¨‹ä½œåºŸï¼‰
+			starting = false; // ÔÊĞí Stop ºóÁ¢¼´ÖØĞÂ Acquire¡úStart£¨ÔÚÍ¾ STA Ïß³Ì×÷·Ï£©
 			startGen++;
 			cap = capture;
 			capture = null;
@@ -384,7 +384,7 @@ public static class IslandAudio
 				return;
 			}
 			EnsureFft();
-			// æ•°æ®ä¸º IEEE float32 äº¤é”™å£°é“ï¼Œå–æœ€æ–° 1024 å¸§ï¼ˆå·¦å³å£°é“å¹³å‡ï¼‰ã€‚
+			// Êı¾İÎª IEEE float32 ½»´íÉùµÀ£¬È¡×îĞÂ 1024 Ö¡£¨×óÓÒÉùµÀÆ½¾ù£©¡£
 			int n = fftLength;
 			for (int i = 0; i < n; i++)
 			{
@@ -393,7 +393,7 @@ public static class IslandAudio
 				float right = channels > 1 ? BitConverter.ToSingle(e.Buffer, sampleIndex + 4) : left;
 				samples[i] = (left + right) * 0.5f;
 			}
-			// æ±‰å®çª—
+			// ººÄş´°
 			for (int i = 0; i < n; i++)
 			{
 				double w = 0.5 * (1.0 - Math.Cos(2.0 * Math.PI * i / (n - 1)));
@@ -402,8 +402,8 @@ public static class IslandAudio
 			}
 			FastFourierTransform.FFT(true, 10, fftBuf);
 
-			// 24 ä¸ªå¯¹æ•°é—´éš”é¢‘æ®µï¼šbin è½å…¥ [bandStart[b], bandStart[b+1])ï¼Œè¾¹ç•Œè¡¨ä¿è¯æ¯ä¸ªé¢‘æ®µ
-			// è‡³å°‘è¦†ç›– 1 ä¸ª binï¼ˆä½éŸ³åˆ†è¾¨ç»†ã€é«˜éŸ³å¹³æ»‘ï¼‰ã€‚
+			// 24 ¸ö¶ÔÊı¼ä¸ôÆµ¶Î£ºbin ÂäÈë [bandStart[b], bandStart[b+1])£¬±ß½ç±í±£Ö¤Ã¿¸öÆµ¶Î
+			// ÖÁÉÙ¸²¸Ç 1 ¸ö bin£¨µÍÒô·Ö±æÏ¸¡¢¸ßÒôÆ½»¬£©¡£
 			Array.Clear(sums, 0, BandCount);
 			Array.Clear(counts, 0, BandCount);
 			int half = n / 2;
@@ -420,9 +420,9 @@ public static class IslandAudio
 				counts[b]++;
 			}
 
-			// å³°å€¼è‡ªé€‚åº”å½’ä¸€ï¼ˆå¿«è·Ÿéšã€å¿«å›ç¼©ï¼‰ï¼šå…ˆæ›´æ–°å„é¢‘æ®µå³°å€¼ï¼Œå†ç”¨â€œå…±äº«å³°å€¼â€æ··åˆ
-			// å½’ä¸€ï¼ˆshared å  35% + å„å¸¦å³°å€¼å  65%ï¼‰â€”â€”å„é¢‘æ®µç‹¬ç«‹æ‘†åŠ¨æ›´æ˜æ˜¾ï¼Œè·³åŠ¨æ„Ÿæ›´å¼ºï¼Œ
-			// åŒæ—¶ shared é¡¹å…œåº•é˜²æ­¢ä¸ªåˆ«é¢‘æ®µè¢«é™éŸ³æ®µè½é’‰æ­»ã€‚
+			// ·åÖµ×ÔÊÊÓ¦¹éÒ»£¨¿ì¸úËæ¡¢¿ì»ØËõ£©£ºÏÈ¸üĞÂ¸÷Æµ¶Î·åÖµ£¬ÔÙÓÃ¡°¹²Ïí·åÖµ¡±»ìºÏ
+			// ¹éÒ»£¨shared Õ¼ 35% + ¸÷´ø·åÖµÕ¼ 65%£©¡ª¡ª¸÷Æµ¶Î¶ÀÁ¢°Ú¶¯¸üÃ÷ÏÔ£¬Ìø¶¯¸Ğ¸üÇ¿£¬
+			// Í¬Ê± shared Ïî¶µµ×·ÀÖ¹¸ö±ğÆµ¶Î±»¾²Òô¶ÎÂä¶¤ËÀ¡£
 			double shared = 1e-3;
 			double[] raw = new double[BandCount];
 			for (int b = 0; b < BandCount; b++)
@@ -435,7 +435,7 @@ public static class IslandAudio
 			for (int b = 0; b < BandCount; b++)
 			{
 				double level = Math.Min(1.0, raw[b] / Math.Max(1e-3, 0.35 * shared + 0.65 * peak[b]));
-				// å¿«æ”»å¿«è¡°åŒ…ç»œï¼šé¼“ç‚¹å‡ºç°å³èµ·è·³ã€è½ä¸‹æ›´å¿«ï¼Œè·ŸéšèŠ‚å¥çš„é¢‘ç‡æ˜æ˜¾æé«˜ã€‚
+				// ¿ì¹¥¿ìË¥°üÂç£º¹Äµã³öÏÖ¼´ÆğÌø¡¢ÂäÏÂ¸ü¿ì£¬¸úËæ½Ú×àµÄÆµÂÊÃ÷ÏÔÌá¸ß¡£
 				double attack = 0.95, decay = 0.74;
 				env[b] = Math.Max(level * attack, env[b] * decay);
 			}
@@ -444,7 +444,7 @@ public static class IslandAudio
 		}
 		catch
 		{
-			// é‡‡é›†/FFT å•å¸§å¤±è´¥ç›´æ¥ä¸¢å¼ƒï¼Œä¸å½±å“ä¸‹ä¸€å¸§ã€‚
+			// ²É¼¯/FFT µ¥Ö¡Ê§°ÜÖ±½Ó¶ªÆú£¬²»Ó°ÏìÏÂÒ»Ö¡¡£
 		}
 	}
 }

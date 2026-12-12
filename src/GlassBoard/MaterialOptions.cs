@@ -22,33 +22,33 @@ public class MaterialOptions
 	[DataMember]
 	public bool Shadow = true;
 
-	// —— Apple 玻璃细节（仅 Apple 玻璃预设使用；其他材质为默认值 = 渲染零影响）——
-	// 饱和度增强：1.0 无变化，1.6 = 苹果玻璃的浓郁感（烘焙底图时逐像素处理一次）
+	// ���� Apple ����ϸ�ڣ��� Apple ����Ԥ��ʹ�ã���������ΪĬ��ֵ = ��Ⱦ��Ӱ�죩����
+	// ���Ͷ���ǿ��1.0 �ޱ仯��1.6 = ƻ��������Ũ���У��決��ͼʱ�����ش���һ�Σ�
 	[DataMember]
 	public double Saturation = 1.0;
 
-	// 色调叠加强度：TintBlend 模式下按此 alpha 在底色上叠主题自适应色调（浅色叠白 / 深色叠深蓝灰）
+	// ɫ������ǿ�ȣ�TintBlend ģʽ�°��� alpha �ڵ�ɫ�ϵ���������Ӧɫ����ǳɫ���� / ��ɫ�������ң�
 	[DataMember]
 	public double TintAlpha = 0.10;
 
-	// 色调叠加模式开关：true = 半透明叠加（Apple）；false = 旧行为（Tint 整体替换底色）
+	// ɫ������ģʽ���أ�true = ��͸�����ӣ�Apple����false = ����Ϊ��Tint �����滻��ɫ��
 	[DataMember]
 	public bool TintBlend;
 
-	// 镜面高光：表面顶部 1px 高光 + 底部 1px 弱反光（玻璃的"镜面感"）
+	// ����߹⣺���涥�� 1px �߹� + �ײ� 1px �����⣨������"�����"��
 	[DataMember]
 	public bool Specular;
 
-	// 发丝边框：表面内侧白色 1px 细边框
+	// ��˿�߿򣺱����ڲ��ɫ 1px ϸ�߿�
 	[DataMember]
 	public bool Hairline;
 
-	// 材质专属模糊半径：>0 时覆盖 材质种类×窗口模糊 的默认计算（0 = 跟随默认）
+	// ����ר��ģ���뾶��>0 ʱ���� �������������ģ�� ��Ĭ�ϼ��㣨0 = ����Ĭ�ϣ�
 	[DataMember]
 	public double BlurOverride;
 
-	// 实时背景模糊（Apple 玻璃）：开启后窗口以 ~10fps 持续重捕背景并高质模糊
-	// （小米玻璃柔光式动态效果，持续占用 CPU/GPU）。切换离开该材质立即停止并释放。
+	// ʵʱ����ģ����Apple �������������󴰿��� ~10fps �����ز�����������ģ��
+	// ��С�ײ������ʽ��̬Ч��������ռ�� CPU/GPU�����л��뿪�ò�������ֹͣ���ͷš�
 	[DataMember]
 	public bool LiveBlur;
 

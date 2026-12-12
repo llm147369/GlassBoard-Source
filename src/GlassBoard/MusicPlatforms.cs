@@ -4,34 +4,34 @@ using System.Diagnostics;
 
 namespace GlassBoard;
 
-// ä¸»æµéŸ³ä¹/åª’ä½“å¹³å°è¯†åˆ«ï¼šæŠŠç³»ç»Ÿåª’ä½“ä¼šè¯çš„ Sourceï¼ˆAUMID æˆ–è¿›ç¨‹åç‰‡æ®µï¼‰ç¿»è¯‘æˆå‹å¥½çš„å¹³å°åï¼Œ
-// å¹¶æä¾›å·²çŸ¥æ’­æ”¾å™¨çš„å¯æ‰§è¡Œæ–‡ä»¶åï¼Œå¸®åŠ©å¿«é€Ÿå–åˆ°åº”ç”¨å›¾æ ‡ã€‚
+// Ö÷Á÷ÒôÀÖ/Ã½ÌåÆ½Ì¨Ê¶±ğ£º°ÑÏµÍ³Ã½Ìå»á»°µÄ Source£¨AUMID »ò½ø³ÌÃûÆ¬¶Î£©·­Òë³ÉÓÑºÃµÄÆ½Ì¨Ãû£¬
+// ²¢Ìá¹©ÒÑÖª²¥·ÅÆ÷µÄ¿ÉÖ´ĞĞÎÄ¼şÃû£¬°ïÖú¿ìËÙÈ¡µ½Ó¦ÓÃÍ¼±ê¡£
 public static class MusicPlatforms
 {
 	private static readonly KeyValuePair<string, string>[] Known = new KeyValuePair<string, string>[22]
 	{
-		new KeyValuePair<string, string>("cloudmusic", "ç½‘æ˜“äº‘éŸ³ä¹"),
-		new KeyValuePair<string, string>("netease", "ç½‘æ˜“äº‘éŸ³ä¹"),
-		new KeyValuePair<string, string>("qqmusic", "QQéŸ³ä¹"),
-		new KeyValuePair<string, string>("kwmusic", "é…·ç‹—éŸ³ä¹"),
-		new KeyValuePair<string, string>("kugou", "é…·ç‹—éŸ³ä¹"),
-		new KeyValuePair<string, string>("kwbox", "é…·æˆ‘éŸ³ä¹"),
-		new KeyValuePair<string, string>("kuwo", "é…·æˆ‘éŸ³ä¹"),
-		new KeyValuePair<string, string>("soda", "æ±½æ°´éŸ³ä¹"),
-		new KeyValuePair<string, string>("luna", "æ±½æ°´éŸ³ä¹"),
+		new KeyValuePair<string, string>("cloudmusic", "ÍøÒ×ÔÆÒôÀÖ"),
+		new KeyValuePair<string, string>("netease", "ÍøÒ×ÔÆÒôÀÖ"),
+		new KeyValuePair<string, string>("qqmusic", "QQÒôÀÖ"),
+		new KeyValuePair<string, string>("kwmusic", "¿á¹·ÒôÀÖ"),
+		new KeyValuePair<string, string>("kugou", "¿á¹·ÒôÀÖ"),
+		new KeyValuePair<string, string>("kwbox", "¿áÎÒÒôÀÖ"),
+		new KeyValuePair<string, string>("kuwo", "¿áÎÒÒôÀÖ"),
+		new KeyValuePair<string, string>("soda", "ÆûË®ÒôÀÖ"),
+		new KeyValuePair<string, string>("luna", "ÆûË®ÒôÀÖ"),
 		new KeyValuePair<string, string>("folia", "Folia"),
 		new KeyValuePair<string, string>("izuna", "Folia"),
 		new KeyValuePair<string, string>("spotify", "Spotify"),
 		new KeyValuePair<string, string>("applemusic", "Apple Music"),
 		new KeyValuePair<string, string>("foobar2000", "foobar2000"),
 		new KeyValuePair<string, string>("wmplayer", "Windows Media Player"),
-		new KeyValuePair<string, string>("zune", "åª’ä½“æ’­æ”¾å™¨"),
-		new KeyValuePair<string, string>("groove", "åª’ä½“æ’­æ”¾å™¨"),
+		new KeyValuePair<string, string>("zune", "Ã½Ìå²¥·ÅÆ÷"),
+		new KeyValuePair<string, string>("groove", "Ã½Ìå²¥·ÅÆ÷"),
 		new KeyValuePair<string, string>("potplayer", "PotPlayer"),
 		new KeyValuePair<string, string>("vlc", "VLC"),
-		new KeyValuePair<string, string>("bilibili", "å“”å“©å“”å“©"),
-		new KeyValuePair<string, string>("douyin", "æŠ–éŸ³"),
-		new KeyValuePair<string, string>("microsoftedge", "æµè§ˆå™¨æ’­æ”¾")
+		new KeyValuePair<string, string>("bilibili", "ßÙÁ¨ßÙÁ¨"),
+		new KeyValuePair<string, string>("douyin", "¶¶Òô"),
+		new KeyValuePair<string, string>("microsoftedge", "ä¯ÀÀÆ÷²¥·Å")
 	};
 
 	private static readonly KeyValuePair<string, string>[] Executables = new KeyValuePair<string, string>[12]
@@ -50,7 +50,7 @@ public static class MusicPlatforms
 		new KeyValuePair<string, string>("wmplayer", "wmplayer.exe")
 	};
 
-	// AUMID/è¿›ç¨‹åç‰‡æ®µ â†’ å¹³å°å‹å¥½åï¼›è¯†åˆ«ä¸åˆ°è¿”å›ç©ºä¸²
+	// AUMID/½ø³ÌÃûÆ¬¶Î ¡ú Æ½Ì¨ÓÑºÃÃû£»Ê¶±ğ²»µ½·µ»Ø¿Õ´®
 	public static string FriendlyName(string source)
 	{
 		if (string.IsNullOrWhiteSpace(source))
@@ -58,7 +58,7 @@ public static class MusicPlatforms
 			return "";
 		}
 		string text = source.Trim();
-		// NPSMLib ç›´è¿ä¼šè¯å¯èƒ½æ‹¿ä¸åˆ° AUMIDï¼Œæ¡¥ä¼šè¡¥ app:è¿›ç¨‹åï¼ˆå¦‚ app:cloudmusicï¼‰
+		// NPSMLib Ö±Á¬»á»°¿ÉÄÜÄÃ²»µ½ AUMID£¬ÇÅ»á²¹ app:½ø³ÌÃû£¨Èç app:cloudmusic£©
 		if (text.StartsWith("app:", StringComparison.OrdinalIgnoreCase))
 		{
 			text = text.Substring(4).Trim();
@@ -78,7 +78,7 @@ public static class MusicPlatforms
 		return "";
 	}
 
-	// å·²çŸ¥æ’­æ”¾å™¨çš„å¯æ‰§è¡Œæ–‡ä»¶åï¼›è¯†åˆ«ä¸åˆ°è¿”å›ç©ºä¸²ï¼ˆè°ƒç”¨æ–¹å›é€€åˆ°è¿›ç¨‹åæ‰«æï¼‰
+	// ÒÑÖª²¥·ÅÆ÷µÄ¿ÉÖ´ĞĞÎÄ¼şÃû£»Ê¶±ğ²»µ½·µ»Ø¿Õ´®£¨µ÷ÓÃ·½»ØÍËµ½½ø³ÌÃûÉ¨Ãè£©
 	public static string KnownExecutable(string source)
 	{
 		if (string.IsNullOrWhiteSpace(source))
@@ -97,8 +97,8 @@ public static class MusicPlatforms
 		return "";
 	}
 
-	// éŸ³ä¹æ¥æºåˆ¤å®šï¼šé»‘åå•åˆ¶â€”â€”é»˜è®¤æ”¾è¡Œä»»ä½•æ’­æ”¾å™¨ï¼ˆç³»ç»Ÿä¼šè¯ç±»å‹å·²é™ Musicï¼‰ï¼Œ
-	// åªæ‹¦æˆªæµè§ˆå™¨ä¸è§†é¢‘ç«™ç­‰å·²çŸ¥ééŸ³ä¹æºï¼Œé¿å…æ¼æ‰å°ä¼—æ’­æ”¾å™¨ï¼ˆFolia/æ±½æ°´ç­‰ï¼‰ã€‚
+	// ÒôÀÖÀ´Ô´ÅĞ¶¨£ººÚÃûµ¥ÖÆ¡ª¡ªÄ¬ÈÏ·ÅĞĞÈÎºÎ²¥·ÅÆ÷£¨ÏµÍ³»á»°ÀàĞÍÒÑÏŞ Music£©£¬
+	// Ö»À¹½Øä¯ÀÀÆ÷ÓëÊÓÆµÕ¾µÈÒÑÖª·ÇÒôÀÖÔ´£¬±ÜÃâÂ©µôĞ¡ÖÚ²¥·ÅÆ÷£¨Folia/ÆûË®µÈ£©¡£
 	private static readonly string[] NonMusicKeys = new string[26]
 	{
 		"msedge", "chrome", "firefox", "opera", "brave", "qqbrowser", "360se", "360chrome",
@@ -142,8 +142,8 @@ public static class MusicPlatforms
 		"msedge", "chrome", "firefox", "opera", "brave", "qqbrowser", "360se", "360chrome", "sogou", "iexplore", "maxthon", "thorium", "vivaldi"
 	};
 
-	// æ‰«æå½“å‰è¿è¡Œä¸­çš„å·²çŸ¥éŸ³ä¹æ’­æ”¾å™¨è¿›ç¨‹ï¼Œè¿”å›è¯†åˆ«é”®ï¼ˆå¦‚ "soda"ï¼‰ï¼›æ²¡æœ‰åˆ™è¿”å›ç©ºä¸²ã€‚
-	// ç”¨äº"æ‰“å¼€éŸ³ä¹è½¯ä»¶ä½†è¿˜æ²¡æ’­æ”¾ä»»ä½•æ›²ç›®"æ—¶çš„å ä½æ˜¾ç¤ºï¼ˆæ­¤æ—¶ GSMTC ä¼šè¯å¯èƒ½å°šæœªæ³¨å†Œï¼‰ã€‚
+	// É¨Ãèµ±Ç°ÔËĞĞÖĞµÄÒÑÖªÒôÀÖ²¥·ÅÆ÷½ø³Ì£¬·µ»ØÊ¶±ğ¼ü£¨Èç "soda"£©£»Ã»ÓĞÔò·µ»Ø¿Õ´®¡£
+	// ÓÃÓÚ"´ò¿ªÒôÀÖÈí¼şµ«»¹Ã»²¥·ÅÈÎºÎÇúÄ¿"Ê±µÄÕ¼Î»ÏÔÊ¾£¨´ËÊ± GSMTC »á»°¿ÉÄÜÉĞÎ´×¢²á£©¡£
 	public static string RunningPlatformKey()
 	{
 		KeyValuePair<string, string>[] executables = Executables;
@@ -168,8 +168,8 @@ public static class MusicPlatforms
 		return "";
 	}
 
-	// å·²çŸ¥æ’­æ”¾å™¨çš„ä¸»çª—å£æ ‡é¢˜ï¼ˆå¦‚ç½‘æ˜“äº‘æ’­æ”¾æ—¶æ ‡é¢˜å½¢å¦‚ "æ™´å¤© - å‘¨æ°ä¼¦ - ç½‘æ˜“äº‘éŸ³ä¹"ï¼‰ï¼›
-	// æ’­æ”¾å™¨æœªå¼€æˆ–å–ä¸åˆ°è¿”å›ç©ºä¸²ã€‚
+	// ÒÑÖª²¥·ÅÆ÷µÄÖ÷´°¿Ú±êÌâ£¨ÈçÍøÒ×ÔÆ²¥·ÅÊ±±êÌâĞÎÈç "ÇçÌì - ÖÜ½ÜÂ× - ÍøÒ×ÔÆÒôÀÖ"£©£»
+	// ²¥·ÅÆ÷Î´¿ª»òÈ¡²»µ½·µ»Ø¿Õ´®¡£
 	public static string WindowTitleFor(string key)
 	{
 		if (string.IsNullOrWhiteSpace(key))
@@ -209,7 +209,7 @@ public static class MusicPlatforms
 		return "";
 	}
 
-	// æµè§ˆå™¨ç­‰è§†é¢‘ç±»æºåˆ¤å®šï¼šéŸ³ä¹ç»„ä»¶åªè®¤éŸ³ä¹ä¼šè¯ï¼Œæµè§ˆå™¨ä¼šè¯ä¸€å¾‹å¿½ç•¥ï¼ˆé˜²æ­¢è¯¯æ§æµè§ˆå™¨è§†é¢‘ï¼‰
+	// ä¯ÀÀÆ÷µÈÊÓÆµÀàÔ´ÅĞ¶¨£ºÒôÀÖ×é¼şÖ»ÈÏÒôÀÖ»á»°£¬ä¯ÀÀÆ÷»á»°Ò»ÂÉºöÂÔ£¨·ÀÖ¹Îó¿Øä¯ÀÀÆ÷ÊÓÆµ£©
 	public static bool IsBrowserSource(string source)
 	{
 		if (string.IsNullOrWhiteSpace(source))

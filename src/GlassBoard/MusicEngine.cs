@@ -25,9 +25,9 @@ public sealed class MusicEngine : IDisposable
 
 	private DateTime lastNative = DateTime.MinValue;
 
-	private string nativeStatus = "å°šæœªå°è¯•";
+	private string nativeStatus = "ÉĞÎ´³¢ÊÔ";
 
-	private string primaryStatus = "å°šæœªå°è¯•";
+	private string primaryStatus = "ÉĞÎ´³¢ÊÔ";
 
 	private MediaSnapshot discovered;
 
@@ -76,9 +76,9 @@ public sealed class MusicEngine : IDisposable
 
 	private string lastAppPath = "";
 
-	public string Title = "ç­‰å¾…éŸ³ä¹";
+	public string Title = "µÈ´ıÒôÀÖ";
 
-	public string Artist = "é€‰æ‹©æœ¬åœ°éŸ³ä¹ï¼Œæˆ–åœ¨æ’­æ”¾å™¨ä¸­å¼€å§‹æ’­æ”¾";
+	public string Artist = "Ñ¡Ôñ±¾µØÒôÀÖ£¬»òÔÚ²¥·ÅÆ÷ÖĞ¿ªÊ¼²¥·Å";
 
 	public string Album = "";
 
@@ -103,7 +103,7 @@ public sealed class MusicEngine : IDisposable
 	private DateTime lastArtworkPoll = DateTime.MinValue;
 	private bool lastPollPlaying;
 
-	// ---- å°é¢æ•‘æ´ï¼šç½‘æ˜“äº‘æœ¬åœ° API â†’ UIA çª—å£æˆªå›¾ â†’ iTunes æ£€ç´¢ ----
+	// ---- ·âÃæ¾ÈÔ®£ºÍøÒ×ÔÆ±¾µØ API ¡ú UIA ´°¿Ú½ØÍ¼ ¡ú iTunes ¼ìË÷ ----
 	private string rescueKey = "";
 
 	private int rescueTier = 0;
@@ -253,7 +253,7 @@ public sealed class MusicEngine : IDisposable
 			{
 				opened = false;
 				playing = false;
-				Status = "æ­¤æ–‡ä»¶æš‚æ—¶æ— æ³•æ’­æ”¾ï¼Œè¯·æ£€æŸ¥éŸ³é¢‘æ ¼å¼";
+				Status = "´ËÎÄ¼şÔİÊ±ÎŞ·¨²¥·Å£¬Çë¼ì²éÒôÆµ¸ñÊ½";
 				Notify();
 			};
 			mediaPlayer.MediaEnded += (object s, EventArgs e) =>
@@ -335,8 +335,8 @@ public sealed class MusicEngine : IDisposable
 			{
 				player.Close();
 			}
-			Title = "é€‰æ‹©æœ¬åœ°éŸ³ä¹";
-			Artist = "æ”¯æŒæ‰¹é‡æ·»åŠ æ’­æ”¾åˆ—è¡¨";
+			Title = "Ñ¡Ôñ±¾µØÒôÀÖ";
+			Artist = "Ö§³ÖÅúÁ¿Ìí¼Ó²¥·ÅÁĞ±í";
 			Artwork = null;
 			playing = false;
 			opened = false;
@@ -355,7 +355,7 @@ public sealed class MusicEngine : IDisposable
 				player.Play();
 			}
 			Title = Path.GetFileNameWithoutExtension(path);
-			Artist = "æœ¬åœ°éŸ³ä¹";
+			Artist = "±¾µØÒôÀÖ";
 			Album = "";
 			Artwork = null;
 			Status = "";
@@ -382,9 +382,9 @@ public sealed class MusicEngine : IDisposable
 	{
 		OpenFileDialog openFileDialog = new OpenFileDialog
 		{
-			Title = (append ? "æ·»åŠ åˆ°æ’­æ”¾åˆ—è¡¨" : "é€‰æ‹©éŸ³ä¹ï¼Œå¯å¤šé€‰"),
+			Title = (append ? "Ìí¼Óµ½²¥·ÅÁĞ±í" : "Ñ¡ÔñÒôÀÖ£¬¿É¶àÑ¡"),
 			Multiselect = true,
-			Filter = "éŸ³é¢‘|*.mp3;*.wav;*.wma;*.m4a;*.aac;*.flac|æ‰€æœ‰æ–‡ä»¶|*.*"
+			Filter = "ÒôÆµ|*.mp3;*.wav;*.wma;*.m4a;*.aac;*.flac|ËùÓĞÎÄ¼ş|*.*"
 		};
 		if (openFileDialog.ShowDialog(owner) == true)
 		{
@@ -435,8 +435,8 @@ public sealed class MusicEngine : IDisposable
 			}
 			else
 			{
-				Title = "ç­‰å¾…ç³»ç»ŸéŸ³ä¹";
-				Artist = "åœ¨æ”¯æŒåª’ä½“ä¼šè¯çš„æ’­æ”¾å™¨ä¸­å¼€å§‹æ’­æ”¾";
+				Title = "µÈ´ıÏµÍ³ÒôÀÖ";
+				Artist = "ÔÚÖ§³ÖÃ½Ìå»á»°µÄ²¥·ÅÆ÷ÖĞ¿ªÊ¼²¥·Å";
 				systemKey = "";
 				stableMetadata = null;
 				lastCoverFingerprint = "";
@@ -457,7 +457,7 @@ public sealed class MusicEngine : IDisposable
 			seeks.Clear();
 			seekTarget = null;
 		}
-		// ä¹è§‚åˆ‡æ¢ï¼šç‚¹å‡»æ’­æ”¾/æš‚åœç¬é—´å…ˆç¿»è½¬å›¾æ ‡çŠ¶æ€ï¼Œç³»ç»Ÿä¼šè¯çš„ç¡®è®¤éšåç»­è½®è¯¢ä¿®æ­£
+		// ÀÖ¹ÛÇĞ»»£ºµã»÷²¥·Å/ÔİÍ£Ë²¼äÏÈ·­×ªÍ¼±ê×´Ì¬£¬ÏµÍ³»á»°µÄÈ·ÈÏËæºóĞøÂÖÑ¯ĞŞÕı
 		bool wasPlaying = Session.Playing;
 		bool optimisticToggle = action == "toggle" && !Local && Session.Available;
 		if (optimisticToggle)
@@ -529,43 +529,43 @@ public sealed class MusicEngine : IDisposable
 				}
 				if (optimisticToggle && mediaSnapshot2 != null && mediaSnapshot2.Available && mediaSnapshot2.Playing == wasPlaying)
 				{
-					// ç³»ç»Ÿä¼šè¯å°šæœªä¼ æ’­æ–°çŠ¶æ€ï¼šä¿ç•™ä¹è§‚ç¿»è½¬ï¼Œé¿å…å›¾æ ‡é—ªå›æ—§çŠ¶æ€
+					// ÏµÍ³»á»°ÉĞÎ´´«²¥ĞÂ×´Ì¬£º±£ÁôÀÖ¹Û·­×ª£¬±ÜÃâÍ¼±êÉÁ»Ø¾É×´Ì¬
 					mediaSnapshot2.Playing = !wasPlaying;
 					mediaSnapshot2.Age = 0.0;
 				}
 				Accept(mediaSnapshot2);
 				if (!mediaSnapshot2.Available && !direct)
 				{
-					// æ— éŸ³ä¹ä¼šè¯æ—¶ç»ä¸å‘å…¨å±€åª’ä½“é”®â€”â€”åª’ä½“é”®ç”±ç³»ç»Ÿè·¯ç”±ï¼Œå¯èƒ½è½åœ¨æµè§ˆå™¨è§†é¢‘ä¼šè¯ä¸Šã€‚
+					// ÎŞÒôÀÖ»á»°Ê±¾ø²»·¢È«¾ÖÃ½Ìå¼ü¡ª¡ªÃ½Ìå¼üÓÉÏµÍ³Â·ÓÉ£¬¿ÉÄÜÂäÔÚä¯ÀÀÆ÷ÊÓÆµ»á»°ÉÏ¡£
 					if (action == "toggle")
 					{
-						// éŸ³ä¹è½¯ä»¶å·²ç»æ‰“å¼€ï¼ˆåªæ˜¯è¿˜æ²¡æ’­æ”¾ï¼‰ï¼šä¸å†é‡å¤æ‹‰èµ·ï¼ˆé¿å…"å¤šæ¬¡å°è¯•å¯åŠ¨"å¼¹çª—ï¼‰ï¼Œ
-						// åªæç¤ºç”¨æˆ·å¼€å§‹æ’­æ”¾ï¼›å®Œå…¨æ²¡æœ‰éŸ³ä¹è½¯ä»¶åœ¨è¿è¡Œæ—¶æ‰å”¤èµ·ä¸Šæ¬¡è¯†åˆ«çš„åº”ç”¨ã€‚
+						// ÒôÀÖÈí¼şÒÑ¾­´ò¿ª£¨Ö»ÊÇ»¹Ã»²¥·Å£©£º²»ÔÙÖØ¸´À­Æğ£¨±ÜÃâ"¶à´Î³¢ÊÔÆô¶¯"µ¯´°£©£¬
+						// Ö»ÌáÊ¾ÓÃ»§¿ªÊ¼²¥·Å£»ÍêÈ«Ã»ÓĞÒôÀÖÈí¼şÔÚÔËĞĞÊ±²Å»½ÆğÉÏ´ÎÊ¶±ğµÄÓ¦ÓÃ¡£
 						string runningKey2 = MusicPlatforms.RunningPlatformKey();
 						if (runningKey2.Length > 0)
 						{
-							Status = "å·²æ£€æµ‹åˆ° " + MusicPlatforms.FriendlyName(runningKey2) + "ï¼Œå¼€å§‹æ’­æ”¾åå³å¯æ§åˆ¶";
+							Status = "ÒÑ¼ì²âµ½ " + MusicPlatforms.FriendlyName(runningKey2) + "£¬¿ªÊ¼²¥·Åºó¼´¿É¿ØÖÆ";
 						}
 						else if (lastAppPath.Length > 0)
 						{
 							try
 							{
 								Process.Start(lastAppPath);
-								Status = "å·²ä¸ºä½ å¯åŠ¨éŸ³ä¹åº”ç”¨";
+								Status = "ÒÑÎªÄãÆô¶¯ÒôÀÖÓ¦ÓÃ";
 							}
 							catch (Exception ex)
 							{
-								Status = "å¯åŠ¨éŸ³ä¹åº”ç”¨å¤±è´¥ï¼š" + ex.Message;
+								Status = "Æô¶¯ÒôÀÖÓ¦ÓÃÊ§°Ü£º" + ex.Message;
 							}
 						}
 						else
 						{
-							Status = "æœªæ£€æµ‹åˆ°éŸ³ä¹ä¼šè¯ï¼Œè¯·å…ˆåœ¨éŸ³ä¹åº”ç”¨ä¸­æ’­æ”¾";
+							Status = "Î´¼ì²âµ½ÒôÀÖ»á»°£¬ÇëÏÈÔÚÒôÀÖÓ¦ÓÃÖĞ²¥·Å";
 						}
 					}
 					else
 					{
-						Status = "æœªæ£€æµ‹åˆ°éŸ³ä¹ä¼šè¯ï¼Œè¯·å…ˆåœ¨éŸ³ä¹åº”ç”¨ä¸­æ’­æ”¾";
+						Status = "Î´¼ì²âµ½ÒôÀÖ»á»°£¬ÇëÏÈÔÚÒôÀÖÓ¦ÓÃÖĞ²¥·Å";
 					}
 				}
 			}
@@ -641,7 +641,7 @@ public sealed class MusicEngine : IDisposable
 	{
 		if (!CanSeek)
 		{
-			Status = ((Duration > 0.0) ? "æ’­æ”¾å™¨æœªå¼€æ”¾è¿›åº¦è°ƒæ•´" : "æ’­æ”¾å™¨æœªæä¾›æ—¶é—´è½´");
+			Status = ((Duration > 0.0) ? "²¥·ÅÆ÷Î´¿ª·Å½ø¶Èµ÷Õû" : "²¥·ÅÆ÷Î´Ìá¹©Ê±¼äÖá");
 			Notify();
 			return;
 		}
@@ -654,7 +654,7 @@ public sealed class MusicEngine : IDisposable
 			}
 			catch (Exception ex)
 			{
-				Status = "æ— æ³•è°ƒæ•´æ’­æ”¾è¿›åº¦ï¼š" + ex.Message;
+				Status = "ÎŞ·¨µ÷Õû²¥·Å½ø¶È£º" + ex.Message;
 			}
 			Notify();
 		}
@@ -694,9 +694,9 @@ public sealed class MusicEngine : IDisposable
 				bool flag = mediaSnapshot2 != null && mediaSnapshot2.Key == key;
 				if (flag && mediaSnapshot2.Available && mediaSnapshot2.Status == "OK")
 				{
-					// æ¡¥æ¥è¿”å›çš„å¿«ç…§å¾€å¾€è¿˜æ˜¯æ‹–åŠ¨å‰çš„æ—§ä½ç½®ï¼šSMTC æ—¶é—´è½´æ˜¯å¼‚æ­¥åˆ·æ–°çš„ï¼Œ
-					// åˆšå‘å®Œè·³è½¬å‘½ä»¤ç«‹åˆ»è¯»å–ä»è¿”å›æ—§å€¼ã€‚è‹¥ä¸ä¿®æ­£ï¼Œ1.5 ç§’çª—å£è¿‡å
-					// è¿›åº¦æ¡ä¸æ­Œè¯ä¼šä¸€èµ·å¼¹å›æ—§ä½ç½®â€”â€”è¿™å°±æ˜¯â€œæ‹–åŠ¨è¿›åº¦åæ­Œè¯ä¸è·Ÿéšâ€ã€‚
+					// ÇÅ½Ó·µ»ØµÄ¿ìÕÕÍùÍù»¹ÊÇÍÏ¶¯Ç°µÄ¾ÉÎ»ÖÃ£ºSMTC Ê±¼äÖáÊÇÒì²½Ë¢ĞÂµÄ£¬
+					// ¸Õ·¢ÍêÌø×ªÃüÁîÁ¢¿Ì¶ÁÈ¡ÈÔ·µ»Ø¾ÉÖµ¡£Èô²»ĞŞÕı£¬1.5 Ãë´°¿Ú¹ıºó
+					// ½ø¶ÈÌõÓë¸è´Ê»áÒ»Æğµ¯»Ø¾ÉÎ»ÖÃ¡ª¡ªÕâ¾ÍÊÇ¡°ÍÏ¶¯½ø¶Èºó¸è´Ê²»¸úËæ¡±¡£
 					if (Math.Abs(mediaSnapshot2.Position - seconds) > 1.5)
 					{
 						mediaSnapshot2.Position = seconds;
@@ -710,7 +710,7 @@ public sealed class MusicEngine : IDisposable
 				{
 					seekTarget = null;
 					Accept(mediaSnapshot2);
-					Status = (flag ? "æ’­æ”¾å™¨æ‹’ç»è°ƒæ•´è¿›åº¦" : "æ›²ç›®æˆ–æ’­æ”¾å™¨å·²åˆ‡æ¢ï¼Œè¯·é‡è¯•");
+					Status = (flag ? "²¥·ÅÆ÷¾Ü¾øµ÷Õû½ø¶È" : "ÇúÄ¿»ò²¥·ÅÆ÷ÒÑÇĞ»»£¬ÇëÖØÊÔ");
 				}
 				Notify();
 			}
@@ -718,7 +718,7 @@ public sealed class MusicEngine : IDisposable
 		catch (Exception ex)
 		{
 			seekTarget = null;
-			Status = "æ— æ³•è°ƒæ•´æ’­æ”¾è¿›åº¦ï¼š" + ex.Message;
+			Status = "ÎŞ·¨µ÷Õû²¥·Å½ø¶È£º" + ex.Message;
 			Notify();
 		}
 		finally
@@ -793,7 +793,7 @@ public sealed class MusicEngine : IDisposable
 		lastPoll = DateTime.UtcNow;
 		try
 		{
-			// å°é¢ç¼ºå¤±æ—¶åŠ å¿«é‡è¯•ï¼ˆ4sï¼‰ï¼Œæ‹¿åˆ°åå›åˆ° 10s èŠ‚æµï¼Œé¿å…åˆ‡æ­Œç¬é—´æ¡¥è¯»å–å¤±è´¥å¯¼è‡´å°é¢é•¿æ—¶é—´ç©ºç™½
+			// ·âÃæÈ±Ê§Ê±¼Ó¿ìÖØÊÔ£¨4s£©£¬ÄÃµ½ºó»Øµ½ 10s ½ÚÁ÷£¬±ÜÃâÇĞ¸èË²¼äÇÅ¶ÁÈ¡Ê§°Üµ¼ÖÂ·âÃæ³¤Ê±¼ä¿Õ°×
 			bool playingJustStarted = Session.Playing && !lastPollPlaying;
 		lastPollPlaying = Session.Playing;
 		bool flag = string.IsNullOrEmpty(systemKey) || playingJustStarted || (DateTime.UtcNow - lastArtworkPoll).TotalSeconds >= (Artwork == null ? 4.0 : 10.0);
@@ -804,7 +804,7 @@ public sealed class MusicEngine : IDisposable
 			bool primaryDue = DateTime.UtcNow >= nextPrimary;
 			MediaSnapshot mediaSnapshot = (primaryDue ? ((await bridge.Send(flag ? "cover" : "refresh")) ?? new MediaSnapshot
 			{
-				Status = "ç³»ç»Ÿåª’ä½“æ¡¥æœªè¿”å›æ•°æ®"
+				Status = "ÏµÍ³Ã½ÌåÇÅÎ´·µ»ØÊı¾İ"
 			}) : new MediaSnapshot
 			{
 				Status = primaryStatus
@@ -814,7 +814,7 @@ public sealed class MusicEngine : IDisposable
 			{
 				return;
 			}
-			primaryStatus = data.Status ?? "æœªè¿”å›çŠ¶æ€";
+			primaryStatus = data.Status ?? "Î´·µ»Ø×´Ì¬";
 			Store.Trace("MUSIC poll avail=" + data.Available + " dur=" + data.Duration + " pos=" + data.Position + " play=" + data.Playing + " seek=" + data.CanSeek + " tl=" + data.TimelineStatus + " be=" + (data.Backend ?? "") + " hasTitle=" + (string.IsNullOrEmpty(data.Title) ? "0" : "1"));
 			if (!data.Available || string.IsNullOrWhiteSpace(data.Title))
 			{
@@ -826,7 +826,7 @@ public sealed class MusicEngine : IDisposable
 					{
 						return;
 					}
-					nativeStatus = ((mediaSnapshot2 == null) ? "æœªè¿”å›æ•°æ®" : mediaSnapshot2.Status);
+					nativeStatus = ((mediaSnapshot2 == null) ? "Î´·µ»ØÊı¾İ" : mediaSnapshot2.Status);
 					if (mediaSnapshot2 != null && mediaSnapshot2.Available && !string.IsNullOrWhiteSpace(mediaSnapshot2.Title))
 					{
 						discovered = mediaSnapshot2;
@@ -848,7 +848,7 @@ public sealed class MusicEngine : IDisposable
 				}
 				else
 				{
-					data.Status = "ä¸»é€šé“ï¼š" + primaryStatus + "ï¼›å…¼å®¹é€šé“ï¼š" + nativeStatus;
+					data.Status = "Ö÷Í¨µÀ£º" + primaryStatus + "£»¼æÈİÍ¨µÀ£º" + nativeStatus;
 				}
 			}
 			else
@@ -877,11 +877,11 @@ public sealed class MusicEngine : IDisposable
 				string text;
 				if (mediaSnapshot3 == null)
 				{
-					text = "æœªè¿”å›æ•°æ®";
+					text = "Î´·µ»ØÊı¾İ";
 				}
 				else
 				{
-					text = (mediaSnapshot3.Available ? (mediaSnapshot3.Status + "ï¼›å°é¢ï¼š" + mediaSnapshot3.CoverStatus) : mediaSnapshot3.Status);
+					text = (mediaSnapshot3.Available ? (mediaSnapshot3.Status + "£»·âÃæ£º" + mediaSnapshot3.CoverStatus) : mediaSnapshot3.Status);
 				}
 				reference = text;
 				if (mediaSnapshot3 != null && mediaSnapshot3.Available && mediaSnapshot3.Key == data.Key)
@@ -895,7 +895,7 @@ public sealed class MusicEngine : IDisposable
 		}
 		catch (Exception ex)
 		{
-			Status = "éŸ³ä¹è¯»å–å¼‚å¸¸ï¼š" + ex.GetBaseException().Message;
+			Status = "ÒôÀÖ¶ÁÈ¡Òì³££º" + ex.GetBaseException().Message;
 			Store.Log(ex);
 			Notify();
 		}
@@ -911,7 +911,7 @@ public sealed class MusicEngine : IDisposable
 		string sessionDump = "";
 		try
 		{
-			// å®æ—¶æšä¸¾ç³»ç»Ÿå…¨éƒ¨åª’ä½“ä¼šè¯ï¼ˆå«è¢«è¿‡æ»¤çš„ï¼‰ï¼Œç”¨äºè¿œç¨‹å®šä½"æ’­æ”¾å™¨ä¸ºä½•è¯»ä¸åˆ°"
+			// ÊµÊ±Ã¶¾ÙÏµÍ³È«²¿Ã½Ìå»á»°£¨º¬±»¹ıÂËµÄ£©£¬ÓÃÓÚÔ¶³Ì¶¨Î»"²¥·ÅÆ÷ÎªºÎ¶Á²»µ½"
 			System.Threading.Tasks.Task<MediaSnapshot> diagTask = bridge.Send("diagnose");
 			if (diagTask.Wait(12000))
 			{
@@ -921,38 +921,38 @@ public sealed class MusicEngine : IDisposable
 		catch
 		{
 		}
-		string dumpLine = ((sessionDump.Length == 0) ? "ä¼šè¯æšä¸¾å¤±è´¥æˆ–è¶…æ—¶" : sessionDump);
-		return "GlassBoard-Source v" + Assembly.GetExecutingAssembly().GetName().Version?.ToString() + "\nç¨‹åºä½ç½®ï¼š" + Assembly.GetExecutingAssembly().Location + "\nä¸»é€šé“ï¼š" + primaryStatus + "\nè¯»å–åç«¯ï¼š" + session.Backend + "\næ’­æ”¾å™¨ï¼š" + session.Source + "\næ›²ç›®ï¼š" + Title + "\nå°é¢ï¼š" + session.CoverStatus + "\næ›²ç›®ä¿¡æ¯ï¼š" + session.MetadataStatus + "\nå°é¢è¡¥å……ï¼š" + C.Prefs.Widgets.AutoNativeMediaCompatibility + "\nå…¼å®¹é€šé“ï¼š" + nativeStatus + "\nçŠ¶æ€ï¼š" + session.Status + "\nå°é¢æ•‘æ´ï¼š" + CoverRescue.LastStatus + " Â· å±‚çº§ " + rescueTier + " Â· å°è¯• " + rescueAttempts + "\nä¼šè¯åˆ—è¡¨ï¼ˆAUMID | ç±»å‹ | çŠ¶æ€ | æ ‡é¢˜ | è‰ºæœ¯å®¶ï¼‰ï¼š\n" + dumpLine;
+		string dumpLine = ((sessionDump.Length == 0) ? "»á»°Ã¶¾ÙÊ§°Ü»ò³¬Ê±" : sessionDump);
+		return "GlassBoard-Source v" + Assembly.GetExecutingAssembly().GetName().Version?.ToString() + "\n³ÌĞòÎ»ÖÃ£º" + Assembly.GetExecutingAssembly().Location + "\nÖ÷Í¨µÀ£º" + primaryStatus + "\n¶ÁÈ¡ºó¶Ë£º" + session.Backend + "\n²¥·ÅÆ÷£º" + session.Source + "\nÇúÄ¿£º" + Title + "\n·âÃæ£º" + session.CoverStatus + "\nÇúÄ¿ĞÅÏ¢£º" + session.MetadataStatus + "\n·âÃæ²¹³ä£º" + C.Prefs.Widgets.AutoNativeMediaCompatibility + "\n¼æÈİÍ¨µÀ£º" + nativeStatus + "\n×´Ì¬£º" + session.Status + "\n·âÃæ¾ÈÔ®£º" + CoverRescue.LastStatus + " ¡¤ ²ã¼¶ " + rescueTier + " ¡¤ ³¢ÊÔ " + rescueAttempts + "\n»á»°ÁĞ±í£¨AUMID | ÀàĞÍ | ×´Ì¬ | ±êÌâ | ÒÕÊõ¼Ò£©£º\n" + dumpLine;
 	}
 
 	private void Accept(MediaSnapshot data)
 	{
 		sessionAt = DateTime.UtcNow;
-		// éŸ³ä¹æ¥æºåˆ¤å®šï¼šé»‘åå•åˆ¶ï¼Œåªæ‹¦æˆªæµè§ˆå™¨/è§†é¢‘ç«™ç­‰å·²çŸ¥ééŸ³ä¹æºï¼Œå…¶ä½™æ’­æ”¾å™¨é»˜è®¤æ”¾è¡Œ
+		// ÒôÀÖÀ´Ô´ÅĞ¶¨£ººÚÃûµ¥ÖÆ£¬Ö»À¹½Øä¯ÀÀÆ÷/ÊÓÆµÕ¾µÈÒÑÖª·ÇÒôÀÖÔ´£¬ÆäÓà²¥·ÅÆ÷Ä¬ÈÏ·ÅĞĞ
 		if (data != null && data.Available && !MusicPlatforms.IsMusicSource(data.Source ?? ""))
 		{
 			data.Available = false;
-			data.Status = "ééŸ³ä¹æ¥æºå·²å¿½ç•¥ï¼ˆæµè§ˆå™¨/è§†é¢‘ç«™ï¼‰";
+			data.Status = "·ÇÒôÀÖÀ´Ô´ÒÑºöÂÔ£¨ä¯ÀÀÆ÷/ÊÓÆµÕ¾£©";
 		}
 		Session = MusicMetadataRecovery.Recover(((DateTime.UtcNow - stableMetadataAt).TotalSeconds < 5.0) ? stableMetadata : null, data ?? new MediaSnapshot());
 		ref string status = ref Status;
 		string text;
 		if (Session.Available)
 		{
-			text = ((Session.Status != "OK") ? "æ’­æ”¾å™¨æš‚ä¸æ”¯æŒæ­¤æ“ä½œ" : "");
+			text = ((Session.Status != "OK") ? "²¥·ÅÆ÷Ôİ²»Ö§³Ö´Ë²Ù×÷" : "");
 		}
 		else
 		{
-			// æ²¡æœ‰éŸ³ä¹ä¼šè¯å±äºæ­£å¸¸çŠ¶æ€ï¼ˆç”¨æˆ·è¿˜æ²¡æ’­æ”¾éŸ³ä¹ï¼‰ï¼Œé™é»˜æ˜¾ç¤ºå ä½æ–‡æ¡ˆï¼›
-			// åªæœ‰æ¡¥æœ¬èº«å¼‚å¸¸ï¼ˆé"æ— ä¼šè¯"ç±»æç¤ºï¼‰æ‰ä¿ç•™é”™è¯¯æ–‡æ¡ˆã€‚
+			// Ã»ÓĞÒôÀÖ»á»°ÊôÓÚÕı³£×´Ì¬£¨ÓÃ»§»¹Ã»²¥·ÅÒôÀÖ£©£¬¾²Ä¬ÏÔÊ¾Õ¼Î»ÎÄ°¸£»
+			// Ö»ÓĞÇÅ±¾ÉíÒì³££¨·Ç"ÎŞ»á»°"ÀàÌáÊ¾£©²Å±£Áô´íÎóÎÄ°¸¡£
 			string raw = Session.Status ?? "";
-			text = (((raw.Contains("Start playback") || raw.Contains("æœªæ‰¾åˆ°å¯è¯»å–") || raw.Contains("æœªè·å¾—ä¼šè¯") || raw.Length == 0) ? "" : ("éŸ³ä¹è¯»å–å¼‚å¸¸ Â· " + raw)));
+			text = (((raw.Contains("Start playback") || raw.Contains("Î´ÕÒµ½¿É¶ÁÈ¡") || raw.Contains("Î´»ñµÃ»á»°") || raw.Length == 0) ? "" : ("ÒôÀÖ¶ÁÈ¡Òì³£ ¡¤ " + raw)));
 		}
 		status = text;
 		if (!Session.Available)
 		{
-			// æ‰“å¼€éŸ³ä¹è½¯ä»¶ä½†è¿˜æ²¡æ’­æ”¾ä»»ä½•æ›²ç›®ï¼šGSMTC ä¼šè¯å¾€å¾€å°šæœªæ³¨å†Œï¼Œ
-			// ç”¨è¿›ç¨‹æ£€æµ‹ç»™å‡º"å·²å¯åŠ¨"å ä½ï¼ˆå¹³å°å + ç­‰å¾…æ’­æ”¾æ›²ç›®ï¼‰ã€‚
+			// ´ò¿ªÒôÀÖÈí¼şµ«»¹Ã»²¥·ÅÈÎºÎÇúÄ¿£ºGSMTC »á»°ÍùÍùÉĞÎ´×¢²á£¬
+			// ÓÃ½ø³Ì¼ì²â¸ø³ö"ÒÑÆô¶¯"Õ¼Î»£¨Æ½Ì¨Ãû + µÈ´ı²¥·ÅÇúÄ¿£©¡£
 			string runningKey = MusicPlatforms.RunningPlatformKey();
 			if (runningKey.Length > 0)
 			{
@@ -963,8 +963,8 @@ public sealed class MusicEngine : IDisposable
 				}
 				string friendlyName = MusicPlatforms.FriendlyName(runningKey);
 				string windowTitle = MusicPlatforms.WindowTitleFor(runningKey);
-				// å¾ˆå¤šæ’­æ”¾å™¨æŠŠå½“å‰æ›²ç›®å†™åœ¨çª—å£æ ‡é¢˜é‡Œï¼ˆå¦‚ "æ™´å¤© - å‘¨æ°ä¼¦ - ç½‘æ˜“äº‘éŸ³ä¹"ï¼‰ï¼š
-				// æ²¡æ³¨å†Œåª’ä½“ä¼šè¯ä¹Ÿèƒ½è¯»å‡ºçœŸå®æ›²ç›®ï¼Œè€Œä¸æ˜¯åªæ˜¾ç¤ºå¹³å°åã€‚
+				// ºÜ¶à²¥·ÅÆ÷°Ñµ±Ç°ÇúÄ¿Ğ´ÔÚ´°¿Ú±êÌâÀï£¨Èç "ÇçÌì - ÖÜ½ÜÂ× - ÍøÒ×ÔÆÒôÀÖ"£©£º
+				// Ã»×¢²áÃ½Ìå»á»°Ò²ÄÜ¶Á³öÕæÊµÇúÄ¿£¬¶ø²»ÊÇÖ»ÏÔÊ¾Æ½Ì¨Ãû¡£
 				string track = "";
 				string artist = "";
 				if (windowTitle.Length > 0 && !windowTitle.Equals(friendlyName, StringComparison.OrdinalIgnoreCase))
@@ -1008,7 +1008,7 @@ public sealed class MusicEngine : IDisposable
 					return;
 				}
 				Title = friendlyName;
-				Artist = "å·²å¯åŠ¨ Â· ç­‰å¾…æ’­æ”¾æ›²ç›®";
+				Artist = "ÒÑÆô¶¯ ¡¤ µÈ´ı²¥·ÅÇúÄ¿";
 				Status = "";
 				Artwork = null;
 				seekTarget = null;
@@ -1022,8 +1022,8 @@ public sealed class MusicEngine : IDisposable
 			runningIconKey = "";
 			if (string.IsNullOrEmpty(systemKey) || !((DateTime.UtcNow - lastAvailable).TotalSeconds < 5.0))
 			{
-				Title = "ç­‰å¾…ç³»ç»ŸéŸ³ä¹";
-				Artist = "å¼€å§‹æ’­æ”¾åæ˜¾ç¤ºæ›²åä¸å°é¢";
+				Title = "µÈ´ıÏµÍ³ÒôÀÖ";
+				Artist = "¿ªÊ¼²¥·ÅºóÏÔÊ¾ÇúÃûÓë·âÃæ";
 				Artwork = null;
 				AppIcon = null;
 				iconSource = "";
@@ -1043,8 +1043,8 @@ public sealed class MusicEngine : IDisposable
 		bool noTrack = string.IsNullOrWhiteSpace(Session.Title) && string.IsNullOrWhiteSpace(Session.Artist);
 		if (string.IsNullOrWhiteSpace(Session.Title))
 		{
-			// é¦–æ¬¡æ‰“å¼€éŸ³ä¹è½¯ä»¶ã€è¿˜æ²¡æ’­æ”¾ä»»ä½•æ›²ç›®ï¼šæ˜¾ç¤ºå¹³å°åï¼Œè€Œä¸æ˜¯è¯¯å¯¼æ€§çš„"æ­£åœ¨æ’­æ”¾"
-			Title = ((Session.Playing && noTrack) ? "æ­£åœ¨æ’­æ”¾" : ((friendly.Length > 0) ? friendly : "å·²è¿æ¥éŸ³ä¹æ’­æ”¾å™¨"));
+			// Ê×´Î´ò¿ªÒôÀÖÈí¼ş¡¢»¹Ã»²¥·ÅÈÎºÎÇúÄ¿£ºÏÔÊ¾Æ½Ì¨Ãû£¬¶ø²»ÊÇÎóµ¼ĞÔµÄ"ÕıÔÚ²¥·Å"
+			Title = ((Session.Playing && noTrack) ? "ÕıÔÚ²¥·Å" : ((friendly.Length > 0) ? friendly : "ÒÑÁ¬½ÓÒôÀÖ²¥·ÅÆ÷"));
 		}
 		else
 		{
@@ -1053,16 +1053,16 @@ public sealed class MusicEngine : IDisposable
 		string fallback = friendly;
 		if (fallback.Length == 0)
 		{
-			// æœªçŸ¥æ¥æºæ—¶æ˜¾ç¤ºæ¥æºæœ¬èº«ï¼ˆå»æ‰ app:/pid: å‰ç¼€ï¼‰ï¼Œè€Œä¸æ˜¯ä¼ªé€ "ç³»ç»Ÿæ’­æ”¾å™¨"
+			// Î´ÖªÀ´Ô´Ê±ÏÔÊ¾À´Ô´±¾Éí£¨È¥µô app:/pid: Ç°×º£©£¬¶ø²»ÊÇÎ±Ôì"ÏµÍ³²¥·ÅÆ÷"
 			string src = (Session.Source ?? "").Trim();
 			int idx = src.IndexOf(':');
 			fallback = ((idx > 0 && idx < 6) ? src.Substring(idx + 1).Trim() : src);
 		}
-		Artist = (string.IsNullOrWhiteSpace(Session.Artist) ? ((noTrack && !Session.Playing) ? "ç­‰å¾…æ’­æ”¾æ›²ç›®" : ((fallback.Length == 0) ? "æœªçŸ¥éŸ³ä¹æ¥æº" : fallback)) : Session.Artist);
+		Artist = (string.IsNullOrWhiteSpace(Session.Artist) ? ((noTrack && !Session.Playing) ? "µÈ´ı²¥·ÅÇúÄ¿" : ((fallback.Length == 0) ? "Î´ÖªÒôÀÖÀ´Ô´" : fallback)) : Session.Artist);
 		Album = Session.Album ?? "";
 		if (!string.IsNullOrEmpty(Session.MetadataStatus) && Session.MetadataStatus != "OK" && !noTrack)
 		{
-			Status = "æ›²ç›®ä¿¡æ¯è¯»å–å¤±è´¥ Â· " + Session.MetadataStatus;
+			Status = "ÇúÄ¿ĞÅÏ¢¶ÁÈ¡Ê§°Ü ¡¤ " + Session.MetadataStatus;
 		}
 		if (Session.Key != systemKey)
 		{
@@ -1203,7 +1203,7 @@ public sealed class MusicEngine : IDisposable
 		{
 			string path = null;
 			bool known = false;
-			// å¿«é€Ÿé€šé“ï¼šå·²çŸ¥æ’­æ”¾å™¨æŒ‰è¿›ç¨‹åç›´æ¥å–è·¯å¾„ï¼Œè·³è¿‡å…¨é‡è¿›ç¨‹æ‰«æ
+			// ¿ìËÙÍ¨µÀ£ºÒÑÖª²¥·ÅÆ÷°´½ø³ÌÃûÖ±½ÓÈ¡Â·¾¶£¬Ìø¹ıÈ«Á¿½ø³ÌÉ¨Ãè
 			string knownExe = MusicPlatforms.KnownExecutable(source);
 			if (!string.IsNullOrEmpty(knownExe))
 			{
@@ -1275,7 +1275,7 @@ public sealed class MusicEngine : IDisposable
 			if (text.Item1 != null)
 			{
 				AppIcon = Native.Icon(text.Item1);
-				// ä»…æŠŠç™½åå•å†…çš„éŸ³ä¹å¹³å°è®°ä¸ºå¯ä¸€é”®å”¤èµ·çš„åº”ç”¨ï¼Œæµè§ˆå™¨ç­‰ä¸è®°å½•
+				// ½ö°Ñ°×Ãûµ¥ÄÚµÄÒôÀÖÆ½Ì¨¼ÇÎª¿ÉÒ»¼ü»½ÆğµÄÓ¦ÓÃ£¬ä¯ÀÀÆ÷µÈ²»¼ÇÂ¼
 				if (text.Item2)
 				{
 					lastAppPath = text.Item1;

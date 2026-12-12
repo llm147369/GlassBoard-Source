@@ -106,7 +106,7 @@ public static class SystemMedia
 		};
 		if (SendInput(4u, input, Marshal.SizeOf(typeof(INPUT))) != 4)
 		{
-			throw new InvalidOperationException("鏃犳硶鎵撳紑绯荤粺蹇嵎闈㈡澘");
+			throw new InvalidOperationException("无法打开系统快捷面板");
 		}
 	}
 
@@ -137,7 +137,7 @@ public static class SystemMedia
 		};
 		if (SendInput(2u, new INPUT[2] { iNPUT, iNPUT2 }, Marshal.SizeOf(typeof(INPUT))) != 2)
 		{
-			throw new InvalidOperationException("鏃犳硶鍙戦�佺郴缁熷獟浣撻敭");
+			throw new InvalidOperationException("无法发送系统媒体键");
 		}
 	}
 }

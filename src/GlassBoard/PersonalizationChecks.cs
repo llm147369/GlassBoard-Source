@@ -30,7 +30,7 @@ public static class PersonalizationChecks
 			controller.Dock.Refresh(capture: false);
 			if (Math.Abs(controller.Dock.Left + controller.Dock.Width / 2.0 - num) > 0.01)
 			{
-				throw new Exception("Dock å†…å®¹å˜åŠ¨åä¸­å¿ƒåç§»");
+				throw new Exception("Dock ÄÚÈİ±ä¶¯ºóÖĞĞÄÆ«ÒÆ");
 			}
 			widgetManager = new WidgetManager(controller);
 			widgetWindow = new WidgetWindow(widgetManager, "clock");

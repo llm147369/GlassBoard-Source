@@ -50,12 +50,12 @@ public class DockOptions
 	[DataMember]
 	public bool ShowComputer = false;
 
-	// å›æ”¶ç«™ç‹¬ç«‹å¼€å…³ï¼ˆæ­¤å‰ä¸"æ­¤ç”µè„‘"æˆå¯¹æ˜¾ç¤ºï¼Œç°æ‹†åˆ†ï¼›é»˜è®¤æ˜¾ç¤ºï¼Œæ”¯æŒæ‹–æ–‡ä»¶åˆ°å›¾æ ‡åˆ é™¤ï¼‰
+	// »ØÊÕÕ¾¶ÀÁ¢¿ª¹Ø£¨´ËÇ°Óë"´ËµçÄÔ"³É¶ÔÏÔÊ¾£¬ÏÖ²ğ·Ö£»Ä¬ÈÏÏÔÊ¾£¬Ö§³ÖÍÏÎÄ¼şµ½Í¼±êÉ¾³ı£©
 	[DataMember]
 	public bool ShowRecycle = true;
 
-	// æ”¶çº³æ•´åˆæ€»å¼€å…³ï¼šå¼€å¯åæ­¤ç”µè„‘/è®¾ç½®/ç”µæº/ç½‘ç»œå…¥å£ä» Dock æ”¶èµ·ï¼ˆæ”¶è¿›åº”ç”¨é¢æ¿ä¸æ§åˆ¶ä¸­å¿ƒï¼‰ï¼Œ
-	// å…³é—­åå„ç‹¬ç«‹å¼€å…³ç…§å¸¸ç”Ÿæ•ˆ
+	// ÊÕÄÉÕûºÏ×Ü¿ª¹Ø£º¿ªÆôºó´ËµçÄÔ/ÉèÖÃ/µçÔ´/ÍøÂçÈë¿Ú´Ó Dock ÊÕÆğ£¨ÊÕ½øÓ¦ÓÃÃæ°åÓë¿ØÖÆÖĞĞÄ£©£¬
+	// ¹Ø±Õºó¸÷¶ÀÁ¢¿ª¹ØÕÕ³£ÉúĞ§
 	[DataMember]
 	public bool Consolidate = true;
 
@@ -95,7 +95,7 @@ public class DockOptions
 	[DataMember]
 	public bool ShowSettings = false;
 
-	// æ¡Œé¢å›¾æ ‡å¼€å…³ + æ¸¸æˆæ¨¡å¼ï¼šä¸å—æ”¶çº³æ•´åˆå½±å“ï¼Œå¯å„è‡ªç‹¬ç«‹å¼€å¯
+	// ×ÀÃæÍ¼±ê¿ª¹Ø + ÓÎÏ·Ä£Ê½£º²»ÊÜÊÕÄÉÕûºÏÓ°Ïì£¬¿É¸÷×Ô¶ÀÁ¢¿ªÆô
 	[DataMember]
 	public bool ShowDesktopIcons = true;
 
@@ -114,15 +114,15 @@ public class DockOptions
 	[DataMember]
 	public bool SharperIcons;
 
-	// ç‚¹å‡»æ³¢çº¹ï¼šæŒ‰ä¸‹å›¾æ ‡æ—¶ä»ç‚¹å‡»ç‚¹æ‰©æ•£çš„åœ†å½¢æ°´æ³¢
+	// µã»÷²¨ÎÆ£º°´ÏÂÍ¼±êÊ±´Óµã»÷µãÀ©É¢µÄÔ²ĞÎË®²¨
 	[DataMember]
 	public bool IconRipple = true;
 
-	// å›¾æ ‡å€’å½±ï¼šå›¾æ ‡ä¸‹æ–¹æ¸éšçš„é•œåƒæŠ•å½±ï¼ˆå¸¦æ–‡å­—æ ‡ç­¾æ—¶è‡ªåŠ¨ä¸æ˜¾ç¤ºï¼‰
+	// Í¼±êµ¹Ó°£ºÍ¼±êÏÂ·½½¥ÒşµÄ¾µÏñÍ¶Ó°£¨´øÎÄ×Ö±êÇ©Ê±×Ô¶¯²»ÏÔÊ¾£©
 	[DataMember]
 	public bool Reflections = true;
 
-	// æ‚¬åœç‰¹æ•ˆï¼š0=ç»å…¸æ”¾å¤§ 1=æ”¾å¤§+å…‰æ™• 2=æ”¾å¤§+ä¸Šæµ® 3=æ”¾å¤§+å€¾æ–œ 4=å…‰æ™•+ä¸Šæµ® 5=å…¨æ•ˆ
+	// ĞüÍ£ÌØĞ§£º0=¾­µä·Å´ó 1=·Å´ó+¹âÔÎ 2=·Å´ó+ÉÏ¸¡ 3=·Å´ó+ÇãĞ± 4=¹âÔÎ+ÉÏ¸¡ 5=È«Ğ§
 	[DataMember]
 	public int HoverEffect;
 
@@ -231,10 +231,10 @@ public class DockOptions
 		int quick = (ShowDesktopIcons ? 1 : 0) + (ShowGameMode ? 1 : 0);
 		if (Consolidate)
 		{
-			// æ”¶çº³å¼€å¯ï¼šDock ä¸Šåªå‰©åº”ç”¨é¢æ¿ + æ§åˆ¶ä¸­å¿ƒ + è¿è¡Œåˆ—è¡¨ï¼ˆå¿«æ·åŠŸèƒ½ä¸å—æ”¶çº³å½±å“ï¼‰
+			// ÊÕÄÉ¿ªÆô£ºDock ÉÏÖ»Ê£Ó¦ÓÃÃæ°å + ¿ØÖÆÖĞĞÄ + ÔËĞĞÁĞ±í£¨¿ì½İ¹¦ÄÜ²»ÊÜÊÕÄÉÓ°Ïì£©
 			return 1 + (ShowControlCenter ? 1 : 0) + (ShowRunningList ? 1 : 0) + quick;
 		}
-		// æ­¤ç”µè„‘ä¸å›æ”¶ç«™å„è‡ªç‹¬ç«‹å¼€å…³ï¼ˆDockWindow.Refresh åˆ†åˆ«åŠ æŒ‰é’®ï¼‰
+		// ´ËµçÄÔÓë»ØÊÕÕ¾¸÷×Ô¶ÀÁ¢¿ª¹Ø£¨DockWindow.Refresh ·Ö±ğ¼Ó°´Å¥£©
 		return 1 + (ShowSettings ? 1 : 0) + (ShowComputer ? 1 : 0) + (ShowRecycle ? 1 : 0) + (ShowControlCenter ? 1 : 0) + (ShowPower ? 1 : 0) + (ShowNetwork ? 1 : 0) + (ShowRunningList ? 1 : 0) + quick;
 	}
 
@@ -248,7 +248,7 @@ public class DockOptions
 
 	public double HoverPadding()
 	{
-		// æ¯ä¸ªæŒ‰é’®è‡ªå¸¦ Spacing/2 è¾¹è·ï¼šä¸¤ç«¯åˆè®¡ = Spacingï¼Œä¸å›¾æ ‡é—´è·å®Œå…¨ä¸€è‡´
+		// Ã¿¸ö°´Å¥×Ô´ø Spacing/2 ±ß¾à£ºÁ½¶ËºÏ¼Æ = Spacing£¬ÓëÍ¼±ê¼ä¾àÍêÈ«Ò»ÖÂ
 		return Spacing / 2.0;
 	}
 

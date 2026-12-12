@@ -8,22 +8,22 @@ using System.Text.RegularExpressions;
 
 namespace GlassBoard;
 
-// æ”¶èµ·æ€ä¸­éƒ¨æ­Œè¯è¡Œï¼ˆä¸€è¡Œã€å®æ—¶æ»šåŠ¨ï¼‰ã€‚æ­Œè¯è·å–æŒ‰â€œç”µè„‘ä¸Šæ­£åœ¨æ’­æ”¾çš„éŸ³ä¹è½¯ä»¶â€çš„å®˜æ–¹
-// æ›²åº“ä¼˜å…ˆï¼Œå‘½ä¸­ç‡è¿œé«˜äºå•ä¸€ç¬¬ä¸‰æ–¹åº“ï¼š
-//   1) ç½‘æ˜“äº‘éŸ³ä¹å®˜æ–¹å…¬å¼€ APIï¼ˆmusic.163.com æœç´¢ + /api/song/lyric æ­Œè¯ï¼Œæ— éœ€ç™»å½•ï¼‰â€”â€”
-//      ä¸ç½‘æ˜“äº‘å®¢æˆ·ç«¯æ˜¾ç¤ºçš„æ­Œè¯åŒæºï¼›
-//   2) lrclib.net å¼€æºæ­Œè¯åº“å…œåº•ï¼ˆå…è´¹æ— å¯†é’¥ï¼‰ã€‚
-//   3) lrclib.net å¼€æºæ­Œè¯åº“å…œåº•ï¼ˆå…è´¹æ— å¯†é’¥ï¼‰ã€‚
-// æ‹¿åˆ°åŒæ­¥ LRCï¼ˆ[mm:ss.xx]ï¼‰åæŒ‰æ’­æ”¾ä½ç½®æ¨è¿›å½“å‰å¥ï¼›æ’­æ”¾å™¨ï¼ˆå¦‚ç½‘æ˜“äº‘æ¡Œé¢ç‰ˆï¼‰ä¸å‘ç³»ç»Ÿ
-// å‘å¸ƒæ’­æ”¾è¿›åº¦æ—¶ï¼Œç”¨â€œæœ¬æ›²å¼€å§‹æ’­æ”¾è‡³ä»Šçš„æ—¶é•¿â€ä¼°ç®—è¡Œå·ï¼ˆå¯èƒ½éšæ—¶é—´è½»å¾®æ¼‚ç§»ï¼‰ã€‚
-// æ£€ç´¢å¤±è´¥æˆ–æ²¡æœ‰åŒæ­¥æ­Œè¯æ—¶æ”¶èµ·æ€åªæ˜¾ç¤ºæ›²å+æ­Œæ‰‹ã€‚æ­Œè¯æ–‡æœ¬åªä¿å­˜åœ¨å†…å­˜ï¼Œç»ä¸å†™å…¥æ—¥å¿—ã€‚
+// ÊÕÆğÌ¬ÖĞ²¿¸è´ÊĞĞ£¨Ò»ĞĞ¡¢ÊµÊ±¹ö¶¯£©¡£¸è´Ê»ñÈ¡°´¡°µçÄÔÉÏÕıÔÚ²¥·ÅµÄÒôÀÖÈí¼ş¡±µÄ¹Ù·½
+// Çú¿âÓÅÏÈ£¬ÃüÖĞÂÊÔ¶¸ßÓÚµ¥Ò»µÚÈı·½¿â£º
+//   1) ÍøÒ×ÔÆÒôÀÖ¹Ù·½¹«¿ª API£¨music.163.com ËÑË÷ + /api/song/lyric ¸è´Ê£¬ÎŞĞèµÇÂ¼£©¡ª¡ª
+//      ÓëÍøÒ×ÔÆ¿Í»§¶ËÏÔÊ¾µÄ¸è´ÊÍ¬Ô´£»
+//   2) lrclib.net ¿ªÔ´¸è´Ê¿â¶µµ×£¨Ãâ·ÑÎŞÃÜÔ¿£©¡£
+//   3) lrclib.net ¿ªÔ´¸è´Ê¿â¶µµ×£¨Ãâ·ÑÎŞÃÜÔ¿£©¡£
+// ÄÃµ½Í¬²½ LRC£¨[mm:ss.xx]£©ºó°´²¥·ÅÎ»ÖÃÍÆ½øµ±Ç°¾ä£»²¥·ÅÆ÷£¨ÈçÍøÒ×ÔÆ×ÀÃæ°æ£©²»ÏòÏµÍ³
+// ·¢²¼²¥·Å½ø¶ÈÊ±£¬ÓÃ¡°±¾Çú¿ªÊ¼²¥·ÅÖÁ½ñµÄÊ±³¤¡±¹ÀËãĞĞºÅ£¨¿ÉÄÜËæÊ±¼äÇáÎ¢Æ¯ÒÆ£©¡£
+// ¼ìË÷Ê§°Ü»òÃ»ÓĞÍ¬²½¸è´ÊÊ±ÊÕÆğÌ¬Ö»ÏÔÊ¾ÇúÃû+¸èÊÖ¡£¸è´ÊÎÄ±¾Ö»±£´æÔÚÄÚ´æ£¬¾ø²»Ğ´ÈëÈÕÖ¾¡£
 public static class IslandLyrics
 {
 	public sealed class LyricLine
 	{
 		public double Time;
 		public string Text;
-		// é€å­—æ—¶é—´æˆ³ï¼ˆç›¸å¯¹å¥å¼€å§‹ï¼Œç§’ï¼‰ï¼›null=æ— é€å­—æ•°æ®ï¼ˆæŒ‰å­—æ•°å‡åˆ†æ¨è¿›ï¼‰
+		// Öğ×ÖÊ±¼ä´Á£¨Ïà¶Ô¾ä¿ªÊ¼£¬Ãë£©£»null=ÎŞÖğ×ÖÊı¾İ£¨°´×ÖÊı¾ù·ÖÍÆ½ø£©
 		public List<double> WordTimes;
 	}
 
@@ -36,7 +36,7 @@ public static class IslandLyrics
 	private static double offsetMs = 0.0;
 	private static bool hasOffsetTag = false;
 
-	// å½“å‰åº”æ˜¾ç¤ºçš„ä¸€å¥ï¼ˆæ— æ­Œè¯è¿”å›ç©ºä¸²ï¼‰ã€‚å¿…é¡»åœ¨ UI çº¿ç¨‹è¯»å–ã€‚
+	// µ±Ç°Ó¦ÏÔÊ¾µÄÒ»¾ä£¨ÎŞ¸è´Ê·µ»Ø¿Õ´®£©¡£±ØĞëÔÚ UI Ïß³Ì¶ÁÈ¡¡£
 	public static string ActiveText
 	{
 		get
@@ -53,7 +53,7 @@ public static class IslandLyrics
 		get { lock (gate) { return lines != null && lines.Count > 0; } }
 	}
 
-	// å½“å‰å¥å¼€å§‹æ—¶é—´ï¼ˆç§’ï¼‰ï¼›æ— æ­Œè¯è¿”å› -1
+	// µ±Ç°¾ä¿ªÊ¼Ê±¼ä£¨Ãë£©£»ÎŞ¸è´Ê·µ»Ø -1
 	public static double LineStart
 	{
 		get
@@ -65,7 +65,7 @@ public static class IslandLyrics
 		}
 	}
 
-	// å½“å‰å¥ç»“æŸæ—¶é—´ï¼ˆ=ä¸‹ä¸€å¥å¼€å§‹ï¼›æœ€åä¸€å¥æŒ‰å­—æ•°ä¼°ç®—æ¯å­— 0.32sï¼‰ï¼›æ— æ­Œè¯è¿”å› -1
+	// µ±Ç°¾ä½áÊøÊ±¼ä£¨=ÏÂÒ»¾ä¿ªÊ¼£»×îºóÒ»¾ä°´×ÖÊı¹ÀËãÃ¿×Ö 0.32s£©£»ÎŞ¸è´Ê·µ»Ø -1
 	public static double LineEnd
 	{
 		get
@@ -87,7 +87,7 @@ public static class IslandLyrics
 		}
 	}
 
-	// å½“å‰å¥çš„é€å­—å¼€å§‹æ—¶é—´ï¼ˆç›¸å¯¹å¥å¼€å§‹ï¼Œç§’ï¼‰ï¼›æ— é€å­—æ•°æ®è¿”å› nullã€‚
+	// µ±Ç°¾äµÄÖğ×Ö¿ªÊ¼Ê±¼ä£¨Ïà¶Ô¾ä¿ªÊ¼£¬Ãë£©£»ÎŞÖğ×ÖÊı¾İ·µ»Ø null¡£
 	public static List<double> ActiveWordTimes
 	{
 		get
@@ -99,19 +99,19 @@ public static class IslandLyrics
 		}
 	}
 
-	// LRC æ–‡ä»¶è‡ªå¸¦ [offset:Â±ms] æ•´ä½“åç§»ï¼ˆæ¯«ç§’ï¼‰ï¼›æ— æ ‡ç­¾è¿”å› 0ã€‚
+	// LRC ÎÄ¼ş×Ô´ø [offset:¡Àms] ÕûÌåÆ«ÒÆ£¨ºÁÃë£©£»ÎŞ±êÇ©·µ»Ø 0¡£
 	public static double LrcOffsetMs
 	{
 		get { lock (gate) { return offsetMs; } }
 	}
 
-	// æ›²ç›®å˜åŒ–æ—¶è°ƒç”¨ï¼šæ¸…ç©ºæ—§æ­Œè¯å¹¶å¼‚æ­¥æ£€ç´¢æ–°æ›²ç›®ã€‚
+	// ÇúÄ¿±ä»¯Ê±µ÷ÓÃ£ºÇå¿Õ¾É¸è´Ê²¢Òì²½¼ìË÷ĞÂÇúÄ¿¡£
 	public static void Reset(string artist, string title, string album = null, double durationSec = 0.0)
 	{
 		artist = (artist ?? "").Trim();
 		title = (title ?? "").Trim();
-		// æ— ä¼šè¯æ—¶çš„å ä½æ–‡æ¡ˆä¸æ˜¯çœŸå®æ›²ç›®ï¼šå¿½ç•¥ä¸”ä¸æ¶ˆè€—èŠ‚æµçª—å£
-		if (title.Length == 0 || title == "ç­‰å¾…éŸ³ä¹" || title == "é€‰æ‹©æœ¬åœ°éŸ³ä¹")
+		// ÎŞ»á»°Ê±µÄÕ¼Î»ÎÄ°¸²»ÊÇÕæÊµÇúÄ¿£ººöÂÔÇÒ²»ÏûºÄ½ÚÁ÷´°¿Ú
+		if (title.Length == 0 || title == "µÈ´ıÒôÀÖ" || title == "Ñ¡Ôñ±¾µØÒôÀÖ")
 		{
 			lock (gate)
 			{
@@ -137,7 +137,7 @@ public static class IslandLyrics
 		}
 	}
 
-	// ç”¨æ’­æ”¾ä½ç½®æ¨è¿›å½“å‰å¥ï¼ˆ1 ç§’çº§è°ƒç”¨å³å¯ï¼‰ã€‚
+	// ÓÃ²¥·ÅÎ»ÖÃÍÆ½øµ±Ç°¾ä£¨1 Ãë¼¶µ÷ÓÃ¼´¿É£©¡£
 	public static void Update(double elapsedSeconds)
 	{
 		lock (gate)
@@ -165,7 +165,7 @@ public static class IslandLyrics
 
 	private static void FetchAsync(string artist, string title, string album, double durationSec)
 	{
-		// åˆ‡æ­Œç«‹å³è¯·æ±‚ï¼›åŒä¸€æ›²ç›®çš„é‡å¤è½®è¯¢æ‰å— 10 ç§’èŠ‚æµé™åˆ¶ã€‚
+		// ÇĞ¸èÁ¢¼´ÇëÇó£»Í¬Ò»ÇúÄ¿µÄÖØ¸´ÂÖÑ¯²ÅÊÜ 10 Ãë½ÚÁ÷ÏŞÖÆ¡£
 		lock (gate)
 		{
 			if (trackKey == lastFetchKey && (DateTime.UtcNow - lastFetch).TotalSeconds < 10.0)
@@ -175,7 +175,7 @@ public static class IslandLyrics
 			lastFetchKey = trackKey;
 			lastFetch = DateTime.UtcNow;
 		}
-		// æœ¬åœ°ç¼“å­˜å‘½ä¸­ï¼šç›´æ¥åº”ç”¨ï¼Œåˆ‡å›å¬è¿‡çš„æ­Œç«‹å³å‡ºæ­Œè¯ï¼ˆç½‘ç»œé“¾åªç”¨äºæœªç¼“å­˜æ›²ç›®ï¼‰
+		// ±¾µØ»º´æÃüÖĞ£ºÖ±½ÓÓ¦ÓÃ£¬ÇĞ»ØÌı¹ıµÄ¸èÁ¢¼´³ö¸è´Ê£¨ÍøÂçÁ´Ö»ÓÃÓÚÎ´»º´æÇúÄ¿£©
 		List<LyricLine> cached = TryCacheRead(artist, title);
 		if (cached != null)
 		{
@@ -199,7 +199,7 @@ public static class IslandLyrics
 				List<LyricLine> result = FetchChain(artist, title, album, durationSec, out src);
 				lock (gate)
 				{
-					// åªæ¥å—â€œè¿˜æ˜¯å½“å‰æ›²ç›®â€çš„ç»“æœï¼Œé˜²æ­¢åˆ‡æ­Œåæ—§æ­Œè¯è¦†ç›–æ–°æ›²ç›®
+					// Ö»½ÓÊÜ¡°»¹ÊÇµ±Ç°ÇúÄ¿¡±µÄ½á¹û£¬·ÀÖ¹ÇĞ¸èºó¾É¸è´Ê¸²¸ÇĞÂÇúÄ¿
 					string key = artist.ToLowerInvariant() + "|" + title.ToLowerInvariant();
 					if (key == trackKey)
 					{
@@ -220,7 +220,7 @@ public static class IslandLyrics
 		});
 	}
 
-	// â€”â€” æœ¬åœ°æ­Œè¯ç¼“å­˜ï¼ˆStore.Folder\lyrics\{sha1}.jsonï¼ŒDataContractJsonSerializerï¼‰â€”â€”
+	// ¡ª¡ª ±¾µØ¸è´Ê»º´æ£¨Store.Folder\lyrics\{sha1}.json£¬DataContractJsonSerializer£©¡ª¡ª
 	private static string CachePath(string artist, string title)
 	{
 		string key = (artist.ToLowerInvariant() + "|" + title.ToLowerInvariant());
@@ -283,8 +283,8 @@ public static class IslandLyrics
 		}
 	}
 
-	// å¤šæºå¹¶è¡ŒæŠ¢ç­”ï¼šç½‘æ˜“äº‘å®˜æ–¹æ›²åº“ã€QQ éŸ³ä¹æ›²åº“ã€lrclib åŒæ—¶è¯·æ±‚ï¼Œå…ˆåˆ°å…ˆç”¨ï¼›
-	// è´¨é‡æ’åº netease(yrc>lrc) > qq(qrc>lrc) > lrclibâ€”â€”åªæœ‰æ›´ä¼˜ç»“æœæ‰ä¼šæ›¿æ¢å·²æ˜¾ç¤ºæ­Œè¯ã€‚
+	// ¶àÔ´²¢ĞĞÇÀ´ğ£ºÍøÒ×ÔÆ¹Ù·½Çú¿â¡¢QQ ÒôÀÖÇú¿â¡¢lrclib Í¬Ê±ÇëÇó£¬ÏÈµ½ÏÈÓÃ£»
+	// ÖÊÁ¿ÅÅĞò netease(yrc>lrc) > qq(qrc>lrc) > lrclib¡ª¡ªÖ»ÓĞ¸üÓÅ½á¹û²Å»áÌæ»»ÒÑÏÔÊ¾¸è´Ê¡£
 	private static List<LyricLine> FetchChain(string artist, string title, string album, double durationSec, out string source)
 	{
 		List<LyricLine> ne = null;
@@ -346,17 +346,17 @@ public static class IslandLyrics
 		return null;
 	}
 
-	// â€”â€” ç½‘æ˜“äº‘éŸ³ä¹å®˜æ–¹å…¬å¼€ API â€”â€”
+	// ¡ª¡ª ÍøÒ×ÔÆÒôÀÖ¹Ù·½¹«¿ª API ¡ª¡ª
 	private static List<LyricLine> TryNetease(string artist, string title, string album, double durationSec)
 	{
 		try
 		{
-		// music.163.com ä¸»åŸŸåå¯¹è¯¥æ¥å£è¿”å› 400 å‚æ•°é”™è¯¯ï¼›interface.music.163.com ä¸ºåŒåº“å¯ç”¨åŸŸå
+		// music.163.com Ö÷ÓòÃû¶Ô¸Ã½Ó¿Ú·µ»Ø 400 ²ÎÊı´íÎó£»interface.music.163.com ÎªÍ¬¿â¿ÉÓÃÓòÃû
 		string url = "https://interface.music.163.com/api/search/get/web?s=" + Uri.EscapeDataString(title + " " + artist) + "&type=1&offset=0&total=true&limit=20";
 		NeteaseSearchResp search = GetJson<NeteaseSearchResp>(url, "https://music.163.com/", "os=pc; appver=2.0.2");
 		if (search == null || search.Result == null || search.Result.Songs == null || search.Result.Songs.Count == 0)
 		{
-			// ä¸»æœç´¢æ¥å£å¶å‘ç©ºç»“æœï¼šæ¢ cloudsearch æ¥å£å†è¯•ä¸€æ¬¡
+			// Ö÷ËÑË÷½Ó¿ÚÅ¼·¢¿Õ½á¹û£º»» cloudsearch ½Ó¿ÚÔÙÊÔÒ»´Î
 			search = GetJson<NeteaseSearchResp>("https://music.163.com/api/cloudsearch/pc?s=" + Uri.EscapeDataString(title + " " + artist) + "&type=1&limit=20", "https://music.163.com/", "os=pc; appver=2.0.2");
 		}
 		if (search == null || search.Result == null || search.Result.Songs == null || search.Result.Songs.Count == 0)
@@ -364,8 +364,8 @@ public static class IslandLyrics
 			Store.Trace("LYRICS netease search empty resultNull=" + (search == null || search.Result == null) + " qlen=" + (title.Length + artist.Length));
 			return null;
 		}
-		// æ‰“åˆ†ï¼šæ ‡é¢˜ 4 / éƒ¨åˆ† 2ï¼›æ­Œæ‰‹ 3 / éƒ¨åˆ† 1ï¼›ä¸“è¾‘ 2ï¼›æ—¶é•¿ Â±10s å†… 2ï¼ˆå¦åˆ™ -2ï¼‰
-		// å–å‰ä¸¤åå€™é€‰ï¼Œç¬¬ä¸€å€™é€‰æ­Œè¯ä¸å¯ç”¨ï¼ˆçº¯éŸ³ä¹/ç©ºï¼‰æ—¶è¯•ç¬¬äºŒå€™é€‰â€”â€”å¤§å¹…é™ä½é€‰é”™ç‰ˆæœ¬æ¦‚ç‡ã€‚
+		// ´ò·Ö£º±êÌâ 4 / ²¿·Ö 2£»¸èÊÖ 3 / ²¿·Ö 1£»×¨¼­ 2£»Ê±³¤ ¡À10s ÄÚ 2£¨·ñÔò -2£©
+		// È¡Ç°Á½ÃûºòÑ¡£¬µÚÒ»ºòÑ¡¸è´Ê²»¿ÉÓÃ£¨´¿ÒôÀÖ/¿Õ£©Ê±ÊÔµÚ¶şºòÑ¡¡ª¡ª´ó·ù½µµÍÑ¡´í°æ±¾¸ÅÂÊ¡£
 		string t = title.ToLowerInvariant();
 		string a = artist.ToLowerInvariant();
 		string al = (album ?? "").ToLowerInvariant();
@@ -405,8 +405,8 @@ public static class IslandLyrics
 			}
 			if (durationSec > 0.0 && song.Duration > 0)
 			{
-				// åªå¥–ä¸ç½šï¼šæ’­æ”¾å™¨ä¸ŠæŠ¥çš„æ—¶é•¿å¯èƒ½å¤±çœŸï¼ˆå¦‚æ±½æ°´éŸ³ä¹ GSMTC æŠ¥ 99 ç§’å‡æ—¶é•¿ï¼‰ï¼Œ
-				// æ—¶é•¿ä¸åŒ¹é…ä¸æ‰£åˆ†ï¼Œé˜²é”™é…äº¤ç»™æ ‡é¢˜/æ­Œæ‰‹/ä¸“è¾‘ã€‚
+				// Ö»½±²»·££º²¥·ÅÆ÷ÉÏ±¨µÄÊ±³¤¿ÉÄÜÊ§Õæ£¨ÈçÆûË®ÒôÀÖ GSMTC ±¨ 99 Ãë¼ÙÊ±³¤£©£¬
+				// Ê±³¤²»Æ¥Åä²»¿Û·Ö£¬·À´íÅä½»¸ø±êÌâ/¸èÊÖ/×¨¼­¡£
 				double dur = song.Duration / 1000.0;
 				if (Math.Abs(dur - durationSec) <= 10.0)
 				{
@@ -444,7 +444,7 @@ public static class IslandLyrics
 		}
 	}
 
-	// æ‹‰å–æŒ‡å®šç½‘æ˜“äº‘æ­Œæ›²çš„æ­Œè¯ï¼ˆyrc é€å­—ä¼˜å…ˆï¼Œæ— åˆ™ lrcï¼›çº¯éŸ³ä¹/ç©ºæ­Œè¯è¿”å› nullï¼‰
+	// À­È¡Ö¸¶¨ÍøÒ×ÔÆ¸èÇúµÄ¸è´Ê£¨yrc Öğ×ÖÓÅÏÈ£¬ÎŞÔò lrc£»´¿ÒôÀÖ/¿Õ¸è´Ê·µ»Ø null£©
 	private static List<LyricLine> TryNeteaseLyric(long id)
 	{
 		NeteaseLyricResp lyric = GetJson<NeteaseLyricResp>("https://music.163.com/api/song/lyric?id=" + id + "&lv=1&kv=1&tv=-1", "https://music.163.com/", "appver=2.0.2; os=pc");
@@ -453,7 +453,7 @@ public static class IslandLyrics
 			Store.Trace("LYRICS netease lyric empty id=" + id);
 			return null;
 		}
-		// é€å­— yrc ä¼˜å…ˆï¼ˆå¤§å‚é€å­—é«˜äº®ï¼‰ï¼›æ²¡æœ‰åˆ™æ™®é€š lrc
+		// Öğ×Ö yrc ÓÅÏÈ£¨´ó³§Öğ×Ö¸ßÁÁ£©£»Ã»ÓĞÔòÆÕÍ¨ lrc
 		if (lyric.Yrc != null && !string.IsNullOrEmpty(lyric.Yrc.Lyric))
 		{
 			List<LyricLine> y = ParseYrc(lyric.Yrc.Lyric);
@@ -468,7 +468,7 @@ public static class IslandLyrics
 			return null;
 		}
 		List<LyricLine> r = ParseLrc(lyric.Lrc.Lyric);
-		// çº¯éŸ³ä¹æ›²ç›®ï¼šæ­£æ–‡é‡Œå‡ºç°æç¤ºè¯­ä¸”æ— æœ‰æ•ˆæ­Œè¯è¡Œ â†’ è§†ä¸ºä¸å¯ç”¨ï¼Œäº¤ç»™å…œåº•æº
+		// ´¿ÒôÀÖÇúÄ¿£ºÕıÎÄÀï³öÏÖÌáÊ¾ÓïÇÒÎŞÓĞĞ§¸è´ÊĞĞ ¡ú ÊÓÎª²»¿ÉÓÃ£¬½»¸ø¶µµ×Ô´
 		if (r.Count == 0)
 		{
 			return null;
@@ -477,7 +477,7 @@ public static class IslandLyrics
 	}
 
 
-	// â€”â€” QQ éŸ³ä¹æ›²åº“ï¼ˆæœç´¢å…ç­¾åï¼Œæ­Œè¯æ¥å£ base64ï¼›æ‰“åˆ†åŒç½‘æ˜“äº‘ï¼‰â€”â€”
+	// ¡ª¡ª QQ ÒôÀÖÇú¿â£¨ËÑË÷ÃâÇ©Ãû£¬¸è´Ê½Ó¿Ú base64£»´ò·ÖÍ¬ÍøÒ×ÔÆ£©¡ª¡ª
 	private static List<LyricLine> TryQQMusic(string artist, string title, string album, double durationSec)
 	{
 		string kw = Uri.EscapeDataString((title + " " + artist).Trim());
@@ -553,7 +553,7 @@ public static class IslandLyrics
 			}
 			if (durationSec > 10.0 && q.interval > 0)
 			{
-				// åªå¥–ä¸ç½šï¼šä¸ŠæŠ¥æ—¶é•¿å¯èƒ½å¤±çœŸï¼Œæ—¶é•¿ä¸åŒ¹é…ä¸æ‰£åˆ†ã€‚
+				// Ö»½±²»·££ºÉÏ±¨Ê±³¤¿ÉÄÜÊ§Õæ£¬Ê±³¤²»Æ¥Åä²»¿Û·Ö¡£
 				double d = Math.Abs(durationSec - q.interval);
 				if (d <= 10.0)
 				{
@@ -626,7 +626,7 @@ public static class IslandLyrics
 		return ParseLrc(lrc);
 	}
 
-	// â€”â€” lrclib.net å¼€æºæ­Œè¯åº“ï¼ˆå…è´¹æ— å¯†é’¥ï¼‰â€”â€”
+	// ¡ª¡ª lrclib.net ¿ªÔ´¸è´Ê¿â£¨Ãâ·ÑÎŞÃÜÔ¿£©¡ª¡ª
 	private static List<LyricLine> TryLrclib(string artist, string title)
 	{
 		string url = "https://lrclib.net/api/search?track_name=" + Uri.EscapeDataString(title);
@@ -677,7 +677,7 @@ public static class IslandLyrics
 		return best == null ? null : ParseLrc(best.SyncedLyrics);
 	}
 
-	// é€šç”¨ JSON GETï¼ˆDataContractJsonSerializerï¼Œä¸é¡¹ç›®å…¶ä½™é…ç½®ä¸€è‡´ï¼‰ï¼›503 æœåŠ¡å™¨å¿™æ—¶é‡è¯•ä¸€æ¬¡
+	// Í¨ÓÃ JSON GET£¨DataContractJsonSerializer£¬ÓëÏîÄ¿ÆäÓàÅäÖÃÒ»ÖÂ£©£»503 ·şÎñÆ÷Ã¦Ê±ÖØÊÔÒ»´Î
 	private static T GetJson<T>(string url, string referer, string cookie)
 	{
 		for (int attempt = 0; attempt < 2; attempt++)
@@ -717,8 +717,8 @@ public static class IslandLyrics
 		return default(T);
 	}
 
-	// LRC è§£æï¼šè¡Œå†…æ‰€æœ‰ [mm:ss] / [mm:ss.xx] æ ‡ç­¾éƒ½è§£æä¸ºç‹¬ç«‹å¥ï¼Œæ–‡æœ¬å–æœ€åä¸€ä¸ªæ ‡ç­¾ä¹‹åã€‚
-	// æ”¯æŒæ–‡ä»¶å¤´ [offset:Â±æ¯«ç§’] æ•´ä½“åç§»ã€‚
+	// LRC ½âÎö£ºĞĞÄÚËùÓĞ [mm:ss] / [mm:ss.xx] ±êÇ©¶¼½âÎöÎª¶ÀÁ¢¾ä£¬ÎÄ±¾È¡×îºóÒ»¸ö±êÇ©Ö®ºó¡£
+	// Ö§³ÖÎÄ¼şÍ· [offset:¡ÀºÁÃë] ÕûÌåÆ«ÒÆ¡£
 	private static List<LyricLine> ParseLrc(string lrc)
 	{
 		List<LyricLine> result = new List<LyricLine>();
@@ -726,7 +726,7 @@ public static class IslandLyrics
 		{
 			return result;
 		}
-		// [offset:+/-æ¯«ç§’] æ•´ä½“åç§»æ ‡ç­¾
+		// [offset:+/-ºÁÃë] ÕûÌåÆ«ÒÆ±êÇ©
 		Match off = Regex.Match(lrc, @"\[offset:\s*([+-]?\d+)\s*\]");
 		if (off.Success)
 		{
@@ -774,7 +774,7 @@ public static class IslandLyrics
 		return result;
 	}
 
-	// ç½‘æ˜“äº‘ yrc é€å­—æ­Œè¯è§£æï¼š[å¥å¼€å§‹æ¯«ç§’,å¥æ—¶é•¿æ¯«ç§’](å­—å¼€å§‹,å­—æ—¶é•¿,0)å­—(å­—å¼€å§‹,å­—æ—¶é•¿,0)å­—...
+	// ÍøÒ×ÔÆ yrc Öğ×Ö¸è´Ê½âÎö£º[¾ä¿ªÊ¼ºÁÃë,¾äÊ±³¤ºÁÃë](×Ö¿ªÊ¼,×ÖÊ±³¤,0)×Ö(×Ö¿ªÊ¼,×ÖÊ±³¤,0)×Ö...
 	private static List<LyricLine> ParseYrc(string yrc)
 	{
 		List<LyricLine> result = new List<LyricLine>();
@@ -829,7 +829,7 @@ public static class IslandLyrics
 		return result;
 	}
 
-	// â€”â€” å“åº”æ•°æ®å¥‘çº¦ â€”â€”
+	// ¡ª¡ª ÏìÓ¦Êı¾İÆõÔ¼ ¡ª¡ª
 	[DataContract]
 	private sealed class LrclibHit
 	{

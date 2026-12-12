@@ -22,7 +22,7 @@ public static class DockLayoutRules
 
 	public const string Settings = "glassboard://dock/settings";
 
-	// å¿«æ·åŠŸèƒ½ï¼šä¸å—æ”¶çº³æ•´åˆå½±å“ï¼Œå¯ç‹¬ç«‹å¼€å¯
+	// ¿ì½İ¹¦ÄÜ£º²»ÊÜÊÕÄÉÕûºÏÓ°Ïì£¬¿É¶ÀÁ¢¿ªÆô
 	public const string DesktopIcons = "glassboard://dock/desktop-icons";
 
 	public const string GameMode = "glassboard://dock/gamemode";
@@ -36,7 +36,7 @@ public static class DockLayoutRules
 
 	public static bool Visible(DockOptions o, string key)
 	{
-		// æ”¶çº³æ•´åˆå¼€å¯æ—¶ï¼Œæ­¤ç”µè„‘/è®¾ç½®/ç”µæº/ç½‘ç»œä¸€å¾‹ä¸æ˜¾ç¤ºåœ¨ Dock ä¸Š
+		// ÊÕÄÉÕûºÏ¿ªÆôÊ±£¬´ËµçÄÔ/ÉèÖÃ/µçÔ´/ÍøÂçÒ»ÂÉ²»ÏÔÊ¾ÔÚ Dock ÉÏ
 		bool folded = o.Consolidate;
 		switch (key)
 		{
@@ -69,14 +69,14 @@ public static class DockLayoutRules
 		List<string> list = (saved ?? new string[0]).Where((string k) => k != null && allowed.Contains(k)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 		if (list.Count == 0)
 		{
-			// è®¾ç½®å›¾æ ‡æ’åœ¨æ§åˆ¶ä¸­å¿ƒ/è¿è¡Œåˆ—è¡¨ä¹‹å‰ï¼Œé¿å… Dock æº¢å‡ºæ—¶è¢«æ”¶è¿›"æ›´å¤š"
+			// ÉèÖÃÍ¼±êÅÅÔÚ¿ØÖÆÖĞĞÄ/ÔËĞĞÁĞ±íÖ®Ç°£¬±ÜÃâ Dock Òç³öÊ±±»ÊÕ½ø"¸ü¶à"
 			return new string[3] { "glassboard://dock/apps", "glassboard://dock/computer", "glassboard://dock/recycle" }.Concat(apps).Concat(new string[5] { "glassboard://dock/power", "glassboard://dock/network", "glassboard://dock/settings", "glassboard://dock/control", "glassboard://dock/running" }).ToList();
 		}
 		string[] systemKeys = SystemKeys;
 		foreach (string text in systemKeys)
 		{
-			// è¢«è®¾ç½®å¼€å…³å…³é—­çš„ç³»ç»Ÿé¡¹ï¼ˆå¦‚æ¸¸æˆæ¨¡å¼ï¼‰ä¸è¡¥é½è¿› ItemOrderï¼š
-			// å¦åˆ™å…³é—­å¼€å…³åè¯¥é¡¹ä»è¢« Merge è‡ªåŠ¨å¡å›åˆ—è¡¨ï¼Œå…¥å£æ— æ³•çœŸæ­£éšè—ã€‚
+			// ±»ÉèÖÃ¿ª¹Ø¹Ø±ÕµÄÏµÍ³Ïî£¨ÈçÓÎÏ·Ä£Ê½£©²»²¹Æë½ø ItemOrder£º
+			// ·ñÔò¹Ø±Õ¿ª¹Øºó¸ÃÏîÈÔ±» Merge ×Ô¶¯Èû»ØÁĞ±í£¬Èë¿ÚÎŞ·¨ÕæÕıÒş²Ø¡£
 			if (!Visible(dock, text))
 			{
 				continue;

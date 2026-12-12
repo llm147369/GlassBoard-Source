@@ -65,7 +65,7 @@ public static class Native
 	[DllImport("kernel32.dll")]
 	private static extern bool SetProcessWorkingSetSize(IntPtr process, IntPtr min, IntPtr max);
 
-	// æŠŠä¸åœ¨ç”¨çš„å†…å­˜é¡µè¿˜ç»™ç³»ç»Ÿï¼ˆä»»åŠ¡ç®¡ç†å™¨é‡Œçš„å†…å­˜æ•°å­—ç«‹åˆ»ä¸‹é™ï¼›é¡µé¢æŒ‰éœ€æ¢å›ï¼‰
+	// °Ñ²»ÔÚÓÃµÄÄÚ´æÒ³»¹¸øÏµÍ³£¨ÈÎÎñ¹ÜÀíÆ÷ÀïµÄÄÚ´æÊı×ÖÁ¢¿ÌÏÂ½µ£»Ò³Ãæ°´Ğè»»»Ø£©
 	public static void TrimWorkingSet()
 	{
 		try
@@ -87,7 +87,7 @@ public static class Native
 	[DllImport("user32.dll")]
 	private static extern bool DestroyIcon(IntPtr h);
 
-	// SHIL_JUMBO = 4ï¼š256Ã—256 ç³»ç»Ÿå›¾æ ‡åˆ—è¡¨ï¼ˆWin10/11 åŸç”Ÿæœ€é«˜æ¸…æ™°åº¦ï¼‰
+	// SHIL_JUMBO = 4£º256¡Á256 ÏµÍ³Í¼±êÁĞ±í£¨Win10/11 Ô­Éú×î¸ßÇåÎú¶È£©
 	[DllImport("shell32.dll", PreserveSig = false)]
 	private static extern void SHGetImageList(int iImageList, ref Guid riid, [MarshalAs(UnmanagedType.Interface)] out IImageList ppv);
 
@@ -115,7 +115,7 @@ public static class Native
 		{
 			return value;
 		}
-		// æ°¸ä¹…ç£ç›˜ç¼“å­˜ï¼šæ¯ä¸ªå›¾æ ‡åªæå–ä¸€æ¬¡ï¼Œä¹‹åæ‰€æœ‰å¯åŠ¨ç›´æ¥ä» 256px PNG åŠ è½½
+		// ÓÀ¾Ã´ÅÅÌ»º´æ£ºÃ¿¸öÍ¼±êÖ»ÌáÈ¡Ò»´Î£¬Ö®ºóËùÓĞÆô¶¯Ö±½Ó´Ó 256px PNG ¼ÓÔØ
 		string cacheName = IconDiskCache.Name(key + "|" + IconDiskCache.FileFingerprint(path));
 		ImageSource cached = IconDiskCache.Load(cacheName);
 		if (cached != null)
@@ -123,9 +123,9 @@ public static class Native
 			icons.Put(key, cached);
 			return cached;
 		}
-		// é¦–é€‰ Jumbo é€šé“ï¼šSYSICONINDEX + SHIL_JUMBO â†’ 256Ã—256 ç³»ç»Ÿå›¾æ ‡ï¼ˆæœ€æ¸…æ™°ï¼‰ã€‚
-		// æ³¨æ„ï¼šçº¯ SYSICONINDEX è¯·æ±‚æ‹¿ä¸åˆ° iIcon é«˜å­—èŠ‚çš„è§’æ ‡ï¼ˆoverlayï¼‰ç´¢å¼•ï¼Œ
-		// å› æ­¤å¸¦è§’æ ‡è¯·æ±‚å¿…é¡»èµ°ä¸‹æ–¹ overlay åˆ†æ”¯ï¼Œå¦åˆ™å¿«æ·æ–¹å¼ç®­å¤´ä¼šè¢«é™é»˜ä¸¢å¼ƒã€‚
+		// Ê×Ñ¡ Jumbo Í¨µÀ£ºSYSICONINDEX + SHIL_JUMBO ¡ú 256¡Á256 ÏµÍ³Í¼±ê£¨×îÇåÎú£©¡£
+		// ×¢Òâ£º´¿ SYSICONINDEX ÇëÇóÄÃ²»µ½ iIcon ¸ß×Ö½ÚµÄ½Ç±ê£¨overlay£©Ë÷Òı£¬
+		// Òò´Ë´ø½Ç±êÇëÇó±ØĞë×ßÏÂ·½ overlay ·ÖÖ§£¬·ñÔò¿ì½İ·½Ê½¼ıÍ·»á±»¾²Ä¬¶ªÆú¡£
 		SHFILEINFO info;
 		IntPtr intPtr;
 		if (!showShortcutOverlays)
@@ -225,7 +225,7 @@ public static class Native
 		}
 	}
 
-	// åªæŸ¥å†…å­˜ç¼“å­˜ï¼šå›¾æ ‡åå°ç®¡çº¿çš„ UI çº¿ç¨‹å¿«é€Ÿè·¯å¾„ï¼ˆæœªå‘½ä¸­è¿”å› nullï¼Œä¸æå–ï¼‰
+	// Ö»²éÄÚ´æ»º´æ£ºÍ¼±êºóÌ¨¹ÜÏßµÄ UI Ïß³Ì¿ìËÙÂ·¾¶£¨Î´ÃüÖĞ·µ»Ø null£¬²»ÌáÈ¡£©
 	public static ImageSource IconCached(string path, bool showShortcutOverlays = false, bool sharper = false)
 	{
 		if (string.IsNullOrWhiteSpace(path))
@@ -248,12 +248,12 @@ public static class Native
 	[DllImport("shell32.dll", CharSet = CharSet.Unicode)]
 	private static extern int ExtractIconEx(string file, int index, out IntPtr large, IntPtr small, int icons);
 
-	// æŒ‰æŒ‡å®šå°ºå¯¸ï¼ˆ256Ã—256ï¼‰ç²¾ç¡®æå–å›¾æ ‡èµ„æºï¼ˆè´Ÿç´¢å¼• = èµ„æº IDï¼Œå¦‚ imageres.dll,-109ï¼‰
+	// °´Ö¸¶¨³ß´ç£¨256¡Á256£©¾«È·ÌáÈ¡Í¼±ê×ÊÔ´£¨¸ºË÷Òı = ×ÊÔ´ ID£¬Èç imageres.dll,-109£©
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
 	private static extern int PrivateExtractIcons(string file, int index, int cx, int cy, out IntPtr hicon, IntPtr piconid, int nIcons, int flags);
 
-	// ç³»ç»Ÿå‘½åç©ºé—´å›¾æ ‡ï¼ˆæ­¤ç”µè„‘/å›æ”¶ç«™ï¼‰ï¼šæ³¨å†Œè¡¨ DefaultIconï¼ˆç¼ºå¤±æ—¶ç”¨ imageres.dll å›ºå®šèµ„æºï¼‰ï¼Œ
-	// PrivateExtractIcons æŒ‰ 256Ã—256 ç²¾ç¡®æå–ï¼ˆä¸ Explorer æ¡Œé¢å›¾æ ‡åŒæºã€åŒæ¸…æ™°åº¦ï¼‰ã€‚
+	// ÏµÍ³ÃüÃû¿Õ¼äÍ¼±ê£¨´ËµçÄÔ/»ØÊÕÕ¾£©£º×¢²á±í DefaultIcon£¨È±Ê§Ê±ÓÃ imageres.dll ¹Ì¶¨×ÊÔ´£©£¬
+	// PrivateExtractIcons °´ 256¡Á256 ¾«È·ÌáÈ¡£¨Óë Explorer ×ÀÃæÍ¼±êÍ¬Ô´¡¢Í¬ÇåÎú¶È£©¡£
 	private static ImageSource ShellNamespaceIcon(string clsid)
 	{
 		try
@@ -264,7 +264,7 @@ public static class Native
 			{
 				def = key?.GetValue(null) as string;
 			}
-			// Win10/11 ä¸Šã€Œæ­¤ç”µè„‘ã€çš„ DefaultIcon é”®ç»å¸¸ä¸å­˜åœ¨ â†’ å›ºå®š imageres.dll èµ„æºå…œåº•
+			// Win10/11 ÉÏ¡¸´ËµçÄÔ¡¹µÄ DefaultIcon ¼ü¾­³£²»´æÔÚ ¡ú ¹Ì¶¨ imageres.dll ×ÊÔ´¶µµ×
 			if (string.IsNullOrWhiteSpace(def))
 			{
 				def = ((clsid == SystemPlaces.ComputerClsid) ? "imageres.dll,-109" : ((clsid == RecycleBin.Clsid) ? "imageres.dll,-55" : null));
@@ -299,7 +299,7 @@ public static class Native
 		return null;
 	}
 
-	// "è·¯å¾„,ç´¢å¼•" å½¢å¼çš„ DefaultIcon å­—ç¬¦ä¸² â†’ å›¾æ ‡ä½å›¾ï¼ˆæ”¯æŒ -N èµ„æº ID ä¸é€—å·ç´¢å¼•ï¼‰
+	// "Â·¾¶,Ë÷Òı" ĞÎÊ½µÄ DefaultIcon ×Ö·û´® ¡ú Í¼±êÎ»Í¼£¨Ö§³Ö -N ×ÊÔ´ ID Óë¶ººÅË÷Òı£©
 	private static BitmapSource IconFromDefaultIconString(string def)
 	{
 		try
@@ -316,7 +316,7 @@ public static class Native
 			if (File.Exists(file))
 			{
 				IntPtr large;
-				// é¦–é€‰ 256Ã—256 ç²¾ç¡®æå–ï¼ˆè´Ÿç´¢å¼• = èµ„æº IDï¼‰ï¼›å¤±è´¥å›é€€ ExtractIconEx
+				// Ê×Ñ¡ 256¡Á256 ¾«È·ÌáÈ¡£¨¸ºË÷Òı = ×ÊÔ´ ID£©£»Ê§°Ü»ØÍË ExtractIconEx
 				if (PrivateExtractIcons(file, iconIndex, 256, 256, out large, IntPtr.Zero, 1, 0) > 0 && large != IntPtr.Zero)
 				{
 					BitmapSource bitmap = Imaging.CreateBitmapSourceFromHIcon(large, Int32Rect.Empty, BitmapSizeOptions.FromWidthAndHeight(256, 256));
@@ -339,10 +339,10 @@ public static class Native
 		return null;
 	}
 
-	// ç³»ç»Ÿç‰¹æ®Šå›¾æ ‡ï¼ˆæ­¤ç”µè„‘/å›æ”¶ç«™ï¼‰åªåœ¨é¦–æ¬¡è¢«è¯·æ±‚æ—¶æå–ï¼›UI çº¿ç¨‹ä¸åå°å›¾æ ‡ç®¡çº¿å¯èƒ½å¹¶å‘è§¦å‘
+	// ÏµÍ³ÌØÊâÍ¼±ê£¨´ËµçÄÔ/»ØÊÕÕ¾£©Ö»ÔÚÊ×´Î±»ÇëÇóÊ±ÌáÈ¡£»UI Ïß³ÌÓëºóÌ¨Í¼±ê¹ÜÏß¿ÉÄÜ²¢·¢´¥·¢
 	private static readonly object shellIconLock = new object();
 
-	// æ­¤ç”µè„‘å›¾æ ‡ï¼šç³»ç»Ÿå®˜æ–¹å›¾æ ‡ï¼ˆSHGetFileInfo â†’ æ³¨å†Œè¡¨ DefaultIcon åŒé€šé“ï¼‰
+	// ´ËµçÄÔÍ¼±ê£ºÏµÍ³¹Ù·½Í¼±ê£¨SHGetFileInfo ¡ú ×¢²á±í DefaultIcon Ë«Í¨µÀ£©
 	public static ImageSource MyComputerIcon()
 	{
 		ImageSource existing = computerIcon;
@@ -360,7 +360,7 @@ public static class Native
 		}
 	}
 
-	// å›æ”¶ç«™å›¾æ ‡ï¼šç³»ç»Ÿå®˜æ–¹å›¾æ ‡ï¼ˆSHGetFileInfo â†’ æ³¨å†Œè¡¨ DefaultIcon åŒé€šé“ï¼‰
+	// »ØÊÕÕ¾Í¼±ê£ºÏµÍ³¹Ù·½Í¼±ê£¨SHGetFileInfo ¡ú ×¢²á±í DefaultIcon Ë«Í¨µÀ£©
 	public static ImageSource RecycleIcon()
 	{
 		ImageSource existing = recycleIcon;
@@ -389,7 +389,7 @@ public static class Native
 	[DllImport("user32.dll", SetLastError = true)]
 	private static extern bool LockWorkStation();
 
-	// é”å±ï¼šé”å®šå½“å‰å·¥ä½œç«™ï¼ˆç­‰åŒ Win+Lï¼‰
+	// ËøÆÁ£ºËø¶¨µ±Ç°¹¤×÷Õ¾£¨µÈÍ¬ Win+L£©
 	public static void Lock()
 	{
 		try
@@ -401,7 +401,7 @@ public static class Native
 		}
 	}
 
-	// ---- å¿«æ·æ–¹å¼ AppUserModelIDï¼ˆé€šçŸ¥çº¢ç‚¹æŠŠé€šçŸ¥æŒ‰ AUMID å…³è”åˆ° Dock å›¾æ ‡ï¼‰ ----
+	// ---- ¿ì½İ·½Ê½ AppUserModelID£¨Í¨Öªºìµã°ÑÍ¨Öª°´ AUMID ¹ØÁªµ½ Dock Í¼±ê£© ----
 
 	[ComImport]
 	[Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")]
@@ -412,7 +412,7 @@ public static class Native
 		int GetCount(out uint count);
 		[PreserveSig]
 		int GetAt(uint index, out PropertyKey key);
-		// PROPVARIANT ç”¨åŸå§‹ç¼“å†²åŒºè¯»å†™ï¼šstruct å°é€åœ¨éƒ¨åˆ†ç¯å¢ƒè¿”å› VT_EMPTYï¼ˆå°é€å™¨å·®å¼‚ï¼‰
+		// PROPVARIANT ÓÃÔ­Ê¼»º³åÇø¶ÁĞ´£ºstruct ·âËÍÔÚ²¿·Ö»·¾³·µ»Ø VT_EMPTY£¨·âËÍÆ÷²îÒì£©
 		[PreserveSig]
 		int GetValue(ref PropertyKey key, IntPtr value);
 		[PreserveSig]
@@ -438,7 +438,7 @@ public static class Native
 		pid = 5u
 	};
 
-	// è¯»å– .lnk å¿«æ·æ–¹å¼çš„ AppUserModelIDï¼ˆå¤±è´¥æˆ–éå¿«æ·æ–¹å¼è¿”å›ç©ºä¸²ï¼‰
+	// ¶ÁÈ¡ .lnk ¿ì½İ·½Ê½µÄ AppUserModelID£¨Ê§°Ü»ò·Ç¿ì½İ·½Ê½·µ»Ø¿Õ´®£©
 	public static string ShortcutAumid(string path)
 	{
 		try
@@ -480,7 +480,7 @@ public static class Native
 		}
 	}
 
-	// è¯»å– .lnk æŒ‡å‘çš„ç›®æ ‡è·¯å¾„ï¼ˆWScript.Shell COM + åå°„ï¼Œé¿å…å¼•å…¥ Microsoft.CSharpï¼‰
+	// ¶ÁÈ¡ .lnk Ö¸ÏòµÄÄ¿±êÂ·¾¶£¨WScript.Shell COM + ·´Éä£¬±ÜÃâÒıÈë Microsoft.CSharp£©
 	public static string ShortcutTarget(string path)
 	{
 		try
@@ -525,10 +525,10 @@ public static class Native
 		}
 	}
 
-	// â€”â€” æ¸²æŸ“è¯Šæ–­æ”¯æŒï¼šç‰©ç†åæ ‡ä¸æ¯æ˜¾ç¤ºå™¨ DPI â€”â€”
-	// èƒŒæ™¯æ•è·ï¼ˆGDI åŒºåŸŸï¼‰å¿…é¡»ç”¨ç‰©ç†åƒç´ åæ ‡ã€‚WPF çš„ TransformToDevice çŸ©é˜µ
-	// åŸºäºä¸»å± DPIï¼Œåœ¨æ··åˆ DPI å¤šæ˜¾ç¤ºå™¨ï¼ˆä¸»å± 150% + å‰¯å± 100% ç­‰ï¼‰ä¸‹ç®—å‡ºçš„åŒºåŸŸæ˜¯é”™çš„ï¼Œ
-	// è¿™æ­£æ˜¯éƒ¨åˆ†è®¾å¤‡ï¼ˆå°¤å…¶é…åˆåŠ¨æ€å£çº¸ï¼‰èƒŒæ™¯é”™ä½/é»‘å—çš„æ ¹å› ã€‚
+	// ¡ª¡ª äÖÈ¾Õï¶ÏÖ§³Ö£ºÎïÀí×ø±êÓëÃ¿ÏÔÊ¾Æ÷ DPI ¡ª¡ª
+	// ±³¾°²¶»ñ£¨GDI ÇøÓò£©±ØĞëÓÃÎïÀíÏñËØ×ø±ê¡£WPF µÄ TransformToDevice ¾ØÕó
+	// »ùÓÚÖ÷ÆÁ DPI£¬ÔÚ»ìºÏ DPI ¶àÏÔÊ¾Æ÷£¨Ö÷ÆÁ 150% + ¸±ÆÁ 100% µÈ£©ÏÂËã³öµÄÇøÓòÊÇ´íµÄ£¬
+	// ÕâÕıÊÇ²¿·ÖÉè±¸£¨ÓÈÆäÅäºÏ¶¯Ì¬±ÚÖ½£©±³¾°´íÎ»/ºÚ¿éµÄ¸ùÒò¡£
 
 	[StructLayout(LayoutKind.Sequential)]
 	public struct RECT
@@ -539,8 +539,8 @@ public static class Native
 		public int Bottom;
 	}
 
-	// EnumDisplaySettingsW æ‰€éœ€æœ€å° DEVMODEï¼ˆdmSize å¿…é¡»ç”±è°ƒç”¨æ–¹å¡«æˆç»“æ„ä½“å¤§å°ï¼›
-	// dmDisplayFrequency>1 æ‰æ˜¯æœ‰æ•ˆåˆ·æ–°ç‡ï¼Œ1 è¡¨ç¤ºå¯å˜åˆ·æ–°ç‡å ä½ï¼‰ã€‚
+	// EnumDisplaySettingsW ËùĞè×îĞ¡ DEVMODE£¨dmSize ±ØĞëÓÉµ÷ÓÃ·½Ìî³É½á¹¹Ìå´óĞ¡£»
+	// dmDisplayFrequency>1 ²ÅÊÇÓĞĞ§Ë¢ĞÂÂÊ£¬1 ±íÊ¾¿É±äË¢ĞÂÂÊÕ¼Î»£©¡£
 	[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
 	public struct DEVMODE
 	{
@@ -581,7 +581,7 @@ public static class Native
 	[DllImport("user32.dll", SetLastError = true)]
 	public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
 
-	/// <summary>WinEvent å›è°ƒï¼šEVENT_SYSTEM_FOREGROUND å‰å°çª—å£å˜åŒ–é€šçŸ¥ã€‚</summary>
+	/// <summary>WinEvent »Øµ÷£ºEVENT_SYSTEM_FOREGROUND Ç°Ì¨´°¿Ú±ä»¯Í¨Öª¡£</summary>
 	public delegate void WinEventDelegate(IntPtr hWinEventHook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint dwEventThread, uint dwmsEventTime);
 
 	[DllImport("user32.dll")]
@@ -614,7 +614,7 @@ public static class Native
 	[DllImport("user32.dll")]
 	public static extern short GetAsyncKeyState(int vKey);
 
-	/// <summary>çª—å£æ‰€åœ¨æ˜¾ç¤ºå™¨çš„ DPIï¼ˆWin10 1607+ ç”¨ GetDpiForWindowï¼Œå¤±è´¥å›é€€ GDIï¼‰ã€‚</summary>
+	/// <summary>´°¿ÚËùÔÚÏÔÊ¾Æ÷µÄ DPI£¨Win10 1607+ ÓÃ GetDpiForWindow£¬Ê§°Ü»ØÍË GDI£©¡£</summary>
 	public static int DpiOf(IntPtr hwnd)
 	{
 		try

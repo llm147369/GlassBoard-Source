@@ -7,9 +7,9 @@ using System.Windows.Media.Imaging;
 
 namespace GlassBoard;
 
-// å›¾æ ‡æ°¸ä¹…ç£ç›˜ç¼“å­˜ï¼šé¦–æ¬¡æå–åæŠŠ 256px PNG å†™å…¥ %LocalAppData%\GlassBoard\icons\ï¼Œ
-// ä¹‹åæ¯æ¬¡å¯åŠ¨ç›´æ¥åŠ è½½ï¼Œä¸å†é‡å¤è°ƒç”¨ Shellâ€”â€”ã€Œä¸€æ¬¡åŠ è½½ã€æ°¸ä¹…å¯ç”¨ã€ã€‚
-// ç¼“å­˜é”®å«æ–‡ä»¶ä¿®æ”¹æ—¶é—´+å¤§å°æŒ‡çº¹ï¼Œæºæ–‡ä»¶å˜åŒ–æ—¶è‡ªåŠ¨æ¢é”®ã€é‡æ–°æå–ã€‚
+// Í¼±êÓÀ¾Ã´ÅÅÌ»º´æ£ºÊ×´ÎÌáÈ¡ºó°Ñ 256px PNG Ğ´Èë %LocalAppData%\GlassBoard\icons\£¬
+// Ö®ºóÃ¿´ÎÆô¶¯Ö±½Ó¼ÓÔØ£¬²»ÔÙÖØ¸´µ÷ÓÃ Shell¡ª¡ª¡¸Ò»´Î¼ÓÔØ¡¢ÓÀ¾ÃÆôÓÃ¡¹¡£
+// »º´æ¼üº¬ÎÄ¼şĞŞ¸ÄÊ±¼ä+´óĞ¡Ö¸ÎÆ£¬Ô´ÎÄ¼ş±ä»¯Ê±×Ô¶¯»»¼ü¡¢ÖØĞÂÌáÈ¡¡£
 internal static class IconDiskCache
 {
 	private static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GlassBoard", "icons");
@@ -18,7 +18,7 @@ internal static class IconDiskCache
 	{
 		using (SHA1 sha = SHA1.Create())
 		{
-			// v2 å‰ç¼€ï¼šå‡çº§æå–å°ºå¯¸/é€šé“åæ—§ç¼“å­˜è‡ªåŠ¨å¤±æ•ˆï¼ˆé‡æ–°æå–ï¼Œä¸è¯»æ—§çš„ä½æ¸… PNGï¼‰
+			// v2 Ç°×º£ºÉı¼¶ÌáÈ¡³ß´ç/Í¨µÀºó¾É»º´æ×Ô¶¯Ê§Ğ§£¨ÖØĞÂÌáÈ¡£¬²»¶Á¾ÉµÄµÍÇå PNG£©
 			byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes("v2|" + key.ToLowerInvariant()));
 			StringBuilder sb = new StringBuilder(hash.Length * 2);
 			foreach (byte b in hash)
@@ -47,8 +47,8 @@ internal static class IconDiskCache
 		}
 		catch
 		{
-			// ç¼“å­˜æ–‡ä»¶æŸåï¼ˆå…¸å‹ï¼šå†™å…¥é€”ä¸­è¿›ç¨‹è¢«å¼ºåˆ¶ç»“æŸï¼Œç•™ä¸‹åŠæˆª PNGï¼‰ï¼š
-			// ç›´æ¥åˆ é™¤ï¼Œè®©æå–ç®¡çº¿ä¸‹æ¬¡é‡æ–°ç”Ÿæˆï¼Œè€Œä¸æ˜¯æ¯æ¬¡å¯åŠ¨éƒ½è§£ç å¤±è´¥
+			// »º´æÎÄ¼şËğ»µ£¨µäĞÍ£ºĞ´ÈëÍ¾ÖĞ½ø³Ì±»Ç¿ÖÆ½áÊø£¬ÁôÏÂ°ë½Ø PNG£©£º
+			// Ö±½ÓÉ¾³ı£¬ÈÃÌáÈ¡¹ÜÏßÏÂ´ÎÖØĞÂÉú³É£¬¶ø²»ÊÇÃ¿´ÎÆô¶¯¶¼½âÂëÊ§°Ü
 			try
 			{
 				File.Delete(file);
@@ -66,8 +66,8 @@ internal static class IconDiskCache
 		{
 			Directory.CreateDirectory(Dir);
 			string file = Path.Combine(Dir, cacheName + ".png");
-			// åŸå­å†™å…¥ï¼šå…ˆå†™åŒç›®å½•ä¸´æ—¶æ–‡ä»¶å†æ›¿æ¢ã€‚FileMode.Create ç›´æ¥æˆªæ–­åŸæ–‡ä»¶ï¼Œ
-			// è¿›ç¨‹ä¸­é€”è¢«æ€/æ–­ç”µä¼šç•™ä¸‹åŠæˆª PNGï¼Œä¸‹æ¬¡å¯åŠ¨å…¨éƒ¨å›¾æ ‡è§£ç å¤±è´¥ã€‚
+			// Ô­×ÓĞ´Èë£ºÏÈĞ´Í¬Ä¿Â¼ÁÙÊ±ÎÄ¼şÔÙÌæ»»¡£FileMode.Create Ö±½Ó½Ø¶ÏÔ­ÎÄ¼ş£¬
+			// ½ø³ÌÖĞÍ¾±»É±/¶Ïµç»áÁôÏÂ°ë½Ø PNG£¬ÏÂ´ÎÆô¶¯È«²¿Í¼±ê½âÂëÊ§°Ü¡£
 			string tmp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
 			PngBitmapEncoder encoder = new PngBitmapEncoder();
 			encoder.Frames.Add(BitmapFrame.Create(bitmap));
@@ -89,7 +89,7 @@ internal static class IconDiskCache
 		}
 	}
 
-	// æ–‡ä»¶å†…å®¹æŒ‡çº¹ï¼šä¸å­˜åœ¨ï¼ˆå‘½åç©ºé—´è·¯å¾„ ::{â€¦}ï¼‰æ—¶è¿”å›ç©ºä¸²
+	// ÎÄ¼şÄÚÈİÖ¸ÎÆ£º²»´æÔÚ£¨ÃüÃû¿Õ¼äÂ·¾¶ ::{¡­}£©Ê±·µ»Ø¿Õ´®
 	internal static string FileFingerprint(string path)
 	{
 		try

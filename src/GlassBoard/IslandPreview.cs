@@ -6,8 +6,8 @@ using System.Windows.Shapes;
 
 namespace GlassBoard;
 
-// è®¾ç½®é¡µé‡Œçš„çµåŠ¨å²›å®æ—¶é¢„è§ˆï¼šä¸åˆ›å»ºçœŸå®çª—å£ï¼Œç›´æ¥ç”¨ IslandChrome æ¸²æŸ“åŒä¸€å¥—
-// å¤–è§‚ï¼ˆæè´¨/åœ†è§’/è¾¹æ¡†/é˜´å½±/å­—ä½“/å›¾æ ‡å°ºå¯¸ï¼‰ï¼Œæ”¯æŒæ”¶èµ·æ€ä¸å±•å¼€æ€ä¸¤ç§è§†å›¾ã€‚
+// ÉèÖÃÒ³ÀïµÄÁé¶¯µºÊµÊ±Ô¤ÀÀ£º²»´´½¨ÕæÊµ´°¿Ú£¬Ö±½ÓÓÃ IslandChrome äÖÈ¾Í¬Ò»Ì×
+// Íâ¹Û£¨²ÄÖÊ/Ô²½Ç/±ß¿ò/ÒõÓ°/×ÖÌå/Í¼±ê³ß´ç£©£¬Ö§³ÖÊÕÆğÌ¬ÓëÕ¹¿ªÌ¬Á½ÖÖÊÓÍ¼¡£
 public sealed class IslandPreview : Border
 {
 	private readonly Grid host = new Grid();
@@ -31,11 +31,11 @@ public sealed class IslandPreview : Border
 			o = new IslandOptions();
 		}
 		bool light = IslandChrome.EffectiveLight(o, C != null ? C.Prefs.Light : true);
-		// è®¾ç½®é¡µé¢„è§ˆä¸çœŸå®çª—å£åŒä¸€é€»è¾‘ï¼šç»Ÿä¸€å¼€å¯æ—¶èµ°å…¨å±€æè´¨å¡«å……ã€‚
+		// ÉèÖÃÒ³Ô¤ÀÀÓëÕæÊµ´°¿ÚÍ¬Ò»Âß¼­£ºÍ³Ò»¿ªÆôÊ±×ßÈ«¾Ö²ÄÖÊÌî³ä¡£
 		bool unified = o.FollowSystemTheme && C != null && C.Prefs.GlobalStyle != null && C.Prefs.GlobalStyle.Unify;
 		IslandChrome.Apply(this, o, light, unified);
 		CornerRadius = new CornerRadius(o.CornerRadius);
-		// é¡¶éƒ¨å¸é™„æ¨¡å¼ï¼šä¸çœŸå®çª—å£ä¸€è‡´ï¼Œé¡¶è§’ä¸º 0ã€åº•è§’ä¸ºè®¾ç½®åœ†è§’ï¼Œä¸”å®Œå…¨æ— è¾¹æ¡†çº¿ã€‚
+		// ¶¥²¿Îü¸½Ä£Ê½£ºÓëÕæÊµ´°¿ÚÒ»ÖÂ£¬¶¥½ÇÎª 0¡¢µ×½ÇÎªÉèÖÃÔ²½Ç£¬ÇÒÍêÈ«ÎŞ±ß¿òÏß¡£
 		if (o.TopGap <= 0.5)
 		{
 			CornerRadius = new CornerRadius(0, 0, o.CornerRadius, o.CornerRadius);
@@ -45,7 +45,7 @@ public sealed class IslandPreview : Border
 		{
 			Clip = null;
 		}
-		// æ–‡å­—é¢œè‰²ä¸çœŸå®çª—å£ä¸€è‡´ï¼šè·Ÿéšç³»ç»Ÿæ˜æš—ï¼ˆæ·±è‰²â†’ç™½å­—ï¼Œæµ…è‰²â†’é»‘å­—ï¼‰ã€‚
+		// ÎÄ×ÖÑÕÉ«ÓëÕæÊµ´°¿ÚÒ»ÖÂ£º¸úËæÏµÍ³Ã÷°µ£¨ÉîÉ«¡ú°××Ö£¬Ç³É«¡úºÚ×Ö£©¡£
 		bool textLight = C != null ? C.Prefs.Light : true;
 		Brush text = IslandChrome.TextBrush(textLight);
 		Brush muted = IslandChrome.MutedTextBrush(textLight);
@@ -68,10 +68,10 @@ public sealed class IslandPreview : Border
 		double iconSize = o.IconSize;
 		double gap = o.ItemGap;
 
-		// ä¸çœŸå®çª—å£ä¸€è‡´ï¼šæ”¶èµ·å¸ƒå±€ = æ—¶é—´/æ—¥æœŸï¼ˆå·¦ï¼‰+ å¤©æ°”ï¼ˆå³ï¼‰+ å®æ—¶åˆ·æ–°ç‡ï¼ˆä¸­å¡«å……ï¼‰ã€‚
+		// ÓëÕæÊµ´°¿ÚÒ»ÖÂ£ºÊÕÆğ²¼¾Ö = Ê±¼ä/ÈÕÆÚ£¨×ó£©+ ÌìÆø£¨ÓÒ£©+ ÊµÊ±Ë¢ĞÂÂÊ£¨ÖĞÌî³ä£©¡£
 		StackPanel timeStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
 		timeStack.Children.Add(new TextBlock { Text = DateTime.Now.ToString("HH:mm"), FontSize = o.FontSize + 1.0, FontWeight = FontWeights.SemiBold, Foreground = text });
-		timeStack.Children.Add(new TextBlock { Text = DateTime.Now.ToString("Mæœˆdæ—¥ ddd"), FontSize = Math.Max(10.0, o.FontSize - 3.0), Foreground = muted, Margin = new Thickness(0, 1, 0, 0) });
+		timeStack.Children.Add(new TextBlock { Text = DateTime.Now.ToString("MÔÂdÈÕ ddd"), FontSize = Math.Max(10.0, o.FontSize - 3.0), Foreground = muted, Margin = new Thickness(0, 1, 0, 0) });
 		DockPanel.SetDock(timeStack, Dock.Left);
 		stack.Children.Add(timeStack);
 
@@ -91,7 +91,7 @@ public sealed class IslandPreview : Border
 			stack.Children.Add(wt);
 		}
 
-		// ä¸­éƒ¨å¡«å……ï¼šåŠ¨æ€å»ºè®®è½®æ’­ï¼ˆä¸çœŸå®çª—å£åŒæºï¼šå¤©æ°” + åˆ·æ–°ç‡ + ä»Šæ—¥éšæ‰‹è®°ï¼‰
+		// ÖĞ²¿Ìî³ä£º¶¯Ì¬½¨ÒéÂÖ²¥£¨ÓëÕæÊµ´°¿ÚÍ¬Ô´£ºÌìÆø + Ë¢ĞÂÂÊ + ½ñÈÕËæÊÖ¼Ç£©
 		NoteBook book = null;
 		try
 		{
@@ -126,23 +126,23 @@ public sealed class IslandPreview : Border
 	private FrameworkElement BuildExpanded(IslandOptions o, bool light, Brush text, Brush muted, Brush chip)
 	{
 		StackPanel root = new StackPanel { Width = Math.Min(320, o.ExpandedWidth) };
-		// é¡µç­¾æ¡
+		// Ò³Ç©Ìõ
 		StackPanel tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 10, 8, 6) };
 		if (o.ShowMusicPage)
 		{
-			tabs.Children.Add(Tab("æ­£åœ¨æ’­æ”¾", true, text, chip));
+			tabs.Children.Add(Tab("ÕıÔÚ²¥·Å", true, text, chip));
 		}
 		if (o.ShowNotificationsPage)
 		{
-			tabs.Children.Add(Tab("é€šçŸ¥", false, muted, chip));
+			tabs.Children.Add(Tab("Í¨Öª", false, muted, chip));
 		}
 		if (o.ClipboardEnabled)
 		{
-			tabs.Children.Add(Tab("å‰ªè´´æ¿", false, muted, chip));
+			tabs.Children.Add(Tab("¼ôÌù°å", false, muted, chip));
 		}
 		if (o.ShowControlPage)
 		{
-			tabs.Children.Add(Tab("æ§åˆ¶ä¸­å¿ƒ", false, muted, chip));
+			tabs.Children.Add(Tab("¿ØÖÆÖĞĞÄ", false, muted, chip));
 		}
 		root.Children.Add(tabs);
 
@@ -165,7 +165,7 @@ public sealed class IslandPreview : Border
 		StackPanel info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
 		info.Children.Add(new TextBlock
 		{
-			Text = m != null && !string.IsNullOrEmpty(m.Title) ? m.Title : "ç¤ºä¾‹æ›²ç›®",
+			Text = m != null && !string.IsNullOrEmpty(m.Title) ? m.Title : "Ê¾ÀıÇúÄ¿",
 			FontSize = o.FontSize + 2,
 			FontWeight = FontWeights.SemiBold,
 			Foreground = text,
@@ -173,7 +173,7 @@ public sealed class IslandPreview : Border
 		});
 		info.Children.Add(new TextBlock
 		{
-			Text = m != null && !string.IsNullOrEmpty(m.Artist) ? m.Artist : "ç¤ºä¾‹æ­Œæ‰‹",
+			Text = m != null && !string.IsNullOrEmpty(m.Artist) ? m.Artist : "Ê¾Àı¸èÊÖ",
 			FontSize = o.FontSize - 2,
 			Foreground = muted,
 			TextTrimming = TextTrimming.CharacterEllipsis,

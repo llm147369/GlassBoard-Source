@@ -21,7 +21,7 @@ public static class NoteFiles
 				{
 					using (FileStream stream = File.OpenRead(text))
 					{
-						NoteBook noteBook = ((NoteBook)new DataContractJsonSerializer(typeof(NoteBook)).ReadObject((Stream)stream)) ?? throw new InvalidDataException("å¤‡å¿˜å½•æ–‡ä»¶ä¸ºç©º");
+						NoteBook noteBook = ((NoteBook)new DataContractJsonSerializer(typeof(NoteBook)).ReadObject((Stream)stream)) ?? throw new InvalidDataException("±¸ÍüÂ¼ÎÄ¼þÎª¿Õ");
 						noteBook.Normalize();
 						return noteBook;
 					}

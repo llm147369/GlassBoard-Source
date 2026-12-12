@@ -2,12 +2,12 @@ using System;
 
 namespace GlassBoard;
 
-// Dock ç³»ç»Ÿå›¾æ ‡å¯æ›´æ¢çš„"å†…ç½®å›¾æ ‡æ ·å¼"ï¼ˆå¤ç”¨å†…ç½®å›¾æ ‡åŒ…çš„ 9 ç§å‡ ä½•ï¼‰
+// Dock ÏµÍ³Í¼±ê¿É¸ü»»µÄ"ÄÚÖÃÍ¼±êÑùÊ½"£¨¸´ÓÃÄÚÖÃÍ¼±ê°üµÄ 9 ÖÖ¼¸ºÎ£©
 public static class SystemIconActions
 {
 	public static readonly string[] GlyphKinds = new string[12] { "apps", "computer", "settings", "power", "wifi", "control", "volume", "brightness", "bluetooth", "search", "desktop", "gamepad" };
 
-	public static readonly string[] GlyphNames = new string[12] { "åº”ç”¨", "æ­¤ç”µè„‘", "è®¾ç½®", "ç”µæº", "Wi-Fi", "æ§åˆ¶", "éŸ³é‡", "äº®åº¦", "è“ç‰™", "æœç´¢", "æ¡Œé¢", "æ‰‹æŸ„" };
+	public static readonly string[] GlyphNames = new string[12] { "Ó¦ÓÃ", "´ËµçÄÔ", "ÉèÖÃ", "µçÔ´", "Wi-Fi", "¿ØÖÆ", "ÒôÁ¿", "ÁÁ¶È", "À¶ÑÀ", "ËÑË÷", "×ÀÃæ", "ÊÖ±ú" };
 
 	public static string GlyphKind(string glyph)
 	{

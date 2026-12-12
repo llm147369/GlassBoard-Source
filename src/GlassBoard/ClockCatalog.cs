@@ -8,8 +8,8 @@ public static class ClockCatalog
 {
 	public static readonly string[] Names = new string[13]
 	{
-		"ç»å…¸æ—¶é—´", "æ‰‹å†™æ˜ŸæœŸå å­—", "æç®€å¤§æ•°å­—", "æ˜ŸæœŸä¸æ—¥æœŸ", "åˆ†æ æ•°å­—", "å®½è·æ˜ŸæœŸ", "æ—¥æœŸæµ·æŠ¥", "çºµå‘æ•°å­—", "ç»†çº¿æŒ‡é’ˆ", "æ—¥ç¨‹è½¨é“",
-		"è¡¬çº¿æ‚å¿—", "ç­‰å®½ç”µå­", "æ¨ªå‘æ—¥å†"
+		"¾­µäÊ±¼ä", "ÊÖĞ´ĞÇÆÚµş×Ö", "¼«¼ò´óÊı×Ö", "ĞÇÆÚÓëÈÕÆÚ", "·ÖÀ¸Êı×Ö", "¿í¾àĞÇÆÚ", "ÈÕÆÚº£±¨", "×İÏòÊı×Ö", "Ï¸ÏßÖ¸Õë", "ÈÕ³Ì¹ìµÀ",
+		"³ÄÏßÔÓÖ¾", "µÈ¿íµç×Ó", "ºáÏòÈÕÀú"
 	};
 
 	public static string Weekday(DateTime now, int style)
@@ -32,7 +32,7 @@ public static class ClockCatalog
 			11 => now.ToString("yyyy / MM / dd", cultureInfo), 
 			10 => now.ToString("dddd Â· dd MMMM", cultureInfo), 
 			5 => now.ToString("dd MMMM yyyy", cultureInfo).ToUpperInvariant(), 
-			_ => now.ToString("Mæœˆdæ—¥  dddd"), 
+			_ => now.ToString("MÔÂdÈÕ  dddd"), 
 		};
 	}
 

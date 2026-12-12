@@ -6,20 +6,20 @@ using System.Runtime.Serialization;
 
 namespace GlassBoard;
 
-// çµåŠ¨å²›çš„å…¨éƒ¨å¤–è§‚ä¸è¡Œä¸ºè®¾ç½®ã€‚ä»…ä½œç”¨äºçµåŠ¨å²›ï¼Œä¸å½±å“ Dock / å¤§é¢æ¿ / ç»„ä»¶ã€‚
-// åºåˆ—åŒ–è¦æ±‚ä¸ Preferences å…¶å®ƒæˆå‘˜ä¸€è‡´ï¼šæ—§é…ç½®ç¼ºå°‘æœ¬å­—æ®µæ—¶ä½¿ç”¨ä¸‹æ–¹é»˜è®¤å€¼ï¼Œ
-// Normalize() è´Ÿè´£æŠŠæ—§ç‰ˆæœ¬/å¼‚å¸¸å€¼æ”¶æ•›åˆ°å®‰å…¨èŒƒå›´ã€‚
+// Áé¶¯µºµÄÈ«²¿Íâ¹ÛÓëĞĞÎªÉèÖÃ¡£½ö×÷ÓÃÓÚÁé¶¯µº£¬²»Ó°Ïì Dock / ´óÃæ°å / ×é¼ş¡£
+// ĞòÁĞ»¯ÒªÇóÓë Preferences ÆäËü³ÉÔ±Ò»ÖÂ£º¾ÉÅäÖÃÈ±ÉÙ±¾×Ö¶ÎÊ±Ê¹ÓÃÏÂ·½Ä¬ÈÏÖµ£¬
+// Normalize() ¸ºÔğ°Ñ¾É°æ±¾/Òì³£ÖµÊÕÁ²µ½°²È«·¶Î§¡£
 [DataContract]
 public sealed class IslandOptions
 {
-	// DataContractJsonSerializer ååºåˆ—åŒ–ä¸ä¼šè¿è¡Œå­—æ®µåˆå§‹åŒ–å™¨ï¼šæ—§é…ç½®ç¼ºå°‘æŸå­—æ®µæ—¶è¯¥å­—æ®µä¸º default(T)ã€‚
-	// ä¸ Preferences çš„æ¨¡å¼ä¸€è‡´ï¼Œç”¨ OnDeserializing æ¢å¤æ‰€æœ‰éé›¶é»˜è®¤å€¼ï¼Œå†äº¤ç”± Normalize æ”¶æ•›ã€‚
+	// DataContractJsonSerializer ·´ĞòÁĞ»¯²»»áÔËĞĞ×Ö¶Î³õÊ¼»¯Æ÷£º¾ÉÅäÖÃÈ±ÉÙÄ³×Ö¶ÎÊ±¸Ã×Ö¶ÎÎª default(T)¡£
+	// Óë Preferences µÄÄ£Ê½Ò»ÖÂ£¬ÓÃ OnDeserializing »Ö¸´ËùÓĞ·ÇÁãÄ¬ÈÏÖµ£¬ÔÙ½»ÓÉ Normalize ÊÕÁ²¡£
 	[OnDeserializing]
 	private void OnDeserializing(StreamingContext ctx)
 	{
-		// å‡ºå‚é»˜è®¤ = å®˜æ–¹æ¨èé…ç½®ï¼ˆå®½é«˜æ¯”ä¾‹ã€é—´è·ã€å­—ä½“ã€é€æ˜åº¦ã€é¢‘è°±æ›²çº¿ç­‰ï¼‰ï¼Œ
-		// æ˜¾å¼å†™è¿›é…ç½®çš„å­—æ®µä»ä¼šè¦†ç›–è¿™é‡Œï¼ˆååºåˆ—åŒ–åœ¨åˆå§‹åŒ–ä¹‹åè¿›è¡Œï¼‰ã€‚
-		// æ–°ç”¨æˆ·é»˜è®¤å…³é—­çµåŠ¨å²›ï¼šEnabled åªåœ¨æ—§é…ç½®æ˜¾å¼ä¸º true æ—¶å¼€å¯ã€‚
+		// ³ö³§Ä¬ÈÏ = ¹Ù·½ÍÆ¼öÅäÖÃ£¨¿í¸ß±ÈÀı¡¢¼ä¾à¡¢×ÖÌå¡¢Í¸Ã÷¶È¡¢ÆµÆ×ÇúÏßµÈ£©£¬
+		// ÏÔÊ½Ğ´½øÅäÖÃµÄ×Ö¶ÎÈÔ»á¸²¸ÇÕâÀï£¨·´ĞòÁĞ»¯ÔÚ³õÊ¼»¯Ö®ºó½øĞĞ£©¡£
+		// ĞÂÓÃ»§Ä¬ÈÏ¹Ø±ÕÁé¶¯µº£ºEnabled Ö»ÔÚ¾ÉÅäÖÃÏÔÊ½Îª true Ê±¿ªÆô¡£
 		Enabled = false;
 		SizeScale = 1.05;
 		WidthScale = 1.1125;
@@ -62,7 +62,7 @@ public sealed class IslandOptions
 		Shape = 1;
 		Material = new MaterialOptions();
 		MutedApps = new List<string>();
-		// â€”â€” çµåŠ¨å²›å‡çº§ï¼ˆä¸‰æ®µåˆ†åŒº/å¡ç‰‡åŒ–/åŠ¨æ•ˆ/æ–°åŠŸèƒ½ï¼‰â€”â€”
+		// ¡ª¡ª Áé¶¯µºÉı¼¶£¨Èı¶Î·ÖÇø/¿¨Æ¬»¯/¶¯Ğ§/ĞÂ¹¦ÄÜ£©¡ª¡ª
 		CollapsedLayout = 0;
 		AdaptiveContrast = true;
 		ShowTimeChip = true;
@@ -71,8 +71,8 @@ public sealed class IslandOptions
 		ChargeAnim = true;
 		SuggestionEnabled = true;
 		SpringMotion = false;
-		// MotionStyle å‡ºå‚å€¼ç”¨ -1 å“¨å…µï¼šNormalize é‡Œæ®æ­¤åŒºåˆ†â€œæ—§é…ç½®ï¼ˆæ— æ­¤å­—æ®µï¼‰â€ä¸â€œç”¨æˆ·æ˜¾å¼é€‰æ‹©â€ã€‚
-		// æ—§é…ç½®æŒ‰ SpringMotion è¿ç§»ï¼ˆtrueâ†’å¼¹è·³æ¡£ï¼‰ï¼Œæ–°ç”¨æˆ·è½åœ¨å¹³æ»‘æ¡£ã€‚
+		// MotionStyle ³ö³§ÖµÓÃ -1 ÉÚ±ø£ºNormalize Àï¾İ´ËÇø·Ö¡°¾ÉÅäÖÃ£¨ÎŞ´Ë×Ö¶Î£©¡±Óë¡°ÓÃ»§ÏÔÊ½Ñ¡Ôñ¡±¡£
+		// ¾ÉÅäÖÃ°´ SpringMotion Ç¨ÒÆ£¨true¡úµ¯Ìøµµ£©£¬ĞÂÓÃ»§ÂäÔÚÆ½»¬µµ¡£
 		MotionStyle = -1;
 		ShelfEnabled = true;
 		ShelfPaths = new List<string>();
@@ -97,27 +97,27 @@ public sealed class IslandOptions
 		ClassicLayout = false;
 	}
 
-	// â€”â€” æ€»å¼€å…³ä¸é¢„è®¾ â€”â€”
+	// ¡ª¡ª ×Ü¿ª¹ØÓëÔ¤Éè ¡ª¡ª
 	[DataMember]
 	public bool Enabled = false;
 
-	// ä¿æŒåœ¨çª—å£æœ€ä¸Šæ–¹ï¼ˆç½®é¡¶ï¼‰ã€‚é»˜è®¤ä¸ä¿æŒï¼šè·Ÿéšæ­£å¸¸ Z åºï¼Œ
-	// è¢«å…¶ä»–çª—å£é®æŒ¡æ—¶é™åˆ°å®ƒä»¬ä¸‹é¢ï¼›Win+D æ˜¾ç¤ºæ¡Œé¢ç”± DesktopCoverGuard å…œåº•ã€‚
+	// ±£³ÖÔÚ´°¿Ú×îÉÏ·½£¨ÖÃ¶¥£©¡£Ä¬ÈÏ²»±£³Ö£º¸úËæÕı³£ Z Ğò£¬
+	// ±»ÆäËû´°¿ÚÕÚµ²Ê±½µµ½ËüÃÇÏÂÃæ£»Win+D ÏÔÊ¾×ÀÃæÓÉ DesktopCoverGuard ¶µµ×¡£
 	[DataMember]
 	public bool AlwaysOnTop;
 
-	// é¢„è®¾çš®è‚¤ï¼š0=GlassBoard æ¯›ç»ç’ƒ 1=æ¸…é€ 2=çº¯è‰² 3=æ·±è‰² 4=è‡ªå®šä¹‰
+	// Ô¤ÉèÆ¤·ô£º0=GlassBoard Ã«²£Á§ 1=ÇåÍ¸ 2=´¿É« 3=ÉîÉ« 4=×Ô¶¨Òå
 	[DataMember]
 	public int Preset = 0;
 
-	// å½¢çŠ¶ï¼š0=èƒ¶å›Š 1=åœ†è§’çŸ©å½¢
+	// ĞÎ×´£º0=½ºÄÒ 1=Ô²½Ç¾ØĞÎ
 	[DataMember]
 	public int Shape = 1;
 
 	[DataMember]
 	public double CornerRadius = 20.0;
 
-	// â€”â€” å°ºå¯¸ï¼ˆé€»è¾‘åƒç´ ï¼‰ â€”â€”
+	// ¡ª¡ª ³ß´ç£¨Âß¼­ÏñËØ£© ¡ª¡ª
 
 	[DataMember]
 	public double CollapsedHeight = 76.0;
@@ -126,36 +126,36 @@ public sealed class IslandOptions
 	[DataMember]
 	public double ExpandedWidth = 422.75;
 
-	// â€”â€” ä½ç½® â€”â€”
-	// è·æ‰€é€‰å±å¹•å·¥ä½œåŒºé¡¶éƒ¨çš„é—´è·ï¼ˆç‰©ç†åƒç´ è¯­ä¹‰ï¼ŒæŒ‰å½“å‰ DPI æ¢ç®—ï¼‰
+	// ¡ª¡ª Î»ÖÃ ¡ª¡ª
+	// ¾àËùÑ¡ÆÁÄ»¹¤×÷Çø¶¥²¿µÄ¼ä¾à£¨ÎïÀíÏñËØÓïÒå£¬°´µ±Ç° DPI »»Ëã£©
 	[DataMember]
 	public double TopGap = 0.0;
 
-	// æ°´å¹³åç§»ï¼ˆç‰©ç†åƒç´ è¯­ä¹‰ï¼‰ï¼šæ­£=å³ç§»ï¼Œè´Ÿ=å·¦ç§»ï¼›é…åˆé¡¶éƒ¨å±…ä¸­å®šä½
+	// Ë®Æ½Æ«ÒÆ£¨ÎïÀíÏñËØÓïÒå£©£ºÕı=ÓÒÒÆ£¬¸º=×óÒÆ£»ÅäºÏ¶¥²¿¾ÓÖĞ¶¨Î»
 	[DataMember]
 	public double HorizontalOffset = 0.0;
 
-	// 0 = ä¸»æ˜¾ç¤ºå™¨ï¼›è¶Šç•Œæ—¶å›é€€ä¸»æ˜¾ç¤ºå™¨
+	// 0 = Ö÷ÏÔÊ¾Æ÷£»Ô½½çÊ±»ØÍËÖ÷ÏÔÊ¾Æ÷
 	[DataMember]
 	public int MonitorIndex = 0;
 
-	// â€”â€” èƒŒæ™¯ä¸æè´¨ â€”â€”
+	// ¡ª¡ª ±³¾°Óë²ÄÖÊ ¡ª¡ª
 	[DataMember(EmitDefaultValue = false)]
 	public MaterialOptions Material = new MaterialOptions();
 
-	// ä¸»é¢˜è‰²ä¸‹æ ‡ï¼ˆIconPacks.AccentColorï¼‰
+	// Ö÷ÌâÉ«ÏÂ±ê£¨IconPacks.AccentColor£©
 	[DataMember]
 	public int Accent = 0;
 
-	// çº¯è‰²/æ·±è‰²é¢„è®¾ä½¿ç”¨çš„èƒŒæ™¯è‰²ï¼ˆ#RRGGBBï¼›ç©º = æŒ‰ä¸»é¢˜è‡ªåŠ¨ï¼‰
+	// ´¿É«/ÉîÉ«Ô¤ÉèÊ¹ÓÃµÄ±³¾°É«£¨#RRGGBB£»¿Õ = °´Ö÷Ìâ×Ô¶¯£©
 	[DataMember]
 	public string BackgroundColor = "";
 
-	// ä¸é€æ˜åº¦ 10..100ï¼ˆ100 = å®Œå…¨ä¸é€æ˜ï¼‰
+	// ²»Í¸Ã÷¶È 10..100£¨100 = ÍêÈ«²»Í¸Ã÷£©
 	[DataMember]
 	public double OpacityPercent = 78.0;
 
-	// æ¨¡ç³Šç¨‹åº¦ 0..40ï¼ˆç»ç’ƒæè´¨çš„åº•å›¾æ¨¡ç³Šï¼›çº¯è‰²é¢„è®¾ä¸‹ä»å½±å“è¾¹ç¼˜æ°›å›´ï¼‰
+	// Ä£ºı³Ì¶È 0..40£¨²£Á§²ÄÖÊµÄµ×Í¼Ä£ºı£»´¿É«Ô¤ÉèÏÂÈÔÓ°Ïì±ßÔµ·ÕÎ§£©
 	[DataMember]
 	public double BlurRadius = 0.0;
 
@@ -165,28 +165,28 @@ public sealed class IslandOptions
 	[DataMember]
 	public double BorderOpacity = 0.35;
 
-	// é˜´å½±å¼ºåº¦ 0..0.8ï¼ˆ0 å…³é—­æŠ•å½±ï¼‰
+	// ÒõÓ°Ç¿¶È 0..0.8£¨0 ¹Ø±ÕÍ¶Ó°£©
 	[DataMember]
 	public double ShadowStrength = 0.3;
 
-	// â€”â€” è‡ªå®šä¹‰èƒŒæ™¯å›¾ â€”â€”
-	// å›¾ç‰‡å¿…é¡»ä½äºåº”ç”¨ç®¡ç†çš„ç›®å½•ï¼ˆStore.Folder\islandï¼‰ã€‚è®¾ç½®é¡µé€‰æ‹©å›¾ç‰‡æ—¶è‡ªåŠ¨å¤åˆ¶è¿‡å»ï¼Œ
-	// æ–¹æ¡ˆå¯¼å…¥æ—¶é€šè¿‡ [asset] æœºåˆ¶ç‰©åŒ–åˆ°è¯¥ç›®å½•ï¼Œå› æ­¤ä¸ä¼šä¿å­˜æ˜“å¤±æ•ˆçš„ä¸´æ—¶è·¯å¾„ã€‚
+	// ¡ª¡ª ×Ô¶¨Òå±³¾°Í¼ ¡ª¡ª
+	// Í¼Æ¬±ØĞëÎ»ÓÚÓ¦ÓÃ¹ÜÀíµÄÄ¿Â¼£¨Store.Folder\island£©¡£ÉèÖÃÒ³Ñ¡ÔñÍ¼Æ¬Ê±×Ô¶¯¸´ÖÆ¹ıÈ¥£¬
+	// ·½°¸µ¼ÈëÊ±Í¨¹ı [asset] »úÖÆÎï»¯µ½¸ÃÄ¿Â¼£¬Òò´Ë²»»á±£´æÒ×Ê§Ğ§µÄÁÙÊ±Â·¾¶¡£
 	[DataMember]
 	public string CustomImage = "";
 
-	// è£åˆ‡æ–¹å¼ï¼š0=å¡«å…… 1=é€‚åº” 2=æ‹‰ä¼¸
+	// ²ÃÇĞ·½Ê½£º0=Ìî³ä 1=ÊÊÓ¦ 2=À­Éì
 	[DataMember]
 	public int ImageCrop = 0;
 
 	[DataMember]
 	public double ImageBlur = 0.0;
 
-	// é®ç½©æµ“åº¦ 0..0.9ï¼ˆå‹æš—èƒŒæ™¯å›¾ä¿è¯æ–‡å­—å¯¹æ¯”åº¦ï¼‰
+	// ÕÚÕÖÅ¨¶È 0..0.9£¨Ñ¹°µ±³¾°Í¼±£Ö¤ÎÄ×Ö¶Ô±È¶È£©
 	[DataMember]
 	public double ImageDarken = 0.35;
 
-	// â€”â€” æ’ç‰ˆ â€”â€”
+	// ¡ª¡ª ÅÅ°æ ¡ª¡ª
 	[DataMember]
 	public double FontSize = 14.95;
 
@@ -196,26 +196,26 @@ public sealed class IslandOptions
 	[DataMember]
 	public double ItemGap = 11.5;
 
-	// æ•´ä½“å¤§å°å€ç‡ï¼ˆæ—§ç‰ˆå”¯ä¸€å¤§å°æ§ä»¶ï¼›ä¿ç•™ä»…ç”¨äºæ—§é…ç½®è¿ç§»ï¼Œæ–°è®¾ç½®é¡µä½¿ç”¨å®½/é«˜ç‹¬ç«‹å€ç‡ï¼‰
+	// ÕûÌå´óĞ¡±¶ÂÊ£¨¾É°æÎ¨Ò»´óĞ¡¿Ø¼ş£»±£Áô½öÓÃÓÚ¾ÉÅäÖÃÇ¨ÒÆ£¬ĞÂÉèÖÃÒ³Ê¹ÓÃ¿í/¸ß¶ÀÁ¢±¶ÂÊ£©
 	[DataMember]
 	public double SizeScale = 1.05;
 
-	// å®½/é«˜ç‹¬ç«‹å€ç‡ï¼šè®¾ç½®é¡µçš„â€œå®½åº¦â€â€œé«˜åº¦â€ä¸¤ä¸ªæ»‘æ†è‡ªç”±è°ƒèŠ‚
-	// å®½åº¦æ´¾ç”Ÿæ”¶èµ·/å±•å¼€å®½åº¦ï¼Œé«˜åº¦æ´¾ç”Ÿæ”¶èµ·é«˜åº¦ï¼›å­—å·/å›¾æ ‡/é—´è·å–ä¸¤è½´å‡å€¼
+	// ¿í/¸ß¶ÀÁ¢±¶ÂÊ£ºÉèÖÃÒ³µÄ¡°¿í¶È¡±¡°¸ß¶È¡±Á½¸ö»¬¸Ë×ÔÓÉµ÷½Ú
+	// ¿í¶ÈÅÉÉúÊÕÆğ/Õ¹¿ª¿í¶È£¬¸ß¶ÈÅÉÉúÊÕÆğ¸ß¶È£»×ÖºÅ/Í¼±ê/¼ä¾àÈ¡Á½Öá¾ùÖµ
 	[DataMember]
 	public double WidthScale = 1.1125;
 
 	[DataMember]
 	public double HeightScale = 1.1875;
 
-	// â€”â€” å†…å®¹æ˜¾ç¤ºå¼€å…³ï¼ˆæ”¶èµ·æ€ï¼‰ â€”â€”
+	// ¡ª¡ª ÄÚÈİÏÔÊ¾¿ª¹Ø£¨ÊÕÆğÌ¬£© ¡ª¡ª
 	[DataMember]
 	public bool ShowMusic = true;
 
 	[DataMember]
 	public bool ShowCover = true;
 
-	// ç”µé‡åŒºåŸŸæ€»å¼€å…³ï¼›å•ç‹¬é¡¹ç›®è§ ShowPcBattery ç­‰
+	// µçÁ¿ÇøÓò×Ü¿ª¹Ø£»µ¥¶ÀÏîÄ¿¼û ShowPcBattery µÈ
 	[DataMember]
 	public bool ShowBattery = true;
 
@@ -231,7 +231,7 @@ public sealed class IslandOptions
 	[DataMember]
 	public bool ShowKeyboardBattery = true;
 
-	// â€”â€” å±•å¼€é¢æ¿é¡µå¼€å…³ â€”â€”
+	// ¡ª¡ª Õ¹¿ªÃæ°åÒ³¿ª¹Ø ¡ª¡ª
 	[DataMember]
 	public bool ShowMusicPage = true;
 
@@ -241,60 +241,60 @@ public sealed class IslandOptions
 	[DataMember]
 	public bool ShowControlPage = true;
 
-	// â€”â€” åŠ¨æ•ˆ â€”â€”
-	// 0.5..2 å€é€Ÿ
+	// ¡ª¡ª ¶¯Ğ§ ¡ª¡ª
+	// 0.5..2 ±¶ËÙ
 	[DataMember]
 	public double ExpandSpeed = 1.0;
 
 	[DataMember]
 	public bool AnimationEnabled = true;
 
-	// â€”â€” è¡Œä¸º â€”â€”
+	// ¡ª¡ª ĞĞÎª ¡ª¡ª
 	[DataMember]
 	public bool FollowSystemTheme = true;
 
-	// ä¸è·Ÿéšç³»ç»Ÿä¸»é¢˜æ—¶çš„æ‰‹åŠ¨æ˜æš—ï¼ˆtrue = æµ…è‰²ï¼‰
+	// ²»¸úËæÏµÍ³Ö÷ÌâÊ±µÄÊÖ¶¯Ã÷°µ£¨true = Ç³É«£©
 	[DataMember]
 	public bool Light = true;
 
-	// å…¨å±åº”ç”¨åœ¨å‰å°æ—¶æ˜¯å¦æ˜¾ç¤ºï¼ˆå…³é—­åˆ™è‡ªåŠ¨éšè—ï¼Œé˜²æ­¢æ‰“æ‰°æ¸¸æˆ/è§†é¢‘ï¼‰
+	// È«ÆÁÓ¦ÓÃÔÚÇ°Ì¨Ê±ÊÇ·ñÏÔÊ¾£¨¹Ø±ÕÔò×Ô¶¯Òş²Ø£¬·ÀÖ¹´òÈÅÓÎÏ·/ÊÓÆµ£©
 	[DataMember]
 	public bool ShowOnFullscreen = false;
 
-	// å…¨å±éšè—æ—¶ä»å…è®¸æ¶ˆæ¯å¼¹å‡ºï¼ˆé€šçŸ¥åˆ°è¾¾æ—¶ä¸´æ—¶æ¢å¤æ˜¾ç¤ºï¼ŒShowOnFullscreen=false æ—¶ç”Ÿæ•ˆï¼‰
+	// È«ÆÁÒş²ØÊ±ÈÔÔÊĞíÏûÏ¢µ¯³ö£¨Í¨Öªµ½´ïÊ±ÁÙÊ±»Ö¸´ÏÔÊ¾£¬ShowOnFullscreen=false Ê±ÉúĞ§£©
 	[DataMember]
 	public bool NotifyOnFullscreen = false;
 
-	// äº‹ä»¶æç¤ºå¡åœç•™ç§’æ•° 2..15
+	// ÊÂ¼şÌáÊ¾¿¨Í£ÁôÃëÊı 2..15
 	[DataMember]
 	public double NotifyDurationSec = 5.0;
 
-	// éšè—é€šçŸ¥æ­£æ–‡ï¼ˆåªæ˜¾ç¤ºæ¥æºåº”ç”¨ + â€œæœ‰æ–°é€šçŸ¥â€ï¼‰
+	// Òş²ØÍ¨ÖªÕıÎÄ£¨Ö»ÏÔÊ¾À´Ô´Ó¦ÓÃ + ¡°ÓĞĞÂÍ¨Öª¡±£©
 	[DataMember]
 	public bool HideNotifyBody = false;
 
-	// ä¸æ˜¾ç¤ºé€šçŸ¥æç¤ºçš„åº”ç”¨ï¼ˆAppUserModelId å°å†™ï¼Œå…è®¸ç©ºä¸²è¡¨ç¤ºæœªæ‰“åŒ…åº”ç”¨ï¼‰
+	// ²»ÏÔÊ¾Í¨ÖªÌáÊ¾µÄÓ¦ÓÃ£¨AppUserModelId Ğ¡Ğ´£¬ÔÊĞí¿Õ´®±íÊ¾Î´´ò°üÓ¦ÓÃ£©
 	[DataMember(EmitDefaultValue = false)]
 	public List<string> MutedApps = new List<string>();
 
-	// ä½ç”µé‡äº‹ä»¶æç¤ºé˜ˆå€¼ï¼ˆç”µè„‘ç”µæ± ç™¾åˆ†æ¯”ï¼Œè¾¾åˆ°å³æç¤ºä¸€æ¬¡ï¼Œå›å‡åé‡æ–°æ­¦è£…ï¼‰
+	// µÍµçÁ¿ÊÂ¼şÌáÊ¾ãĞÖµ£¨µçÄÔµç³Ø°Ù·Ö±È£¬´ïµ½¼´ÌáÊ¾Ò»´Î£¬»ØÉıºóÖØĞÂÎä×°£©
 	[DataMember]
 	public int LowBatteryThreshold = 20;
 
-	// è·³åŠ¨æ¡æ ·å¼ï¼š0=éœ“è™¹è¾‰å…‰ 1=å½©è™¹ 2=æå…‰æè¾¹(å³°å€¼å¸½) 3=ç»ç’ƒå¼¹ç°§ 4=é¢‘è°±æ›²çº¿
+	// Ìø¶¯ÌõÑùÊ½£º0=ÄŞºç»Ô¹â 1=²Êºç 2=¼«¹âÃè±ß(·åÖµÃ±) 3=²£Á§µ¯»É 4=ÆµÆ×ÇúÏß
 	[DataMember]
 	public int EqualizerStyle = 4;
 
-	// æ’­æ”¾éŸ³ä¹æ—¶æ”¶èµ·æ€æ˜¾ç¤ºè·³åŠ¨æ¡ï¼ˆfalse=å®Œå…¨ä¸æ˜¾ç¤ºï¼Œä¸æ ·å¼æ— å…³ï¼‰
+	// ²¥·ÅÒôÀÖÊ±ÊÕÆğÌ¬ÏÔÊ¾Ìø¶¯Ìõ£¨false=ÍêÈ«²»ÏÔÊ¾£¬ÓëÑùÊ½ÎŞ¹Ø£©
 	[DataMember]
 	public bool EqualizerEnabled = true;
 
-	// æ”¶èµ·æ€æ ‡é¢˜/æ­Œè¯å¯¹é½ï¼štrue=å±…ä¸­ï¼ˆé»˜è®¤ï¼‰ï¼Œfalse=é å·¦
+	// ÊÕÆğÌ¬±êÌâ/¸è´Ê¶ÔÆë£ºtrue=¾ÓÖĞ£¨Ä¬ÈÏ£©£¬false=¿¿×ó
 	[DataMember]
 	public bool MusicAlignCenter = true;
 
-	// â€”â€” å‰ªè´´æ¿å†å² â€”â€”
-	// é¦–æ¬¡å¯ç”¨å¿…é¡»ç”±ç”¨æˆ·åœ¨è®¾ç½®é¡µä¸»åŠ¨å¼€å¯ï¼ˆå‡ºå‚é»˜è®¤å¼€å¯ï¼Œå¯éšæ—¶å…³é—­ï¼‰
+	// ¡ª¡ª ¼ôÌù°åÀúÊ· ¡ª¡ª
+	// Ê×´ÎÆôÓÃ±ØĞëÓÉÓÃ»§ÔÚÉèÖÃÒ³Ö÷¶¯¿ªÆô£¨³ö³§Ä¬ÈÏ¿ªÆô£¬¿ÉËæÊ±¹Ø±Õ£©
 	[DataMember]
 	public bool ClipboardEnabled = true;
 
@@ -307,27 +307,27 @@ public sealed class IslandOptions
 	[DataMember]
 	public int ClipboardRetainDays = 14;
 
-	// æ­Œè¯é¢œè‰²ï¼ˆ#RRGGBBï¼Œç©º=è·Ÿéšä¸»é¢˜æ¬¡è¦è‰²ï¼‰ï¼›æ­Œè¯é«˜äº®è‰²ï¼ˆç©º=è·Ÿéšå¼ºè°ƒè‰²ï¼‰
+	// ¸è´ÊÑÕÉ«£¨#RRGGBB£¬¿Õ=¸úËæÖ÷Ìâ´ÎÒªÉ«£©£»¸è´Ê¸ßÁÁÉ«£¨¿Õ=¸úËæÇ¿µ÷É«£©
 	[DataMember]
 	public string LyricColor = "";
 
 	[DataMember]
 	public string LyricActiveColor = "";
 
-	// æ­Œè¯æ‰‹åŠ¨æ ¡å‡†åç§»ï¼ˆç§’ï¼Œè´Ÿæ•°=æ­Œè¯æå‰ï¼Œæ­£æ•°=æ­Œè¯å»¶åï¼‰
+	// ¸è´ÊÊÖ¶¯Ğ£×¼Æ«ÒÆ£¨Ãë£¬¸ºÊı=¸è´ÊÌáÇ°£¬ÕıÊı=¸è´ÊÑÓºó£©
 	[DataMember]
 	public double LyricOffset = 0.0;
 
-	// â€”â€” çµåŠ¨å²›å‡çº§ï¼šæ”¶èµ·æ€ä¸‰æ®µåˆ†åŒº â€”â€”
-	// æ”¶èµ·æ€å¸ƒå±€ï¼š0=ç»å…¸ä¸‰æ®µï¼ˆå°é¢ | ä¸»ä¿¡æ¯ â”Š æ—¶é’Ÿ/å¤©æ°”/ç”µé‡ï¼‰1=æç®€ï¼ˆä»…å°é¢+æ ‡é¢˜ï¼‰2=ä¿¡æ¯ä¼˜å…ˆï¼ˆæ— å°é¢ï¼‰
+	// ¡ª¡ª Áé¶¯µºÉı¼¶£ºÊÕÆğÌ¬Èı¶Î·ÖÇø ¡ª¡ª
+	// ÊÕÆğÌ¬²¼¾Ö£º0=¾­µäÈı¶Î£¨·âÃæ | Ö÷ĞÅÏ¢ ©® Ê±ÖÓ/ÌìÆø/µçÁ¿£©1=¼«¼ò£¨½ö·âÃæ+±êÌâ£©2=ĞÅÏ¢ÓÅÏÈ£¨ÎŞ·âÃæ£©
 	[DataMember]
 	public int CollapsedLayout = 0;
 
-	// è‡ªé€‚åº”å¯¹æ¯”åº¦ï¼šæµ…è‰²å£çº¸ä¸Šè‡ªåŠ¨åŠ æ·±æ–‡å­—ä¸åº•è¡¬
+	// ×ÔÊÊÓ¦¶Ô±È¶È£ºÇ³É«±ÚÖ½ÉÏ×Ô¶¯¼ÓÉîÎÄ×ÖÓëµ×³Ä
 	[DataMember]
 	public bool AdaptiveContrast = true;
 
-	// æ”¶èµ·æ€æ˜¾ç¤ºå—ï¼šæ—¶é’Ÿ / å¤©æ°” / ç”µé‡
+	// ÊÕÆğÌ¬ÏÔÊ¾¿é£ºÊ±ÖÓ / ÌìÆø / µçÁ¿
 	[DataMember]
 	public bool ShowTimeChip = true;
 
@@ -337,70 +337,70 @@ public sealed class IslandOptions
 	[DataMember]
 	public bool ShowBatteryChip = true;
 
-	// ç”µæºäº‹ä»¶åŠ¨æ•ˆï¼šå……ç”µç»¿è‰²è„‰å†² / ä½ç”µé‡æ©™è‰²å‘¼å¸
+	// µçÔ´ÊÂ¼ş¶¯Ğ§£º³äµçÂÌÉ«Âö³å / µÍµçÁ¿³ÈÉ«ºôÎü
 	[DataMember]
 	public bool ChargeAnim = true;
 
-	// æ— éŸ³ä¹æ—¶æ”¶èµ·æ€è½®æ’­å»ºè®®è¯­
+	// ÎŞÒôÀÖÊ±ÊÕÆğÌ¬ÂÖ²¥½¨ÒéÓï
 	[DataMember]
 	public bool SuggestionEnabled = true;
 
-	// â€”â€” çµåŠ¨å²›å‡çº§ï¼šåŠ¨æ•ˆ â€”â€”
-	// å±•å¼€/æ”¶èµ·å¼¹ç°§ overshoot å¼¹æ€§æ›²çº¿ï¼ˆæ—§å­—æ®µï¼šä»…ç”¨äº MotionStyle ç¼ºå¤±æ—¶çš„è¿ç§»ï¼Œä¸å†å†™å…¥è®¾ç½®é¡µï¼‰
+	// ¡ª¡ª Áé¶¯µºÉı¼¶£º¶¯Ğ§ ¡ª¡ª
+	// Õ¹¿ª/ÊÕÆğµ¯»É overshoot µ¯ĞÔÇúÏß£¨¾É×Ö¶Î£º½öÓÃÓÚ MotionStyle È±Ê§Ê±µÄÇ¨ÒÆ£¬²»ÔÙĞ´ÈëÉèÖÃÒ³£©
 	[DataMember]
 	public bool SpringMotion = true;
 
-	// åŠ¨ç”»é£æ ¼ä¸‰æ¡£ï¼š0 å¹³æ»‘ï¼ˆCubicEase é»˜è®¤æ—¶é•¿ï¼‰/ 1 å¼¹è·³ï¼ˆBackEase å°å¹…å›å¼¹ï¼‰/ 2 åˆ©è½ï¼ˆCubicEase Ã—0.7 æ—¶é•¿ï¼‰
+	// ¶¯»­·ç¸ñÈıµµ£º0 Æ½»¬£¨CubicEase Ä¬ÈÏÊ±³¤£©/ 1 µ¯Ìø£¨BackEase Ğ¡·ù»Øµ¯£©/ 2 ÀûÂä£¨CubicEase ¡Á0.7 Ê±³¤£©
 	[DataMember]
 	public int MotionStyle = 0;
 
-	// â€”â€” çµåŠ¨å²›å‡çº§ï¼šæ–‡ä»¶æš‚å­˜æ¶ â€”â€”
-	// å¼€ï¼šæ”¶èµ·/å±•å¼€/Toast å½¢æ€å‡å¯æ‹–å…¥æ–‡ä»¶ï¼›é¦–é¡µæ˜¾ç¤ºæš‚å­˜æ¶åŒºåŸŸï¼›æ”¶èµ·æ€æ˜¾ç¤ºæ•°é‡èŠ¯ç‰‡
+	// ¡ª¡ª Áé¶¯µºÉı¼¶£ºÎÄ¼şÔİ´æ¼Ü ¡ª¡ª
+	// ¿ª£ºÊÕÆğ/Õ¹¿ª/Toast ĞÎÌ¬¾ù¿ÉÍÏÈëÎÄ¼ş£»Ê×Ò³ÏÔÊ¾Ôİ´æ¼ÜÇøÓò£»ÊÕÆğÌ¬ÏÔÊ¾ÊıÁ¿Ğ¾Æ¬
 	[DataMember]
 	public bool ShelfEnabled = true;
 
-	// æš‚å­˜æ¶è·¯å¾„å¼•ç”¨ï¼ˆç»ä¸å¤åˆ¶æ–‡ä»¶æœ¬ä½“ï¼›å¯åŠ¨æ—¶è¿‡æ»¤å·²ä¸å­˜åœ¨çš„è·¯å¾„ï¼‰
+	// Ôİ´æ¼ÜÂ·¾¶ÒıÓÃ£¨¾ø²»¸´ÖÆÎÄ¼ş±¾Ìå£»Æô¶¯Ê±¹ıÂËÒÑ²»´æÔÚµÄÂ·¾¶£©
 	[DataMember]
 	public List<string> ShelfPaths = new List<string>();
 
-	// æ”¶èµ·æ€ç›‘æ§èŠ¯ç‰‡ï¼šCPU% + å†…å­˜%ï¼ˆé»˜è®¤å…³ï¼‰
+	// ÊÕÆğÌ¬¼à¿ØĞ¾Æ¬£ºCPU% + ÄÚ´æ%£¨Ä¬ÈÏ¹Ø£©
 	[DataMember]
 	public bool ShowMonitorChip = false;
 
-	// é€šçŸ¥åˆ°è¾¾åŠ¨ç”»ï¼š0=é“ƒé“›æ‘‡+æ•°å­—å¾½æ ‡ 1=ä»…å¾½æ ‡ 2=æ— 
+	// Í¨Öªµ½´ï¶¯»­£º0=ÁåîõÒ¡+Êı×Ö»Õ±ê 1=½ö»Õ±ê 2=ÎŞ
 	[DataMember]
 	public int NotifyArrivalStyle = 0;
 
 
-	// â€”â€” çµåŠ¨å²›å‡çº§ï¼šéŸ³é‡/äº®åº¦ HUD â€”â€”
+	// ¡ª¡ª Áé¶¯µºÉı¼¶£ºÒôÁ¿/ÁÁ¶È HUD ¡ª¡ª
 	[DataMember]
 	public bool HudEnabled = true;
 
-	// HUD åœç•™ç§’æ•° 0.8..3
+	// HUD Í£ÁôÃëÊı 0.8..3
 	[DataMember]
 	public double HudDurationSec = 1.5;
 
-	// â€”â€” çµåŠ¨å²›å‡çº§ï¼šé€šçŸ¥ â€”â€”
-	// Toast å¿«æ·æ“ä½œæŒ‰é’®ï¼ˆå·²è¯»/é™é»˜è¯¥åº”ç”¨ï¼‰
+	// ¡ª¡ª Áé¶¯µºÉı¼¶£ºÍ¨Öª ¡ª¡ª
+	// Toast ¿ì½İ²Ù×÷°´Å¥£¨ÒÑ¶Á/¾²Ä¬¸ÃÓ¦ÓÃ£©
 	[DataMember]
 	public bool ToastActions = true;
 
-	// é€šçŸ¥åˆ—è¡¨æŒ‰åº”ç”¨åˆ†ç»„ + ç»„å¤´æ¸…ç©º
+	// Í¨ÖªÁĞ±í°´Ó¦ÓÃ·Ö×é + ×éÍ·Çå¿Õ
 	[DataMember]
 	public bool NotifyGrouping = true;
 
-	// â€”â€” çµåŠ¨å²›å‡çº§ï¼šå‰ªè´´æ¿ â€”â€”
+	// ¡ª¡ª Áé¶¯µºÉı¼¶£º¼ôÌù°å ¡ª¡ª
 	[DataMember]
 	public bool ClipSearch = true;
 
 	[DataMember]
 	public bool ClipTypeIcons = true;
 
-	// åŒå‡»æ¡ç›®ç›´æ¥ç²˜è´´åˆ°å‰å°çª—å£
+	// Ë«»÷ÌõÄ¿Ö±½ÓÕ³Ìùµ½Ç°Ì¨´°¿Ú
 	[DataMember]
 	public bool ClipDoublePaste = true;
 
-	// â€”â€” çµåŠ¨å²›å‡çº§ï¼šéŸ³ä¹ â€”â€”
+	// ¡ª¡ª Áé¶¯µºÉı¼¶£ºÒôÀÖ ¡ª¡ª
 	[DataMember]
 	public bool MusicFavorite = true;
 
@@ -413,7 +413,7 @@ public sealed class IslandOptions
 	[DataMember]
 	public bool MusicWheelVolume = true;
 
-	// â€”â€” çµåŠ¨å²›å‡çº§ï¼šä¸“æ³¨æ¨¡å¼ â€”â€”
+	// ¡ª¡ª Áé¶¯µºÉı¼¶£º×¨×¢Ä£Ê½ ¡ª¡ª
 	[DataMember]
 	public bool FocusMode = true;
 
@@ -423,15 +423,15 @@ public sealed class IslandOptions
 	[DataMember]
 	public int BreakMinutes = 5;
 
-	// ç»“æŸæé†’ï¼š0=é€šçŸ¥ 1=å£°éŸ³ 2=ä¸¤è€… 3=æ— 
+	// ½áÊøÌáĞÑ£º0=Í¨Öª 1=ÉùÒô 2=Á½Õß 3=ÎŞ
 	[DataMember]
 	public int FocusEndAlert = 0;
 
-	// â€”â€” çµåŠ¨å²›å‡çº§ï¼šå¿«æ·å¯åŠ¨å™¨ â€”â€”
+	// ¡ª¡ª Áé¶¯µºÉı¼¶£º¿ì½İÆô¶¯Æ÷ ¡ª¡ª
 	[DataMember]
 	public bool QuickLauncher = true;
 
-	// å›é€€å¼€å…³ï¼šå±•å¼€æ€ç»å…¸å¸ƒå±€ï¼ˆå¡ç‰‡åŒ–ä¸ºé»˜è®¤ï¼Œç»å…¸=æ•´å—åˆ—è¡¨é¡µï¼‰
+	// »ØÍË¿ª¹Ø£ºÕ¹¿ªÌ¬¾­µä²¼¾Ö£¨¿¨Æ¬»¯ÎªÄ¬ÈÏ£¬¾­µä=Õû¿éÁĞ±íÒ³£©
 	[DataMember]
 	public bool ClassicLayout = false;
 
@@ -531,7 +531,7 @@ public sealed class IslandOptions
 		};
 	}
 
-	// åº”ç”¨é¢„è®¾çš®è‚¤ï¼šæŠŠä¸€ç»„æ—¢å®šå¤–è§‚å†™å…¥é€‰é¡¹ï¼ˆPreset ä¿æŒå½“å‰å€¼ï¼Œç”±è°ƒç”¨æ–¹è®¾ç½®ï¼‰ã€‚
+	// Ó¦ÓÃÔ¤ÉèÆ¤·ô£º°ÑÒ»×é¼È¶¨Íâ¹ÛĞ´ÈëÑ¡Ïî£¨Preset ±£³Öµ±Ç°Öµ£¬ÓÉµ÷ÓÃ·½ÉèÖÃ£©¡£
 	public static void ApplyPreset(IslandOptions o, int preset, bool light)
 	{
 		if (o == null)
@@ -540,7 +540,7 @@ public sealed class IslandOptions
 		}
 		switch (preset)
 		{
-		case 0: // GlassBoard æ¯›ç»ç’ƒ
+		case 0: // GlassBoard Ã«²£Á§
 			o.Material = new MaterialOptions
 			{
 				Kind = 0,
@@ -559,7 +559,7 @@ public sealed class IslandOptions
 			o.Shape = 0;
 			o.CornerRadius = 22.0;
 			break;
-		case 1: // æ¸…é€
+		case 1: // ÇåÍ¸
 			o.Material = new MaterialOptions
 			{
 				Kind = 1,
@@ -578,7 +578,7 @@ public sealed class IslandOptions
 			o.Shape = 0;
 			o.CornerRadius = 20.0;
 			break;
-		case 2: // çº¯è‰²
+		case 2: // ´¿É«
 			o.Material = new MaterialOptions
 			{
 				Kind = 2,
@@ -597,7 +597,7 @@ public sealed class IslandOptions
 			o.Shape = 1;
 			o.CornerRadius = 14.0;
 			break;
-		case 3: // æ·±è‰²
+		case 3: // ÉîÉ«
 			o.Material = new MaterialOptions
 			{
 				Kind = 2,
@@ -617,7 +617,7 @@ public sealed class IslandOptions
 			o.CornerRadius = 22.0;
 			break;
 		default:
-			break; // è‡ªå®šä¹‰ï¼šä¸åŠ¨
+			break; // ×Ô¶¨Òå£º²»¶¯
 		}
 	}
 
@@ -628,13 +628,13 @@ public sealed class IslandOptions
 			Material = new MaterialOptions();
 		}
 		Material.Normalize();
-		// æ—§ç‰ˆé¢„è®¾çš®è‚¤å†™å…¥çš„è‡ªå®šä¹‰åº•è‰²/è¾¹æ¡†è‰²ä¼šç›–è¿‡â€œé»‘ç™½é…è‰²â€ä¸â€œè·Ÿéšä¸»é¢˜â€çš„æ˜æš—è®¡ç®—
-		// ï¼ˆIslandChrome.SolidFill ä¼˜å…ˆç”¨ BackgroundColorï¼‰ï¼Œå¯¼è‡´é€‰æµ…è‰²/æ·±è‰²/è·Ÿéšä¸»é¢˜éƒ½æ— æ•ˆã€‚
-		// ApplyPreset å·²æ— è°ƒç”¨æ–¹ã€è®¾ç½®é¡µä¹Ÿå·²æ— çš®è‚¤å…¥å£ï¼ŒåŠ è½½æ—¶ç›´æ¥æ¸…æ‰æ—§æ®‹ç•™ã€‚
+		// ¾É°æÔ¤ÉèÆ¤·ôĞ´ÈëµÄ×Ô¶¨Òåµ×É«/±ß¿òÉ«»á¸Ç¹ı¡°ºÚ°×ÅäÉ«¡±Óë¡°¸úËæÖ÷Ìâ¡±µÄÃ÷°µ¼ÆËã
+		// £¨IslandChrome.SolidFill ÓÅÏÈÓÃ BackgroundColor£©£¬µ¼ÖÂÑ¡Ç³É«/ÉîÉ«/¸úËæÖ÷Ìâ¶¼ÎŞĞ§¡£
+		// ApplyPreset ÒÑÎŞµ÷ÓÃ·½¡¢ÉèÖÃÒ³Ò²ÒÑÎŞÆ¤·ôÈë¿Ú£¬¼ÓÔØÊ±Ö±½ÓÇåµô¾É²ĞÁô¡£
 		BackgroundColor = "";
 		BorderColor = "";
-		// æ”¶èµ·æ€å†…å®¹å¼€å…³å·²ä»è®¾ç½®ä¸­ç§»é™¤ï¼ˆç”¨æˆ·è¦æ±‚ï¼‰ï¼šéŸ³ä¹/å°é¢/ç”µé‡/é€šçŸ¥æç¤ºæ’æ˜¾ç¤ºï¼Œ
-		// ä»…åœ¨ç¡®æœ‰æœ‰æ•ˆæ•°æ®æ—¶æ˜¾ç¤ºå¯¹åº”é¡¹ç›®ã€‚æ—§é…ç½®ä¸­ä¿å­˜è¿‡çš„ false ä¸€å¾‹å¿½ç•¥ã€‚
+		// ÊÕÆğÌ¬ÄÚÈİ¿ª¹ØÒÑ´ÓÉèÖÃÖĞÒÆ³ı£¨ÓÃ»§ÒªÇó£©£ºÒôÀÖ/·âÃæ/µçÁ¿/Í¨ÖªÌáÊ¾ºãÏÔÊ¾£¬
+		// ½öÔÚÈ·ÓĞÓĞĞ§Êı¾İÊ±ÏÔÊ¾¶ÔÓ¦ÏîÄ¿¡£¾ÉÅäÖÃÖĞ±£´æ¹ıµÄ false Ò»ÂÉºöÂÔ¡£
 		ShowMusic = true;
 		ShowCover = true;
 		ShowBattery = true;
@@ -642,21 +642,21 @@ public sealed class IslandOptions
 		ShowMouseBattery = true;
 		ShowKeyboardBattery = true;
 		ShowNotifyHint = true;
-		// â€œæµ…è‰²å›ºå®šâ€ï¼ˆFollowSystemTheme=false + Light=trueï¼‰æ˜¯åˆæ³•é…ç½®ï¼Œå…è®¸ä¿ç•™ï¼›
-		// æ—©æœŸè¯¯è¿ç§»æ›¾æŠŠå®ƒå¼ºåˆ¶æ”¹å›è·Ÿéšç³»ç»Ÿï¼Œå¯¼è‡´è®¾ç½®é¡µåˆ‡æµ…è‰²æ— æ•ˆã€‚
+		// ¡°Ç³É«¹Ì¶¨¡±£¨FollowSystemTheme=false + Light=true£©ÊÇºÏ·¨ÅäÖÃ£¬ÔÊĞí±£Áô£»
+		// ÔçÆÚÎóÇ¨ÒÆÔø°ÑËüÇ¿ÖÆ¸Ä»Ø¸úËæÏµÍ³£¬µ¼ÖÂÉèÖÃÒ³ÇĞÇ³É«ÎŞĞ§¡£
 		Preset = Math.Max(0, Math.Min(4, Preset));
 		Shape = Math.Max(0, Math.Min(1, Shape));
 		CornerRadius = LayoutRules.Clamp(CornerRadius, 0.0, 48.0, 22.0);
-		// å¤§å°å€ç‡ï¼šè®¾ç½®é¡µæä¾›â€œå®½åº¦â€â€œé«˜åº¦â€ä¸¤ä¸ªç‹¬ç«‹æ»‘æ†ï¼ˆé»˜è®¤ 100%ï¼ŒèŒƒå›´ 80%â€“200%ï¼‰ã€‚
-		// æ—§é…ç½®åªæœ‰ SizeScaleï¼ˆ100%â€“160%ï¼‰ï¼šè¿ç§»åˆ°ä¸¤ä¸ªè½´ï¼Œä¿ç•™æ—§å€¼è¯­ä¹‰ã€‚
+		// ´óĞ¡±¶ÂÊ£ºÉèÖÃÒ³Ìá¹©¡°¿í¶È¡±¡°¸ß¶È¡±Á½¸ö¶ÀÁ¢»¬¸Ë£¨Ä¬ÈÏ 100%£¬·¶Î§ 80%¨C200%£©¡£
+		// ¾ÉÅäÖÃÖ»ÓĞ SizeScale£¨100%¨C160%£©£ºÇ¨ÒÆµ½Á½¸öÖá£¬±£Áô¾ÉÖµÓïÒå¡£
 		SizeScale = LayoutRules.Clamp(SizeScale, 1.0, 1.6, 1.0);
-		// è¿ç§»ï¼šæ—©æœŸç‰ˆæœ¬ç¼ºå¤± SizeScale å­—æ®µæ—¶ååºåˆ—åŒ–å¾—åˆ° 0ï¼ˆè¢«é’³åˆ° 0.6ï¼‰å¹¶ä¿å­˜è¿‡æ±¡æŸ“å€¼ï¼›
-		// ä¹Ÿå¯èƒ½ä¿å­˜è¿‡ 80% ç­‰è¿‡å°å€¼ã€‚è®¾ç½®é¡µä¸‹é™ç°ä¸º 100%ï¼Œå› æ­¤ <0.99 ä¸€å¾‹é‡ç½®ä¸º 1.0ã€‚
+		// Ç¨ÒÆ£ºÔçÆÚ°æ±¾È±Ê§ SizeScale ×Ö¶ÎÊ±·´ĞòÁĞ»¯µÃµ½ 0£¨±»Ç¯µ½ 0.6£©²¢±£´æ¹ıÎÛÈ¾Öµ£»
+		// Ò²¿ÉÄÜ±£´æ¹ı 80% µÈ¹ıĞ¡Öµ¡£ÉèÖÃÒ³ÏÂÏŞÏÖÎª 100%£¬Òò´Ë <0.99 Ò»ÂÉÖØÖÃÎª 1.0¡£
 		if (SizeScale < 0.99)
 		{
 			SizeScale = 1.0;
 		}
-		// æ—§é…ç½®ç¼ºå¤± Width/HeightScale å­—æ®µ â†’ ååºåˆ—åŒ–ä¸º 0 â†’ å– SizeScale ä½œä¸ºåˆå€¼
+		// ¾ÉÅäÖÃÈ±Ê§ Width/HeightScale ×Ö¶Î ¡ú ·´ĞòÁĞ»¯Îª 0 ¡ú È¡ SizeScale ×÷Îª³õÖµ
 		WidthScale = LayoutRules.Clamp(WidthScale < 0.99 ? SizeScale : WidthScale, 0.41, 2.0, 1.0);
 		HeightScale = LayoutRules.Clamp(HeightScale < 0.99 ? SizeScale : HeightScale, 0.8, 2.0, 1.0);
 		CollapsedHeight = LayoutRules.Clamp(64.0 * HeightScale, 40.0, 128.0, 64.0);
@@ -710,8 +710,8 @@ public sealed class IslandOptions
 		{
 			MutedApps = MutedApps.Where((string a) => a != null).Select((string a) => a.ToLowerInvariant()).Distinct().ToList();
 		}
-		// åŠ¨ç”»é£æ ¼è¿ç§»ï¼š-1 å“¨å…µ = æ—§é…ç½®æ²¡æœ‰ MotionStyle å­—æ®µ â†’ æŒ‰æ—§ SpringMotion æ˜ å°„ï¼›
-		// ç”¨æˆ·æ˜¾å¼ä¿å­˜è¿‡ 0..2 åˆ™ç›´æ¥é‡‡ç”¨ã€‚ä¹‹åä¸€å¾‹ä»¥ MotionStyle ä¸ºå‡†ã€‚
+		// ¶¯»­·ç¸ñÇ¨ÒÆ£º-1 ÉÚ±ø = ¾ÉÅäÖÃÃ»ÓĞ MotionStyle ×Ö¶Î ¡ú °´¾É SpringMotion Ó³Éä£»
+		// ÓÃ»§ÏÔÊ½±£´æ¹ı 0..2 ÔòÖ±½Ó²ÉÓÃ¡£Ö®ºóÒ»ÂÉÒÔ MotionStyle Îª×¼¡£
 		if (MotionStyle < 0 || MotionStyle > 2)
 		{
 			MotionStyle = SpringMotion ? 1 : 0;
@@ -726,8 +726,8 @@ public sealed class IslandOptions
 		}
 	}
 
-	// è‡ªå®šä¹‰èƒŒæ™¯å›¾å¿…é¡»åœ¨åº”ç”¨ç®¡ç†çš„ç›®å½•å†…ï¼›è¶Šç•Œï¼ˆä¾‹å¦‚æ—§é…ç½®å¼•ç”¨äº†ç”¨æˆ·ç›®å½•æˆ–ä¸´æ—¶ç›®å½•ï¼‰æ—¶
-	// æ¸…ç©ºå¼•ç”¨ï¼Œç»ä¸è®©è®¾ç½®é¡µ/æ–¹æ¡ˆç³»ç»Ÿä¿å­˜ä¸€ä¸ªæ˜“å¤±æ•ˆçš„è·¯å¾„ã€‚
+	// ×Ô¶¨Òå±³¾°Í¼±ØĞëÔÚÓ¦ÓÃ¹ÜÀíµÄÄ¿Â¼ÄÚ£»Ô½½ç£¨ÀıÈç¾ÉÅäÖÃÒıÓÃÁËÓÃ»§Ä¿Â¼»òÁÙÊ±Ä¿Â¼£©Ê±
+	// Çå¿ÕÒıÓÃ£¬¾ø²»ÈÃÉèÖÃÒ³/·½°¸ÏµÍ³±£´æÒ»¸öÒ×Ê§Ğ§µÄÂ·¾¶¡£
 	public void SanitizeImagePath()
 	{
 		if (string.IsNullOrWhiteSpace(CustomImage))

@@ -12,10 +12,10 @@ using System.Windows.Threading;
 namespace GlassBoard;
 
 /// <summary>
-/// å¼¹å‡ºæ–‡ä»¶/æ–‡ä»¶å¤¹çš„ Windows åŸç”Ÿå³é”®èœå•ï¼ˆèµ„æºç®¡ç†å™¨åŒæ¬¾ï¼šç®¡ç†å‘˜èº«ä»½è¿è¡Œã€å±æ€§ã€å›ºå®šç­‰ï¼‰ã€‚
-/// é€šè¿‡ SHParseDisplayName + IShellFolder.GetUIObjectOf(IContextMenu) + TrackPopupMenuEx å®ç°ã€‚
-/// æ‰€æœ‰ Shell è°ƒç”¨éƒ½è·‘åœ¨ä¸“ç”¨ STA å®¿ä¸»çº¿ç¨‹ï¼ˆè‡ªå¸¦æ¶ˆæ¯æ³µï¼‰ä¸Šï¼šç¬¬ä¸‰æ–¹æ‰©å±•å³ä½¿å¡æ­»ä¹ŸåªæŒ‚åå°çº¿ç¨‹ï¼Œ
-/// UI çº¿ç¨‹æ°¸è¿œå³æ—¶è¿”å›ï¼›è¶…æ—¶/æŒ‚æ­»çš„å®¿ä¸»ä¼šè¢«å¼ƒç”¨é‡ç”Ÿï¼Œç»ä¸æ— é™ç­‰å¾…ã€‚
+/// µ¯³öÎÄ¼ş/ÎÄ¼ş¼ĞµÄ Windows Ô­ÉúÓÒ¼ü²Ëµ¥£¨×ÊÔ´¹ÜÀíÆ÷Í¬¿î£º¹ÜÀíÔ±Éí·İÔËĞĞ¡¢ÊôĞÔ¡¢¹Ì¶¨µÈ£©¡£
+/// Í¨¹ı SHParseDisplayName + IShellFolder.GetUIObjectOf(IContextMenu) + TrackPopupMenuEx ÊµÏÖ¡£
+/// ËùÓĞ Shell µ÷ÓÃ¶¼ÅÜÔÚ×¨ÓÃ STA ËŞÖ÷Ïß³Ì£¨×Ô´øÏûÏ¢±Ã£©ÉÏ£ºµÚÈı·½À©Õ¹¼´Ê¹¿¨ËÀÒ²Ö»¹ÒºóÌ¨Ïß³Ì£¬
+/// UI Ïß³ÌÓÀÔ¶¼´Ê±·µ»Ø£»³¬Ê±/¹ÒËÀµÄËŞÖ÷»á±»ÆúÓÃÖØÉú£¬¾ø²»ÎŞÏŞµÈ´ı¡£
 /// </summary>
 public static class ShellContextMenu
 {
@@ -162,10 +162,10 @@ public static class ShellContextMenu
 	private const uint MF_POPUP = 0x0010;
 	private const uint MF_BYPOSITION = 0x0400;
 
-	/// <summary>åŸç”Ÿèœå•è¿½è¸ªæœŸé—´ä¸º trueï¼›å¤§é¢æ¿/æ§åˆ¶ä¸­å¿ƒæ®æ­¤æŠ‘åˆ¶å¤±ç„¦è‡ªåŠ¨éšè—ã€‚</summary>
+	/// <summary>Ô­Éú²Ëµ¥×·×ÙÆÚ¼äÎª true£»´óÃæ°å/¿ØÖÆÖĞĞÄ¾İ´ËÒÖÖÆÊ§½¹×Ô¶¯Òş²Ø¡£</summary>
 	public static volatile bool Active;
 
-	// â€”â€” STA å®¿ä¸»çº¿ç¨‹ï¼ˆè‡ªå¸¦ Dispatcher æ¶ˆæ¯æ³µï¼‰ï¼šShell æ‰©å±•å…¼å®¹æ€§æœ€å¥½ï¼ˆThreadingModel=Apartment çš„æ‰©å±•ï¼‰ â€”â€”
+	// ¡ª¡ª STA ËŞÖ÷Ïß³Ì£¨×Ô´ø Dispatcher ÏûÏ¢±Ã£©£ºShell À©Õ¹¼æÈİĞÔ×îºÃ£¨ThreadingModel=Apartment µÄÀ©Õ¹£© ¡ª¡ª
 	private static readonly object hostGate = new object();
 	private static Thread hostThread;
 	private static Dispatcher hostDispatcher;
@@ -207,7 +207,7 @@ public static class ShellContextMenu
 		}
 	}
 
-	// æŠŠå·¥ä½œæŠ•é€’åˆ°å®¿ä¸»çº¿ç¨‹å¹¶é™æ—¶ç­‰å¾…ï¼›è¶…æ—¶è§†ä¸ºæ‰©å±•æŒ‚æ­»ï¼ˆå®¿ä¸»ä¸‹æ¬¡å¼ƒç”¨ï¼‰ï¼ŒUI ä¾§èµ°å›é€€ã€‚
+	// °Ñ¹¤×÷Í¶µİµ½ËŞÖ÷Ïß³Ì²¢ÏŞÊ±µÈ´ı£»³¬Ê±ÊÓÎªÀ©Õ¹¹ÒËÀ£¨ËŞÖ÷ÏÂ´ÎÆúÓÃ£©£¬UI ²à×ß»ØÍË¡£
 	private static T Run<T>(Func<T> work, int timeoutMs)
 	{
 		Dispatcher dispatcher = Host();
@@ -243,10 +243,10 @@ public static class ShellContextMenu
 		{
 			hostPoisoned = true;
 		}
-		throw new TimeoutException("Shell æ‰©å±•å“åº”è¶…æ—¶");
+		throw new TimeoutException("Shell À©Õ¹ÏìÓ¦³¬Ê±");
 	}
 
-	// ä¸ BuildModel/Invoke å…±äº«çš„èœå•å¥æŸ„å‡†å¤‡ï¼ˆå®¿ä¸»çº¿ç¨‹å†…æ‰§è¡Œï¼‰ã€‚
+	// Óë BuildModel/Invoke ¹²ÏíµÄ²Ëµ¥¾ä±ú×¼±¸£¨ËŞÖ÷Ïß³ÌÄÚÖ´ĞĞ£©¡£
 	private static IntPtr Prepare(string path, out IntPtr pidl, out IContextMenu menu)
 	{
 		pidl = IntPtr.Zero;
@@ -310,7 +310,7 @@ public static class ShellContextMenu
 		return hmenu;
 	}
 
-	// æŠŠ HMENU æ ‘è½¬æ¢æˆ UI æ— å…³çš„èœå•æ¨¡å‹ï¼ˆå®¿ä¸»çº¿ç¨‹å†…æ‰§è¡Œï¼›ä¸ä¿å­˜å¥æŸ„/COM å¼•ç”¨ï¼‰ã€‚
+	// °Ñ HMENU Ê÷×ª»»³É UI ÎŞ¹ØµÄ²Ëµ¥Ä£ĞÍ£¨ËŞÖ÷Ïß³ÌÄÚÖ´ĞĞ£»²»±£´æ¾ä±ú/COM ÒıÓÃ£©¡£
 	private static void WalkMenu(IntPtr hmenu, List<ShellMenuEntry> into)
 	{
 		int count = GetMenuItemCount(hmenu);
@@ -375,7 +375,7 @@ public static class ShellContextMenu
 		{
 			return false;
 		}
-		// åè®®åœ°å€ä¸è™šæ‹Ÿ shell é¡¹æ²¡æœ‰æ–‡ä»¶çº§å³é”®èœå•ï¼Œè·³è¿‡
+		// Ğ­ÒéµØÖ·ÓëĞéÄâ shell ÏîÃ»ÓĞÎÄ¼ş¼¶ÓÒ¼ü²Ëµ¥£¬Ìø¹ı
 		if (path.Contains("://") || path.StartsWith("shell:", StringComparison.OrdinalIgnoreCase) || path.StartsWith("ms-", StringComparison.OrdinalIgnoreCase))
 		{
 			return false;
@@ -437,7 +437,7 @@ public static class ShellContextMenu
 		}
 	}
 
-	// ç”¨å®¿ä¸»çº¿ç¨‹æ„å»ºå‡ºçš„æ¨¡å‹åœ¨ UI çº¿ç¨‹é‡å»ºçº¯ Win32 èœå•ï¼ˆä¿ç•™ id/ç¦ç”¨/å‹¾é€‰/å­èœå•ï¼Œä¸ä¾èµ– Shell æ‰©å±•æ¸²æŸ“ï¼‰ã€‚
+	// ÓÃËŞÖ÷Ïß³Ì¹¹½¨³öµÄÄ£ĞÍÔÚ UI Ïß³ÌÖØ½¨´¿ Win32 ²Ëµ¥£¨±£Áô id/½ûÓÃ/¹´Ñ¡/×Ó²Ëµ¥£¬²»ÒÀÀµ Shell À©Õ¹äÖÈ¾£©¡£
 	private static IntPtr RebuildMenu(List<ShellMenuEntry> model)
 	{
 		IntPtr hmenu = CreatePopupMenu();
@@ -445,7 +445,7 @@ public static class ShellContextMenu
 		{
 			return IntPtr.Zero;
 		}
-		bool lastWasSeparator = true; // è§†ä¸º"å¼€å¤´å·²æœ‰åˆ†éš”ç¬¦"ï¼šè·³è¿‡é¦–éƒ¨åˆ†éš”ç¬¦
+		bool lastWasSeparator = true; // ÊÓÎª"¿ªÍ·ÒÑÓĞ·Ö¸ô·û"£ºÌø¹ıÊ×²¿·Ö¸ô·û
 		foreach (ShellMenuEntry entry in model)
 		{
 			if (entry.Separator)
@@ -457,8 +457,8 @@ public static class ShellContextMenu
 				}
 				continue;
 			}
-			// ç©ºæ–‡æœ¬ä¸”æ— å­èœå•çš„é¡¹ï¼šå¤šæ•°æ˜¯ owner-draw / å›¾æ ‡åŒ–æ‰©å±•å ä½ï¼ˆæ–‡æœ¬æå–å¤±è´¥ï¼‰ï¼Œ
-			// é‡å»ºåä¼šæ¸²æŸ“æˆä¸€æ¡æ¨ªçº¿æˆ–ç©ºç™½è¡Œï¼Œè€Œä¸”ç‚¹äº†ä¹Ÿæ²¡åŠ¨ä½œâ€”â€”ç›´æ¥è·³è¿‡ã€‚
+			// ¿ÕÎÄ±¾ÇÒÎŞ×Ó²Ëµ¥µÄÏî£º¶àÊıÊÇ owner-draw / Í¼±ê»¯À©Õ¹Õ¼Î»£¨ÎÄ±¾ÌáÈ¡Ê§°Ü£©£¬
+			// ÖØ½¨ºó»áäÖÈ¾³ÉÒ»ÌõºáÏß»ò¿Õ°×ĞĞ£¬¶øÇÒµãÁËÒ²Ã»¶¯×÷¡ª¡ªÖ±½ÓÌø¹ı¡£
 			if (string.IsNullOrEmpty(entry.Text) && (entry.Sub == null || entry.Sub.Count == 0))
 			{
 				continue;
@@ -477,7 +477,7 @@ public static class ShellContextMenu
 				IntPtr sub = RebuildMenu(entry.Sub);
 				if (sub != IntPtr.Zero)
 				{
-					// Win32 çº¦å®šï¼šMF_POPUP æ—¶ uIDNewItem å¿…é¡»æ˜¯å­èœå•å¥æŸ„ï¼ŒlpNewItem å¿½ç•¥
+					// Win32 Ô¼¶¨£ºMF_POPUP Ê± uIDNewItem ±ØĞëÊÇ×Ó²Ëµ¥¾ä±ú£¬lpNewItem ºöÂÔ
 					AppendMenu(hmenu, flags | MF_POPUP, sub, IntPtr.Zero);
 				}
 			}
@@ -487,7 +487,7 @@ public static class ShellContextMenu
 			}
 			lastWasSeparator = false;
 		}
-		// å»å°¾éƒ¨æ‚¬ç©ºåˆ†éš”ç¬¦ï¼ˆèœå•æœ«å°¾ä¸€æ¡æ¨ªçº¿å¾ˆéš¾çœ‹ï¼‰
+		// È¥Î²²¿Ğü¿Õ·Ö¸ô·û£¨²Ëµ¥Ä©Î²Ò»ÌõºáÏßºÜÄÑ¿´£©
 		if (lastWasSeparator)
 		{
 			int count = GetMenuItemCount(hmenu);
@@ -499,9 +499,9 @@ public static class ShellContextMenu
 		return hmenu;
 	}
 
-	// å¿…é¡»åœ¨ owner æ‰€å±çš„ UI çº¿ç¨‹è°ƒç”¨ï¼šTrackPopupMenuEx ä»åå°çº¿ç¨‹ï¼ˆå« WPF Dispatcher å®¿ä¸»çº¿ç¨‹ï¼‰è°ƒç”¨æ—¶
-	// èœå•çª—å£æ ¹æœ¬ä¸ä¼šåˆ›å»ºã€ç«‹å³è¿”å› 0ï¼ˆå·²ç”¨ MenuTest å®æµ‹çŸ©é˜µè¯å®ï¼‰ã€‚èœå•æ¨¡å‹æ„å»ºä»ç•™åœ¨å®¿ä¸»çº¿ç¨‹ï¼Œ
-	// å› æ­¤ç¬¬ä¸‰æ–¹æ‰©å±•å¡æ­»ä¸ä¼šå†»ç»“ UIï¼›åªæœ‰æœ€åçš„èœå•è¿½è¸ªé˜¶æ®µå ç”¨ UI çº¿ç¨‹ï¼ˆä¸èµ„æºç®¡ç†å™¨ä¸€è‡´ï¼‰ã€‚
+	// ±ØĞëÔÚ owner ËùÊôµÄ UI Ïß³Ìµ÷ÓÃ£ºTrackPopupMenuEx ´ÓºóÌ¨Ïß³Ì£¨º¬ WPF Dispatcher ËŞÖ÷Ïß³Ì£©µ÷ÓÃÊ±
+	// ²Ëµ¥´°¿Ú¸ù±¾²»»á´´½¨¡¢Á¢¼´·µ»Ø 0£¨ÒÑÓÃ MenuTest Êµ²â¾ØÕóÖ¤Êµ£©¡£²Ëµ¥Ä£ĞÍ¹¹½¨ÈÔÁôÔÚËŞÖ÷Ïß³Ì£¬
+	// Òò´ËµÚÈı·½À©Õ¹¿¨ËÀ²»»á¶³½á UI£»Ö»ÓĞ×îºóµÄ²Ëµ¥×·×Ù½×¶ÎÕ¼ÓÃ UI Ïß³Ì£¨Óë×ÊÔ´¹ÜÀíÆ÷Ò»ÖÂ£©¡£
 	private static int TrackNative(string path, List<ShellMenuEntry> model, IntPtr hwnd)
 	{
 		IntPtr hmenu = RebuildMenu(model);
@@ -524,8 +524,8 @@ public static class ShellContextMenu
 			}
 			finally
 			{
-				// å»¶è¿Ÿå¤ä½ï¼šèœå•æ‰“å¼€æœŸé—´æ’é˜Ÿçš„ Deactivated äº‹ä»¶ï¼ˆInput ä¼˜å…ˆçº§ï¼‰å…ˆäº Idle å¤„ç†ï¼Œ
-				// ä¿è¯é¢æ¿/æ§åˆ¶ä¸­å¿ƒçš„å¤±ç„¦è‡ªåŠ¨éšè—åœ¨èœå•å­˜ç»­ä¸å…³é—­ç¬é—´éƒ½ä¸è¯¯åˆ¤ã€‚
+				// ÑÓ³Ù¸´Î»£º²Ëµ¥´ò¿ªÆÚ¼äÅÅ¶ÓµÄ Deactivated ÊÂ¼ş£¨Input ÓÅÏÈ¼¶£©ÏÈÓÚ Idle ´¦Àí£¬
+				// ±£Ö¤Ãæ°å/¿ØÖÆÖĞĞÄµÄÊ§½¹×Ô¶¯Òş²ØÔÚ²Ëµ¥´æĞøÓë¹Ø±ÕË²¼ä¶¼²»ÎóÅĞ¡£
 				Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(delegate
 				{
 					Active = false;
@@ -545,8 +545,8 @@ public static class ShellContextMenu
 	}
 
 	/// <summary>
-	/// å¼‚æ­¥æ„å»ºåŸç”Ÿèœå•æ¨¡å‹ï¼šready/fail åœ¨åå°çº¿ç¨‹æ± å›è°ƒï¼ˆè°ƒç”¨æ–¹è‡ªè¡Œ marshal å› UI çº¿ç¨‹ï¼‰ã€‚
-	/// Shell æ‰©å±•æŒ‚æ­»æ—¶æœ€å¤šç­‰å¾… 3s åèµ° fail å›é€€ã€‚
+	/// Òì²½¹¹½¨Ô­Éú²Ëµ¥Ä£ĞÍ£ºready/fail ÔÚºóÌ¨Ïß³Ì³Ø»Øµ÷£¨µ÷ÓÃ·½×ÔĞĞ marshal »Ø UI Ïß³Ì£©¡£
+	/// Shell À©Õ¹¹ÒËÀÊ±×î¶àµÈ´ı 3s ºó×ß fail »ØÍË¡£
 	/// </summary>
 	public static void BuildAsync(string path, Action<List<ShellMenuEntry>> ready, Action fail)
 	{
@@ -579,7 +579,7 @@ public static class ShellContextMenu
 		});
 	}
 
-	/// <summary>åœ¨å®¿ä¸»çº¿ç¨‹æ‰§è¡ŒåŸç”Ÿèœå•å‘½ä»¤ï¼ˆå‘½ä»¤ id ä¸º 1 åŸºç¼–å·ï¼‰ã€‚</summary>
+	/// <summary>ÔÚËŞÖ÷Ïß³ÌÖ´ĞĞÔ­Éú²Ëµ¥ÃüÁî£¨ÃüÁî id Îª 1 »ù±àºÅ£©¡£</summary>
 	public static void InvokeAsync(string path, uint id, IntPtr owner)
 	{
 		ThreadPool.QueueUserWorkItem(delegate
@@ -600,9 +600,9 @@ public static class ShellContextMenu
 	}
 
 	/// <summary>
-	/// åœ¨é¼ æ ‡å½“å‰ä½ç½®å¼¹å‡º path çš„åŸç”Ÿå³é”®èœå•ï¼šæ¨¡å‹åœ¨å®¿ä¸»çº¿ç¨‹å¼‚æ­¥æ„å»ºï¼ˆæŒ‚æ­»é˜²æŠ¤ï¼‰ï¼Œ
-	/// èœå•è¿½è¸ªåœ¨ owner çš„ UI çº¿ç¨‹æ‰§è¡Œï¼ˆåŸç”Ÿèœå•çš„ç¡¬æ€§è¦æ±‚ï¼‰ï¼›æ„å»ºå¤±è´¥æˆ–èœå•ä¸ºç©ºæ—¶è°ƒç”¨ fallbackã€‚
-	/// invokedï¼šç”¨æˆ·å®é™…ç‚¹å‡»äº†æŸä¸ªèœå•å‘½ä»¤åå›è°ƒï¼ˆUI çº¿ç¨‹ï¼Œé¢æ¿/æ‰˜ç›˜ç­‰å¯ç”¨å®ƒæ”¶èµ·è‡ªå·±ï¼‰ã€‚
+	/// ÔÚÊó±êµ±Ç°Î»ÖÃµ¯³ö path µÄÔ­ÉúÓÒ¼ü²Ëµ¥£ºÄ£ĞÍÔÚËŞÖ÷Ïß³ÌÒì²½¹¹½¨£¨¹ÒËÀ·À»¤£©£¬
+	/// ²Ëµ¥×·×ÙÔÚ owner µÄ UI Ïß³ÌÖ´ĞĞ£¨Ô­Éú²Ëµ¥µÄÓ²ĞÔÒªÇó£©£»¹¹½¨Ê§°Ü»ò²Ëµ¥Îª¿ÕÊ±µ÷ÓÃ fallback¡£
+	/// invoked£ºÓÃ»§Êµ¼Êµã»÷ÁËÄ³¸ö²Ëµ¥ÃüÁîºó»Øµ÷£¨UI Ïß³Ì£¬Ãæ°å/ÍĞÅÌµÈ¿ÉÓÃËüÊÕÆğ×Ô¼º£©¡£
 	/// </summary>
 	public static void ShowAtCursor(string path, Window owner, Action fallback = null, Action invoked = null)
 	{
@@ -630,7 +630,7 @@ public static class ShellContextMenu
 					}
 					else if (cmd != 0)
 					{
-						// ç‚¹å‡»äº†ç³»ç»Ÿèœå•å‘½ä»¤ï¼šé€šçŸ¥è°ƒç”¨æ–¹ï¼ˆé¢æ¿æ”¶èµ·ï¼‰ï¼ŒInvokeAsync åœ¨å®¿ä¸»çº¿ç¨‹å¼‚æ­¥æ‰§è¡Œ
+						// µã»÷ÁËÏµÍ³²Ëµ¥ÃüÁî£ºÍ¨Öªµ÷ÓÃ·½£¨Ãæ°åÊÕÆğ£©£¬InvokeAsync ÔÚËŞÖ÷Ïß³ÌÒì²½Ö´ĞĞ
 						invoked?.Invoke();
 					}
 				}
@@ -649,7 +649,7 @@ public static class ShellContextMenu
 	}
 }
 
-/// <summary>åŸç”Ÿèœå•é¡¹æ¨¡å‹ï¼ˆå®¿ä¸»çº¿ç¨‹æ„å»º â†’ UI çº¿ç¨‹æ¸²æŸ“ï¼Œè·¨çº¿ç¨‹åªä¼ æ•°æ®ä¸ä¼ å¥æŸ„ï¼‰ã€‚</summary>
+/// <summary>Ô­Éú²Ëµ¥ÏîÄ£ĞÍ£¨ËŞÖ÷Ïß³Ì¹¹½¨ ¡ú UI Ïß³ÌäÖÈ¾£¬¿çÏß³ÌÖ»´«Êı¾İ²»´«¾ä±ú£©¡£</summary>
 public sealed class ShellMenuEntry
 {
 	public string Text;

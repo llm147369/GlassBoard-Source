@@ -10,15 +10,15 @@ using Windows.UI.Notifications.Management;
 
 namespace GlassBoard;
 
-// åº”ç”¨é€šçŸ¥ä¸­å¿ƒï¼šç›‘å¬ Windows 10/11 ç³»ç»Ÿé€šçŸ¥ï¼ŒæŠŠé€šçŸ¥å½’å±åˆ° Dock å…¥å£å¹¶ç‚¹äº®çº¢ç‚¹å¾½æ ‡ã€‚
-// è®¾è®¡è¦ç‚¹ï¼š
-//  - äº‹ä»¶é©±åŠ¨ä¼˜å…ˆï¼šNotificationChanged åªå…¥é˜Ÿï¼Œå•ä¸€åå° worker ä¸²è¡Œå¤„ç†ï¼ŒUI çº¿ç¨‹é›¶é˜»å¡ï¼›
-//    ç³»ç»Ÿä¸æ”¯æŒé€šçŸ¥äº‹ä»¶ï¼ˆadd_NotificationChanged æŠ› 0x80070490 çš„å·²çŸ¥æƒ…å†µï¼‰æ—¶å›é€€ä¸º
-//    10 ç§’è½®è¯¢ GetNotificationsAsync + å¢é‡å¯¹è´¦ï¼Œè¡Œä¸ºç­‰ä»·åªæ˜¯å»¶è¿Ÿç¨å¤§ï¼›
-//  - å¢é‡æ›´æ–°ï¼šåªå¯¹çŠ¶æ€å‘ç”Ÿå˜åŒ–çš„å…¥å£è°ƒç”¨ Dock.NotifyBadgeï¼Œä¸æ•´ä½“åˆ·æ–° Dockï¼›
-//  - ä¸ä¼ªé€ æœªè¯»æ•°ï¼šä»…ç»´æŠ¤â€œæ˜¯å¦æœ‰æœªå¤„ç†é€šçŸ¥â€çš„å¸ƒå°”çŠ¶æ€ï¼Œå¾½æ ‡ä¸€å¾‹æ˜¾ç¤ºçº¢ç‚¹ï¼›
-//  - è‡ªæ„ˆï¼šå‘¨æœŸå…¨é‡å¯¹è´¦å¼¥è¡¥æ¼äº‹ä»¶/æ¼è½®è¯¢ï¼Œå…¥å£å¿«ç…§ 30 ç§’åˆ·æ–°ï¼›
-//  - æˆæƒï¼šRequestAccessAsync é¦–æ¬¡å¯åŠ¨æ—¶è¯·æ±‚ï¼›è¢«æ‹’ç»æˆ–è¢«æ’¤é”€æ—¶åŠŸèƒ½æ•´ä½“åœç”¨å¹¶è®°å½•æ—¥å¿—ã€‚
+// Ó¦ÓÃÍ¨ÖªÖĞĞÄ£º¼àÌı Windows 10/11 ÏµÍ³Í¨Öª£¬°ÑÍ¨Öª¹éÊôµ½ Dock Èë¿Ú²¢µãÁÁºìµã»Õ±ê¡£
+// Éè¼ÆÒªµã£º
+//  - ÊÂ¼şÇı¶¯ÓÅÏÈ£ºNotificationChanged Ö»Èë¶Ó£¬µ¥Ò»ºóÌ¨ worker ´®ĞĞ´¦Àí£¬UI Ïß³ÌÁã×èÈû£»
+//    ÏµÍ³²»Ö§³ÖÍ¨ÖªÊÂ¼ş£¨add_NotificationChanged Å× 0x80070490 µÄÒÑÖªÇé¿ö£©Ê±»ØÍËÎª
+//    10 ÃëÂÖÑ¯ GetNotificationsAsync + ÔöÁ¿¶ÔÕË£¬ĞĞÎªµÈ¼ÛÖ»ÊÇÑÓ³ÙÉÔ´ó£»
+//  - ÔöÁ¿¸üĞÂ£ºÖ»¶Ô×´Ì¬·¢Éú±ä»¯µÄÈë¿Úµ÷ÓÃ Dock.NotifyBadge£¬²»ÕûÌåË¢ĞÂ Dock£»
+//  - ²»Î±ÔìÎ´¶ÁÊı£º½öÎ¬»¤¡°ÊÇ·ñÓĞÎ´´¦ÀíÍ¨Öª¡±µÄ²¼¶û×´Ì¬£¬»Õ±êÒ»ÂÉÏÔÊ¾ºìµã£»
+//  - ×ÔÓú£ºÖÜÆÚÈ«Á¿¶ÔÕËÃÖ²¹Â©ÊÂ¼ş/Â©ÂÖÑ¯£¬Èë¿Ú¿ìÕÕ 30 ÃëË¢ĞÂ£»
+//  - ÊÚÈ¨£ºRequestAccessAsync Ê×´ÎÆô¶¯Ê±ÇëÇó£»±»¾Ü¾ø»ò±»³·ÏúÊ±¹¦ÄÜÕûÌåÍ£ÓÃ²¢¼ÇÂ¼ÈÕÖ¾¡£
 public static class NotificationCenter
 {
 	private static readonly object gate = new object();
@@ -26,36 +26,36 @@ public static class NotificationCenter
 	private static bool started;
 	private static Controller controller;
 
-	// é€šçŸ¥å½’å±çŠ¶æ€ï¼ˆä»…åå°çº¿ç¨‹è®¿é—®ï¼Œgate ä¿æŠ¤ï¼‰
-	private static Dictionary<uint, string> idToApp = new Dictionary<uint, string>();                 // notificationId -> aumid(å°å†™)
-	private static readonly Dictionary<string, HashSet<uint>> active = new Dictionary<string, HashSet<uint>>(); // aumid -> æœªå¤„ç†é€šçŸ¥é›†åˆ
-	private static readonly Dictionary<string, long> lastPulse = new Dictionary<string, long>();      // aumid -> ä¸Šæ¬¡å¼¹è·³ TickCountï¼ˆ2 ç§’é˜²æŠ–ï¼‰
+	// Í¨Öª¹éÊô×´Ì¬£¨½öºóÌ¨Ïß³Ì·ÃÎÊ£¬gate ±£»¤£©
+	private static Dictionary<uint, string> idToApp = new Dictionary<uint, string>();                 // notificationId -> aumid(Ğ¡Ğ´)
+	private static readonly Dictionary<string, HashSet<uint>> active = new Dictionary<string, HashSet<uint>>(); // aumid -> Î´´¦ÀíÍ¨Öª¼¯ºÏ
+	private static readonly Dictionary<string, long> lastPulse = new Dictionary<string, long>();      // aumid -> ÉÏ´Îµ¯Ìø TickCount£¨2 Ãë·À¶¶£©
 
-	// ç”¨æˆ·å·²å¤„ç†ï¼ˆç‚¹å‡»æ‰“å¼€åº”ç”¨ï¼‰çš„é€šçŸ¥ idï¼šå¯¹è´¦æ—¶è·³è¿‡ã€‚QQ ç­‰åº”ç”¨æŠŠå·²è¯»é€šçŸ¥é•¿æœŸç•™åœ¨
-	// é€šçŸ¥ä¸­å¿ƒï¼ŒRemoved äº‹ä»¶ä¸ä¼šåˆ°æ¥ï¼Œéœ€è¦é â€œç‚¹å¼€åº”ç”¨â€æ¥ç†„ç­ï¼›ç³»ç»Ÿç§»é™¤æ—¶æ¸…ç†æ ‡è®°ã€‚
+	// ÓÃ»§ÒÑ´¦Àí£¨µã»÷´ò¿ªÓ¦ÓÃ£©µÄÍ¨Öª id£º¶ÔÕËÊ±Ìø¹ı¡£QQ µÈÓ¦ÓÃ°ÑÒÑ¶ÁÍ¨Öª³¤ÆÚÁôÔÚ
+	// Í¨ÖªÖĞĞÄ£¬Removed ÊÂ¼ş²»»áµ½À´£¬ĞèÒª¿¿¡°µã¿ªÓ¦ÓÃ¡±À´Ï¨Ãğ£»ÏµÍ³ÒÆ³ıÊ±ÇåÀí±ê¼Ç¡£
 	private static readonly HashSet<uint> seenIds = new HashSet<uint>();
-	// å½“å‰ç‚¹äº®ä¸­çš„å…¥å£è·¯å¾„ï¼ˆåŸæ ·ï¼‰ï¼šæ¿€æ´»æ¸…ç†æ—¶åˆ¤æ–­æ˜¯å¦éœ€è¦ç†„ç­
+	// µ±Ç°µãÁÁÖĞµÄÈë¿ÚÂ·¾¶£¨Ô­Ñù£©£º¼¤»îÇåÀíÊ±ÅĞ¶ÏÊÇ·ñĞèÒªÏ¨Ãğ
 	private static readonly HashSet<string> litPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-	// aumid -> æœ€è¿‘å½’å±çš„å…¥å£è·¯å¾„ï¼ˆæ¿€æ´»æ¸…ç†æ—¶åæŸ¥ç”¨ï¼‰
+	// aumid -> ×î½ü¹éÊôµÄÈë¿ÚÂ·¾¶£¨¼¤»îÇåÀíÊ±·´²éÓÃ£©
 	private static readonly Dictionary<string, string> aumidToPath = new Dictionary<string, string>();
 
-	// å¾…å¤„ç†äº‹ä»¶é˜Ÿåˆ— + å• worker
+	// ´ı´¦ÀíÊÂ¼ş¶ÓÁĞ + µ¥ worker
 	private static readonly Queue<(uint Id, bool Added)> pending = new Queue<(uint, bool)>();
 	private static bool workerRunning;
 
-	// å…¥å£å¿«ç…§ä¸ç¼“å­˜
+	// Èë¿Ú¿ìÕÕÓë»º´æ
 	private static List<Entry> entrySnapshot = new List<Entry>();
 	private static readonly Dictionary<string, (string Aumid, long Stamp)> lnkAumidCache = new Dictionary<string, (string, long)>();
 	private static readonly Dictionary<string, (string Target, long Stamp)> lnkTargetCache = new Dictionary<string, (string, long)>();
 
-	// æœªæ‰“åŒ…åº”ç”¨çš„å›é€€ AUMID ç´¢å¼•ï¼ˆ{ç”¨æˆ·GUID}\Tencent\Weixin\Weixin.exe å½¢å¼ï¼‰ï¼Œ
-	// ä» Explorer FeatureUsage\AppLaunch å€¼åæå–ï¼šexe æ–‡ä»¶å(æ— æ‰©å±•å,å°å†™) -> å®Œæ•´ AUMID
+	// Î´´ò°üÓ¦ÓÃµÄ»ØÍË AUMID Ë÷Òı£¨{ÓÃ»§GUID}\Tencent\Weixin\Weixin.exe ĞÎÊ½£©£¬
+	// ´Ó Explorer FeatureUsage\AppLaunch ÖµÃûÌáÈ¡£ºexe ÎÄ¼şÃû(ÎŞÀ©Õ¹Ãû,Ğ¡Ğ´) -> ÍêÕû AUMID
 	private static Dictionary<string, string> fallbackAumidIndex;
 	private static int fallbackAumidStamp;
 
-	// æœªæ‰“åŒ…ï¼ˆé MSIXï¼‰åº”ç”¨çš„é€šçŸ¥å½’å±ï¼šç³»ç»Ÿä¸æä¾› AppInfoï¼Œæ”¹ç”¨ã€Œæ¯ä¸ªå€™é€‰ AUMID çš„
-	// é€šçŸ¥å†å²æ¡æ•°ã€å¢é‡å¯¹æ¯”â€”â€”åˆ—è¡¨å˜åŒ–æ—¶ï¼Œæ¡æ•°å”¯ä¸€å¢é•¿çš„åº”ç”¨å°±æ˜¯é€šçŸ¥æ¥æºã€‚
-	private static readonly Dictionary<string, int> histCounts = new Dictionary<string, int>(); // aumid(åŸæ ·) -> å†å²æ¡æ•°
+	// Î´´ò°ü£¨·Ç MSIX£©Ó¦ÓÃµÄÍ¨Öª¹éÊô£ºÏµÍ³²»Ìá¹© AppInfo£¬¸ÄÓÃ¡¸Ã¿¸öºòÑ¡ AUMID µÄ
+	// Í¨ÖªÀúÊ·ÌõÊı¡¹ÔöÁ¿¶Ô±È¡ª¡ªÁĞ±í±ä»¯Ê±£¬ÌõÊıÎ¨Ò»Ôö³¤µÄÓ¦ÓÃ¾ÍÊÇÍ¨ÖªÀ´Ô´¡£
+	private static readonly Dictionary<string, int> histCounts = new Dictionary<string, int>(); // aumid(Ô­Ñù) -> ÀúÊ·ÌõÊı
 	private static HashSet<uint> lastIds = new HashSet<uint>();
 	private static bool histSeeded;
 	private static int histCheckRunning;
@@ -65,21 +65,21 @@ public static class NotificationCenter
 	private static DispatcherTimer snapshotTimer;
 	private static System.Threading.Timer resyncTimer;
 
-	// UserNotificationListener æ˜¯çº¿ç¨‹ä»¿å°„ï¼ˆSTAï¼‰å¯¹è±¡ï¼šä»»ä½•è·¨çº¿ç¨‹è°ƒç”¨éƒ½ä¼š RPC å›åˆ›å»ºå®ƒçš„
-	// STA çº¿ç¨‹ã€‚ä¸ºäº†"æ…¢æŸ¥è¯¢ç»ä¸æ‹– UI"ï¼Œlistener åœ¨ä¸“ç”¨ STA çº¿ç¨‹åˆ›å»ºå¹¶å¸¸é©»ï¼Œæ‰€æœ‰ WinRT
-	// æŸ¥è¯¢ï¼ˆGetNotificationsAsync ç­‰ Shell RPCï¼Œå¿™æ—¶ 2-6 ç§’ï¼‰éƒ½åœ¨è¯¥çº¿ç¨‹æ‰§è¡Œï¼ŒUI çº¿ç¨‹é›¶è´Ÿæ‹…ã€‚
+	// UserNotificationListener ÊÇÏß³Ì·ÂÉä£¨STA£©¶ÔÏó£ºÈÎºÎ¿çÏß³Ìµ÷ÓÃ¶¼»á RPC »Ø´´½¨ËüµÄ
+	// STA Ïß³Ì¡£ÎªÁË"Âı²éÑ¯¾ø²»ÍÏ UI"£¬listener ÔÚ×¨ÓÃ STA Ïß³Ì´´½¨²¢³£×¤£¬ËùÓĞ WinRT
+	// ²éÑ¯£¨GetNotificationsAsync µÈ Shell RPC£¬Ã¦Ê± 2-6 Ãë£©¶¼ÔÚ¸ÃÏß³ÌÖ´ĞĞ£¬UI Ïß³ÌÁã¸ºµ£¡£
 	private static Thread staThread;
 	private static Dispatcher staDispatcher;
 
-	// çµåŠ¨å²›é€šçŸ¥å†…å®¹ï¼šäº‹ä»¶è·¯å¾„ä¸è½®è¯¢å¯¹è´¦è·¯å¾„å…±ç”¨åŒä¸€æ¨é€å…¥å£ï¼ŒæŒ‰ç³»ç»Ÿé€šçŸ¥ ID å»é‡ï¼›
-	// åˆå§‹å¿«ç…§åªå»ºç«‹åŸºçº¿ï¼ˆå†å²é€šçŸ¥ä¸ä¼ªè£…æˆæ–°æ¶ˆæ¯ï¼‰ã€‚è¯Šæ–­è®¡æ•°ä¸å«ä»»ä½•é€šçŸ¥å†…å®¹ã€‚
+	// Áé¶¯µºÍ¨ÖªÄÚÈİ£ºÊÂ¼şÂ·¾¶ÓëÂÖÑ¯¶ÔÕËÂ·¾¶¹²ÓÃÍ¬Ò»ÍÆËÍÈë¿Ú£¬°´ÏµÍ³Í¨Öª ID È¥ÖØ£»
+	// ³õÊ¼¿ìÕÕÖ»½¨Á¢»ùÏß£¨ÀúÊ·Í¨Öª²»Î±×°³ÉĞÂÏûÏ¢£©¡£Õï¶Ï¼ÆÊı²»º¬ÈÎºÎÍ¨ÖªÄÚÈİ¡£
 	private static readonly Dictionary<uint, long> islandSeen = new Dictionary<uint, long>(); // notificationId -> push TickCount
 	private static int islandPushCount;
 	private static int islandSkipCount;
-	private static string islandMode = "æœªå¯åŠ¨";
-	private static volatile string lastAccess = "æœªçŸ¥"; // SyncSnapshot åœ¨ä¸“ç”¨ STA çº¿ç¨‹æ›´æ–°ï¼ŒUI çº¿ç¨‹åªè¯»ç¼“å­˜
+	private static string islandMode = "Î´Æô¶¯";
+	private static volatile string lastAccess = "Î´Öª"; // SyncSnapshot ÔÚ×¨ÓÃ STA Ïß³Ì¸üĞÂ£¬UI Ïß³ÌÖ»¶Á»º´æ
 
-	// ä¸“ç”¨ STA çº¿ç¨‹ï¼šåˆ›å»ºä¸€æ¬¡ï¼Œå¸¸é©»åˆ°è¿›ç¨‹ç»“æŸã€‚
+	// ×¨ÓÃ STA Ïß³Ì£º´´½¨Ò»´Î£¬³£×¤µ½½ø³Ì½áÊø¡£
 	private static void EnsureSta()
 	{
 		if (staDispatcher != null)
@@ -102,7 +102,7 @@ public static class NotificationCenter
 		}
 	}
 
-	// åœ¨ä¸“ç”¨ STA çº¿ç¨‹æ‰§è¡Œ WinRT é€šçŸ¥æŸ¥è¯¢ï¼ˆçº¿ç¨‹æ± è°ƒç”¨æ–¹é˜»å¡ç­‰å¾…ï¼ŒUI çº¿ç¨‹å®Œå…¨ä¸å‚ä¸ï¼‰ã€‚
+	// ÔÚ×¨ÓÃ STA Ïß³ÌÖ´ĞĞ WinRT Í¨Öª²éÑ¯£¨Ïß³Ì³Øµ÷ÓÃ·½×èÈûµÈ´ı£¬UI Ïß³ÌÍêÈ«²»²ÎÓë£©¡£
 	private static T OnSta<T>(Func<T> fn)
 	{
 		EnsureSta();
@@ -129,17 +129,17 @@ public static class NotificationCenter
 			return;
 		}
 		controller = c;
-		islandMode = "æ­£åœ¨å¯åŠ¨â€¦";
+		islandMode = "ÕıÔÚÆô¶¯¡­";
 		try
 		{
 			if (!Windows.Foundation.Metadata.ApiInformation.IsTypePresent("Windows.UI.Notifications.Management.UserNotificationListener"))
 			{
-				islandMode = "ä¸å¯ç”¨ï¼šå½“å‰ Windows ç‰ˆæœ¬è¿‡æ—§ï¼Œä¸æ”¯æŒé€šçŸ¥ç›‘å¬ API";
+				islandMode = "²»¿ÉÓÃ£ºµ±Ç° Windows °æ±¾¹ı¾É£¬²»Ö§³ÖÍ¨Öª¼àÌı API";
 				Store.Trace("NOTIFY listener type not present (system too old)");
 				return;
 			}
-            // listener åˆ›å»º / æˆæƒ / äº‹ä»¶è®¢é˜…å…¨éƒ¨åœ¨ä¸“ç”¨ STA çº¿ç¨‹æ‰§è¡Œï¼š
-            // å¯¹è±¡ä»¿å°„è¯¥çº¿ç¨‹ï¼Œä¹‹åæ‰€æœ‰æŸ¥è¯¢ï¼ˆå«æ…¢æŸ¥è¯¢ï¼‰éƒ½åªé˜»å¡è¯¥çº¿ç¨‹ã€‚
+            // listener ´´½¨ / ÊÚÈ¨ / ÊÂ¼ş¶©ÔÄÈ«²¿ÔÚ×¨ÓÃ STA Ïß³ÌÖ´ĞĞ£º
+            // ¶ÔÏó·ÂÉä¸ÃÏß³Ì£¬Ö®ºóËùÓĞ²éÑ¯£¨º¬Âı²éÑ¯£©¶¼Ö»×èÈû¸ÃÏß³Ì¡£
             EnsureSta();
             (bool ok, UserNotificationListenerAccessStatus status, bool eventAvailable) init = OnSta(() =>
             {
@@ -150,7 +150,7 @@ public static class NotificationCenter
                     Store.Trace("NOTIFY access status=" + st);
                     if (st == UserNotificationListenerAccessStatus.Unspecified)
                     {
-                        // é¦–æ¬¡è¿è¡Œï¼šè¯·æ±‚æˆæƒï¼ˆç³»ç»Ÿæˆæƒå¯¹è¯æ¡†ç”±ç³»ç»Ÿå¼¹å‡ºï¼Œçº¿ç¨‹æ— å…³ï¼‰
+                        // Ê×´ÎÔËĞĞ£ºÇëÇóÊÚÈ¨£¨ÏµÍ³ÊÚÈ¨¶Ô»°¿òÓÉÏµÍ³µ¯³ö£¬Ïß³ÌÎŞ¹Ø£©
                         Task<UserNotificationListenerAccessStatus> req = listener.RequestAccessAsync().AsTask();
                         if (!req.Wait(8000))
                         {
@@ -161,8 +161,8 @@ public static class NotificationCenter
                         Store.Trace("NOTIFY access requested -> " + st);
                     }
                     bool ev = false;
-                    // äº‹ä»¶è®¢é˜…ä¼˜å…ˆï¼šéƒ¨åˆ†ç³»ç»Ÿä¸Š add_NotificationChanged ä¼šæŠ› 0x80070490
-                    // ï¼ˆæ‰¾ä¸åˆ°å…ƒç´ ï¼Œç³»ç»Ÿé€šçŸ¥äº‹ä»¶ä»£ç†ç¼ºå¤±çš„å·²çŸ¥é—®é¢˜ï¼‰ï¼Œæ­¤æ—¶å›é€€ä¸ºè½®è¯¢ã€‚
+                    // ÊÂ¼ş¶©ÔÄÓÅÏÈ£º²¿·ÖÏµÍ³ÉÏ add_NotificationChanged »áÅ× 0x80070490
+                    // £¨ÕÒ²»µ½ÔªËØ£¬ÏµÍ³Í¨ÖªÊÂ¼ş´úÀíÈ±Ê§µÄÒÑÖªÎÊÌâ£©£¬´ËÊ±»ØÍËÎªÂÖÑ¯¡£
                     try
                     {
                         listener.NotificationChanged += OnNotificationChanged;
@@ -170,7 +170,7 @@ public static class NotificationCenter
                     }
                     catch (Exception ex)
                     {
-                        Store.Trace("NOTIFY event unavailable (" + ex.Message + ") â€” fallback to polling");
+                        Store.Trace("NOTIFY event unavailable (" + ex.Message + ") ¡ª fallback to polling");
                     }
                     return (true, st, ev);
                 }
@@ -182,21 +182,21 @@ public static class NotificationCenter
             });
             if (!init.ok)
             {
-                islandMode = listener == null ? "å¯åŠ¨å¤±è´¥ï¼šé€šçŸ¥ç›‘å¬åˆå§‹åŒ–é”™è¯¯ï¼ˆè¯¦è§æ—¥å¿—ï¼‰" : "æˆæƒè¯·æ±‚è¶…æ—¶ï¼šè¯·ç‚¹â€œé‡æ–°æ£€æŸ¥æˆæƒâ€é‡è¯•";
+                islandMode = listener == null ? "Æô¶¯Ê§°Ü£ºÍ¨Öª¼àÌı³õÊ¼»¯´íÎó£¨Ïê¼ûÈÕÖ¾£©" : "ÊÚÈ¨ÇëÇó³¬Ê±£ºÇëµã¡°ÖØĞÂ¼ì²éÊÚÈ¨¡±ÖØÊÔ";
                 return;
             }
             UserNotificationListenerAccessStatus status = init.status;
             if (status != UserNotificationListenerAccessStatus.Allowed)
             {
-                islandMode = "æœªæˆæƒï¼šè¯·åœ¨ Windows è®¾ç½® â†’ éšç§å’Œå®‰å…¨æ€§ â†’ é€šçŸ¥ ä¸­å…è®¸â€œGlassBoardâ€è¯»å–é€šçŸ¥ï¼Œç„¶åç‚¹â€œé‡æ–°æ£€æŸ¥æˆæƒâ€";
-                Store.Trace("NOTIFY access denied â€” é€šçŸ¥çº¢ç‚¹åœç”¨ï¼ˆå¯åœ¨ Windows è®¾ç½®é‡Œæˆæƒï¼‰");
+                islandMode = "Î´ÊÚÈ¨£ºÇëÔÚ Windows ÉèÖÃ ¡ú ÒşË½ºÍ°²È«ĞÔ ¡ú Í¨Öª ÖĞÔÊĞí¡°GlassBoard¡±¶ÁÈ¡Í¨Öª£¬È»ºóµã¡°ÖØĞÂ¼ì²éÊÚÈ¨¡±";
+                Store.Trace("NOTIFY access denied ¡ª Í¨ÖªºìµãÍ£ÓÃ£¨¿ÉÔÚ Windows ÉèÖÃÀïÊÚÈ¨£©");
                 return;
             }
             bool eventAvailable = init.eventAvailable;
 
-			// æˆåŠŸè·¯å¾„æ‰ç®—â€œå·²å¯åŠ¨â€ï¼šå¤±è´¥åè®¾ç½®é¡µå¯é‡æ–°æ£€æŸ¥æˆæƒé‡è¯•
+			// ³É¹¦Â·¾¶²ÅËã¡°ÒÑÆô¶¯¡±£ºÊ§°ÜºóÉèÖÃÒ³¿ÉÖØĞÂ¼ì²éÊÚÈ¨ÖØÊÔ
 			started = true;
-			islandMode = (eventAvailable ? "äº‹ä»¶æ¨¡å¼" : "è½®è¯¢æ¨¡å¼") + "ï¼Œè¿è¡Œæ­£å¸¸";
+			islandMode = (eventAvailable ? "ÊÂ¼şÄ£Ê½" : "ÂÖÑ¯Ä£Ê½") + "£¬ÔËĞĞÕı³£";
 			if (snapshotTimer != null)
 			{
 				snapshotTimer.Stop();
@@ -209,23 +209,23 @@ public static class NotificationCenter
 			snapshotTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
 			snapshotTimer.Tick += (s, e) => RefreshEntrySnapshot();
 			snapshotTimer.Start();
-			// åˆå§‹å¯¹è´¦ï¼šåªåŒæ­¥å¾½æ ‡çŠ¶æ€ä¸çµåŠ¨å²›åŸºçº¿ï¼Œä¸æ’­å¼¹è·³åŠ¨ç”»
+			// ³õÊ¼¶ÔÕË£ºÖ»Í¬²½»Õ±ê×´Ì¬ÓëÁé¶¯µº»ùÏß£¬²»²¥µ¯Ìø¶¯»­
 			Task.Run(() => SyncSnapshot(false));
-			// å‘¨æœŸå¯¹è´¦ï¼šæœ‰äº‹ä»¶æ—¶ 60 ç§’å…œåº•ï¼›æ— äº‹ä»¶ï¼ˆè½®è¯¢æ¨¡å¼ï¼‰æ—¶ 10 ç§’ä¸€æ‹ä¿æŒå“åº”é€Ÿåº¦ã€‚
-			// æŸ¥è¯¢åœ¨çº¿ç¨‹æ± çº¿ç¨‹æ‰§è¡Œï¼ˆSyncSnapshot å†…ä¸å† Dispatcher.Invokeï¼‰ï¼Œæ…¢æŸ¥è¯¢ä¸æ‹– UIã€‚
+			// ÖÜÆÚ¶ÔÕË£ºÓĞÊÂ¼şÊ± 60 Ãë¶µµ×£»ÎŞÊÂ¼ş£¨ÂÖÑ¯Ä£Ê½£©Ê± 10 ÃëÒ»ÅÄ±£³ÖÏìÓ¦ËÙ¶È¡£
+			// ²éÑ¯ÔÚÏß³Ì³ØÏß³ÌÖ´ĞĞ£¨SyncSnapshot ÄÚ²»ÔÙ Dispatcher.Invoke£©£¬Âı²éÑ¯²»ÍÏ UI¡£
 			int pollMs = eventAvailable ? 60000 : 10000;
 			resyncTimer = new System.Threading.Timer(_ => SyncSnapshot(true), null, TimeSpan.FromMilliseconds(pollMs), TimeSpan.FromMilliseconds(pollMs));
 			Store.Trace("NOTIFY started event=" + eventAvailable + " pollMs=" + pollMs);
 		}
 		catch (Exception ex)
 		{
-			islandMode = "å¯åŠ¨å¤±è´¥ï¼š" + ex.GetType().Name + "ï¼ˆè¯¦è§æ—¥å¿—ï¼‰";
+			islandMode = "Æô¶¯Ê§°Ü£º" + ex.GetType().Name + "£¨Ïê¼ûÈÕÖ¾£©";
 			Store.Log(ex);
 		}
 	}
 
-	// ä¼šè¯ç»“æŸï¼ˆå…³æœº/æ³¨é”€ï¼‰åœæœºï¼šåœåå°å¯¹è´¦è½®è¯¢ã€å…³ STA æ¶ˆæ¯æ³µã€‚
-	// å…³æœºæ—¶ç³»ç»Ÿæ‹† RPCï¼ŒWinRT é€šçŸ¥æŸ¥è¯¢ï¼ˆUserNotificationListenerï¼‰ä¼šæŠ›æœªå¤„ç†å¼‚å¸¸å´©æºƒè¿›ç¨‹ã€‚
+	// »á»°½áÊø£¨¹Ø»ú/×¢Ïú£©Í£»ú£ºÍ£ºóÌ¨¶ÔÕËÂÖÑ¯¡¢¹Ø STA ÏûÏ¢±Ã¡£
+	// ¹Ø»úÊ±ÏµÍ³²ğ RPC£¬WinRT Í¨Öª²éÑ¯£¨UserNotificationListener£©»áÅ×Î´´¦ÀíÒì³£±ÀÀ£½ø³Ì¡£
 	public static void Shutdown()
 	{
 		started = false;
@@ -249,7 +249,7 @@ public static class NotificationCenter
 		}
 	}
 
-	// äº‹ä»¶å…¥å£ï¼ˆé€šçŸ¥ä¸­å¿ƒå›è°ƒçº¿ç¨‹ï¼‰ï¼šåªå…¥é˜Ÿï¼Œå°½å¿«è¿”å›
+	// ÊÂ¼şÈë¿Ú£¨Í¨ÖªÖĞĞÄ»Øµ÷Ïß³Ì£©£ºÖ»Èë¶Ó£¬¾¡¿ì·µ»Ø
 	private static void OnNotificationChanged(UserNotificationListener sender, UserNotificationChangedEventArgs args)
 	{
 		lock (gate)
@@ -288,11 +288,11 @@ public static class NotificationCenter
 		{
 			if (item.Added)
 			{
-				// GetNotification ä»¿å°„ä¸“ç”¨ STA çº¿ç¨‹ï¼šç» OnSta åœ¨è¯¥çº¿ç¨‹æ‰§è¡Œï¼ˆçº¿ç¨‹æ± è°ƒç”¨æ–¹ç­‰å¾…ï¼‰ã€‚
+				// GetNotification ·ÂÉä×¨ÓÃ STA Ïß³Ì£º¾­ OnSta ÔÚ¸ÃÏß³ÌÖ´ĞĞ£¨Ïß³Ì³Øµ÷ÓÃ·½µÈ´ı£©¡£
 				UserNotification n = OnSta(() => listener.GetNotification(item.Id));
 				if (n == null)
 				{
-					return; // é€šçŸ¥åœ¨å–å›å‰å·²è¢«ç§»é™¤
+					return; // Í¨ÖªÔÚÈ¡»ØÇ°ÒÑ±»ÒÆ³ı
 				}
 				string aumid = "";
 				string display = "";
@@ -304,8 +304,8 @@ public static class NotificationCenter
 				catch
 				{
 				}
-				// çµåŠ¨å²›é€šçŸ¥å†…å®¹ï¼šä¸è½®è¯¢å¯¹è´¦è·¯å¾„å…±ç”¨åŒä¸€æ¨é€å…¥å£ï¼ˆæŒ‰é€šçŸ¥ ID å»é‡ï¼‰ã€‚
-				// æ­£æ–‡åªè¿›å†…å­˜åˆ—è¡¨ï¼Œç»ä¸å†™æ—¥å¿—ã€‚
+				// Áé¶¯µºÍ¨ÖªÄÚÈİ£ºÓëÂÖÑ¯¶ÔÕËÂ·¾¶¹²ÓÃÍ¬Ò»ÍÆËÍÈë¿Ú£¨°´Í¨Öª ID È¥ÖØ£©¡£
+				// ÕıÎÄÖ»½øÄÚ´æÁĞ±í£¬¾ø²»Ğ´ÈÕÖ¾¡£
 				PushIslandToast(n, item.Id, aumid, display);
 				lock (gate)
 				{
@@ -319,7 +319,7 @@ public static class NotificationCenter
 				}
 				if (aumid.Length == 0)
 				{
-					// æœªæ‰“åŒ…åº”ç”¨çš„é€šçŸ¥å–ä¸åˆ° AppInfoï¼šèµ°å†å²æ¡æ•°å¯¹æ¯”å½’å±
+					// Î´´ò°üÓ¦ÓÃµÄÍ¨ÖªÈ¡²»µ½ AppInfo£º×ßÀúÊ·ÌõÊı¶Ô±È¹éÊô
 					Task.Run(() => CheckHistoryCounts(true));
 					return;
 				}
@@ -330,7 +330,7 @@ public static class NotificationCenter
 				bool fallback = false;
 				lock (gate)
 				{
-					seenIds.Remove(item.Id); // ç³»ç»Ÿå·²ç§»é™¤ï¼šæ¸…ç†å·²è¯»æ ‡è®°
+					seenIds.Remove(item.Id); // ÏµÍ³ÒÑÒÆ³ı£ºÇåÀíÒÑ¶Á±ê¼Ç
 if (idToApp.TryGetValue(item.Id, out string aumid))
 					{
 						idToApp.Remove(item.Id);
@@ -355,7 +355,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 				}
 				if (fallback)
 				{
-					// æœªæ‰“åŒ…åº”ç”¨çš„é€šçŸ¥è¢«ç§»é™¤ï¼šå†å²æ¡æ•°å¯¹æ¯”ç†„ç¯
+					// Î´´ò°üÓ¦ÓÃµÄÍ¨Öª±»ÒÆ³ı£ºÀúÊ·ÌõÊı¶Ô±ÈÏ¨µÆ
 					Task.Run(() => CheckHistoryCounts(false));
 				}
 			}
@@ -366,8 +366,8 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		}
 	}
 
-	// çµåŠ¨å²›é€šçŸ¥æ¨é€ï¼šäº‹ä»¶è·¯å¾„ä¸è½®è¯¢å¯¹è´¦è·¯å¾„éƒ½èµ°è¿™é‡Œï¼ŒæŒ‰ç³»ç»Ÿé€šçŸ¥ ID å»é‡ã€‚
-	// æ­£æ–‡æå–å¿…é¡»åœ¨ UI çº¿ç¨‹ï¼ˆWinRT å¯¹è±¡çº¿ç¨‹ä»¿å°„ï¼‰ï¼›æå–ä¸åˆ°å†…å®¹æ—¶ä¸æ¨é€ã€ä¸çŒœæµ‹ã€‚
+	// Áé¶¯µºÍ¨ÖªÍÆËÍ£ºÊÂ¼şÂ·¾¶ÓëÂÖÑ¯¶ÔÕËÂ·¾¶¶¼×ßÕâÀï£¬°´ÏµÍ³Í¨Öª ID È¥ÖØ¡£
+	// ÕıÎÄÌáÈ¡±ØĞëÔÚ UI Ïß³Ì£¨WinRT ¶ÔÏóÏß³Ì·ÂÉä£©£»ÌáÈ¡²»µ½ÄÚÈİÊ±²»ÍÆËÍ¡¢²»²Â²â¡£
 	private static void PushIslandToast(UserNotification n, uint id, string aumid, string display)
 	{
 		try
@@ -389,8 +389,8 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 				}
 				return;
 			}
-			// toast XML è§£ææ˜¯çº¯æœ¬åœ°å†…å­˜æ“ä½œï¼ˆæ—  WinRT ä»¿å°„ï¼‰ï¼Œçº¿ç¨‹æ± çº¿ç¨‹ç›´æ¥æ‰§è¡Œï¼Œ
-			// ä¸é€šè¿‡ Dispatcher.Invoke æ’é˜Ÿâ€”â€”é€šçŸ¥é£æš´æ—¶æ¯æ¡é€šçŸ¥ä¸€æ¬¡ Invoke ä¼šæŒç»­æ‹– UIã€‚
+			// toast XML ½âÎöÊÇ´¿±¾µØÄÚ´æ²Ù×÷£¨ÎŞ WinRT ·ÂÉä£©£¬Ïß³Ì³ØÏß³ÌÖ±½ÓÖ´ĞĞ£¬
+			// ²»Í¨¹ı Dispatcher.Invoke ÅÅ¶Ó¡ª¡ªÍ¨Öª·ç±©Ê±Ã¿ÌõÍ¨ÖªÒ»´Î Invoke »á³ÖĞøÍÏ UI¡£
 			{
 				try
 				{
@@ -409,7 +409,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 								texts.Add(t);
 							}
 						}
-						// æœªæ‰“åŒ…åº”ç”¨æ²¡æœ‰ AppInfo æ˜¾ç¤ºåï¼štoast é¦–å…ƒç´ é€šå¸¸æ˜¯åº”ç”¨åï¼Œæ‹†å‡ºæ¥ä½œæ¥æº
+						// Î´´ò°üÓ¦ÓÃÃ»ÓĞ AppInfo ÏÔÊ¾Ãû£ºtoast Ê×ÔªËØÍ¨³£ÊÇÓ¦ÓÃÃû£¬²ğ³öÀ´×÷À´Ô´
 						if (islandApp.Length == 0 && texts.Count >= 2)
 						{
 							islandApp = texts[0];
@@ -425,15 +425,15 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 							islandBody = string.Join(" ", texts);
 						}
 					}
-					// æ¥æºåº”ç”¨å…œåº•ï¼šæœªæ‰“åŒ…åº”ç”¨æ²¡æœ‰æ˜¾ç¤ºåæ—¶ç”¨ AUMID æ ‡è¯†æ¥æºï¼ˆä¸çŒœæµ‹å†…å®¹ï¼‰ã€‚
+					// À´Ô´Ó¦ÓÃ¶µµ×£ºÎ´´ò°üÓ¦ÓÃÃ»ÓĞÏÔÊ¾ÃûÊ±ÓÃ AUMID ±êÊ¶À´Ô´£¨²»²Â²âÄÚÈİ£©¡£
 					if (islandApp.Length == 0)
 					{
 						islandApp = (aumid ?? "").Trim();
 					}
-					// æ­£æ–‡ä¸å¯è¯»æ—¶åªæ˜¾ç¤ºæ¥æºåº”ç”¨å’Œâ€œæœ‰æ–°é€šçŸ¥â€ï¼Œä¸çŒœæµ‹å†…å®¹ã€ä¸ä¼ªé€ æœªè¯»æ•°ã€‚
+					// ÕıÎÄ²»¿É¶ÁÊ±Ö»ÏÔÊ¾À´Ô´Ó¦ÓÃºÍ¡°ÓĞĞÂÍ¨Öª¡±£¬²»²Â²âÄÚÈİ¡¢²»Î±ÔìÎ´¶ÁÊı¡£
 					if (islandTitle.Length == 0)
 					{
-						islandTitle = "æœ‰æ–°é€šçŸ¥";
+						islandTitle = "ÓĞĞÂÍ¨Öª";
 					}
 					if (islandApp.Length > 0)
 					{
@@ -449,7 +449,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 						{
 							islandPushCount++;
 						}
-						// åˆ†é˜¶æ®µè¯Šæ–­ï¼šåˆ†å‘ç»“æœï¼ˆä»…é•¿åº¦ä¸æ¥æºé•¿åº¦ï¼Œä¸å«æ ‡é¢˜/æ­£æ–‡ï¼‰
+						// ·Ö½×¶ÎÕï¶Ï£º·Ö·¢½á¹û£¨½ö³¤¶ÈÓëÀ´Ô´³¤¶È£¬²»º¬±êÌâ/ÕıÎÄ£©
 						Store.Trace("NOTIFY island push #" + islandPushCount + " ok a=" + islandApp.Length + " t=" + islandTitle.Length + " b=" + islandBody.Length);
 					}
 					else
@@ -459,7 +459,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 				}
 				catch
 				{
-					// æå–å¤±è´¥ï¼šä¸æ¨é€ã€ä¸çŒœæµ‹ï¼ˆæ¥æºåº”ç”¨ä»ç»çº¢ç‚¹å½’å±é“¾è·¯å¤„ç†ï¼‰
+					// ÌáÈ¡Ê§°Ü£º²»ÍÆËÍ¡¢²»²Â²â£¨À´Ô´Ó¦ÓÃÈÔ¾­ºìµã¹éÊôÁ´Â·´¦Àí£©
 				}
 			}
 		}
@@ -468,10 +468,10 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		}
 	}
 
-	// çµåŠ¨å²›é€šçŸ¥è¯Šæ–­ï¼šç»™è®¾ç½®é¡µå±•ç¤ºæˆæƒ/æ¨¡å¼/è®¡æ•°çŠ¶æ€ï¼ˆä¸å«ä»»ä½•é€šçŸ¥å†…å®¹ï¼‰ã€‚
+	// Áé¶¯µºÍ¨ÖªÕï¶Ï£º¸øÉèÖÃÒ³Õ¹Ê¾ÊÚÈ¨/Ä£Ê½/¼ÆÊı×´Ì¬£¨²»º¬ÈÎºÎÍ¨ÖªÄÚÈİ£©¡£
 	public static string IslandStatus()
 	{
-		string access = lastAccess; // ç¼“å­˜å€¼ï¼šGetAccessStatus ä»¿å°„ä¸“ç”¨ STA çº¿ç¨‹ï¼ŒUI çº¿ç¨‹ç»ä¸è·¨çº¿ç¨‹æŸ¥è¯¢
+		string access = lastAccess; // »º´æÖµ£ºGetAccessStatus ·ÂÉä×¨ÓÃ STA Ïß³Ì£¬UI Ïß³Ì¾ø²»¿çÏß³Ì²éÑ¯
 		int pushed;
 		int skipped;
 		lock (gate)
@@ -479,13 +479,13 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 			pushed = islandPushCount;
 			skipped = islandSkipCount;
 		}
-		return "ç›‘å¬æ¨¡å¼ï¼š" + islandMode +
-			"ï¼›ç³»ç»Ÿæˆæƒï¼š" + access +
-			"ï¼›å·²æ¨é€ " + pushed + " æ¡ã€å»é‡è·³è¿‡ " + skipped + " æ¡ã€‚" +
-			"æˆæƒè¢«æ‹’ç»æˆ–æ’¤é”€ã€API ä¸å¯ç”¨æ—¶æ”¶ä¸åˆ°æ–°é€šçŸ¥ï¼›æ­£æ–‡ä¸å¯è¯»æ—¶åªæ˜¾ç¤ºæ¥æºåº”ç”¨ä¸â€œæœ‰æ–°é€šçŸ¥â€ã€‚";
+		return "¼àÌıÄ£Ê½£º" + islandMode +
+			"£»ÏµÍ³ÊÚÈ¨£º" + access +
+			"£»ÒÑÍÆËÍ " + pushed + " Ìõ¡¢È¥ÖØÌø¹ı " + skipped + " Ìõ¡£" +
+			"ÊÚÈ¨±»¾Ü¾ø»ò³·Ïú¡¢API ²»¿ÉÓÃÊ±ÊÕ²»µ½ĞÂÍ¨Öª£»ÕıÎÄ²»¿É¶ÁÊ±Ö»ÏÔÊ¾À´Ô´Ó¦ÓÃÓë¡°ÓĞĞÂÍ¨Öª¡±¡£";
 	}
 
-	// æˆæƒå¤±è´¥åçš„é‡è¯•å…¥å£ï¼šé‡ç½®å¯åŠ¨æ ‡è®°å¹¶é‡æ–°åˆå§‹åŒ–ç›‘å¬ï¼ˆè®¾ç½®é¡µâ€œé‡æ–°æ£€æŸ¥æˆæƒâ€æŒ‰é’®ï¼‰ã€‚
+	// ÊÚÈ¨Ê§°ÜºóµÄÖØÊÔÈë¿Ú£ºÖØÖÃÆô¶¯±ê¼Ç²¢ÖØĞÂ³õÊ¼»¯¼àÌı£¨ÉèÖÃÒ³¡°ÖØĞÂ¼ì²éÊÚÈ¨¡±°´Å¥£©¡£
 	public static void Recheck()
 	{
 		try
@@ -506,7 +506,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		{
 			started = false;
 			listener = null;
-			islandMode = "æ­£åœ¨é‡æ–°æ£€æŸ¥â€¦";
+			islandMode = "ÕıÔÚÖØĞÂ¼ì²é¡­";
 		}
 		OnUi(() =>
 		{
@@ -515,21 +515,21 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		});
 	}
 
-	// å…¨é‡å¯¹è´¦ï¼šä¸ç³»ç»Ÿå½“å‰é€šçŸ¥åˆ—è¡¨é€é¡¹æ¯”å¯¹ï¼Œä¿®æ­£å¾½æ ‡çŠ¶æ€ã€‚
-	// WinRT é€šçŸ¥æŸ¥è¯¢ï¼ˆGetAccessStatus / GetNotificationsAsync / GetNotificationï¼‰æ˜¯ agile è°ƒç”¨ï¼Œ
-	// åœ¨çº¿ç¨‹æ± çº¿ç¨‹ç›´æ¥æ‰§è¡Œï¼›UI æ›´æ–°ç”± ResolveAndDispatch / NotifyBadge å†…éƒ¨ BeginInvokeã€‚
-	// æ…¢æŸ¥è¯¢ï¼ˆShell é€šçŸ¥æœåŠ¡ RPC 2-6 ç§’ï¼‰å› æ­¤ç»ä¸é˜»å¡ UI çº¿ç¨‹ã€‚
+	// È«Á¿¶ÔÕË£ºÓëÏµÍ³µ±Ç°Í¨ÖªÁĞ±íÖğÏî±È¶Ô£¬ĞŞÕı»Õ±ê×´Ì¬¡£
+	// WinRT Í¨Öª²éÑ¯£¨GetAccessStatus / GetNotificationsAsync / GetNotification£©ÊÇ agile µ÷ÓÃ£¬
+	// ÔÚÏß³Ì³ØÏß³ÌÖ±½ÓÖ´ĞĞ£»UI ¸üĞÂÓÉ ResolveAndDispatch / NotifyBadge ÄÚ²¿ BeginInvoke¡£
+	// Âı²éÑ¯£¨Shell Í¨Öª·şÎñ RPC 2-6 Ãë£©Òò´Ë¾ø²»×èÈû UI Ïß³Ì¡£
 	private static void SyncSnapshot(bool pulse)
 	{
 		if (Program.Exiting)
 		{
-			return; // å…³æœº/æ³¨é”€ï¼šRPC å·²è¢«æ‹†ï¼Œä»»ä½• WinRT é€šçŸ¥æŸ¥è¯¢éƒ½ä¼šæŠ›æœªå¤„ç†å¼‚å¸¸
+			return; // ¹Ø»ú/×¢Ïú£ºRPC ÒÑ±»²ğ£¬ÈÎºÎ WinRT Í¨Öª²éÑ¯¶¼»áÅ×Î´´¦ÀíÒì³£
 		}
 		lock (gate)
 		{
 			if (syncInFlight)
 			{
-				return; // å•é£ï¼šä¸Šä¸€è½®é€šçŸ¥æŸ¥è¯¢è¿˜æ²¡ç»“æŸï¼Œä¸å†å æ‹ï¼ˆæ…¢æŸ¥è¯¢ä¼šæ’é˜Ÿé˜»å¡ UIï¼‰
+				return; // µ¥·É£ºÉÏÒ»ÂÖÍ¨Öª²éÑ¯»¹Ã»½áÊø£¬²»ÔÙµşÅÄ£¨Âı²éÑ¯»áÅÅ¶Ó×èÈû UI£©
 			}
 			syncInFlight = true;
 		}
@@ -540,16 +540,16 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 			{
 				return;
 			}
-			// listener ä»¿å°„ä¸“ç”¨ STA çº¿ç¨‹ï¼šæŸ¥è¯¢ç» OnSta åœ¨è¯¥çº¿ç¨‹æ‰§è¡Œï¼Œ
-			// ç»ä¸é€šè¿‡ Dispatcher.Invoke æ‹–åˆ° UI çº¿ç¨‹â€”â€”GetNotificationsAsync
-			// è¦è·¨è¿›ç¨‹ RPC æ‹‰å…¨éƒ¨ toastï¼ŒShell é€šçŸ¥æœåŠ¡å¿™æ—¶ä¼šé˜»å¡ 2-6 ç§’ï¼Œ
-			// é‚£å°±æ˜¯"æ—¶ä¸æ—¶å¡ä¸€ä¸‹"çš„ç›´æ¥æ¥æºã€‚
+			// listener ·ÂÉä×¨ÓÃ STA Ïß³Ì£º²éÑ¯¾­ OnSta ÔÚ¸ÃÏß³ÌÖ´ĞĞ£¬
+			// ¾ø²»Í¨¹ı Dispatcher.Invoke ÍÏµ½ UI Ïß³Ì¡ª¡ªGetNotificationsAsync
+			// Òª¿ç½ø³Ì RPC À­È«²¿ toast£¬Shell Í¨Öª·şÎñÃ¦Ê±»á×èÈû 2-6 Ãë£¬
+			// ÄÇ¾ÍÊÇ"Ê±²»Ê±¿¨Ò»ÏÂ"µÄÖ±½ÓÀ´Ô´¡£
 			UserNotificationListenerAccessStatus acc = OnSta(() => l.GetAccessStatus());
 			lastAccess = acc.ToString();
 			if (acc != UserNotificationListenerAccessStatus.Allowed)
 			{
-				islandMode = "æˆæƒå·²æ’¤é”€ï¼šè¯·åœ¨ Windows è®¾ç½®ä¸­é‡æ–°å…è®¸è®¿é—®é€šçŸ¥ï¼Œç„¶åç‚¹â€œé‡æ–°æ£€æŸ¥æˆæƒâ€";
-				Store.Trace("NOTIFY sync skipped â€” access revoked");
+				islandMode = "ÊÚÈ¨ÒÑ³·Ïú£ºÇëÔÚ Windows ÉèÖÃÖĞÖØĞÂÔÊĞí·ÃÎÊÍ¨Öª£¬È»ºóµã¡°ÖØĞÂ¼ì²éÊÚÈ¨¡±";
+				Store.Trace("NOTIFY sync skipped ¡ª access revoked");
 				return;
 			}
 			IReadOnlyList<UserNotification> list = OnSta(() => l.GetNotificationsAsync(NotificationKinds.Toast).AsTask().GetAwaiter().GetResult());
@@ -562,8 +562,8 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 			{
 				allIds.Add(n.Id);
 			}
-			// çµåŠ¨å²›ï¼šåˆå§‹å¿«ç…§åªå»ºç«‹åŸºçº¿ï¼ˆå†å²é€šçŸ¥ä¸ç®—æ–°æ¶ˆæ¯ï¼‰ï¼›ä¹‹ååªæœ‰â€œæ–°å¢â€çš„
-			// é€šçŸ¥æ‰æ¨é€ï¼Œå¹¶æŒ‰ç³»ç»Ÿé€šçŸ¥ ID å»é‡â€”â€”äº‹ä»¶è·¯å¾„ä¸è½®è¯¢è·¯å¾„å…±ç”¨åŒä¸€å¥—æ ‡è®°ã€‚
+			// Áé¶¯µº£º³õÊ¼¿ìÕÕÖ»½¨Á¢»ùÏß£¨ÀúÊ·Í¨Öª²»ËãĞÂÏûÏ¢£©£»Ö®ºóÖ»ÓĞ¡°ĞÂÔö¡±µÄ
+			// Í¨Öª²ÅÍÆËÍ£¬²¢°´ÏµÍ³Í¨Öª ID È¥ÖØ¡ª¡ªÊÂ¼şÂ·¾¶ÓëÂÖÑ¯Â·¾¶¹²ÓÃÍ¬Ò»Ì×±ê¼Ç¡£
 			lock (gate)
 			{
 				if (islandSeen.Count == 0)
@@ -573,7 +573,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 						islandSeen[n.Id] = Environment.TickCount;
 					}
 				}
-				// é•¿æœŸè¿è¡Œåä¿®å‰ªè¿‡æœŸæ ‡è®°ï¼Œé˜²æ­¢å­—å…¸æ— é™å¢é•¿
+				// ³¤ÆÚÔËĞĞºóĞŞ¼ô¹ıÆÚ±ê¼Ç£¬·ÀÖ¹×ÖµäÎŞÏŞÔö³¤
 				if (islandSeen.Count > 1500)
 				{
 					long cutoff = Environment.TickCount - 3600000L;
@@ -614,7 +614,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 				}
 				else
 				{
-					// åˆå§‹å¯¹è´¦é˜¶æ®µï¼šä¸å¼¹å¡ï¼Œç›´æ¥å¹¶å…¥åŸºçº¿
+					// ³õÊ¼¶ÔÕË½×¶Î£º²»µ¯¿¨£¬Ö±½Ó²¢Èë»ùÏß
 					lock (gate)
 					{
 						foreach ((UserNotification N, string Aumid, string Display) f in freshIsland)
@@ -639,7 +639,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 					}
 					if (seen)
 					{
-						continue; // ç”¨æˆ·å·²ç‚¹å¼€è¯¥åº”ç”¨ï¼šè¿™æ¡é€šçŸ¥ä¸å†å½“ä½œæœªå¤„ç†
+						continue; // ÓÃ»§ÒÑµã¿ª¸ÃÓ¦ÓÃ£ºÕâÌõÍ¨Öª²»ÔÙµ±×÷Î´´¦Àí
 					}
 					try
 					{
@@ -654,12 +654,12 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 					}
 					catch
 					{
-						// æœªæ‰“åŒ…åº”ç”¨çš„é€šçŸ¥ AppInfo ä¸å¯ç”¨ï¼šä»è®°å½• idï¼ˆaumid ç•™ç©ºï¼‰ï¼Œ
-						// ä¿è¯ id é›†åˆå˜åŒ–èƒ½è§¦å‘ä¸‹é¢çš„å†å²æ¡æ•°å¯¹æ¯”å½’å±ã€‚
+						// Î´´ò°üÓ¦ÓÃµÄÍ¨Öª AppInfo ²»¿ÉÓÃ£ºÈÔ¼ÇÂ¼ id£¨aumid Áô¿Õ£©£¬
+						// ±£Ö¤ id ¼¯ºÏ±ä»¯ÄÜ´¥·¢ÏÂÃæµÄÀúÊ·ÌõÊı¶Ô±È¹éÊô¡£
 						newIdToApp[n.Id] = "";
 					}
 				}
-				// å·²ç‚¹äº®ä½†ç³»ç»Ÿé‡Œæ²¡æœ‰äº† -> ç†„ç­
+				// ÒÑµãÁÁµ«ÏµÍ³ÀïÃ»ÓĞÁË -> Ï¨Ãğ
 				foreach (string aumid in active.Keys.ToList())
 				{
 					if (!current.ContainsKey(aumid))
@@ -669,12 +669,12 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 						ResolveAndDispatch(aumid, false, false, "");
 					}
 				}
-				// å·²çŸ¥åº”ç”¨ï¼šå¯¹æ¯”æ–°æ—§é€šçŸ¥é›†åˆï¼Œæ–°å¢çš„é€šçŸ¥ï¼ˆä¸”å…è®¸åŠ¨ç”»æ—¶ï¼‰è§¦å‘ä¸€æ¬¡å¼¹è·³
+				// ÒÑÖªÓ¦ÓÃ£º¶Ô±ÈĞÂ¾ÉÍ¨Öª¼¯ºÏ£¬ĞÂÔöµÄÍ¨Öª£¨ÇÒÔÊĞí¶¯»­Ê±£©´¥·¢Ò»´Îµ¯Ìø
 				foreach (KeyValuePair<string, HashSet<uint>> kv in current)
 				{
 					if (!active.TryGetValue(kv.Key, out HashSet<uint> oldSet))
 					{
-						// ç³»ç»Ÿé‡Œæœ‰ä½†æˆ‘ä»¬ä¸çŸ¥é“ -> ç‚¹äº®ï¼ˆå‘¨æœŸå¯¹è´¦æ‰æ’­åŠ¨ç”»ï¼Œåˆå§‹ seed ä¸æ’­ï¼‰
+						// ÏµÍ³ÀïÓĞµ«ÎÒÃÇ²»ÖªµÀ -> µãÁÁ£¨ÖÜÆÚ¶ÔÕË²Å²¥¶¯»­£¬³õÊ¼ seed ²»²¥£©
 						active[kv.Key] = kv.Value;
 						if (pulse)
 						{
@@ -683,7 +683,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 					}
 					else if (pulse && oldSet.Count > 0 && kv.Value.Any(id => !oldSet.Contains(id)))
 					{
-						// è½®è¯¢æ¨¡å¼ä¸‹æ–°é€šçŸ¥åˆ°è¾¾ï¼šæ›´æ–°é›†åˆå¹¶å¼¹è·³ï¼ˆ2 ç§’é˜²æŠ–åœ¨ ResolveAndDispatch å†…ï¼‰
+						// ÂÖÑ¯Ä£Ê½ÏÂĞÂÍ¨Öªµ½´ï£º¸üĞÂ¼¯ºÏ²¢µ¯Ìø£¨2 Ãë·À¶¶ÔÚ ResolveAndDispatch ÄÚ£©
 						active[kv.Key] = kv.Value;
 						ResolveAndDispatch(kv.Key, true, true, "");
 					}
@@ -694,7 +694,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 				}
 				idToApp = newIdToApp;
 				newIds = new HashSet<uint>(newIdToApp.Keys);
-				// æ¸…ç†å·²è¯»æ ‡è®°ï¼šç³»ç»Ÿé‡Œå·²ç»ä¸å­˜åœ¨çš„ id ä¸å†éœ€è¦æ ‡è®°
+				// ÇåÀíÒÑ¶Á±ê¼Ç£ºÏµÍ³ÀïÒÑ¾­²»´æÔÚµÄ id ²»ÔÙĞèÒª±ê¼Ç
 				seenIds.IntersectWith(allIds);
 			}
 			bool changed;
@@ -724,21 +724,21 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		}
 	}
 
-	// æœªæ‰“åŒ…åº”ç”¨é€šçŸ¥å½’å±ï¼šå¯¹æ¯”å„å€™é€‰ AUMID çš„ ToastNotificationManager.History æ¡æ•°ã€‚
-	// ç³»ç»Ÿæ²¡æœ‰å…¬å¼€æ¥å£ç»™å‡ºè¿™ç±»é€šçŸ¥çš„å‘é€æ–¹ï¼ˆAppInfo ä»…é€‚ç”¨äº MSIX åº”ç”¨ï¼‰ï¼Œ
-	// å› æ­¤åœ¨é€šçŸ¥åˆ—è¡¨å‘ç”Ÿå˜åŒ–æ—¶ï¼Œå”¯ä¸€å‡ºç°æ¡æ•°å¢é•¿çš„åº”ç”¨å³è§†ä¸ºæ¥æºï¼›å¤šä¸ªåŒæ—¶å¢é•¿åˆ™è·³è¿‡ï¼ˆä¸çŒœï¼‰ã€‚
+	// Î´´ò°üÓ¦ÓÃÍ¨Öª¹éÊô£º¶Ô±È¸÷ºòÑ¡ AUMID µÄ ToastNotificationManager.History ÌõÊı¡£
+	// ÏµÍ³Ã»ÓĞ¹«¿ª½Ó¿Ú¸ø³öÕâÀàÍ¨ÖªµÄ·¢ËÍ·½£¨AppInfo ½öÊÊÓÃÓÚ MSIX Ó¦ÓÃ£©£¬
+	// Òò´ËÔÚÍ¨ÖªÁĞ±í·¢Éú±ä»¯Ê±£¬Î¨Ò»³öÏÖÌõÊıÔö³¤µÄÓ¦ÓÃ¼´ÊÓÎªÀ´Ô´£»¶à¸öÍ¬Ê±Ôö³¤ÔòÌø¹ı£¨²»²Â£©¡£
 	private static void CheckHistoryCounts(bool pulse)
 	{
 		if (Interlocked.Exchange(ref histCheckRunning, 1) != 0)
 		{
-			return; // å•é£ï¼šä¸Šä¸€æ¬¡å¯¹æ¯”å°šæœªå®Œæˆ
+			return; // µ¥·É£ºÉÏÒ»´Î¶Ô±ÈÉĞÎ´Íê³É
 		}
 		try
 		{
 			int tick = Environment.TickCount;
 			if (tick - lastHistCheckTick < 1500)
 			{
-				return; // äº‹ä»¶é£æš´æ—¶æœ€å¤š 1.5 ç§’ä¸€æ¬¡
+				return; // ÊÂ¼ş·ç±©Ê±×î¶à 1.5 ÃëÒ»´Î
 			}
 			lastHistCheckTick = tick;
 			Controller c = controller;
@@ -752,13 +752,13 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 				Store.Trace("NOTIFY hist no candidates");
 				return;
 			}
-			// é€å€™é€‰è¯»å–å½“å‰å†å²æ¡æ•°ï¼ˆWinRT è°ƒç”¨èµ° UI çº¿ç¨‹ï¼‰
+			// ÖğºòÑ¡¶ÁÈ¡µ±Ç°ÀúÊ·ÌõÊı£¨WinRT µ÷ÓÃ×ß UI Ïß³Ì£©
 			Dictionary<string, int> now = new Dictionary<string, int>();
 			foreach (string aumid in candidates.Keys)
 			{
 				try
 				{
-					// History API æ— çº¿ç¨‹ä»¿å°„è¦æ±‚ï¼Œçº¿ç¨‹æ± çº¿ç¨‹ç›´æ¥æŸ¥è¯¢ï¼ˆä¸ Invoke åˆ° UIï¼‰ã€‚
+					// History API ÎŞÏß³Ì·ÂÉäÒªÇó£¬Ïß³Ì³ØÏß³ÌÖ±½Ó²éÑ¯£¨²» Invoke µ½ UI£©¡£
 					int count = ToastNotificationManager.History.GetHistory(aumid).Count;
 					now[aumid] = count;
 				}
@@ -771,7 +771,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 			{
 				if (!histSeeded)
 				{
-					// é¦–æ¬¡åªæ‰“åŸºçº¿ï¼Œä¸ç‚¹äº®ï¼šå¯åŠ¨æ—¶å·²å­˜åœ¨çš„é€šçŸ¥ä¸ç®—â€œæ–°é€šçŸ¥â€
+					// Ê×´ÎÖ»´ò»ùÏß£¬²»µãÁÁ£ºÆô¶¯Ê±ÒÑ´æÔÚµÄÍ¨Öª²»Ëã¡°ĞÂÍ¨Öª¡±
 					foreach (KeyValuePair<string, int> kv in now)
 					{
 						histCounts[kv.Key] = kv.Value;
@@ -780,7 +780,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 					Store.Trace("NOTIFY hist seeded candidates=" + candidates.Count);
 					return;
 				}
-				// æ–°å‡ºç°çš„å€™é€‰ï¼ˆä¾‹å¦‚åº”ç”¨åˆšå¯åŠ¨ã€è¿›ç¨‹ AUMID å˜å¾—å¯è§ï¼‰å…ˆæ‰“åŸºçº¿ä¸ç‚¹äº®
+				// ĞÂ³öÏÖµÄºòÑ¡£¨ÀıÈçÓ¦ÓÃ¸ÕÆô¶¯¡¢½ø³Ì AUMID ±äµÃ¿É¼û£©ÏÈ´ò»ùÏß²»µãÁÁ
 				foreach (KeyValuePair<string, int> kv in now)
 				{
 					if (!histCounts.ContainsKey(kv.Key))
@@ -797,7 +797,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 				}
 				if (increased.Count == 1)
 				{
-					// å”¯ä¸€å¢é•¿ -> ç¡®å®šæ¥æºï¼Œç‚¹äº®å¹¶å¼¹è·³
+					// Î¨Ò»Ôö³¤ -> È·¶¨À´Ô´£¬µãÁÁ²¢µ¯Ìø
 					DispatchEntry(candidates[increased[0].Key], true, pulse);
 				}
 				else if (increased.Count > 1)
@@ -808,7 +808,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 				{
 					if (kv.Value == 0)
 					{
-						// è¯¥åº”ç”¨çš„é€šçŸ¥å·²å…¨éƒ¨å¤„ç† -> ç†„ç­
+						// ¸ÃÓ¦ÓÃµÄÍ¨ÖªÒÑÈ«²¿´¦Àí -> Ï¨Ãğ
 						DispatchEntry(candidates[kv.Key], false, false);
 					}
 				}
@@ -824,9 +824,9 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		}
 	}
 
-	// å€™é€‰ AUMIDï¼šDock é‡Œæ¯ä¸ªå…¥å£çš„å¿«æ·æ–¹å¼ AUMIDï¼ˆ.lnkï¼‰ï¼Œ
-	// ä¸ºç©ºæ—¶å›é€€åˆ°ä¸è¯¥å…¥å£å…³è”çš„æ­£åœ¨è¿è¡Œè¿›ç¨‹çš„åº”ç”¨æ ‡è¯†ï¼ˆåº”ç”¨è¿è¡Œæ—¶é€šè¿‡
-	// SetCurrentProcessExplicitAppUserModelID è®¾ç½®è¿‡æ‰æœ‰æ•ˆï¼‰ã€‚
+	// ºòÑ¡ AUMID£ºDock ÀïÃ¿¸öÈë¿ÚµÄ¿ì½İ·½Ê½ AUMID£¨.lnk£©£¬
+	// Îª¿ÕÊ±»ØÍËµ½Óë¸ÃÈë¿Ú¹ØÁªµÄÕıÔÚÔËĞĞ½ø³ÌµÄÓ¦ÓÃ±êÊ¶£¨Ó¦ÓÃÔËĞĞÊ±Í¨¹ı
+	// SetCurrentProcessExplicitAppUserModelID ÉèÖÃ¹ı²ÅÓĞĞ§£©¡£
 	private static Dictionary<string, string> CollectCandidates()
 	{
 		Dictionary<string, string> map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -848,7 +848,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 			}
 			if (aumid.Length == 0)
 			{
-				// å¿«æ·æ–¹å¼æ²¡æœ‰å£°æ˜ AUMIDï¼ˆå¾ˆå¸¸è§ï¼‰æˆ–éå¿«æ·æ–¹å¼å…¥å£ï¼šæŸ¥è¿è¡Œä¸­è¿›ç¨‹
+				// ¿ì½İ·½Ê½Ã»ÓĞÉùÃ÷ AUMID£¨ºÜ³£¼û£©»ò·Ç¿ì½İ·½Ê½Èë¿Ú£º²éÔËĞĞÖĞ½ø³Ì
 				try
 				{
 					foreach (RunningWindow w in RunningWindows.For(entry))
@@ -868,9 +868,9 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 			{
 				map[aumid] = entry.Path;
 			}
-			// å¾®ä¿¡ç­‰åº”ç”¨æ—¢ä¸å†™å¿«æ·æ–¹å¼ AUMIDã€è¿›ç¨‹ä¹Ÿä¸è®¾ç½®æ˜¾å¼ AUMIDï¼ŒWindows æŒ‰
-			// ç”¨æˆ·çº§å›é€€ AUMIDï¼ˆ{GUID}\è·¯å¾„\App.exeï¼‰å½’å±å…¶é€šçŸ¥ï¼›ç”¨ exe æ–‡ä»¶ååœ¨
-			// FeatureUsage ç´¢å¼•é‡Œæ‰¾åˆ°è¯¥ AUMID ä½œä¸ºè¡¥å……å€™é€‰
+			// Î¢ĞÅµÈÓ¦ÓÃ¼È²»Ğ´¿ì½İ·½Ê½ AUMID¡¢½ø³ÌÒ²²»ÉèÖÃÏÔÊ½ AUMID£¬Windows °´
+			// ÓÃ»§¼¶»ØÍË AUMID£¨{GUID}\Â·¾¶\App.exe£©¹éÊôÆäÍ¨Öª£»ÓÃ exe ÎÄ¼şÃûÔÚ
+			// FeatureUsage Ë÷ÒıÀïÕÒµ½¸Ã AUMID ×÷Îª²¹³äºòÑ¡
 			string exeName = Path.GetFileNameWithoutExtension(ExeNameFor(entry));
 			if (exeName.Length > 0)
 			{
@@ -884,15 +884,15 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		return map;
 	}
 
-	// å·²çŸ¥å…¥å£çš„ç›´æ¥æŠ•é€’ï¼ˆå†å²æ¡æ•°å¯¹æ¯”è·¯å¾„å·²ç¡®å®šå½’å±ï¼Œæ— éœ€å†è¯„åˆ†ï¼‰
+	// ÒÑÖªÈë¿ÚµÄÖ±½ÓÍ¶µİ£¨ÀúÊ·ÌõÊı¶Ô±ÈÂ·¾¶ÒÑÈ·¶¨¹éÊô£¬ÎŞĞèÔÙÆÀ·Ö£©
 	private static void DispatchEntry(string path, bool on, bool pulse)
 	{
 		Store.Trace("NOTIFY badge(hist) on=" + on + " pulse=" + pulse + " entry=" + path);
 		Dispatch(path, on, pulse);
 	}
 
-	// listener åœ¨ UI çº¿ç¨‹åˆ›å»ºä¸”çº¿ç¨‹ä»¿å°„ï¼šæ‰€æœ‰ WinRT è°ƒç”¨éƒ½ç»æ­¤å‡½æ•°è°ƒåº¦åˆ° UI çº¿ç¨‹åŒæ­¥æ‰§è¡Œ
-	// ï¼ˆåå°çº¿ç¨‹é˜»å¡ç­‰å¾…ï¼›è½®è¯¢é—´éš” 10sã€å•æ¬¡æ£€ç´¢æ¯«ç§’çº§ï¼Œä»£ä»·å¯å¿½ç•¥ï¼‰ã€‚
+	// listener ÔÚ UI Ïß³Ì´´½¨ÇÒÏß³Ì·ÂÉä£ºËùÓĞ WinRT µ÷ÓÃ¶¼¾­´Ëº¯Êıµ÷¶Èµ½ UI Ïß³ÌÍ¬²½Ö´ĞĞ
+	// £¨ºóÌ¨Ïß³Ì×èÈûµÈ´ı£»ÂÖÑ¯¼ä¸ô 10s¡¢µ¥´Î¼ìË÷ºÁÃë¼¶£¬´ú¼Û¿ÉºöÂÔ£©¡£
 	private static T OnUi<T>(Func<T> fn)
 	{
 		Dispatcher d = controller?.Dock?.Dispatcher;
@@ -915,7 +915,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		return result;
 	}
 
-	// æŠŠ aumid è§£æåˆ° Dock å…¥å£å¹¶æŠ•é€’ UI æ›´æ–°ï¼ˆ2 ç§’é˜²æŠ–å†…é‡å¤é€šçŸ¥åªäº®å¾½æ ‡ä¸å†å¼¹è·³ï¼‰
+	// °Ñ aumid ½âÎöµ½ Dock Èë¿Ú²¢Í¶µİ UI ¸üĞÂ£¨2 Ãë·À¶¶ÄÚÖØ¸´Í¨ÖªÖ»ÁÁ»Õ±ê²»ÔÙµ¯Ìø£©
 	private static void ResolveAndDispatch(string aumid, bool on, bool pulse, string display)
 	{
 		if (pulse)
@@ -983,9 +983,9 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		}));
 	}
 
-	// ç”¨æˆ·ç‚¹å‡» Dock å›¾æ ‡æ‰“å¼€åº”ç”¨ï¼ˆController.Launchï¼‰æ—¶è°ƒç”¨ï¼šè¯¥å…¥å£çš„å¾½æ ‡ç«‹å³ç†„ç­ã€‚
-	// æœ‰äº›åº”ç”¨ï¼ˆQQ ç­‰ï¼‰æŠŠå·²è¯»é€šçŸ¥é•¿æœŸç•™åœ¨ Windows é€šçŸ¥ä¸­å¿ƒï¼ŒRemoved äº‹ä»¶ä¸ä¼šåˆ°æ¥ï¼Œ
-	// ä¸èƒ½åªé ç³»ç»Ÿäº‹ä»¶ç†„ç­ï¼›ç‚¹å¼€åº”ç”¨ = ç”¨æˆ·å·²çœ‹åˆ°æ¶ˆæ¯ï¼ŒæŒ‰ä»»åŠ¡æ æƒ¯ä¾‹æ¸…æ‰æé†’ã€‚
+	// ÓÃ»§µã»÷ Dock Í¼±ê´ò¿ªÓ¦ÓÃ£¨Controller.Launch£©Ê±µ÷ÓÃ£º¸ÃÈë¿ÚµÄ»Õ±êÁ¢¼´Ï¨Ãğ¡£
+	// ÓĞĞ©Ó¦ÓÃ£¨QQ µÈ£©°ÑÒÑ¶ÁÍ¨Öª³¤ÆÚÁôÔÚ Windows Í¨ÖªÖĞĞÄ£¬Removed ÊÂ¼ş²»»áµ½À´£¬
+	// ²»ÄÜÖ»¿¿ÏµÍ³ÊÂ¼şÏ¨Ãğ£»µã¿ªÓ¦ÓÃ = ÓÃ»§ÒÑ¿´µ½ÏûÏ¢£¬°´ÈÎÎñÀ¸¹ßÀıÇåµôÌáĞÑ¡£
 	public static void ClearEntry(string path)
 	{
 		try
@@ -1033,7 +1033,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		}
 	}
 
-	// é€šçŸ¥å½’å±è¯„åˆ†ï¼šå¿«æ·æ–¹å¼ AUMID ç²¾ç¡®åŒ¹é… 100 > ç›®æ ‡åä¸ AUMID äº’å« 70 > æ˜¾ç¤ºåä¸ç›®æ ‡åäº’å« 60 > å…¥å£åç²¾ç¡® 55
+	// Í¨Öª¹éÊôÆÀ·Ö£º¿ì½İ·½Ê½ AUMID ¾«È·Æ¥Åä 100 > Ä¿±êÃûÓë AUMID »¥º¬ 70 > ÏÔÊ¾ÃûÓëÄ¿±êÃû»¥º¬ 60 > Èë¿ÚÃû¾«È· 55
 	public static string ResolvePath(string aumid)
 	{
 		if (string.IsNullOrEmpty(aumid))
@@ -1058,9 +1058,9 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		}
 	}
 
-	// é€šçŸ¥ã€ŒæŸ¥çœ‹ã€ç›´è¾¾æ¥æºåº”ç”¨ï¼šå…ˆæŒ‰ Dock å…¥å£æ¿€æ´»å·²è¿è¡Œçª—å£ï¼ˆä»»åŠ¡æ å¼åˆ‡æ¢ï¼Œå¾®ä¿¡ç­‰
-	// å¤šçª—å£åº”ç”¨ä¼šæ¿€æ´»åˆ°æœ€è¿‘çª—å£ï¼‰ï¼›æœªè¿è¡Œåˆ™å¯åŠ¨åº”ç”¨ã€‚éƒ½å¤±è´¥è¿”å› falseï¼ˆè°ƒç”¨æ–¹å›é€€
-	// åˆ°é€šçŸ¥ç­›é€‰é¡µï¼‰ã€‚
+	// Í¨Öª¡¸²é¿´¡¹Ö±´ïÀ´Ô´Ó¦ÓÃ£ºÏÈ°´ Dock Èë¿Ú¼¤»îÒÑÔËĞĞ´°¿Ú£¨ÈÎÎñÀ¸Ê½ÇĞ»»£¬Î¢ĞÅµÈ
+	// ¶à´°¿ÚÓ¦ÓÃ»á¼¤»îµ½×î½ü´°¿Ú£©£»Î´ÔËĞĞÔòÆô¶¯Ó¦ÓÃ¡£¶¼Ê§°Ü·µ»Ø false£¨µ÷ÓÃ·½»ØÍË
+	// µ½Í¨ÖªÉ¸Ñ¡Ò³£©¡£
 	public static bool ActivateApp(string aumid, string appName)
 	{
 		string path = ResolvePath(aumid);
@@ -1101,8 +1101,8 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		}
 	}
 
-	// aumid æ— æ³•å½’å±åˆ°å…¥å£æ—¶ï¼šaumid å°¾éƒ¨æ®µé€šå¸¸å°±æ˜¯ exe åï¼ˆ{GUID}\Tencent\Weixin\Weixin.exeï¼‰ï¼Œ
-	// å…ˆæŸ¥ Dock å…¥å£ï¼Œå†æŸ¥è¿è¡Œä¸­è¿›ç¨‹ï¼ŒæŠŠå¯æ‰§è¡Œè·¯å¾„æ‰¾å‡ºæ¥ã€‚
+	// aumid ÎŞ·¨¹éÊôµ½Èë¿ÚÊ±£ºaumid Î²²¿¶ÎÍ¨³£¾ÍÊÇ exe Ãû£¨{GUID}\Tencent\Weixin\Weixin.exe£©£¬
+	// ÏÈ²é Dock Èë¿Ú£¬ÔÙ²éÔËĞĞÖĞ½ø³Ì£¬°Ñ¿ÉÖ´ĞĞÂ·¾¶ÕÒ³öÀ´¡£
 	private static string GuessExeFromAumid(string aumid, string appName)
 	{
 		try
@@ -1187,7 +1187,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 				continue;
 			}
 			string exeNorm = Norm(Path.GetFileNameWithoutExtension(entry.Path));
-			// å¿«æ·æ–¹å¼å…¥å£ç”¨ç›®æ ‡ exe åï¼ˆå¾®ä¿¡.lnk -> weixinexeï¼‰ï¼Œæ¯” .lnk æ–‡ä»¶åæ›´èƒ½å¯¹ä¸Š AUMID
+			// ¿ì½İ·½Ê½Èë¿ÚÓÃÄ¿±ê exe Ãû£¨Î¢ĞÅ.lnk -> weixinexe£©£¬±È .lnk ÎÄ¼şÃû¸üÄÜ¶ÔÉÏ AUMID
 			string exeNorm2 = exeNorm;
 			if (entry.Path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
 			{
@@ -1252,7 +1252,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		return (s ?? "").ToLowerInvariant().Replace(" ", "").Replace("_", "").Replace("-", "").Replace(".", "");
 	}
 
-	// å…¥å£å¯¹åº”çš„ exe æ–‡ä»¶åï¼ˆlnk èµ°ç›®æ ‡è·¯å¾„ï¼Œå…¶ä½™èµ°å…¥å£è·¯å¾„æœ¬èº«ï¼‰
+	// Èë¿Ú¶ÔÓ¦µÄ exe ÎÄ¼şÃû£¨lnk ×ßÄ¿±êÂ·¾¶£¬ÆäÓà×ßÈë¿ÚÂ·¾¶±¾Éí£©
 	private static string ExeNameFor(Entry entry)
 	{
 		string path = entry.Path ?? "";
@@ -1268,7 +1268,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		return Path.GetFileName(path);
 	}
 
-	// .lnk ç›®æ ‡è·¯å¾„ï¼ˆæŒ‰æ–‡ä»¶æ—¶é—´æˆ³ç¼“å­˜ï¼‰
+	// .lnk Ä¿±êÂ·¾¶£¨°´ÎÄ¼şÊ±¼ä´Á»º´æ£©
 	private static string LnkTarget(string path)
 	{
 		long stamp = 0;
@@ -1301,8 +1301,8 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		return target;
 	}
 
-	// Explorer FeatureUsage\AppLaunch çš„å€¼åå°±æ˜¯æ¯ä¸ªå¯åŠ¨è¿‡çš„åº”ç”¨çš„ AUMID
-	//ï¼ˆæœªæ‰“åŒ…åº”ç”¨ä¸º {ç”¨æˆ·GUID}\è·¯å¾„\App.exeï¼‰ï¼›æŒ‰ exe æ–‡ä»¶åå»ºç«‹ç´¢å¼•ï¼Œ10 åˆ†é’Ÿç¼“å­˜
+	// Explorer FeatureUsage\AppLaunch µÄÖµÃû¾ÍÊÇÃ¿¸öÆô¶¯¹ıµÄÓ¦ÓÃµÄ AUMID
+	//£¨Î´´ò°üÓ¦ÓÃÎª {ÓÃ»§GUID}\Â·¾¶\App.exe£©£»°´ exe ÎÄ¼şÃû½¨Á¢Ë÷Òı£¬10 ·ÖÖÓ»º´æ
 	private static Dictionary<string, string> FallbackAumidIndex()
 	{
 		int now = Environment.TickCount;
@@ -1360,7 +1360,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		return "";
 	}
 
-	// å¿«æ·æ–¹å¼ AUMIDï¼ˆ.lnk ä¸“ç”¨ï¼ŒæŒ‰æ–‡ä»¶æ—¶é—´æˆ³ç¼“å­˜ï¼‰
+	// ¿ì½İ·½Ê½ AUMID£¨.lnk ×¨ÓÃ£¬°´ÎÄ¼şÊ±¼ä´Á»º´æ£©
 	private static string ShortcutAumid(string path)
 	{
 		if (!path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
@@ -1397,7 +1397,7 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 		return aumid;
 	}
 
-	// å…¥å£å¿«ç…§ï¼šUI çº¿ç¨‹æ¯ 30 ç§’ä»ä¸ Dock ç›¸åŒçš„æ’åºè§„åˆ™åˆ·æ–°ï¼ˆåå°çº¿ç¨‹åªè¯»å¿«ç…§ï¼‰
+	// Èë¿Ú¿ìÕÕ£ºUI Ïß³ÌÃ¿ 30 Ãë´ÓÓë Dock ÏàÍ¬µÄÅÅĞò¹æÔòË¢ĞÂ£¨ºóÌ¨Ïß³ÌÖ»¶Á¿ìÕÕ£©
 	private static void RefreshEntrySnapshot()
 	{
 		try

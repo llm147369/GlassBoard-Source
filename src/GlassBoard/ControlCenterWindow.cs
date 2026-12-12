@@ -46,7 +46,7 @@ public class ControlCenterOptions
 	}
 }
 
-// æ§åˆ¶ä¸­å¿ƒï¼šWi-Fi / è“ç‰™ / éŸ³é‡ / è¾“å‡ºè®¾å¤‡ / äº®åº¦ï¼Œä½äº Dock ä¸Šæ–¹ï¼Œä¸»é¢˜è·Ÿéšè®¾ç½®ã€‚
+// ¿ØÖÆÖĞĞÄ£ºWi-Fi / À¶ÑÀ / ÒôÁ¿ / Êä³öÉè±¸ / ÁÁ¶È£¬Î»ÓÚ Dock ÉÏ·½£¬Ö÷Ìâ¸úËæÉèÖÃ¡£
 public class ControlCenterWindow : GlassWindow
 {
 	private static Controller C;
@@ -69,7 +69,7 @@ public class ControlCenterWindow : GlassWindow
 	private bool brightnessDragging;
 	private string currentSsid = "";
 	private string pendingSsid = "";
-	private string volumeDeviceName = "è¾“å‡ºè®¾å¤‡";
+	private string volumeDeviceName = "Êä³öÉè±¸";
 	private TextBlock outputHint;
 	private HashSet<string> savedProfiles = new HashSet<string>(StringComparer.Ordinal);
 
@@ -79,7 +79,7 @@ public class ControlCenterWindow : GlassWindow
 	private System.Windows.Media.Brush hoverBrush;
 	private System.Windows.Media.Brush lineBrush;
 
-	// æ§ä»¶
+	// ¿Ø¼ş
 	private Border wifiTile;
 	private Border btTile;
 	private ContentControl wifiIconHost;
@@ -135,7 +135,7 @@ public class ControlCenterWindow : GlassWindow
 				RefreshDynamic();
 			}
 		};
-		// ç‚¹å‡»å¤–éƒ¨æ”¶èµ·æ”¹ä¸ºé¼ æ ‡é’©å­é©±åŠ¨ï¼ˆä¸å†ä¾èµ–å¤±ç„¦ï¼‰ï¼šWin+D æ— é¼ æ ‡ç‚¹å‡»ï¼Œæ°¸ä¸è¯¯æ”¶ã€‚
+		// µã»÷Íâ²¿ÊÕÆğ¸ÄÎªÊó±ê¹³×ÓÇı¶¯£¨²»ÔÙÒÀÀµÊ§½¹£©£ºWin+D ÎŞÊó±êµã»÷£¬ÓÀ²»ÎóÊÕ¡£
 		PanelDismissGuard.Track(this, () =>
 		{
 			if (!suppressHide && !ShellContextMenu.Active)
@@ -163,8 +163,8 @@ public class ControlCenterWindow : GlassWindow
 		MotionEnabled = dock.MotionEnabled;
 		MotionLevel = dock.MotionLevel;
 		ConfigureGlass(dock);
-		// æ§åˆ¶ä¸­å¿ƒè·Ÿéš Dock é€æ˜åº¦ï¼Œä½†å§‹ç»ˆä¿ç•™ 10% åº•ä¸è¾¹æ¡†ï¼š
-		// ç»Ÿä¸€é€æ˜åº¦æ‹‰åˆ° 100%ï¼ˆDock å…¨é€æ— è¾¹æ¡†ï¼‰æ—¶æ§åˆ¶ä¸­å¿ƒä»æœ‰å¯è¾¨è¯†çš„è¾¹ç¼˜
+		// ¿ØÖÆÖĞĞÄ¸úËæ Dock Í¸Ã÷¶È£¬µ«Ê¼ÖÕ±£Áô 10% µ×Óë±ß¿ò£º
+		// Í³Ò»Í¸Ã÷¶ÈÀ­µ½ 100%£¨Dock È«Í¸ÎŞ±ß¿ò£©Ê±¿ØÖÆÖĞĞÄÈÔÓĞ¿É±æÊ¶µÄ±ßÔµ
 		GlassPercent = Math.Max(10.0, dock.OpacityPercent);
 		Polish.Apply(this, LightTheme);
 		accentColor = IconPacks.AccentColor(dock.Accent);
@@ -194,7 +194,7 @@ public class ControlCenterWindow : GlassWindow
 		sysRow.BorderBrush = lineBrush;
 	}
 
-	// ==================== UI æ„å»º ====================
+	// ==================== UI ¹¹½¨ ====================
 
 	private TextBlock Label(string text, double size, FontWeight weight, System.Windows.Media.Brush brush)
 	{
@@ -261,7 +261,7 @@ public class ControlCenterWindow : GlassWindow
 			{
 				Width = GridLength.Auto
 			});
-			// æ•´æ¡å³ç¼˜éƒ½æ˜¯ç®­å¤´çƒ­åŒºï¼šåŠ å®½åŠ é«˜ï¼Œç‚¹ç®­å¤´è¿›äºŒçº§é¡µä¸ä¼šè¯¯è§¦å¼€å…³
+			// ÕûÌõÓÒÔµ¶¼ÊÇ¼ıÍ·ÈÈÇø£º¼Ó¿í¼Ó¸ß£¬µã¼ıÍ·½ø¶ş¼¶Ò³²»»áÎó´¥¿ª¹Ø
 			Border arrowZone = new Border
 			{
 				Background = System.Windows.Media.Brushes.Transparent,
@@ -273,7 +273,7 @@ public class ControlCenterWindow : GlassWindow
 			};
 			TextBlock arrowText = new TextBlock
 			{
-				Text = "â€º",
+				Text = "?",
 				FontSize = 22.0,
 				FontWeight = FontWeights.SemiBold,
 				Foreground = TextBrush,
@@ -292,7 +292,7 @@ public class ControlCenterWindow : GlassWindow
 			};
 			arrowZone.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
 			{
-				// åªè¿›äºŒçº§é¡µï¼Œä¸è§¦å‘æ•´å— tile çš„å¼€å…³åˆ‡æ¢
+				// Ö»½ø¶ş¼¶Ò³£¬²»´¥·¢Õû¿é tile µÄ¿ª¹ØÇĞ»»
 				e.Handled = true;
 				arrow();
 			};
@@ -338,8 +338,8 @@ public class ControlCenterWindow : GlassWindow
 		{
 			Width = GridLength.Auto
 		});
-		header.Children.Add(Label("æ§åˆ¶ä¸­å¿ƒ", 16.0, FontWeights.SemiBold, TextBrush));
-		TextBlock tip = Label("æ‹–åŠ¨æ ‡é¢˜æ å¯ç§»åŠ¨ï¼Œä½ç½®ä¼šè¢«è®°ä½", 10.5, FontWeights.Normal, MutedBrush);
+		header.Children.Add(Label("¿ØÖÆÖĞĞÄ", 16.0, FontWeights.SemiBold, TextBrush));
+		TextBlock tip = Label("ÍÏ¶¯±êÌâÀ¸¿ÉÒÆ¶¯£¬Î»ÖÃ»á±»¼Ç×¡", 10.5, FontWeights.Normal, MutedBrush);
 		tip.VerticalAlignment = VerticalAlignment.Center;
 		Grid.SetColumn(tip, 1);
 		header.Children.Add(tip);
@@ -372,7 +372,7 @@ public class ControlCenterWindow : GlassWindow
 		});
 		Grid.SetColumn(wifiTile, 0);
 		tiles.Children.Add(wifiTile);
-		btTile = BuildTile("bluetooth", "è“ç‰™", out btIconHost, out btStatus, (object s, MouseButtonEventArgs e) =>
+		btTile = BuildTile("bluetooth", "À¶ÑÀ", out btIconHost, out btStatus, (object s, MouseButtonEventArgs e) =>
 		{
 			ToggleRadio(wifi: false);
 		}, delegate
@@ -383,7 +383,7 @@ public class ControlCenterWindow : GlassWindow
 		tiles.Children.Add(btTile);
 		body.Children.Add(tiles);
 
-		// Wi-Fi åŒºå—
+		// Wi-Fi Çø¿é
 		wifiSection = SectionCard();
 		StackPanel wifiStack = new StackPanel();
 		wifiSection.Child = wifiStack;
@@ -397,14 +397,14 @@ public class ControlCenterWindow : GlassWindow
 		netErrorText.Margin = new Thickness(0.0, 6.0, 0.0, 0.0);
 		netErrorText.Visibility = Visibility.Collapsed;
 		wifiStack.Children.Add(netErrorText);
-		Button scan = Button("é‡æ–°æ‰«æ", (object s, RoutedEventArgs e) =>
+		Button scan = Button("ÖØĞÂÉ¨Ãè", (object s, RoutedEventArgs e) =>
 		{
 			RefreshNetworks(scan: true);
 		}, 112.0);
 		scan.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
 		wifiStack.Children.Add(scan);
 
-		// å¯†ç è¾“å…¥
+		// ÃÜÂëÊäÈë
 		passwordPanel = new Border
 		{
 			CornerRadius = new CornerRadius(14.0),
@@ -427,7 +427,7 @@ public class ControlCenterWindow : GlassWindow
 		{
 			HorizontalAlignment = System.Windows.HorizontalAlignment.Right
 		};
-		Button connectBtn = Button("è¿æ¥", (object s, RoutedEventArgs e) =>
+		Button connectBtn = Button("Á¬½Ó", (object s, RoutedEventArgs e) =>
 		{
 			StartConnect();
 		}, 80.0);
@@ -436,7 +436,7 @@ public class ControlCenterWindow : GlassWindow
 		{
 			connectBtn.IsEnabled = !string.IsNullOrWhiteSpace(passwordBox.Text);
 		};
-		Button cancelBtn = Button("å–æ¶ˆ", (object s, RoutedEventArgs e) =>
+		Button cancelBtn = Button("È¡Ïû", (object s, RoutedEventArgs e) =>
 		{
 			pendingSsid = "";
 			HidePasswordPrompt();
@@ -445,7 +445,7 @@ public class ControlCenterWindow : GlassWindow
 		passwordButtons.Children.Add(connectBtn);
 		passwordStack.Children.Add(passwordButtons);
 
-		// éŸ³é¢‘åŒºå—ï¼šéŸ³é‡ä¸è¾“å‡ºè®¾å¤‡åˆå¹¶ä¸ºåŒä¸€åŒºåŸŸï¼ˆç¬¬ä¸€è¡ŒéŸ³é‡ã€ç¬¬äºŒè¡Œè¾“å‡ºè®¾å¤‡ï¼‰
+		// ÒôÆµÇø¿é£ºÒôÁ¿ÓëÊä³öÉè±¸ºÏ²¢ÎªÍ¬Ò»ÇøÓò£¨µÚÒ»ĞĞÒôÁ¿¡¢µÚ¶şĞĞÊä³öÉè±¸£©
 		audioSection = SectionCard();
 		StackPanel audioStack = new StackPanel();
 		audioSection.Child = audioStack;
@@ -524,7 +524,7 @@ public class ControlCenterWindow : GlassWindow
 		volumeValue.VerticalAlignment = VerticalAlignment.Center;
 		Grid.SetColumn(volumeValue, 2);
 		volumeGrid.Children.Add(volumeValue);
-		// ç¬¬äºŒè¡Œï¼šè¾“å‡ºè®¾å¤‡é€‰æ‹©å™¨ï¼ˆåŒä¸€éŸ³é¢‘åŒºåŸŸå†…ï¼Œç´§å‡‘æ’å¸ƒï¼‰
+		// µÚ¶şĞĞ£ºÊä³öÉè±¸Ñ¡ÔñÆ÷£¨Í¬Ò»ÒôÆµÇøÓòÄÚ£¬½ô´ÕÅÅ²¼£©
 		outputSection = new Border
 		{
 			Background = System.Windows.Media.Brushes.Transparent,
@@ -546,7 +546,7 @@ public class ControlCenterWindow : GlassWindow
 		});
 		outputGrid.ColumnDefinitions.Add(new ColumnDefinition());
 		outputSection.Child = outputGrid;
-		outputGrid.Children.Add(Label("è¾“å‡ºè®¾å¤‡", 12.5, FontWeights.SemiBold, TextBrush));
+		outputGrid.Children.Add(Label("Êä³öÉè±¸", 12.5, FontWeights.SemiBold, TextBrush));
 		outputButton = new Button
 		{
 			Height = 30.0,
@@ -561,7 +561,7 @@ public class ControlCenterWindow : GlassWindow
 		};
 		Grid.SetColumn(outputButton, 1);
 		outputGrid.Children.Add(outputButton);
-		outputHint = Label("å½“å‰ç³»ç»Ÿä¸å…è®¸ç›´æ¥åˆ‡æ¢é»˜è®¤è¾“å‡ºè®¾å¤‡ï¼Œè¯·ä½¿ç”¨ç³»ç»Ÿå£°éŸ³è®¾ç½®", 10.5, FontWeights.Normal, MutedBrush);
+		outputHint = Label("µ±Ç°ÏµÍ³²»ÔÊĞíÖ±½ÓÇĞ»»Ä¬ÈÏÊä³öÉè±¸£¬ÇëÊ¹ÓÃÏµÍ³ÉùÒôÉèÖÃ", 10.5, FontWeights.Normal, MutedBrush);
 		outputHint.Margin = new Thickness(12.0, 4.0, 0.0, 0.0);
 		outputHint.TextWrapping = TextWrapping.Wrap;
 		outputHint.Visibility = Visibility.Collapsed;
@@ -571,7 +571,7 @@ public class ControlCenterWindow : GlassWindow
 		audioStack.Children.Add(outputSection);
 		body.Children.Add(audioSection);
 
-		// äº®åº¦åŒºå—
+		// ÁÁ¶ÈÇø¿é
 		brightnessSection = SectionCard();
 		Grid brightGrid = new Grid();
 		brightGrid.ColumnDefinitions.Add(new ColumnDefinition
@@ -628,14 +628,14 @@ public class ControlCenterWindow : GlassWindow
 		brightGrid.Children.Add(brightnessValue);
 		body.Children.Add(brightnessSection);
 
-		// ç³»ç»Ÿå¿«æ·è¡Œï¼šç”µæº / è®¾ç½® / é”å±ï¼ˆæ”¶çº³ Dock ä¸Šçš„ç”µæºä¸è®¾ç½®å…¥å£ï¼‰
+		// ÏµÍ³¿ì½İĞĞ£ºµçÔ´ / ÉèÖÃ / ËøÆÁ£¨ÊÕÄÉ Dock ÉÏµÄµçÔ´ÓëÉèÖÃÈë¿Ú£©
 		sysRow = SectionCard();
 		Grid sysGrid = new Grid();
 		sysGrid.ColumnDefinitions.Add(new ColumnDefinition());
 		sysGrid.ColumnDefinitions.Add(new ColumnDefinition());
 		sysGrid.ColumnDefinitions.Add(new ColumnDefinition());
 		sysRow.Child = sysGrid;
-		powerCard = SysButton("power", "ç”µæº", OpenPowerMenu);
+		powerCard = SysButton("power", "µçÔ´", OpenPowerMenu);
 		Grid.SetColumn(powerCard, 0);
 		sysGrid.Children.Add(powerCard);
 		Border settingsCard = SysButton("settings", "è®¾ç½®", delegate
@@ -645,7 +645,7 @@ public class ControlCenterWindow : GlassWindow
 		});
 		Grid.SetColumn(settingsCard, 1);
 		sysGrid.Children.Add(settingsCard);
-		Border lockCard = SysButton("lock", "é”å±", delegate
+		Border lockCard = SysButton("lock", "ËøÆÁ", delegate
 		{
 			ClosePanel();
 			Native.Lock();
@@ -656,7 +656,7 @@ public class ControlCenterWindow : GlassWindow
 		return body;
 	}
 
-	// Wi-Fi äºŒçº§é¡µï¼šå¼€å…³è¡Œ + ç½‘ç»œåˆ—è¡¨ + åº•éƒ¨å…¥å£
+	// Wi-Fi ¶ş¼¶Ò³£º¿ª¹ØĞĞ + ÍøÂçÁĞ±í + µ×²¿Èë¿Ú
 	private StackPanel BuildWifiPage()
 	{
 		StackPanel page = new StackPanel
@@ -675,7 +675,7 @@ public class ControlCenterWindow : GlassWindow
 			Margin = new Thickness(0.0, 12.0, 0.0, 0.0),
 			HorizontalAlignment = System.Windows.HorizontalAlignment.Center
 		};
-		footer.Children.Add(Button("ç½‘ç»œè®¾ç½®", (object s, RoutedEventArgs e) =>
+		footer.Children.Add(Button("ÍøÂçÉèÖÃ", (object s, RoutedEventArgs e) =>
 		{
 			OpenSettings("ms-settings:network");
 		}, 96.0));
@@ -683,15 +683,15 @@ public class ControlCenterWindow : GlassWindow
 		return page;
 	}
 
-	// è“ç‰™äºŒçº§é¡µï¼šå¼€å…³è¡Œ + å·²é…å¯¹è®¾å¤‡ + åº•éƒ¨å…¥å£
+	// À¶ÑÀ¶ş¼¶Ò³£º¿ª¹ØĞĞ + ÒÑÅä¶ÔÉè±¸ + µ×²¿Èë¿Ú
 	private StackPanel BuildBtPage()
 	{
 		StackPanel page = new StackPanel
 		{
 			Margin = new Thickness(16.0, 14.0, 16.0, 18.0)
 		};
-		page.Children.Add(PageHead("è“ç‰™"));
-		btSwitchRow = BuildSwitchRow("bluetooth", "è“ç‰™", out btSwitchState, delegate
+		page.Children.Add(PageHead("À¶ÑÀ"));
+		btSwitchRow = BuildSwitchRow("bluetooth", "À¶ÑÀ", out btSwitchState, delegate
 		{
 			ToggleRadio(wifi: false);
 		});
@@ -699,7 +699,7 @@ public class ControlCenterWindow : GlassWindow
 		btSection = SectionCard();
 		StackPanel btStack = new StackPanel();
 		btSection.Child = btStack;
-		btStack.Children.Add(Label("è“ç‰™è®¾å¤‡", 12.5, FontWeights.SemiBold, TextBrush));
+		btStack.Children.Add(Label("À¶ÑÀÉè±¸", 12.5, FontWeights.SemiBold, TextBrush));
 		btListPanel = new StackPanel
 		{
 			Margin = new Thickness(0.0, 6.0, 0.0, 0.0)
@@ -711,7 +711,7 @@ public class ControlCenterWindow : GlassWindow
 			Margin = new Thickness(0.0, 12.0, 0.0, 0.0),
 			HorizontalAlignment = System.Windows.HorizontalAlignment.Center
 		};
-		footer.Children.Add(Button("è“ç‰™è®¾ç½®", (object s, RoutedEventArgs e) =>
+		footer.Children.Add(Button("À¶ÑÀÉèÖÃ", (object s, RoutedEventArgs e) =>
 		{
 			OpenSettings("ms-settings:bluetooth");
 		}, 96.0));
@@ -719,7 +719,7 @@ public class ControlCenterWindow : GlassWindow
 		return page;
 	}
 
-	// äºŒçº§é¡µé¡¶éƒ¨ï¼šâ€¹ è¿”å› + æ ‡é¢˜
+	// ¶ş¼¶Ò³¶¥²¿£º? ·µ»Ø + ±êÌâ
 	private Grid PageHead(string title)
 	{
 		Grid head = new Grid
@@ -731,7 +731,7 @@ public class ControlCenterWindow : GlassWindow
 			Width = GridLength.Auto
 		});
 		head.ColumnDefinitions.Add(new ColumnDefinition());
-		Button back = Button("â€¹", (object s, RoutedEventArgs e) =>
+		Button back = Button("?", (object s, RoutedEventArgs e) =>
 		{
 			ShowPage(0);
 		}, 40.0);
@@ -746,7 +746,7 @@ public class ControlCenterWindow : GlassWindow
 		return head;
 	}
 
-	// äºŒçº§é¡µå¼€å…³è¡Œï¼šå›¾æ ‡ + åç§° + å¼€å…³çŠ¶æ€ï¼Œæ•´è¡Œç‚¹å‡»åˆ‡æ¢
+	// ¶ş¼¶Ò³¿ª¹ØĞĞ£ºÍ¼±ê + Ãû³Æ + ¿ª¹Ø×´Ì¬£¬ÕûĞĞµã»÷ÇĞ»»
 	private Border BuildSwitchRow(string kind, string title, out TextBlock state, Action toggle)
 	{
 		Border row = new Border
@@ -793,7 +793,7 @@ public class ControlCenterWindow : GlassWindow
 		return row;
 	}
 
-	// ä¸»é¡µåº•éƒ¨ç³»ç»ŸæŒ‰é’®ï¼šæ‰å¹³æ¨ªæ’ å›¾æ ‡+æ–‡å­—ï¼Œæ— å¡ç‰‡è¾¹æ¡†ï¼Œæ‚¬åœè½»é«˜äº®ï¼Œè·Ÿéš Dock ä¸»é¢˜
+	// Ö÷Ò³µ×²¿ÏµÍ³°´Å¥£º±âÆ½ºáÅÅ Í¼±ê+ÎÄ×Ö£¬ÎŞ¿¨Æ¬±ß¿ò£¬ĞüÍ£Çá¸ßÁÁ£¬¸úËæ Dock Ö÷Ìâ
 	private Border SysButton(string kind, string title, Action action)
 	{
 		Border card = new Border
@@ -854,10 +854,10 @@ public class ControlCenterWindow : GlassWindow
 		}
 	}
 
-	// ==================== æ˜¾ç¤ºä¸çŠ¶æ€ ====================
+	// ==================== ÏÔÊ¾Óë×´Ì¬ ====================
 
-	// æ§åˆ¶ä¸­å¿ƒåœ¨ Dock ä¸Šæ–¹å±•å¼€ï¼šä»æ­£ä¸‹æ–¹ï¼ˆDock æ–¹å‘ï¼‰å‡å…¥å½’ä½ + æ·¡å…¥ï¼Œ
-	// è¯­ä¹‰è´´åˆ"ä» Dock å¼¹å‡º"ï¼Œä¸å¯åŠ¨å°çš„å¯¹è§’é®ç½©æ­ç¤ºã€åŸºç±»å·¦ä¸Šæ»‘å…¥åŒºåˆ†å¼€ã€‚
+	// ¿ØÖÆÖĞĞÄÔÚ Dock ÉÏ·½Õ¹¿ª£º´ÓÕıÏÂ·½£¨Dock ·½Ïò£©ÉıÈë¹éÎ» + µ­Èë£¬
+	// ÓïÒåÌùºÏ"´Ó Dock µ¯³ö"£¬ÓëÆô¶¯Ì¨µÄ¶Ô½ÇÕÚÕÖ½ÒÊ¾¡¢»ùÀà×óÉÏ»¬ÈëÇø·Ö¿ª¡£
 	protected override void AnimateOpen()
 	{
 		BeginAnimation(UIElement.OpacityProperty, null);
@@ -923,7 +923,7 @@ public class ControlCenterWindow : GlassWindow
 		refreshTimer.Start();
 	}
 
-	// é¡µé¢æ ˆåˆ‡æ¢ï¼š0=ä¸»é¡µ 1=Wi-Fi 2=è“ç‰™ï¼›æ¯æ¬¡æ‰“å¼€é»˜è®¤å›ä¸»é¡µ
+	// Ò³ÃæÕ»ÇĞ»»£º0=Ö÷Ò³ 1=Wi-Fi 2=À¶ÑÀ£»Ã¿´Î´ò¿ªÄ¬ÈÏ»ØÖ÷Ò³
 	private void ShowPage(int page)
 	{
 		pageIndex = page;
@@ -933,7 +933,7 @@ public class ControlCenterWindow : GlassWindow
 		HidePasswordPrompt();
 		if (page == 1)
 		{
-			// è¿›å…¥ Wi-Fi é¡µè‡ªåŠ¨æ‰«æå¹¶åŠ è½½ï¼ˆæ— éœ€æ‰‹åŠ¨ç‚¹ã€Œé‡æ–°æ‰«æã€ï¼‰
+			// ½øÈë Wi-Fi Ò³×Ô¶¯É¨Ãè²¢¼ÓÔØ£¨ÎŞĞèÊÖ¶¯µã¡¸ÖØĞÂÉ¨Ãè¡¹£©
 			RefreshNetworks(scan: true);
 		}
 		else if (page == 2)
@@ -947,7 +947,7 @@ public class ControlCenterWindow : GlassWindow
 		}
 	}
 
-	// æŒ‰å½“å‰é¡µå†…å®¹è‡ªé€‚åº”çª—å£é«˜åº¦ï¼Œå»æ‰ä¸»é¡µä¸‹æ–¹çš„ç©ºç™½ï¼ˆä¸Šé™ 600 ä¸åŸé«˜åº¦ä¸€è‡´ï¼‰
+	// °´µ±Ç°Ò³ÄÚÈİ×ÔÊÊÓ¦´°¿Ú¸ß¶È£¬È¥µôÖ÷Ò³ÏÂ·½µÄ¿Õ°×£¨ÉÏÏŞ 600 ÓëÔ­¸ß¶ÈÒ»ÖÂ£©
 	private void ApplyPageHeight()
 	{
 		FrameworkElement page = ((pageIndex == 0) ? (FrameworkElement)homePage : ((pageIndex == 1) ? (FrameworkElement)wifiPage : (FrameworkElement)btPage));
@@ -955,7 +955,7 @@ public class ControlCenterWindow : GlassWindow
 		Height = Math.Max(240.0, Math.Min(600.0, page.DesiredSize.Height + 28.0));
 	}
 
-	// ç”¨æˆ·æ‹–åŠ¨è¿‡æ ‡é¢˜æ åˆ™ç”¨ä¿å­˜ä½ç½®ï¼ˆè¶Šç•Œè‡ªåŠ¨å›é€€è´´ Dock å³ç¼˜ï¼‰
+	// ÓÃ»§ÍÏ¶¯¹ı±êÌâÀ¸ÔòÓÃ±£´æÎ»ÖÃ£¨Ô½½ç×Ô¶¯»ØÍËÌù Dock ÓÒÔµ£©
 	private void PositionPanel()
 	{
 		Rect wa = SystemParameters.WorkArea;
@@ -986,7 +986,7 @@ public class ControlCenterWindow : GlassWindow
 		Top = top;
 	}
 
-	// æ‹–åŠ¨ç»“æŸåä¿å­˜é¢æ¿ä½ç½®ï¼ˆè¶Šç•Œ/è´´è¾¹ä¿æŠ¤ï¼šä¸¢å¼ƒæ˜æ˜¾ä¸åˆæ³•çš„åæ ‡ï¼‰
+	// ÍÏ¶¯½áÊøºó±£´æÃæ°åÎ»ÖÃ£¨Ô½½ç/Ìù±ß±£»¤£º¶ªÆúÃ÷ÏÔ²»ºÏ·¨µÄ×ø±ê£©
 	private void SavePanelPosition()
 	{
 		try
@@ -1012,7 +1012,7 @@ public class ControlCenterWindow : GlassWindow
 	{
 		suppressHide = true;
 		ContextMenu menu = MenuTheme.Create(LightTheme, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
-		string[] names = new string[3] { "ç¡çœ ", "é‡å¯", "å…³æœº" };
+		string[] names = new string[3] { "Ë¯Ãß", "ÖØÆô", "¹Ø»ú" };
 		for (int i = 0; i < names.Length; i++)
 		{
 			int action = i;
@@ -1041,8 +1041,8 @@ public class ControlCenterWindow : GlassWindow
 
 	private void Power(int action)
 	{
-		string text = (new string[3] { "ç¡çœ ", "é‡å¯", "å…³æœº" })[action];
-		if (System.Windows.MessageBox.Show(this, "ç¡®å®šè¦" + text + "ç”µè„‘å—ï¼Ÿè¯·å…ˆä¿å­˜æ­£åœ¨ç¼–è¾‘çš„å†…å®¹ã€‚", "ç”µæº Â· " + text, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+		string text = (new string[3] { "Ë¯Ãß", "ÖØÆô", "¹Ø»ú" })[action];
+		if (System.Windows.MessageBox.Show(this, "È·¶¨Òª" + text + "µçÄÔÂğ£¿ÇëÏÈ±£´æÕıÔÚ±à¼­µÄÄÚÈİ¡£", "µçÔ´ ¡¤ " + text, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
 		{
 			return;
 		}
@@ -1066,7 +1066,7 @@ public class ControlCenterWindow : GlassWindow
 		}
 		catch (Exception ex)
 		{
-			System.Windows.MessageBox.Show(this, ex.Message, "ç”µæºæ“ä½œå¤±è´¥");
+			System.Windows.MessageBox.Show(this, ex.Message, "µçÔ´²Ù×÷Ê§°Ü");
 		}
 	}
 
@@ -1146,7 +1146,7 @@ public class ControlCenterWindow : GlassWindow
 				}));
 				if (btLines != null)
 				{
-					// è“ç‰™åˆ—è¡¨æŒªåˆ°ç©ºé—²å¸§ï¼šä¸ç½‘ç»œåˆ—è¡¨åŒç†ï¼Œé¿å…é¢æ¿é¦–å¸§å¡é¡¿ã€‚
+					// À¶ÑÀÁĞ±íÅ²µ½¿ÕÏĞÖ¡£ºÓëÍøÂçÁĞ±íÍ¬Àí£¬±ÜÃâÃæ°åÊ×Ö¡¿¨¶Ù¡£
 					List<string> btSnap = btLines;
 					Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, new Action(delegate
 					{
@@ -1158,7 +1158,7 @@ public class ControlCenterWindow : GlassWindow
 			{
 				Dispatcher.BeginInvoke(new Action(delegate
 				{
-					ShowNetError("æ§åˆ¶ä¸­å¿ƒè¯»å–å¤±è´¥ï¼š" + ex.Message);
+					ShowNetError("¿ØÖÆÖĞĞÄ¶ÁÈ¡Ê§°Ü£º" + ex.Message);
 				}));
 			}
 			finally
@@ -1251,7 +1251,7 @@ public class ControlCenterWindow : GlassWindow
 		muted = isMuted;
 		UpdateTileUi();
 		ControlCenterOptions options = C.Prefs.ControlCenter;
-		// åˆ—è¡¨åŒºå—å·²ç§»å…¥äºŒçº§é¡µï¼šæ˜¯å¦æ˜¾ç¤ºåªçœ‹è®¾å¤‡æ”¯æŒä¸ç”¨æˆ·å¼€å…³ï¼Œä¸å†ä¾èµ–å¼€/å…³çŠ¶æ€
+		// ÁĞ±íÇø¿éÒÑÒÆÈë¶ş¼¶Ò³£ºÊÇ·ñÏÔÊ¾Ö»¿´Éè±¸Ö§³ÖÓëÓÃ»§¿ª¹Ø£¬²»ÔÙÒÀÀµ¿ª/¹Ø×´Ì¬
 		wifiSection.Visibility = ((options.ShowNetworks && wifiSupported) ? Visibility.Visible : Visibility.Collapsed);
 		btSection.Visibility = ((options.ShowBluetooth && btSupported) ? Visibility.Visible : Visibility.Collapsed);
 		volumeSection.Visibility = ((options.ShowVolume && volumeSupported) ? Visibility.Visible : Visibility.Collapsed);
@@ -1283,14 +1283,14 @@ public class ControlCenterWindow : GlassWindow
 		if (devices != null)
 		{
 			AudioCore.AudioDevice currentDevice = devices.FirstOrDefault((AudioCore.AudioDevice d) => d.IsDefault) ?? devices.FirstOrDefault();
-			volumeDeviceName = ((currentDevice != null) ? currentDevice.Name : "è¾“å‡ºè®¾å¤‡");
+			volumeDeviceName = ((currentDevice != null) ? currentDevice.Name : "Êä³öÉè±¸");
 			outputButton.Content = volumeDeviceName;
 			outputButton.ToolTip = volumeDeviceName;
 		}
 		if (networks != null)
 		{
-			// ç½‘ç»œåˆ—è¡¨é‡å»ºæŒªåˆ°ç©ºé—²å¸§ï¼šå…ˆè®©å¼€å…³/éŸ³é‡/äº®åº¦ç«‹å³å¯ç”¨ï¼Œå†å¡«åˆ—è¡¨ï¼Œ
-			// é¿å…æ‰“å¼€é¢æ¿çš„ç¬¬ä¸€å¸§ UI çº¿ç¨‹é•¿æ—¶é—´é˜»å¡ï¼ˆé¼ æ ‡æ‹–åŠ¨å¡é¡¿æ¥æºä¹‹ä¸€ï¼‰ã€‚
+			// ÍøÂçÁĞ±íÖØ½¨Å²µ½¿ÕÏĞÖ¡£ºÏÈÈÃ¿ª¹Ø/ÒôÁ¿/ÁÁ¶ÈÁ¢¼´¿ÉÓÃ£¬ÔÙÌîÁĞ±í£¬
+			// ±ÜÃâ´ò¿ªÃæ°åµÄµÚÒ»Ö¡ UI Ïß³Ì³¤Ê±¼ä×èÈû£¨Êó±êÍÏ¶¯¿¨¶ÙÀ´Ô´Ö®Ò»£©¡£
 			List<WirelessCore.WifiNetwork> netSnap = networks;
 			Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ContextIdle, new Action(delegate
 			{
@@ -1301,16 +1301,16 @@ public class ControlCenterWindow : GlassWindow
 
 	private void UpdateTileUi()
 	{
-		RenderTile(wifiTile, wifiIconHost, wifiStatus, "wifi", wifiSupported && wifiOn, wifiSupported ? (wifiOn ? "å·²å¼€å¯" : "å·²å…³é—­") : "è®¾å¤‡ä¸å¯ç”¨");
-		RenderTile(btTile, btIconHost, btStatus, "bluetooth", btSupported && btOn, btSupported ? (btOn ? "å·²å¼€å¯" : "å·²å…³é—­") : "è®¾å¤‡ä¸å¯ç”¨");
+		RenderTile(wifiTile, wifiIconHost, wifiStatus, "wifi", wifiSupported && wifiOn, wifiSupported ? (wifiOn ? "ÒÑ¿ªÆô" : "ÒÑ¹Ø±Õ") : "Éè±¸²»¿ÉÓÃ");
+		RenderTile(btTile, btIconHost, btStatus, "bluetooth", btSupported && btOn, btSupported ? (btOn ? "ÒÑ¿ªÆô" : "ÒÑ¹Ø±Õ") : "Éè±¸²»¿ÉÓÃ");
 		if (wifiSwitchState != null)
 		{
-			wifiSwitchState.Text = (wifiSupported ? (wifiOn ? "å·²å¼€å¯" : "å·²å…³é—­") : "è®¾å¤‡ä¸å¯ç”¨");
+			wifiSwitchState.Text = (wifiSupported ? (wifiOn ? "ÒÑ¿ªÆô" : "ÒÑ¹Ø±Õ") : "Éè±¸²»¿ÉÓÃ");
 			wifiSwitchState.Foreground = ((wifiSupported && wifiOn) ? accentBrush : MutedBrush);
 		}
 		if (btSwitchState != null)
 		{
-			btSwitchState.Text = (btSupported ? (btOn ? "å·²å¼€å¯" : "å·²å…³é—­") : "è®¾å¤‡ä¸å¯ç”¨");
+			btSwitchState.Text = (btSupported ? (btOn ? "ÒÑ¿ªÆô" : "ÒÑ¹Ø±Õ") : "Éè±¸²»¿ÉÓÃ");
 			btSwitchState.Foreground = ((btSupported && btOn) ? accentBrush : MutedBrush);
 		}
 	}
@@ -1330,7 +1330,7 @@ public class ControlCenterWindow : GlassWindow
 		volumeSlider.Opacity = (muted ? 0.45 : 1.0);
 	}
 
-	// ==================== ç½‘ç»œ ====================
+	// ==================== ÍøÂç ====================
 
 	private void ShowNetError(string text)
 	{
@@ -1397,7 +1397,7 @@ public class ControlCenterWindow : GlassWindow
 		Grid.SetColumn(name, 1);
 		grid.Children.Add(name);
 		bool known = (network.Secured && savedProfiles.Contains(network.Ssid));
-		string tag = (network.Connected ? "å·²è¿æ¥" : (connecting && pendingSsid == network.Ssid ? "è¿æ¥ä¸­â€¦" : (known ? "å·²ä¿å­˜" : (network.Secured ? "éœ€å¯†ç " : "å¼€æ”¾"))));
+		string tag = (network.Connected ? "ÒÑÁ¬½Ó" : (connecting && pendingSsid == network.Ssid ? "Á¬½ÓÖĞ¡­" : (known ? "ÒÑ±£´æ" : (network.Secured ? "ĞèÃÜÂë" : "¿ª·Å"))));
 		TextBlock tagText = Label(tag, 10.5, FontWeights.Normal, (network.Connected || known ? accentBrush : MutedBrush));
 		tagText.VerticalAlignment = VerticalAlignment.Center;
 		tagText.Margin = new Thickness(8.0, 0.0, 0.0, 0.0);
@@ -1444,7 +1444,7 @@ public class ControlCenterWindow : GlassWindow
 
 	private void RebuildNetworks(List<WirelessCore.WifiNetwork> networks)
 	{
-		// æ­£åœ¨è¾“å…¥å¯†ç æ—¶è·³è¿‡åˆ—è¡¨é‡å»ºï¼Œä¿æŒè¾“å…¥æ¡†ä½ç½®ä¸è¾“å…¥ç„¦ç‚¹
+		// ÕıÔÚÊäÈëÃÜÂëÊ±Ìø¹ıÁĞ±íÖØ½¨£¬±£³ÖÊäÈë¿òÎ»ÖÃÓëÊäÈë½¹µã
 		if (!connecting && passwordPanel.Visibility == Visibility.Visible && !string.IsNullOrWhiteSpace(pendingSsid))
 		{
 			return;
@@ -1452,7 +1452,7 @@ public class ControlCenterWindow : GlassWindow
 		networksPanel.Children.Clear();
 		WirelessCore.WifiNetwork connected = networks.FirstOrDefault((WirelessCore.WifiNetwork n) => n.Connected);
 		currentSsid = ((connected != null) ? connected.Ssid : "");
-		currentNetText.Text = (currentSsid.Length == 0 ? "æœªè¿æ¥ç½‘ç»œ" : "å·²è¿æ¥ï¼š" + currentSsid);
+		currentNetText.Text = (currentSsid.Length == 0 ? "Î´Á¬½ÓÍøÂç" : "ÒÑÁ¬½Ó£º" + currentSsid);
 		if (currentSsid.Length > 0)
 		{
 			wifiStatus.Text = currentSsid;
@@ -1496,17 +1496,17 @@ public class ControlCenterWindow : GlassWindow
 			{
 				Dispatcher.BeginInvoke(new Action(delegate
 				{
-					ShowNetError("æ‰«æå¤±è´¥ï¼š" + ex.Message);
+					ShowNetError("É¨ÃèÊ§°Ü£º" + ex.Message);
 				}));
 			}
 		});
 	}
 
-	// å¯†ç è¾“å…¥æ¡†ç›´æ¥æ˜¾ç¤ºåœ¨æ‰€ç‚¹ Wi-Fi è¡Œä¸‹æ–¹
+	// ÃÜÂëÊäÈë¿òÖ±½ÓÏÔÊ¾ÔÚËùµã Wi-Fi ĞĞÏÂ·½
 	private void ShowPasswordPrompt(string ssid, bool resetText)
 	{
 		pendingSsid = ssid;
-		passwordPrompt.Text = "è¿æ¥ã€Œ" + ssid + "ã€éœ€è¦å¯†ç ï¼š";
+		passwordPrompt.Text = "Á¬½Ó¡¸" + ssid + "¡¹ĞèÒªÃÜÂë£º";
 		if (resetText)
 		{
 			passwordBox.Text = "";
@@ -1575,13 +1575,13 @@ public class ControlCenterWindow : GlassWindow
 						ShowNetError("");
 						pendingSsid = "";
 					}
-					else if (password == null && error != null && error.Contains("æœªæ‰¾åˆ°"))
+					else if (password == null && error != null && error.Contains("Î´ÕÒµ½"))
 					{
 						ShowPasswordPrompt(ssid, resetText: true);
 					}
 					else
 					{
-						ShowNetError(string.IsNullOrEmpty(error) ? "æœªèƒ½åˆ‡æ¢åˆ°ã€Œ" + ssid + "ã€ã€‚è¯·ç¡®è®¤ä¿¡å·ä¸å¯†ç ã€‚" : error);
+						ShowNetError(string.IsNullOrEmpty(error) ? "Î´ÄÜÇĞ»»µ½¡¸" + ssid + "¡¹¡£ÇëÈ·ÈÏĞÅºÅÓëÃÜÂë¡£" : error);
 					}
 				}));
 			}
@@ -1590,7 +1590,7 @@ public class ControlCenterWindow : GlassWindow
 				Dispatcher.BeginInvoke(new Action(delegate
 				{
 					connecting = false;
-					ShowNetError("è¿æ¥å¤±è´¥ï¼š" + ex.Message);
+					ShowNetError("Á¬½ÓÊ§°Ü£º" + ex.Message);
 					RefreshNetworks(scan: false);
 				}));
 			}
@@ -1608,7 +1608,7 @@ public class ControlCenterWindow : GlassWindow
 			{
 				if (!reply.Ok)
 				{
-					ShowNetError((wifi ? "Wi-Fi " : "è“ç‰™ ") + "å¼€å…³å¤±è´¥ï¼š" + reply.Error);
+					ShowNetError((wifi ? "Wi-Fi " : "À¶ÑÀ ") + "¿ª¹ØÊ§°Ü£º" + reply.Error);
 				}
 				else if (wifi)
 				{
@@ -1626,7 +1626,7 @@ public class ControlCenterWindow : GlassWindow
 		});
 	}
 
-	// ==================== è¾“å‡ºè®¾å¤‡ / è“ç‰™ ====================
+	// ==================== Êä³öÉè±¸ / À¶ÑÀ ====================
 
 	private void OpenOutputMenu()
 	{
@@ -1637,7 +1637,7 @@ public class ControlCenterWindow : GlassWindow
 		{
 			MenuItem empty = new MenuItem
 			{
-				Header = "æ²¡æœ‰å¯ç”¨çš„è¾“å‡ºè®¾å¤‡",
+				Header = "Ã»ÓĞ¿ÉÓÃµÄÊä³öÉè±¸",
 				IsEnabled = false
 			};
 			menu.Items.Add(empty);
@@ -1646,7 +1646,7 @@ public class ControlCenterWindow : GlassWindow
 		{
 			MenuItem item = new MenuItem
 			{
-				Header = (device.IsDefault ? "âœ“ " : "") + device.Name
+				Header = (device.IsDefault ? "? " : "") + device.Name
 			};
 			AudioCore.AudioDevice captured = device;
 			item.Click += (object s, RoutedEventArgs e) =>
@@ -1660,8 +1660,8 @@ public class ControlCenterWindow : GlassWindow
 				}
 				else
 				{
-					// éƒ¨åˆ†æ–°ç³»ç»Ÿï¼ˆå¦‚ Win11 25H2ï¼‰å·²ç§»é™¤ IPolicyConfig COM ç±»ï¼Œ
-					// æ— æ³•ä»¥ç¼–ç¨‹æ–¹å¼åˆ‡æ¢é»˜è®¤è®¾å¤‡ï¼šç»™å‡ºæç¤ºå¹¶å¼•å¯¼åˆ°ç³»ç»Ÿè®¾ç½®ã€‚
+					// ²¿·ÖĞÂÏµÍ³£¨Èç Win11 25H2£©ÒÑÒÆ³ı IPolicyConfig COM Àà£¬
+					// ÎŞ·¨ÒÔ±à³Ì·½Ê½ÇĞ»»Ä¬ÈÏÉè±¸£º¸ø³öÌáÊ¾²¢Òıµ¼µ½ÏµÍ³ÉèÖÃ¡£
 					outputHint.Visibility = Visibility.Visible;
 				}
 			};
@@ -1669,7 +1669,7 @@ public class ControlCenterWindow : GlassWindow
 		}
 		MenuItem soundSettings = new MenuItem
 		{
-			Header = "æ‰“å¼€ç³»ç»Ÿå£°éŸ³è®¾ç½®"
+			Header = "´ò¿ªÏµÍ³ÉùÒôÉèÖÃ"
 		};
 		soundSettings.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -1701,7 +1701,7 @@ public class ControlCenterWindow : GlassWindow
 		btListPanel.Children.Clear();
 		if (lines == null || lines.Count == 0)
 		{
-			btListPanel.Children.Add(Label("æ²¡æœ‰å·²é…å¯¹çš„è®¾å¤‡", 11.5, FontWeights.Normal, MutedBrush));
+			btListPanel.Children.Add(Label("Ã»ÓĞÒÑÅä¶ÔµÄÉè±¸", 11.5, FontWeights.Normal, MutedBrush));
 			return;
 		}
 		foreach (string line in lines)
@@ -1735,14 +1735,14 @@ public class ControlCenterWindow : GlassWindow
 			nameText.VerticalAlignment = VerticalAlignment.Center;
 			Grid.SetColumn(nameText, 0);
 			grid.Children.Add(nameText);
-			TextBlock stateText = Label(connected ? "å·²è¿æ¥" : "æœªè¿æ¥", 10.5, FontWeights.Normal, connected ? accentBrush : MutedBrush);
+			TextBlock stateText = Label(connected ? "ÒÑÁ¬½Ó" : "Î´Á¬½Ó", 10.5, FontWeights.Normal, connected ? accentBrush : MutedBrush);
 			stateText.VerticalAlignment = VerticalAlignment.Center;
 			stateText.Margin = new Thickness(8.0, 0.0, 8.0, 0.0);
 			Grid.SetColumn(stateText, 1);
 			grid.Children.Add(stateText);
 			Button more = new Button
 			{
-				Content = "â‹¯",
+				Content = "?",
 				Width = 30.0,
 				Height = 26.0,
 				Padding = new Thickness(0.0),
@@ -1769,11 +1769,11 @@ public class ControlCenterWindow : GlassWindow
 		ContextMenu menu = MenuTheme.Create(LightTheme, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
 		MenuItem unpair = new MenuItem
 		{
-			Header = "å–æ¶ˆé…å¯¹"
+			Header = "È¡ÏûÅä¶Ô"
 		};
 		unpair.Click += (object s, RoutedEventArgs e) =>
 		{
-			if (System.Windows.MessageBox.Show(this, "ç¡®å®šè¦å–æ¶ˆé…å¯¹ã€Œ" + name + "ã€å—ï¼Ÿ", "è“ç‰™è®¾å¤‡", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+			if (System.Windows.MessageBox.Show(this, "È·¶¨ÒªÈ¡ÏûÅä¶Ô¡¸" + name + "¡¹Âğ£¿", "À¶ÑÀÉè±¸", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
 			{
 				Task.Run(delegate
 				{
@@ -1782,7 +1782,7 @@ public class ControlCenterWindow : GlassWindow
 					{
 						if (!reply.Ok)
 						{
-							System.Windows.MessageBox.Show(this, reply.Error, "å–æ¶ˆé…å¯¹å¤±è´¥");
+							System.Windows.MessageBox.Show(this, reply.Error, "È¡ÏûÅä¶ÔÊ§°Ü");
 						}
 						RefreshBluetooth();
 					}));
@@ -1792,7 +1792,7 @@ public class ControlCenterWindow : GlassWindow
 		menu.Items.Add(unpair);
 		MenuItem open = new MenuItem
 		{
-			Header = "æ‰“å¼€è“ç‰™è®¾ç½®"
+			Header = "´ò¿ªÀ¶ÑÀÉèÖÃ"
 		};
 		open.Click += (object s, RoutedEventArgs e) =>
 		{

@@ -52,7 +52,7 @@ public static class TaskbarAutoHide
 		};
 		if (result.Window == IntPtr.Zero)
 		{
-			throw new InvalidOperationException("æœªæ‰¾åˆ° Windows ä»»åŠ¡æ ");
+			throw new InvalidOperationException("Î´ÕÒµ½ Windows ÈÎÎñÀ¸");
 		}
 		return result;
 	}
@@ -60,8 +60,8 @@ public static class TaskbarAutoHide
 	private static uint State()
 	{
 		APPBARDATA data = Data();
-		// SHAppBarMessage ä¸ explorer é€šä¿¡ï¼šexplorer å´©æºƒ/æŒ‚èµ·æ—¶è¯¥è°ƒç”¨ä¼šé˜»å¡ã€‚
-		// åå°çº¿ç¨‹ + 400ms è¶…æ—¶å…œåº•ï¼Œè¿”å› 0 è§†ä¸º"æ— è‡ªåŠ¨éšè—"ï¼Œä¸è®© UI çº¿ç¨‹é™ªå†»ã€‚
+		// SHAppBarMessage Óë explorer Í¨ĞÅ£ºexplorer ±ÀÀ£/¹ÒÆğÊ±¸Ãµ÷ÓÃ»á×èÈû¡£
+		// ºóÌ¨Ïß³Ì + 400ms ³¬Ê±¶µµ×£¬·µ»Ø 0 ÊÓÎª"ÎŞ×Ô¶¯Òş²Ø"£¬²»ÈÃ UI Ïß³ÌÅã¶³¡£
 		try
 		{
 			System.Threading.Tasks.Task<uint> task = System.Threading.Tasks.Task.Run(() => (uint)SHAppBarMessage(4u, ref data).ToUInt64());
@@ -77,7 +77,7 @@ public static class TaskbarAutoHide
 	{
 		APPBARDATA data = Data();
 		data.Param = new IntPtr(state);
-		// å¼‚æ­¥æŠ•é€’ï¼šè°ƒç”¨æ–¹ä¸ä¾èµ–ç»“æœï¼›explorer æŒ‚èµ·æ—¶åå°ä»»åŠ¡è‡ªç„¶æ’é˜Ÿï¼Œä¸å†»ç»“ UIã€‚
+		// Òì²½Í¶µİ£ºµ÷ÓÃ·½²»ÒÀÀµ½á¹û£»explorer ¹ÒÆğÊ±ºóÌ¨ÈÎÎñ×ÔÈ»ÅÅ¶Ó£¬²»¶³½á UI¡£
 		try
 		{
 			System.Threading.Tasks.Task.Run(() => SHAppBarMessage(10u, ref data));

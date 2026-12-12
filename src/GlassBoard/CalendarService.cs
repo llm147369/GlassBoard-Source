@@ -12,15 +12,15 @@ using Windows.ApplicationModel.Appointments;
 
 namespace GlassBoard
 {
-	// æ—¥å†å…±ç”¨æœåŠ¡ï¼ˆçµåŠ¨å²›æ—¥å†é¡µ + æ¡Œé¢ç»„ä»¶ calendar å¡å…±ç”¨ï¼‰ï¼šWinRT AppointmentManager åªè¯»ç³»ç»Ÿæ—¥å†ã€‚
-	// å…¨éƒ¨ WinRT è°ƒç”¨èµ°ä¸“ç”¨ STA çº¿ç¨‹ï¼ˆç…§ NotificationCenter çš„ OnSta æ¨¡å¼ï¼‰ï¼›
-	// æ•´æœˆèŒƒå›´ä¸€æ¬¡æŸ¥è¯¢å¹¶ç¼“å­˜ï¼Œç»ä¸é€æ—¥æŸ¥è¯¢ï¼›æƒé™/å¼‚å¸¸å…¨éƒ¨é™çº§ï¼Œä¸å¼¹çª—ä¸å´©æºƒã€‚
+	// ÈÕÀú¹²ÓÃ·şÎñ£¨Áé¶¯µºÈÕÀúÒ³ + ×ÀÃæ×é¼ş calendar ¿¨¹²ÓÃ£©£ºWinRT AppointmentManager Ö»¶ÁÏµÍ³ÈÕÀú¡£
+	// È«²¿ WinRT µ÷ÓÃ×ß×¨ÓÃ STA Ïß³Ì£¨ÕÕ NotificationCenter µÄ OnSta Ä£Ê½£©£»
+	// ÕûÔÂ·¶Î§Ò»´Î²éÑ¯²¢»º´æ£¬¾ø²»ÖğÈÕ²éÑ¯£»È¨ÏŞ/Òì³£È«²¿½µ¼¶£¬²»µ¯´°²»±ÀÀ£¡£
 	public static class CalendarService
 	{
 		public sealed class CalEntry
 		{
-			public DateTime Start;      // æœ¬åœ°æ—¶é—´
-			public DateTime End;        // æœ¬åœ°æ—¶é—´
+			public DateTime Start;      // ±¾µØÊ±¼ä
+			public DateTime End;        // ±¾µØÊ±¼ä
 			public string Subject;
 			public string Location;
 			public string Body;
@@ -29,7 +29,7 @@ namespace GlassBoard
 			{
 				get
 				{
-					// æ­£æ–‡æˆ–åœ°ç‚¹é‡Œçš„ç¬¬ä¸€ä¸ª http(s) é“¾æ¥ï¼ˆä¼šè®®é“¾æ¥ï¼‰
+					// ÕıÎÄ»òµØµãÀïµÄµÚÒ»¸ö http(s) Á´½Ó£¨»áÒéÁ´½Ó£©
 					string text = (Body ?? "") + " " + (Location ?? "");
 					Match m = Regex.Match(text, @"https?://[^\s<>""']+");
 					return m.Success ? m.Value : null;
@@ -42,25 +42,25 @@ namespace GlassBoard
 		private static readonly object staGate = new object();
 		private static readonly ManualResetEventSlim staReady = new ManualResetEventSlim(false);
 
-		// æ•´æœˆç¼“å­˜ï¼škey = è¯¥æœˆ 1 æ—¥ï¼Œvalue = è¦†ç›–è¯¥æœˆå…¨éƒ¨æ—¥ç¨‹
+		// ÕûÔÂ»º´æ£ºkey = ¸ÃÔÂ 1 ÈÕ£¬value = ¸²¸Ç¸ÃÔÂÈ«²¿ÈÕ³Ì
 		private static DateTime cacheMonth = DateTime.MinValue;
 		private static List<CalEntry> cacheEntries = null;
 		private static bool cacheLoading;
 		private static DateTime lastLoadUtc = DateTime.MinValue;
 
-		// æˆæƒçŠ¶æ€ï¼šnull=æœªæ¢æµ‹ï¼Œfalse=ä¸å¯ç”¨ï¼ˆæœªæˆæƒ/æ— è´¦æˆ·/API å¼‚å¸¸ï¼‰ï¼Œtrue=å¯ç”¨
+		// ÊÚÈ¨×´Ì¬£ºnull=Î´Ì½²â£¬false=²»¿ÉÓÃ£¨Î´ÊÚÈ¨/ÎŞÕË»§/API Òì³££©£¬true=¿ÉÓÃ
 		private static bool? authorized;
 
 		public static bool Authorized
 		{
 			get
 			{
-				// è¿”å›æœ€è¿‘å·²çŸ¥å€¼ï¼Œç»ä¸åœ¨ UI çº¿ç¨‹ EnsureSta é˜»å¡ç­‰å¾…ï¼›æ¢æµ‹åªåœ¨åå°æŸ¥è¯¢çº¿ç¨‹åšã€‚
+				// ·µ»Ø×î½üÒÑÖªÖµ£¬¾ø²»ÔÚ UI Ïß³Ì EnsureSta ×èÈûµÈ´ı£»Ì½²âÖ»ÔÚºóÌ¨²éÑ¯Ïß³Ì×ö¡£
 				return authorized == true;
 			}
 		}
 
-		// å½“å‰ç¼“å­˜æœˆï¼ˆUI ç”¨äºåˆ¤æ–­ä»Šå¤©æ‰€åœ¨æœˆæ˜¯å¦å·²æŸ¥è¯¢ï¼‰
+		// µ±Ç°»º´æÔÂ£¨UI ÓÃÓÚÅĞ¶Ï½ñÌìËùÔÚÔÂÊÇ·ñÒÑ²éÑ¯£©
 		public static DateTime CacheMonth
 		{
 			get
@@ -114,8 +114,8 @@ namespace GlassBoard
 			}
 		}
 
-		// å…œåº•åˆ·æ–°ï¼ˆå²›ä¸æ¡Œé¢ç»„ä»¶å…±ç”¨ï¼‰ï¼šæ•°æ®ç¼ºå¤± / ç¼“å­˜ä¸æ˜¯å½“å‰æœˆ / è·ä¸Šæ¬¡æŸ¥è¯¢è¶… 30 åˆ†é’Ÿ â†’ é‡æŸ¥æ•´æœˆã€‚
-		// æŸ¥è¯¢åœ¨é£æ—¶ç›´æ¥è¿”å›ï¼Œç­‰å®Œæˆå›è°ƒç»Ÿä¸€åˆ·æ–°ã€‚
+		// ¶µµ×Ë¢ĞÂ£¨µºÓë×ÀÃæ×é¼ş¹²ÓÃ£©£ºÊı¾İÈ±Ê§ / »º´æ²»ÊÇµ±Ç°ÔÂ / ¾àÉÏ´Î²éÑ¯³¬ 30 ·ÖÖÓ ¡ú ÖØ²éÕûÔÂ¡£
+		// ²éÑ¯ÔÚ·ÉÊ±Ö±½Ó·µ»Ø£¬µÈÍê³É»Øµ÷Í³Ò»Ë¢ĞÂ¡£
 		public static void EnsureFresh(Action onDone)
 		{
 			DateTime month0 = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
@@ -127,11 +127,11 @@ namespace GlassBoard
 			LoadMonthAsync(month0, onDone);
 		}
 
-		// å›è°ƒç™»è®°åˆ¶ï¼šæŸ¥è¯¢åœ¨é£æ—¶æ–°å›è°ƒè¿›å¾…å‘åˆ—è¡¨ï¼ˆå®Œæˆåå…¨éƒ¨è§¦å‘ï¼‰ï¼›æ–°æœˆä»½è¯·æ±‚è¿›å¾…åŠæœˆä»½ï¼ˆå®Œæˆåè‡ªåŠ¨ç»­æŸ¥ï¼‰ã€‚
+		// »Øµ÷µÇ¼ÇÖÆ£º²éÑ¯ÔÚ·ÉÊ±ĞÂ»Øµ÷½ø´ı·¢ÁĞ±í£¨Íê³ÉºóÈ«²¿´¥·¢£©£»ĞÂÔÂ·İÇëÇó½ø´ı°ìÔÂ·İ£¨Íê³Éºó×Ô¶¯Ğø²é£©¡£
 		private static readonly List<Action> pendingCallbacks = new List<Action>();
 		private static DateTime pendingMonth = DateTime.MinValue;
 
-		// ç¼“å­˜æ˜¯å¦å·²æœ‰æ•°æ®ï¼ˆUI ç”¨äºå ä½é«˜åº¦åˆ¤æ–­ï¼šæœªåŠ è½½æŒ‰ 4 è¡Œæ—¥ç¨‹é¢„ç•™ï¼‰
+		// »º´æÊÇ·ñÒÑÓĞÊı¾İ£¨UI ÓÃÓÚÕ¼Î»¸ß¶ÈÅĞ¶Ï£ºÎ´¼ÓÔØ°´ 4 ĞĞÈÕ³ÌÔ¤Áô£©
 		public static bool Loaded
 		{
 			get
@@ -140,14 +140,14 @@ namespace GlassBoard
 			}
 		}
 
-		// æ•´æœˆæŸ¥è¯¢ï¼ˆåå°çº¿ç¨‹ï¼Œç»“æœå›è°ƒåˆ° UI çº¿ç¨‹ï¼‰ã€‚æŸ¥è¯¢å¤±è´¥/æœªæˆæƒ â†’ authorized=falseã€‚
+		// ÕûÔÂ²éÑ¯£¨ºóÌ¨Ïß³Ì£¬½á¹û»Øµ÷µ½ UI Ïß³Ì£©¡£²éÑ¯Ê§°Ü/Î´ÊÚÈ¨ ¡ú authorized=false¡£
 		public static void LoadMonthAsync(DateTime month, Action onDone)
 		{
 			lock (pendingCallbacks)
 			{
 				if (cacheMonth == month && cacheEntries != null)
 				{
-					// æ•°æ®å·²å°±ç»ªï¼šç›´æ¥å›è°ƒï¼ˆå“ªæ€•åˆ«çš„æœˆä»½è¿˜åœ¨é£ï¼Œæœ¬æœˆçš„ç¼“å­˜ä¸å—å½±å“ï¼‰
+					// Êı¾İÒÑ¾ÍĞ÷£ºÖ±½Ó»Øµ÷£¨ÄÄÅÂ±ğµÄÔÂ·İ»¹ÔÚ·É£¬±¾ÔÂµÄ»º´æ²»ÊÜÓ°Ïì£©
 					if (onDone != null)
 					{
 						onDone();
@@ -156,7 +156,7 @@ namespace GlassBoard
 				}
 				if (cacheLoading)
 				{
-					// åœ¨é£ï¼šæ–°å›è°ƒç™»è®°è¿›å¾…å‘åˆ—è¡¨ï¼›æ–°æœˆä»½ç™»è®°ä¸ºå¾…åŠæœˆä»½ï¼Œå®Œæˆå½“å‰æŸ¥è¯¢åè‡ªåŠ¨ç»­æŸ¥
+					// ÔÚ·É£ºĞÂ»Øµ÷µÇ¼Ç½ø´ı·¢ÁĞ±í£»ĞÂÔÂ·İµÇ¼ÇÎª´ı°ìÔÂ·İ£¬Íê³Éµ±Ç°²éÑ¯ºó×Ô¶¯Ğø²é
 					if (onDone != null)
 					{
 						pendingCallbacks.Add(onDone);
@@ -204,7 +204,7 @@ namespace GlassBoard
 							Store.Trace("CAL cb error " + ex.Message);
 						}
 					}
-					// å¾…åŠæœˆä»½è‡ªåŠ¨ç»­æŸ¥ï¼ˆæ•°æ®åˆ°è¾¾å¿…è¾¾ï¼Œä¸ä¸¢è¯·æ±‚ï¼‰
+					// ´ı°ìÔÂ·İ×Ô¶¯Ğø²é£¨Êı¾İµ½´ï±Ø´ï£¬²»¶ªÇëÇó£©
 					DateTime nextMonth;
 					lock (pendingCallbacks)
 					{
@@ -215,7 +215,7 @@ namespace GlassBoard
 					{
 						RunQuery(nextMonth, null);
 					}
-					// åå°é¢„å–ç›¸é‚» Â±1 ä¸ªæœˆï¼ˆç»“æœä¸¢å¼ƒï¼Œä»…çƒ­èº«ç³»ç»Ÿç¼“å­˜/æå‰æ¢æµ‹æˆæƒï¼‰
+					// ºóÌ¨Ô¤È¡ÏàÁÚ ¡À1 ¸öÔÂ£¨½á¹û¶ªÆú£¬½öÈÈÉíÏµÍ³»º´æ/ÌáÇ°Ì½²âÊÚÈ¨£©
 					DateTime doneMonth = month;
 					Task.Run(delegate
 					{
@@ -232,7 +232,7 @@ namespace GlassBoard
 			});
 		}
 
-		// åå°çº¿ç¨‹å†…çš„æ•´æœˆæŸ¥è¯¢ï¼ˆè°ƒç”¨æ–¹ä¿è¯ä¸åœ¨æ­¤è·¯å¾„ç¢° UIï¼‰
+		// ºóÌ¨Ïß³ÌÄÚµÄÕûÔÂ²éÑ¯£¨µ÷ÓÃ·½±£Ö¤²»ÔÚ´ËÂ·¾¶Åö UI£©
 		private static List<CalEntry> QueryMonth(DateTime month)
 		{
 			List<CalEntry> result = new List<CalEntry>();
@@ -240,7 +240,7 @@ namespace GlassBoard
 			{
 				DateTimeOffset start = new DateTimeOffset(month);
 				DateTimeOffset end = new DateTimeOffset(month.AddMonths(1));
-				// 19041 æŠ•å½±ï¼šæšä¸¾å€¼æ˜¯ AllCalendarsReadOnlyï¼ˆåªè¯»å…¨éƒ¨è´¦æˆ·æ—¥å†ï¼‰
+				// 19041 Í¶Ó°£ºÃ¶¾ÙÖµÊÇ AllCalendarsReadOnly£¨Ö»¶ÁÈ«²¿ÕË»§ÈÕÀú£©
 				AppointmentStore store = OnSta(() => AppointmentManager.RequestStoreAsync(AppointmentStoreAccessType.AllCalendarsReadOnly).AsTask().GetAwaiter().GetResult());
 				if (store == null)
 				{
@@ -258,7 +258,7 @@ namespace GlassBoard
 				authorized = true;
 				foreach (AppointmentCalendar cal in cals)
 				{
-					// 19041 æŠ•å½±åªæœ‰ FindAppointmentsAsync(rangeStart, rangeLength)ï¼Œä¸€æ¬¡æ‹‰æ•´æœˆ
+					// 19041 Í¶Ó°Ö»ÓĞ FindAppointmentsAsync(rangeStart, rangeLength)£¬Ò»´ÎÀ­ÕûÔÂ
 					IReadOnlyList<Appointment> appts = OnSta(() => cal.FindAppointmentsAsync(start, end - start).AsTask().GetAwaiter().GetResult());
 					if (appts == null)
 					{
@@ -295,7 +295,7 @@ namespace GlassBoard
 			return result;
 		}
 
-		// æŸæœˆæŸæ—¥çš„æ—¥ç¨‹ï¼ˆæŒ‰æ—¶é—´æ’åºï¼‰ï¼›æ•°æ®æœªå°±ç»ªæ—¶è¿”å› nullï¼ˆUI æ˜¾ç¤ºåŠ è½½ä¸­ï¼‰ã€‚
+		// Ä³ÔÂÄ³ÈÕµÄÈÕ³Ì£¨°´Ê±¼äÅÅĞò£©£»Êı¾İÎ´¾ÍĞ÷Ê±·µ»Ø null£¨UI ÏÔÊ¾¼ÓÔØÖĞ£©¡£
 		public static List<CalEntry> ForDay(DateTime day)
 		{
 			if (cacheMonth == DateTime.MinValue || cacheEntries == null)
@@ -308,7 +308,7 @@ namespace GlassBoard
 			return hit;
 		}
 
-		// æœˆç½‘æ ¼åœ†ç‚¹ï¼šè¯¥æœˆå“ªäº›æ—¥æœŸæœ‰æ—¥ç¨‹ï¼ˆæŒ‰å¤©åˆ¤é‡ï¼‰
+		// ÔÂÍø¸ñÔ²µã£º¸ÃÔÂÄÄĞ©ÈÕÆÚÓĞÈÕ³Ì£¨°´ÌìÅĞÖØ£©
 		public static HashSet<DateTime> DaysWithEvents(DateTime month)
 		{
 			HashSet<DateTime> set = new HashSet<DateTime>();
@@ -334,8 +334,8 @@ namespace GlassBoard
 			return set;
 		}
 
-		// æ”¶èµ·æ€èŠ¯ç‰‡ï¼šä»Šå¤©çš„ä¸‹ä¸€ä¸ªæ—¥ç¨‹æ–‡æ¡ˆï¼›æ— æ—¥ç¨‹è¿”å› nullã€‚
-		// æ–‡æ¡ˆæ ·å¼ï¼šâ€œ15:00 äº§å“è¯„å®¡ Â· 40åˆ†é’Ÿåâ€ï¼ˆä¸è¶³ 1 åˆ†é’Ÿæ˜¾ç¤ºâ€œå³å°†å¼€å§‹â€ï¼‰ã€‚
+		// ÊÕÆğÌ¬Ğ¾Æ¬£º½ñÌìµÄÏÂÒ»¸öÈÕ³ÌÎÄ°¸£»ÎŞÈÕ³Ì·µ»Ø null¡£
+		// ÎÄ°¸ÑùÊ½£º¡°15:00 ²úÆ·ÆÀÉó ¡¤ 40·ÖÖÓºó¡±£¨²»×ã 1 ·ÖÖÓÏÔÊ¾¡°¼´½«¿ªÊ¼¡±£©¡£
 		public static string ChipText(DateTime now)
 		{
 			if (cacheEntries == null || cacheMonth == DateTime.MinValue)
@@ -351,7 +351,7 @@ namespace GlassBoard
 				}
 				if (e.AllDay)
 				{
-					continue; // å…¨å¤©æ—¥ç¨‹ä¸è¿›æ”¶èµ·èŠ¯ç‰‡
+					continue; // È«ÌìÈÕ³Ì²»½øÊÕÆğĞ¾Æ¬
 				}
 				if (next == null || e.Start < next.Start)
 				{
@@ -363,16 +363,16 @@ namespace GlassBoard
 				return null;
 			}
 			int minutes = (int)Math.Ceiling((next.Start - now).TotalMinutes);
-			string suffix = minutes <= 0 ? "å³å°†å¼€å§‹" : minutes >= 60 ? (minutes / 60).ToString() + "å°æ—¶" + (minutes % 60).ToString() + "åˆ†é’Ÿå" : minutes.ToString() + "åˆ†é’Ÿå";
+			string suffix = minutes <= 0 ? "¼´½«¿ªÊ¼" : minutes >= 60 ? (minutes / 60).ToString() + "Ğ¡Ê±" + (minutes % 60).ToString() + "·ÖÖÓºó" : minutes.ToString() + "·ÖÖÓºó";
 			string subject = (next.Subject ?? "").Trim();
 			if (subject.Length > 12)
 			{
-				subject = subject.Substring(0, 12) + "â€¦";
+				subject = subject.Substring(0, 12) + "¡­";
 			}
 			return next.Start.ToString("HH:mm") + (subject.Length > 0 ? " " + subject : "") + " Â· " + suffix;
 		}
 
-		// æ‰“å¼€æ—¥ç¨‹ï¼šæœ‰ä¼šè®®é“¾æ¥å¼€é“¾æ¥ï¼Œå¦åˆ™æ‹‰èµ· Windows æ—¥å†ï¼ˆå¤±è´¥é™é»˜ï¼‰ã€‚
+		// ´ò¿ªÈÕ³Ì£ºÓĞ»áÒéÁ´½Ó¿ªÁ´½Ó£¬·ñÔòÀ­Æğ Windows ÈÕÀú£¨Ê§°Ü¾²Ä¬£©¡£
 		public static void Open(CalEntry e)
 		{
 			try
@@ -393,7 +393,7 @@ namespace GlassBoard
 			}
 		}
 
-		// æƒé™æç¤ºè¡Œç‚¹å‡»ï¼šæ‹‰èµ· Windows æ—¥å†
+		// È¨ÏŞÌáÊ¾ĞĞµã»÷£ºÀ­Æğ Windows ÈÕÀú
 		public static void OpenSystemCalendar()
 		{
 			try
@@ -406,69 +406,69 @@ namespace GlassBoard
 			}
 		}
 
-		// ---- å†œå†å°å­—ï¼ˆæ¡Œé¢ç»„ä»¶æ—¥å†æ ¼ + çµåŠ¨å²›æ—¥å†é¡µå…±ç”¨ï¼‰----
-		// ä¼˜å…ˆçº§ï¼šå†œå†èŠ‚æ—¥ > äºŒåå››èŠ‚æ°” > åˆä¸€æ˜¾ç¤ºæœˆåï¼ˆé—°æœˆå‰ç¼€"é—°"ï¼‰> æ—¥åã€‚
-		// å†œå†æ¢ç®—ç”¨ System.Globalization.ChineseLunisolarCalendarï¼ˆé—°æœˆæŒ‰ GetLeapMonth æ­£ç¡®æ¢ç®—ï¼Œç¦æ­¢æ‰‹ç®—ï¼‰ã€‚
+		// ---- Å©ÀúĞ¡×Ö£¨×ÀÃæ×é¼şÈÕÀú¸ñ + Áé¶¯µºÈÕÀúÒ³¹²ÓÃ£©----
+		// ÓÅÏÈ¼¶£ºÅ©Àú½ÚÈÕ > ¶şÊ®ËÄ½ÚÆø > ³õÒ»ÏÔÊ¾ÔÂÃû£¨ÈòÔÂÇ°×º"Èò"£©> ÈÕÃû¡£
+		// Å©Àú»»ËãÓÃ System.Globalization.ChineseLunisolarCalendar£¨ÈòÔÂ°´ GetLeapMonth ÕıÈ·»»Ëã£¬½ûÖ¹ÊÖËã£©¡£
 
 		private static readonly string[] lunarMonths = new string[]
 		{
-			"æ­£æœˆ",
-			"äºŒæœˆ",
-			"ä¸‰æœˆ",
-			"å››æœˆ",
-			"äº”æœˆ",
-			"å…­æœˆ",
-			"ä¸ƒæœˆ",
-			"å…«æœˆ",
-			"ä¹æœˆ",
-			"åæœˆ",
-			"å†¬æœˆ",
-			"è…Šæœˆ"
+			"ÕıÔÂ",
+			"¶şÔÂ",
+			"ÈıÔÂ",
+			"ËÄÔÂ",
+			"ÎåÔÂ",
+			"ÁùÔÂ",
+			"ÆßÔÂ",
+			"°ËÔÂ",
+			"¾ÅÔÂ",
+			"Ê®ÔÂ",
+			"¶¬ÔÂ",
+			"À°ÔÂ"
 		};
 
 		private static readonly string[] lunarDays = new string[]
 		{
-			"åˆä¸€",
-			"åˆäºŒ",
-			"åˆä¸‰",
-			"åˆå››",
-			"åˆäº”",
-			"åˆå…­",
-			"åˆä¸ƒ",
-			"åˆå…«",
-			"åˆä¹",
-			"åˆå",
-			"åä¸€",
-			"åäºŒ",
-			"åä¸‰",
-			"åå››",
-			"åäº”",
-			"åå…­",
-			"åä¸ƒ",
-			"åå…«",
-			"åä¹",
-			"äºŒå",
-			"å»¿ä¸€",
-			"å»¿äºŒ",
-			"å»¿ä¸‰",
-			"å»¿å››",
-			"å»¿äº”",
-			"å»¿å…­",
-			"å»¿ä¸ƒ",
-			"å»¿å…«",
-			"å»¿ä¹",
-			"ä¸‰å"
+			"³õÒ»",
+			"³õ¶ş",
+			"³õÈı",
+			"³õËÄ",
+			"³õÎå",
+			"³õÁù",
+			"³õÆß",
+			"³õ°Ë",
+			"³õ¾Å",
+			"³õÊ®",
+			"Ê®Ò»",
+			"Ê®¶ş",
+			"Ê®Èı",
+			"Ê®ËÄ",
+			"Ê®Îå",
+			"Ê®Áù",
+			"Ê®Æß",
+			"Ê®°Ë",
+			"Ê®¾Å",
+			"¶şÊ®",
+			"Ø¥Ò»",
+			"Ø¥¶ş",
+			"Ø¥Èı",
+			"Ø¥ËÄ",
+			"Ø¥Îå",
+			"Ø¥Áù",
+			"Ø¥Æß",
+			"Ø¥°Ë",
+			"Ø¥¾Å",
+			"ÈıÊ®"
 		};
 
 		private static readonly string[] lunarFestivals = new string[]
 		{
-			"æ˜¥èŠ‚",
-			"å…ƒå®µ",
-			"ç«¯åˆ",
-			"ä¸ƒå¤•",
-			"ä¸­ç§‹",
-			"é‡é˜³",
-			"è…Šå…«"
+			"´º½Ú",
+			"ÔªÏü",
+			"¶ËÎç",
+			"ÆßÏ¦",
+			"ÖĞÇï",
+			"ÖØÑô",
+			"À°°Ë"
 		};
 
 		private static readonly int[] lunarFestivalMonths = new int[]
@@ -495,34 +495,34 @@ namespace GlassBoard
 
 		private static readonly string[] termNames = new string[]
 		{
-			"å°å¯’",
-			"å¤§å¯’",
-			"ç«‹æ˜¥",
-			"é›¨æ°´",
-			"æƒŠè›°",
-			"æ˜¥åˆ†",
-			"æ¸…æ˜",
-			"è°·é›¨",
-			"ç«‹å¤",
-			"å°æ»¡",
-			"èŠ’ç§",
-			"å¤è‡³",
-			"å°æš‘",
-			"å¤§æš‘",
-			"ç«‹ç§‹",
-			"å¤„æš‘",
-			"ç™½éœ²",
-			"ç§‹åˆ†",
-			"å¯’éœ²",
-			"éœœé™",
-			"ç«‹å†¬",
-			"å°é›ª",
-			"å¤§é›ª",
-			"å†¬è‡³"
+			"Ğ¡º®",
+			"´óº®",
+			"Á¢´º",
+			"ÓêË®",
+			"¾ªÕİ",
+			"´º·Ö",
+			"ÇåÃ÷",
+			"¹ÈÓê",
+			"Á¢ÏÄ",
+			"Ğ¡Âú",
+			"Ã¢ÖÖ",
+			"ÏÄÖÁ",
+			"Ğ¡Êî",
+			"´óÊî",
+			"Á¢Çï",
+			"´¦Êî",
+			"°×Â¶",
+			"Çï·Ö",
+			"º®Â¶",
+			"Ëª½µ",
+			"Á¢¶¬",
+			"Ğ¡Ñ©",
+			"´óÑ©",
+			"¶¬ÖÁ"
 		};
 
-		// é€šç”¨å…¬å¼ [Y*D+C]-L çš„ä¸–çºªç³»æ•°ï¼ˆY=ä¸–çºªå†…å¹´ï¼ŒD=0.2422ï¼ŒL=ä¸–çºªå†…é—°å¹´æ•°ï¼‰ï¼š
-		// 20 ä¸–çºªï¼ˆ1900-2000ï¼‰ä¸ 21 ä¸–çºªï¼ˆ2001-2100ï¼‰å„ 24 ä¸ªï¼Œ1900-2100 è¦†ç›–ã€‚
+		// Í¨ÓÃ¹«Ê½ [Y*D+C]-L µÄÊÀ¼ÍÏµÊı£¨Y=ÊÀ¼ÍÄÚÄê£¬D=0.2422£¬L=ÊÀ¼ÍÄÚÈòÄêÊı£©£º
+		// 20 ÊÀ¼Í£¨1900-2000£©Óë 21 ÊÀ¼Í£¨2001-2100£©¸÷ 24 ¸ö£¬1900-2100 ¸²¸Ç¡£
 		private static readonly double[] termC20 = new double[]
 		{
 			6.11, 20.84, 4.6295, 19.4599, 6.3826, 21.4155, 5.59, 20.888,
@@ -539,7 +539,7 @@ namespace GlassBoard
 
 		private static readonly ChineseLunisolarCalendar lunarCal = new ChineseLunisolarCalendar();
 
-		// æŸå…¬å†æ—¥æœŸçš„å†œå†å°å­—ï¼›èŒƒå›´å¤–ï¼ˆ<1901ï¼‰è¿”å› nullã€‚
+		// Ä³¹«ÀúÈÕÆÚµÄÅ©ÀúĞ¡×Ö£»·¶Î§Íâ£¨<1901£©·µ»Ø null¡£
 		public static string LunarText(DateTime day)
 		{
 			try
@@ -548,13 +548,13 @@ namespace GlassBoard
 				{
 					return null;
 				}
-				// å†œå†å¹´å¯èƒ½ä¸å…¬å†å¹´é”™ä½ï¼ˆ1 æœˆä»å±æ—§å†œå†å¹´ï¼‰ï¼šé—°æœˆä¸å¤©æ•°éƒ½æŒ‰å†œå†å¹´æŸ¥
+				// Å©ÀúÄê¿ÉÄÜÓë¹«ÀúÄê´íÎ»£¨1 ÔÂÈÔÊô¾ÉÅ©ÀúÄê£©£ºÈòÔÂÓëÌìÊı¶¼°´Å©ÀúÄê²é
 				int lunarYear = lunarCal.GetYear(day);
 				int leapMonth = lunarCal.GetLeapMonth(lunarYear);
 				int month = lunarCal.GetMonth(day);
 				int d = lunarCal.GetDayOfMonth(day);
 				bool isLeap = (leapMonth > 0 && month == leapMonth);
-				// é—°æœˆå¹´ï¼šé—°æœˆä¹‹åçš„æœˆä»½å· +1ï¼ˆGetMonth è¿”å›æœˆåºï¼‰ï¼Œå½’ä¸€åŒ–å›çœŸå®æœˆåº
+				// ÈòÔÂÄê£ºÈòÔÂÖ®ºóµÄÔÂ·İºÅ +1£¨GetMonth ·µ»ØÔÂĞò£©£¬¹éÒ»»¯»ØÕæÊµÔÂĞò
 				int realMonth = month;
 				if (leapMonth > 0 && month > leapMonth)
 				{
@@ -565,11 +565,11 @@ namespace GlassBoard
 				{
 					return term;
 				}
-				// é™¤å¤• = æ˜¥èŠ‚å‰ä¸€å¤©ï¼ˆé—°æœˆå¹´æœˆåºä¼šåç§»åˆ° 13ï¼ŒGetDaysInMonth æŸ¥ä¸å‡†ï¼Œç›´æ¥åæ¨ï¼‰
+				// ³ıÏ¦ = ´º½ÚÇ°Ò»Ìì£¨ÈòÔÂÄêÔÂĞò»áÆ«ÒÆµ½ 13£¬GetDaysInMonth ²é²»×¼£¬Ö±½Ó·´ÍÆ£©
 				DateTime chunjie = lunarCal.ToDateTime(lunarYear + 1, 1, 1, 0, 0, 0, 0);
 				if (day.Date == chunjie.Date.AddDays(-1.0))
 				{
-					return "é™¤å¤•";
+					return "³ıÏ¦";
 				}
 				for (int f = 0; f < lunarFestivals.Length; f++)
 				{
@@ -580,7 +580,7 @@ namespace GlassBoard
 				}
 				if (d == 1)
 				{
-					return (isLeap ? "é—°" : "") + lunarMonths[realMonth - 1];
+					return (isLeap ? "Èò" : "") + lunarMonths[realMonth - 1];
 				}
 				return lunarDays[d - 1];
 			}
@@ -590,7 +590,7 @@ namespace GlassBoard
 			}
 		}
 
-		// äºŒåå››èŠ‚æ°”ï¼ˆ1900-2100 é€šç”¨å…¬å¼ï¼Œè¯¯å·® <1 å¤©ï¼Œä»…ç”¨äºæ ¼å†…å°å­—ï¼‰ã€‚
+		// ¶şÊ®ËÄ½ÚÆø£¨1900-2100 Í¨ÓÃ¹«Ê½£¬Îó²î <1 Ìì£¬½öÓÃÓÚ¸ñÄÚĞ¡×Ö£©¡£
 		private static string TermOf(DateTime day)
 		{
 			try

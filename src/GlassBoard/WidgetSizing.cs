@@ -19,8 +19,8 @@ public static class WidgetSizing
 		return Math.Min(available, Math.Max(140.0, natural * 0.5 + 28.0));
 	}
 
-	// å„ kind çš„å»ºè®®é»˜è®¤å®½åº¦ï¼ˆç»„ä»¶æ²¡æœ‰ DIY å®½åº¦æ—¶ä½¿ç”¨ï¼‰ã€‚
-	// æ—¥å†åæ–¹ã€ç›‘æ§åçŸ®å®½ï¼Œå…¶ä½™ç»´æŒå†å²é»˜è®¤ 450ï¼ˆæŒ‰å±å¹• 0.32 æ”¶ç¼©ï¼‰ã€‚
+	// ¸÷ kind µÄ½¨ÒéÄ¬ÈÏ¿í¶È£¨×é¼şÃ»ÓĞ DIY ¿í¶ÈÊ±Ê¹ÓÃ£©¡£
+	// ÈÕÀúÆ«·½¡¢¼à¿ØÆ«°«¿í£¬ÆäÓàÎ¬³ÖÀúÊ·Ä¬ÈÏ 450£¨°´ÆÁÄ» 0.32 ÊÕËõ£©¡£
 	public static double SuggestedWidth(string kind, double defaultWidth)
 	{
 		switch (kind)
@@ -33,8 +33,8 @@ public static class WidgetSizing
 		return defaultWidth;
 	}
 
-	// ç»„ä»¶èƒŒæ™¯å››æ¡£é¢„è®¾ï¼ˆå•ä¸€æ•°æ®æºï¼‰ï¼šGlassPercent ä¾æ¬¡ 72 / 92 / 45 / 0ã€‚
-	// 0-2 æ¡£æè´¨ Kind è·Ÿéš Prefs.Widgets.Materialï¼ˆå…¨å±€æè´¨é‚£å¥—ï¼‰ï¼Œé¢„è®¾åªå®šæµ“åº¦ï¼›3 = æ— æ¡†ï¼ˆGlassPercent 0ï¼‰ã€‚
+	// ×é¼ş±³¾°ËÄµµÔ¤Éè£¨µ¥Ò»Êı¾İÔ´£©£ºGlassPercent ÒÀ´Î 72 / 92 / 45 / 0¡£
+	// 0-2 µµ²ÄÖÊ Kind ¸úËæ Prefs.Widgets.Material£¨È«¾Ö²ÄÖÊÄÇÌ×£©£¬Ô¤ÉèÖ»¶¨Å¨¶È£»3 = ÎŞ¿ò£¨GlassPercent 0£©¡£
 	public static double PresetGlass(int preset)
 	{
 		switch (preset)

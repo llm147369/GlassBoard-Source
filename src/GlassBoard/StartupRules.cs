@@ -8,13 +8,13 @@ public static class StartupRules
 	{
 		if (string.IsNullOrWhiteSpace(path) || path.IndexOf('"') >= 0 || path.IndexOf('\r') >= 0 || path.IndexOf('\n') >= 0)
 		{
-			throw new ArgumentException("å¯åŠ¨è·¯å¾„æ— æ•ˆ");
+			throw new ArgumentException("Æô¶¯Â·¾¶ÎŞĞ§");
 		}
 		return "\"" + path + "\" --startup";
 	}
 
-	// ä» Run é”®çš„å¯åŠ¨å‘½ä»¤è¡Œé‡Œè§£æå‡ºç›®æ ‡ exe è·¯å¾„ï¼ˆå‘½ä»¤æ ¼å¼ "\"path\" --startup"ï¼‰ã€‚
-	// è§£æå¤±è´¥è¿”å› nullï¼Œè°ƒç”¨æ–¹æ®æ­¤è·³è¿‡è‡ªæ„ˆã€‚
+	// ´Ó Run ¼üµÄÆô¶¯ÃüÁîĞĞÀï½âÎö³öÄ¿±ê exe Â·¾¶£¨ÃüÁî¸ñÊ½ "\"path\" --startup"£©¡£
+	// ½âÎöÊ§°Ü·µ»Ø null£¬µ÷ÓÃ·½¾İ´ËÌø¹ı×ÔÓú¡£
 	public static string TargetOf(string command)
 	{
 		if (string.IsNullOrWhiteSpace(command))

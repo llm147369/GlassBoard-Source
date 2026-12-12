@@ -86,6 +86,6 @@ public static class FileShellActions
 			});
 			return;
 		}
-		throw new FileNotFoundException("鏂囦欢宸茬Щ鍔ㄦ垨鍒犻櫎", text);
+		throw new FileNotFoundException("文件已移动或删除", text);
 	}
 }

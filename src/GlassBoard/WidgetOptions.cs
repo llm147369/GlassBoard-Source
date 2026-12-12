@@ -50,20 +50,20 @@ public class WidgetOptions
 	[DataMember]
 	public int BatteryPanel;
 
-	// å¾‹åŠ¨æ ·å¼ï¼š0 æå…‰é•œåƒæŸ± 1 é¢‘è°±æ›²çº¿ 2 åŒèºæ—‹ 3 ç²’å­å–·æ³‰ 4 éŸ³è½¨æ¡å¸¦ 5 å¾„å‘é¢‘è°±
+	// ÂÉ¶¯ÑùÊ½£º0 ¼«¹â¾µÏñÖù 1 ÆµÆ×ÇúÏß 2 Ë«ÂİĞı 3 Á£×ÓÅçÈª 4 Òô¹ìÌõ´ø 5 ¾¶ÏòÆµÆ×
 	[DataMember]
 	public int VisualizerStyle;
 
-	// å¾‹åŠ¨é…è‰²ï¼š0 æå…‰è“ç´« 1 é’ç»¿ 2 ç²‰çº¢ 3 æ©™é‡‘ 4 ç´«çº¢ 5 ç»¿ 6 çº¢ 7 ç™½ 8 å½©è™¹ 9 è·Ÿéšå¼ºè°ƒè‰²
+	// ÂÉ¶¯ÅäÉ«£º0 ¼«¹âÀ¶×Ï 1 ÇàÂÌ 2 ·Ûºì 3 ³È½ğ 4 ×Ïºì 5 ÂÌ 6 ºì 7 °× 8 ²Êºç 9 ¸úËæÇ¿µ÷É«
 	[DataMember]
 	public int VisualizerColor;
 
-	// å¾‹åŠ¨ç»„ä»¶ä½ç½®é”šç‚¹ï¼š0 é¡¶éƒ¨ 1 å·¦ 2 å³ 3 ä¸‹æ–¹ï¼ˆDock æ ä¸Šæ–¹ï¼Œé»˜è®¤ï¼‰ã€‚å¾‹åŠ¨ç»„ä»¶ä¸ºç‹¬ç«‹æ— æ¡†è£…é¥°ï¼Œ
-	// ä¸å‚ä¸æ‹–åŠ¨ï¼Œä½ç½®ç”±æ­¤é”šç‚¹ + åç§»å†³å®šã€‚
+	// ÂÉ¶¯×é¼şÎ»ÖÃÃªµã£º0 ¶¥²¿ 1 ×ó 2 ÓÒ 3 ÏÂ·½£¨Dock À¸ÉÏ·½£¬Ä¬ÈÏ£©¡£ÂÉ¶¯×é¼şÎª¶ÀÁ¢ÎŞ¿ò×°ÊÎ£¬
+	// ²»²ÎÓëÍÏ¶¯£¬Î»ÖÃÓÉ´ËÃªµã + Æ«ÒÆ¾ö¶¨¡£
 	[DataMember]
 	public int VisualizerAnchor = 3;
 
-	// å¾‹åŠ¨ç»„ä»¶é”šç‚¹åç§»ï¼ˆç‰©ç†åƒç´ è¯­ä¹‰ï¼‰ï¼šæ­£=å³/ä¸‹ï¼Œè´Ÿ=å·¦/ä¸Šã€‚
+	// ÂÉ¶¯×é¼şÃªµãÆ«ÒÆ£¨ÎïÀíÏñËØÓïÒå£©£ºÕı=ÓÒ/ÏÂ£¬¸º=×ó/ÉÏ¡£
 	[DataMember]
 	public double VisualizerOffsetX;
 
@@ -103,21 +103,21 @@ public class WidgetOptions
 	[DataMember]
 	public List<WidgetPanelPosition> Panels = new List<WidgetPanelPosition>();
 
-	// å…¨åˆ†ç¦»æ”¹é€ ï¼šæ¯ä¸ªç»„ä»¶ kind ä¸€ä¸ªç‹¬ç«‹çª—å£çš„è‡ªèº«ä½ç½®/å°ºå¯¸/é€æ˜åº¦ã€‚
-	// KindLayoutMigrated=false è¡¨ç¤ºæ—§æ¡£ï¼ˆé¢æ¿åˆ¶ï¼‰å¾…è¿ç§»ï¼›è¿ç§»å®Œæˆåç½® true å¹¶è½ç›˜ã€‚
+	// È«·ÖÀë¸ÄÔì£ºÃ¿¸ö×é¼ş kind Ò»¸ö¶ÀÁ¢´°¿ÚµÄ×ÔÉíÎ»ÖÃ/³ß´ç/Í¸Ã÷¶È¡£
+	// KindLayoutMigrated=false ±íÊ¾¾Éµµ£¨Ãæ°åÖÆ£©´ıÇ¨ÒÆ£»Ç¨ÒÆÍê³ÉºóÖÃ true ²¢ÂäÅÌ¡£
 	[DataMember]
 	public List<WidgetKindPosition> KindPositions = new List<WidgetKindPosition>();
 
 	[DataMember]
 	public bool KindLayoutMigrated;
 
-	// è¿ç§»æ—¶æ—§é¢æ¿é«˜åº¦æ›¾è¢«å¹³æ‘Šè¿› KindPositions.Heightâ€”â€”æ­¤æ ‡å¿—è¡¨ç¤ºå·²ä¸€æ¬¡æ€§é‡Šæ”¾
-	// ï¼ˆé™¤å¾‹åŠ¨å¤–é«˜åº¦å…¨éƒ¨å›åˆ°å†…å®¹è‡ªé€‚åº”ï¼‰ï¼Œé¿å…å‡çº§ç”¨æˆ·çª—å£ä¸‹æ–¹ç•™å‡ºå¤§ç‰‡ç©ºç™½ã€‚
+	// Ç¨ÒÆÊ±¾ÉÃæ°å¸ß¶ÈÔø±»Æ½Ì¯½ø KindPositions.Height¡ª¡ª´Ë±êÖ¾±íÊ¾ÒÑÒ»´ÎĞÔÊÍ·Å
+	// £¨³ıÂÉ¶¯Íâ¸ß¶ÈÈ«²¿»Øµ½ÄÚÈİ×ÔÊÊÓ¦£©£¬±ÜÃâÉı¼¶ÓÃ»§´°¿ÚÏÂ·½Áô³ö´óÆ¬¿Õ°×¡£
 	[DataMember]
 	public bool KindHeightsReleased;
 
-	// é€æ˜åº¦ â†’ å››æ¡£é¢„è®¾ï¼ˆBgPresetï¼‰çš„ä¸€æ¬¡æ€§å½’æ¡£æ ‡å¿—ï¼šæŒ‰æ—§è§£æç”Ÿæ•ˆæµ“åº¦è½æ¡£åç½® trueï¼Œ
-	// æ­¤å BgPreset æ˜¯å”¯ä¸€èƒŒæ™¯æ¥æºï¼ˆOpacityPercent å­—æ®µä¿ç•™å…¼å®¹æ—§æ¡£ï¼Œä¸å†è¯»å–ï¼‰ã€‚
+	// Í¸Ã÷¶È ¡ú ËÄµµÔ¤Éè£¨BgPreset£©µÄÒ»´ÎĞÔ¹éµµ±êÖ¾£º°´¾É½âÎöÉúĞ§Å¨¶ÈÂäµµºóÖÃ true£¬
+	// ´Ëºó BgPreset ÊÇÎ¨Ò»±³¾°À´Ô´£¨OpacityPercent ×Ö¶Î±£Áô¼æÈİ¾Éµµ£¬²»ÔÙ¶ÁÈ¡£©¡£
 	[DataMember]
 	public bool BgPresetMigrated;
 
@@ -258,7 +258,7 @@ public class WidgetOptions
 		return widgetPanelPosition;
 	}
 
-	// å…¨åˆ†ç¦»åçš„ per-kind ä½ç½®ï¼ˆæƒ°æ€§åˆ›å»ºï¼Œè°ƒç”¨æ–¹æ‹¿åˆ°å³è½ç›˜ï¼‰ã€‚
+	// È«·ÖÀëºóµÄ per-kind Î»ÖÃ£¨¶èĞÔ´´½¨£¬µ÷ÓÃ·½ÄÃµ½¼´ÂäÅÌ£©¡£
 	public WidgetKindPosition KindPos(string kind)
 	{
 		WidgetKindPosition pos = KindPositions.FirstOrDefault((WidgetKindPosition x) => x.Kind == kind);

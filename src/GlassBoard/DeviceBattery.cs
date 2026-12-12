@@ -25,13 +25,13 @@ public class DeviceBatteryInfo
 	[DataMember(Name = "connected")] public bool Connected = true;
 }
 
-// è®¾å¤‡ç”µé‡ç»„ä»¶å¼•æ“ï¼ˆwidget ä¾§ï¼‰ï¼ŒåŒæºåˆå¹¶ï¼š
-// - åŸç”Ÿï¼šBatteryCoreï¼ˆç”µè„‘ç”µæ±  + HID æ ‡å‡†ç”µæ± æœåŠ¡é¼ æ ‡/é”®ç›˜ + è“ç‰™ LEï¼‰ï¼Œä»“åº“å†…å·²æœ‰ã€
-//   ä¸çµåŠ¨å²›åŒæºï¼Œæ— éœ€ä»»ä½•å¤–éƒ¨ç¨‹åºï¼›çµåŠ¨å²›å…³é—­æ—¶å¼•æ“ä¼šè‡ªæ„ˆé‡å¯å®ƒã€‚
-// - æ‰©å±•ï¼šæ¢æµ‹ BatteryHub.exeï¼ˆkrisgfx9/Wireless-Device-Battery-Monitorï¼‰ï¼Œæ¯ 60 ç§’
-//   åå°æ‰§è¡Œ `BatteryHub.exe --json`ï¼Œè¡¥å……è€³æœº/æ‰‹æŸ„/ç½—æŠ€ 2.4G æ¥æ”¶å™¨ç­‰åŸç”Ÿåè®®è¦†ç›–
-//   ä¸åˆ°çš„è®¾å¤‡ã€‚exe ç¼ºå¤±æ—¶é™é»˜è·³è¿‡ï¼Œä¸å½±å“åŸç”Ÿéƒ¨åˆ†ã€‚
-// è½®è¯¢å…¨éƒ¨åœ¨åå°çº¿ç¨‹ï¼›ç»“æœç» UI Dispatcher æ¨ç»™ç»„ä»¶ï¼Œå¤±è´¥é™é»˜é™çº§ã€‚
+// Éè±¸µçÁ¿×é¼şÒıÇæ£¨widget ²à£©£¬Ë«Ô´ºÏ²¢£º
+// - Ô­Éú£ºBatteryCore£¨µçÄÔµç³Ø + HID ±ê×¼µç³Ø·şÎñÊó±ê/¼üÅÌ + À¶ÑÀ LE£©£¬²Ö¿âÄÚÒÑÓĞ¡¢
+//   ÓëÁé¶¯µºÍ¬Ô´£¬ÎŞĞèÈÎºÎÍâ²¿³ÌĞò£»Áé¶¯µº¹Ø±ÕÊ±ÒıÇæ»á×ÔÓúÖØÆôËü¡£
+// - À©Õ¹£ºÌ½²â BatteryHub.exe£¨krisgfx9/Wireless-Device-Battery-Monitor£©£¬Ã¿ 60 Ãë
+//   ºóÌ¨Ö´ĞĞ `BatteryHub.exe --json`£¬²¹³ä¶ú»ú/ÊÖ±ú/ÂŞ¼¼ 2.4G ½ÓÊÕÆ÷µÈÔ­ÉúĞ­Òé¸²¸Ç
+//   ²»µ½µÄÉè±¸¡£exe È±Ê§Ê±¾²Ä¬Ìø¹ı£¬²»Ó°ÏìÔ­Éú²¿·Ö¡£
+// ÂÖÑ¯È«²¿ÔÚºóÌ¨Ïß³Ì£»½á¹û¾­ UI Dispatcher ÍÆ¸ø×é¼ş£¬Ê§°Ü¾²Ä¬½µ¼¶¡£
 public sealed class DeviceBattery : IDisposable
 {
 	public readonly Controller C;
@@ -112,7 +112,7 @@ public sealed class DeviceBattery : IDisposable
 		}
 		catch (Exception ex)
 		{
-			Message = "è®¾å¤‡ç”µé‡å¼‚å¸¸ï¼š" + ex.Message;
+			Message = "Éè±¸µçÁ¿Òì³££º" + ex.Message;
 		}
 		finally
 		{
@@ -128,7 +128,7 @@ public sealed class DeviceBattery : IDisposable
 		}
 	}
 
-	// åŸç”Ÿéƒ¨åˆ†ï¼šç›´æ¥è¯» BatteryCore å¿«ç…§ï¼›è‹¥çµåŠ¨å²›å…³é—­æ—¶æŠŠæ ¸å¿ƒåœæ‰ï¼Œè¿™é‡Œè‡ªæ„ˆé‡å¯ã€‚
+	// Ô­Éú²¿·Ö£ºÖ±½Ó¶Á BatteryCore ¿ìÕÕ£»ÈôÁé¶¯µº¹Ø±ÕÊ±°ÑºËĞÄÍ£µô£¬ÕâÀï×ÔÓúÖØÆô¡£
 	private void RebuildNative()
 	{
 		Application current = Application.Current;
@@ -143,11 +143,11 @@ public sealed class DeviceBattery : IDisposable
 			list.Add(new DeviceBatteryInfo
 			{
 				Key = "pc",
-				Name = "ç”µè„‘",
+				Name = "µçÄÔ",
 				Kind = "pc",
 				Percent = (int)s.PcLevel.Value,
 				Charging = (s.PcCharging == true),
-				Via = "å†…ç½®ç”µæ± "
+				Via = "ÄÚÖÃµç³Ø"
 			});
 		}
 		if (s.MouseLevel.HasValue)
@@ -155,7 +155,7 @@ public sealed class DeviceBattery : IDisposable
 			list.Add(new DeviceBatteryInfo
 			{
 				Key = "hid-mouse",
-				Name = string.IsNullOrWhiteSpace(s.MouseName) ? "é¼ æ ‡" : s.MouseName,
+				Name = string.IsNullOrWhiteSpace(s.MouseName) ? "Êó±ê" : s.MouseName,
 				Kind = "mouse",
 				Percent = (int)s.MouseLevel.Value
 			});
@@ -165,7 +165,7 @@ public sealed class DeviceBattery : IDisposable
 			list.Add(new DeviceBatteryInfo
 			{
 				Key = "hid-keyboard",
-				Name = string.IsNullOrWhiteSpace(s.KeyboardName) ? "é”®ç›˜" : s.KeyboardName,
+				Name = string.IsNullOrWhiteSpace(s.KeyboardName) ? "¼üÅÌ" : s.KeyboardName,
 				Kind = "keyboard",
 				Percent = (int)s.KeyboardLevel.Value
 			});
@@ -205,7 +205,7 @@ public sealed class DeviceBattery : IDisposable
 		catch (Exception ex)
 		{
 			hubRows = new List<DeviceBatteryInfo>();
-			Message = "è¯»å–å¤±è´¥ï¼š" + ex.Message;
+			Message = "¶ÁÈ¡Ê§°Ü£º" + ex.Message;
 		}
 		finally
 		{
@@ -215,7 +215,7 @@ public sealed class DeviceBattery : IDisposable
 		}
 	}
 
-	// è¿”å› null è¡¨ç¤ºè¶…æ—¶/å¤±è´¥ï¼ˆMessage å·²å†™ï¼‰ã€‚
+	// ·µ»Ø null ±íÊ¾³¬Ê±/Ê§°Ü£¨Message ÒÑĞ´£©¡£
 	private string Invoke()
 	{
 		ProcessStartInfo psi = new ProcessStartInfo
@@ -241,12 +241,12 @@ public sealed class DeviceBattery : IDisposable
 				catch
 				{
 				}
-				Message = "è¯»å–è¶…æ—¶";
+				Message = "¶ÁÈ¡³¬Ê±";
 				return null;
 			}
 			if (p.ExitCode != 0)
 			{
-				Message = "è¯»å–å¤±è´¥ï¼ˆé€€å‡ºç  " + p.ExitCode + "ï¼‰";
+				Message = "¶ÁÈ¡Ê§°Ü£¨ÍË³öÂë " + p.ExitCode + "£©";
 				return null;
 			}
 			return read.Result;
@@ -266,12 +266,12 @@ public sealed class DeviceBattery : IDisposable
 		}
 		catch (Exception ex)
 		{
-			Message = "è§£æå¤±è´¥ï¼š" + ex.Message;
+			Message = "½âÎöÊ§°Ü£º" + ex.Message;
 			return new List<DeviceBatteryInfo>();
 		}
 	}
 
-	// ç»„åˆæ˜¾ç¤ºåˆ—è¡¨ï¼šåŸç”Ÿ + BatteryHubï¼ˆHub çš„é¼ æ ‡/é”®ç›˜ä¸åŸç”Ÿé‡å¤æ—¶è®©ä½åŸç”Ÿï¼‰ã€‚
+	// ×éºÏÏÔÊ¾ÁĞ±í£ºÔ­Éú + BatteryHub£¨Hub µÄÊó±ê/¼üÅÌÓëÔ­ÉúÖØ¸´Ê±ÈÃÎ»Ô­Éú£©¡£
 	private void Rebuild()
 	{
 		BatteryCore.BatteryState s = BatteryCore.Current;
@@ -308,7 +308,7 @@ public sealed class DeviceBattery : IDisposable
 		}));
 	}
 
-	// æ¢æµ‹é¡ºåºï¼šæœ¬ç¨‹åºç›®å½•ï¼ˆæ ¹/tools/BatteryHubï¼‰â†’ PATH â†’ å¸¸è§å®‰è£…ä½ç½®ã€‚
+	// Ì½²âË³Ğò£º±¾³ÌĞòÄ¿Â¼£¨¸ù/tools/BatteryHub£©¡ú PATH ¡ú ³£¼û°²×°Î»ÖÃ¡£
 	public static string FindExe()
 	{
 		string appDir = AppDomain.CurrentDomain.BaseDirectory;

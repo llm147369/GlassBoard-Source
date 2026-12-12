@@ -32,7 +32,7 @@ public class BoardWindow : GlassWindow
 
 	private UniformGrid Tiles;
 
-	// æ»šåŠ¨æ¨¡å¼ï¼šç£è´´å®¿ä¸»æ»šåŠ¨è§†å›¾
+	// ¹ö¶¯Ä£Ê½£º´ÅÌùËŞÖ÷¹ö¶¯ÊÓÍ¼
 	private ScrollViewer tileScroller;
 
 	private TextBlock Status;
@@ -43,15 +43,15 @@ public class BoardWindow : GlassWindow
 
 	private int columns = 7;
 
-	// åˆ†é¡µæ¨¡å¼ï¼špage å½“å‰é¡µï¼ˆ0 èµ·ï¼‰ï¼Œcapacity æ¯é¡µå®¹é‡ = åˆ—æ•° Ã— å¯å®¹çº³è¡Œæ•°
+	// ·ÖÒ³Ä£Ê½£ºpage µ±Ç°Ò³£¨0 Æğ£©£¬capacity Ã¿Ò³ÈİÁ¿ = ÁĞÊı ¡Á ¿ÉÈİÄÉĞĞÊı
 	private int page;
 	private int capacity = 35;
 	private TextBlock Pager;
 
-	// ä¸Šæ¬¡æ»šè½®åˆ‡é¡µæ—¶åˆ»ï¼ˆUTCï¼‰ï¼Œæ»šè½®åˆ‡é¡µé˜²æŠ–ï¼šè§¦æ§æ¿/é«˜åˆ†è¾¨ç‡æ»šè½®ä¸€æ¬¡æ‰‹åŠ¿ä¼šè¿å‘å¤šä¸ªå° Delta äº‹ä»¶
+	// ÉÏ´Î¹öÂÖÇĞÒ³Ê±¿Ì£¨UTC£©£¬¹öÂÖÇĞÒ³·À¶¶£º´¥¿Ø°å/¸ß·Ö±æÂÊ¹öÂÖÒ»´ÎÊÖÊÆ»áÁ¬·¢¶à¸öĞ¡ Delta ÊÂ¼ş
 	private DateTime lastPageWheelUtc = DateTime.MinValue;
 
-	// é¢æ¿æœ€è¿‘ä¸€æ¬¡ Open çš„æ—¶é—´æˆ³ï¼ˆUTCï¼‰ï¼šæ¡Œé¢è‡ªåŠ¨å¯¼å…¥é”™å³°â€”â€”å¼€å¯åŠ¨ç”»æœŸé—´ä¸æ‰§è¡Œå¯¼å…¥åˆ·æ–°ï¼Œé¿å…æŠ¢ UI çº¿ç¨‹æŠ½å¸§
+	// Ãæ°å×î½üÒ»´Î Open µÄÊ±¼ä´Á£¨UTC£©£º×ÀÃæ×Ô¶¯µ¼Èë´í·å¡ª¡ª¿ªÆô¶¯»­ÆÚ¼ä²»Ö´ĞĞµ¼ÈëË¢ĞÂ£¬±ÜÃâÇÀ UI Ïß³Ì³éÖ¡
 	public DateTime OpenStamp { get; private set; } = DateTime.MinValue;
 
 	private Point dragStart;
@@ -59,7 +59,7 @@ public class BoardWindow : GlassWindow
 
 	private Entry dragEntry;
 
-	// æœç´¢æ å®¿ä¸»è¾¹æ¡†ï¼šè®¾ç½®é‡Œã€Œéšè—å¤§é¢æ¿æœç´¢æ ã€å¼€å…³æ§åˆ¶å…¶å¯è§æ€§
+	// ËÑË÷À¸ËŞÖ÷±ß¿ò£ºÉèÖÃÀï¡¸Òş²Ø´óÃæ°åËÑË÷À¸¡¹¿ª¹Ø¿ØÖÆÆä¿É¼ûĞÔ
 	private FrameworkElement searchHost;
 
 	private bool editing;
@@ -70,17 +70,17 @@ public class BoardWindow : GlassWindow
 
 	private RowDefinition bulkRow;
 
-	// åª’ä½“æ‚¬æµ®é¢„è§ˆï¼šå›¾ç‰‡æ˜¾ç¤ºå¤§å›¾ï¼Œè§†é¢‘é™éŸ³æ’­æ”¾ï¼ˆä»»åŠ¡æ ç¼©ç•¥å›¾é£æ ¼ï¼‰
+	// Ã½ÌåĞü¸¡Ô¤ÀÀ£ºÍ¼Æ¬ÏÔÊ¾´óÍ¼£¬ÊÓÆµ¾²Òô²¥·Å£¨ÈÎÎñÀ¸ËõÂÔÍ¼·ç¸ñ£©
 	private Popup mediaPreviewPopup;
 	private DispatcherTimer mediaPreviewTimer;
 	private Entry mediaPreviewEntry;
 	private FrameworkElement mediaPreviewAnchor;
 	private MediaElement mediaPreviewPlayer;
 
-	// å›¾æ ‡æ‹–åŠ¨æ’åºï¼šæ’å…¥ä½ç½®æŒ‡ç¤ºæ¡ï¼ˆæ¸²æŸ“äº Tiles ä¹‹ä¸Šçš„ç«–çº¿ï¼‰
+	// Í¼±êÍÏ¶¯ÅÅĞò£º²åÈëÎ»ÖÃÖ¸Ê¾Ìõ£¨äÖÈ¾ÓÚ Tiles Ö®ÉÏµÄÊúÏß£©
 	private Border insertMarker;
 	private int insertIndex = -1;
-	// æ‹–åŠ¨å®æ—¶é¢„è§ˆï¼šå…¶ä»–å›¾æ ‡æ»‘å¼€è®©ä½ï¼Œè¢«æ‹–å›¾æ ‡åŠé€æ˜å ä½
+	// ÍÏ¶¯ÊµÊ±Ô¤ÀÀ£ºÆäËûÍ¼±ê»¬¿ªÈÃÎ»£¬±»ÍÏÍ¼±ê°ëÍ¸Ã÷Õ¼Î»
 	private bool livePreview;
 	private int liveIndex = -1;
 
@@ -131,11 +131,11 @@ public class BoardWindow : GlassWindow
 
 	private bool iconsDirty = true;
 
-	// è½¯ä»¶åˆ†ç»„ï¼šcurrentGroup ä¸ºå½“å‰æŸ¥çœ‹çš„åˆ†ç±»ï¼ˆ"å…¨éƒ¨"/"æœªåˆ†ç»„"/è‡ªå®šä¹‰åˆ†ç»„ï¼‰
+	// Èí¼ş·Ö×é£ºcurrentGroup Îªµ±Ç°²é¿´µÄ·ÖÀà£¨"È«²¿"/"Î´·Ö×é"/×Ô¶¨Òå·Ö×é£©
 	internal WrapPanel groupChips;
 	private List<string> lastGroups = new List<string>();
 	private ComboBox moveGroup;
-	private string currentGroup = "å…¨éƒ¨";
+	private string currentGroup = "È«²¿";
 	private bool syncingGroups;
 	private Border groupMore;
 	private Border groupDragTarget;
@@ -162,9 +162,9 @@ public class BoardWindow : GlassWindow
 		: base(42.0)
 	{
 		C = c;
-		Title = "GlassBoard-Source åº”ç”¨å¯åŠ¨å°";
+		Title = "GlassBoard-Source Ó¦ÓÃÆô¶¯Ì¨";
 		AllowDrop = true;
-		// ç‚¹å‡»æœç´¢æ¡†ä»¥å¤–çš„åŒºåŸŸæ—¶æ”¶èµ·é”®ç›˜ç„¦ç‚¹ï¼Œè¾“å…¥å…‰æ ‡ä¸å†ä¸€ç›´é—ªçƒ
+		// µã»÷ËÑË÷¿òÒÔÍâµÄÇøÓòÊ±ÊÕÆğ¼üÅÌ½¹µã£¬ÊäÈë¹â±ê²»ÔÙÒ»Ö±ÉÁË¸
 		Root.PreviewMouseDown += delegate
 		{
 			if (Search != null && Search.IsKeyboardFocusWithin && !Search.IsMouseOver)
@@ -172,7 +172,7 @@ public class BoardWindow : GlassWindow
 				Keyboard.ClearFocus();
 			}
 		};
-		// åª’ä½“é¢„è§ˆæ‰“å¼€æœŸé—´ï¼šå…‰æ ‡ç¦»å¼€ç£è´´ä¸é¢„è§ˆçš„åˆå¹¶åŒºåŸŸæ‰æ”¶èµ·ï¼Œé¿å…æ‚¬æµ®æŠ–åŠ¨åå¤å¼€å…³
+		// Ã½ÌåÔ¤ÀÀ´ò¿ªÆÚ¼ä£º¹â±êÀë¿ª´ÅÌùÓëÔ¤ÀÀµÄºÏ²¢ÇøÓò²ÅÊÕÆğ£¬±ÜÃâĞü¸¡¶¶¶¯·´¸´¿ª¹Ø
 		MouseMove += delegate
 		{
 			if (mediaPreviewPopup != null && mediaPreviewPopup.IsOpen && !IsCursorOverMediaPreview())
@@ -261,7 +261,7 @@ public class BoardWindow : GlassWindow
 		};
 		PreviewMouseWheel += (object s, MouseWheelEventArgs e) =>
 		{
-			// åˆ†é¡µæ¨¡å¼ï¼šæ»šè½®ä¸Š/ä¸‹åˆ‡é¡µï¼ˆæ‹–åŠ¨è¿›è¡Œä¸­ä¸åˆ‡ï¼Œé˜²æ­¢æ‹–æ‹½è½ç‚¹é¡µé”™ä¹±ï¼‰
+			// ·ÖÒ³Ä£Ê½£º¹öÂÖÉÏ/ÏÂÇĞÒ³£¨ÍÏ¶¯½øĞĞÖĞ²»ÇĞ£¬·ÀÖ¹ÍÏ×§ÂäµãÒ³´íÂÒ£©
 			if (activeDrag || ModalBusy || Tiles == null)
 			{
 				return;
@@ -270,7 +270,7 @@ public class BoardWindow : GlassWindow
 			{
 				return;
 			}
-			// è§¦æ§æ¿/é«˜åˆ†è¾¨ç‡æ»šè½®ä¸€æ¬¡æ‰‹åŠ¿ä¼šè¿å‘å¤šä¸ªäº‹ä»¶ï¼Œ200ms é˜²æŠ–é¿å…ä¸€æ¬¡æ‰‹åŠ¿ç¿»å¤šé¡µ
+			// ´¥¿Ø°å/¸ß·Ö±æÂÊ¹öÂÖÒ»´ÎÊÖÊÆ»áÁ¬·¢¶à¸öÊÂ¼ş£¬200ms ·À¶¶±ÜÃâÒ»´ÎÊÖÊÆ·­¶àÒ³
 			if ((DateTime.UtcNow - lastPageWheelUtc).TotalMilliseconds < 200.0)
 			{
 				e.Handled = true;
@@ -288,8 +288,8 @@ public class BoardWindow : GlassWindow
 			e.Handled = true;
 		};
 		Drop += ExternalDrop;
-		// ç‚¹å‡»å¤–éƒ¨æ”¶èµ·æ”¹ä¸ºé¼ æ ‡é’©å­é©±åŠ¨ï¼ˆä¸å†ä¾èµ–å¤±ç„¦ï¼‰ï¼šWin+D æ— é¼ æ ‡ç‚¹å‡»ï¼Œæ°¸ä¸è¯¯æ”¶ï¼›
-		// æ”¶èµ·å‰ææ²¿ç”¨åŸå¤±ç„¦é€»è¾‘çš„åˆ¤å®šï¼ˆéå¼¹çª—/éæ‹–æ‹½/æ— æ‰“å¼€èœå•ï¼‰ã€‚
+		// µã»÷Íâ²¿ÊÕÆğ¸ÄÎªÊó±ê¹³×ÓÇı¶¯£¨²»ÔÙÒÀÀµÊ§½¹£©£ºWin+D ÎŞÊó±êµã»÷£¬ÓÀ²»ÎóÊÕ£»
+		// ÊÕÆğÇ°ÌáÑØÓÃÔ­Ê§½¹Âß¼­µÄÅĞ¶¨£¨·Çµ¯´°/·ÇÍÏ×§/ÎŞ´ò¿ª²Ëµ¥£©¡£
 		PanelDismissGuard.Track(this, () =>
 		{
 			if (C.Prefs.BoardDismissOnDeactivate && IsVisible && !ModalBusy && !activeDrag && !IsContextMenuOpen() && !ShellContextMenu.Active)
@@ -305,7 +305,7 @@ public class BoardWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Top,
 			Margin = new Thickness(0.0, 8.0, 0.0, 0.0),
 			Cursor = Cursors.SizeAll,
-			ToolTip = "æ‹–åŠ¨é¢æ¿ä½ç½®"
+			ToolTip = "ÍÏ¶¯Ãæ°åÎ»ÖÃ"
 		};
 		Root.Children.Add(moveGrip);
 		resizeGrip = new Thumb
@@ -316,7 +316,7 @@ public class BoardWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Bottom,
 			Margin = new Thickness(0.0, 0.0, 5.0, 5.0),
 			Cursor = Cursors.SizeNWSE,
-			ToolTip = "æ‹–åŠ¨è°ƒæ•´é¢æ¿å¤§å°"
+			ToolTip = "ÍÏ¶¯µ÷ÕûÃæ°å´óĞ¡"
 		};
 		Root.Children.Add(resizeGrip);
 		moveGrip.Template = GlassWindow.GripTemplate();
@@ -401,10 +401,10 @@ public class BoardWindow : GlassWindow
 	private void BuildForSize()
 	{
 		string text = ((C.Prefs.BoardHideSearch || Search == null) ? "" : Search.Text);
-		// åˆ†ç»„æ è¢«éšè—æ—¶å›åˆ°ã€Œå…¨éƒ¨ã€è§†å›¾ï¼Œé¿å…åˆ†ç»„è¿‡æ»¤åå›¾æ ‡"æ¶ˆå¤±"çš„å›°æƒ‘
+		// ·Ö×éÀ¸±»Òş²ØÊ±»Øµ½¡¸È«²¿¡¹ÊÓÍ¼£¬±ÜÃâ·Ö×é¹ıÂËºóÍ¼±ê"ÏûÊ§"µÄÀ§»ó
 		if (C.Prefs.BoardHideGroups)
 		{
-			currentGroup = "å…¨éƒ¨";
+			currentGroup = "È«²¿";
 		}
 		columns = BoardIconRules.Columns(Width - 104.0, C.Prefs.BoardIconSize, C.Prefs.BoardIconGap);
 		int rows = BoardIconRules.Rows(Height - PageChrome(), C.Prefs.BoardIconSize, C.Prefs.BoardIconGap);
@@ -413,7 +413,7 @@ public class BoardWindow : GlassWindow
 		Search.Text = text;
 	}
 
-	// éç£è´´åŒºçš„å‚ç›´å ç”¨ï¼šå¤–è¾¹è· 42 + æœç´¢è¡Œ 55 + çŠ¶æ€è¡Œ 32 + åˆ†ç»„æ ï¼ˆå¯è§æ—¶çº¦ 34ï¼‰+ æ‰¹é‡æ“ä½œæ ï¼ˆç¼–è¾‘æ—¶çº¦ 44ï¼‰
+	// ·Ç´ÅÌùÇøµÄ´¹Ö±Õ¼ÓÃ£ºÍâ±ß¾à 42 + ËÑË÷ĞĞ 55 + ×´Ì¬ĞĞ 32 + ·Ö×éÀ¸£¨¿É¼ûÊ±Ô¼ 34£©+ ÅúÁ¿²Ù×÷À¸£¨±à¼­Ê±Ô¼ 44£©
 	private double PageChrome()
 	{
 		double chrome = 42.0 + 55.0 + 32.0;
@@ -453,7 +453,7 @@ public class BoardWindow : GlassWindow
 			};
 			TextBlock label = new TextBlock
 			{
-				Text = name + "ï¼š" + Math.Round(value) + " px",
+				Text = name + "£º" + Math.Round(value) + " px",
 				Foreground = TextBrush,
 				Margin = new Thickness(0.0, 0.0, 0.0, 8.0)
 			};
@@ -470,7 +470,7 @@ public class BoardWindow : GlassWindow
 			stackPanel.Children.Add(slider);
 			slider.ValueChanged += (object s, RoutedPropertyChangedEventArgs<double> e) =>
 			{
-				label.Text = name + "ï¼š" + Math.Round(slider.Value) + " px";
+				label.Text = name + "£º" + Math.Round(slider.Value) + " px";
 				change(slider.Value);
 				RefreshIcons();
 				C.Save();
@@ -481,17 +481,17 @@ public class BoardWindow : GlassWindow
 				StaysOpenOnClick = true
 			});
 		};
-		action("å›¾æ ‡å¤§å°", 28.0, 80.0, C.Prefs.BoardIconSize, (double v) =>
+		action("Í¼±ê´óĞ¡", 28.0, 80.0, C.Prefs.BoardIconSize, (double v) =>
 		{
 			C.Prefs.BoardIconSize = v;
 		});
-		action("å›¾æ ‡é—´è·", 0.0, 20.0, C.Prefs.BoardIconGap, (double v) =>
+		action("Í¼±ê¼ä¾à", 0.0, 20.0, C.Prefs.BoardIconGap, (double v) =>
 		{
 			C.Prefs.BoardIconGap = v;
 		});
 		MenuItem menuItem = new MenuItem
 		{
-			Header = "æ¢å¤é»˜è®¤"
+			Header = "»Ö¸´Ä¬ÈÏ"
 		};
 		menuItem.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -535,7 +535,7 @@ public class BoardWindow : GlassWindow
 		BeginAnimation(UIElement.OpacityProperty, fade);
 	}
 
-	// æŠ˜å åå»¶è¿Ÿ 3 ç§’å†æ•´ç†å†…å­˜ï¼šé¿å…åˆšæ”¶èµ·åˆæ‰“å¼€æ—¶ GC/TrimWorkingSet å¡ä½é¦–å¸§
+	// ÕÛµşºóÑÓ³Ù 3 ÃëÔÙÕûÀíÄÚ´æ£º±ÜÃâ¸ÕÊÕÆğÓÖ´ò¿ªÊ± GC/TrimWorkingSet ¿¨×¡Ê×Ö¡
 	private void ScheduleTrim()
 	{
 		if (trimTimer == null)
@@ -576,8 +576,8 @@ public class BoardWindow : GlassWindow
 		iconMenu = null;
 		EndDragPreview();
 		ContentGrid.Children.Clear();
-		// ä¸é‡Šæ”¾ backdropï¼šä¿ç•™æ—§åº•å›¾å«åº•ã€‚è‹¥æ¸…æ‰ï¼Œéš” 2 ç§’å†æ‰“å¼€æ—¶ LiveBlur ç¬¬ä¸€å¸§
-		// éœ€è¦é‡æ–°æ•è·ï¼ˆéšè—æœŸé—´è·³å¸§ï¼‰ï¼Œæ‰“å¼€åå‡ ç™¾æ¯«ç§’å†…ç»ç’ƒåªæœ‰çº¯è‰² Fill = ç”¨æˆ·çœ‹åˆ°çš„"ç°åº•"ã€‚
+		// ²»ÊÍ·Å backdrop£º±£Áô¾Éµ×Í¼µæµ×¡£ÈôÇåµô£¬¸ô 2 ÃëÔÙ´ò¿ªÊ± LiveBlur µÚÒ»Ö¡
+		// ĞèÒªÖØĞÂ²¶»ñ£¨Òş²ØÆÚ¼äÌøÖ¡£©£¬´ò¿ªºó¼¸°ÙºÁÃëÄÚ²£Á§Ö»ÓĞ´¿É« Fill = ÓÃ»§¿´µ½µÄ"»Òµ×"¡£
 		Search = null;
 		Tiles = null;
 		tileScroller = null;
@@ -604,12 +604,12 @@ public class BoardWindow : GlassWindow
 		return true;
 	}
 
-	// å¤§é¢æ¿å±•å¼€æ—¶ä¸æ˜¾ç¤ºæ•è·çš„å£çº¸èƒŒæ™¯ï¼ˆçº¯ç»ç’ƒï¼‰ã€‚åŸºç±»ä¼šåœ¨å£çº¸å˜åŒ–/æ‹–æ‹½ç»“æŸæ—¶
-	// è‡ªåŠ¨é‡æ•åº•å›¾â€”â€”å…¨éƒ¨å±è”½ï¼Œé¢æ¿å§‹ç»ˆä¿æŒå¹²å‡€ã€‚
-	// ä¾‹å¤–ï¼šApple ç»ç’ƒï¼ˆLiveBlurï¼‰éœ€è¦å®æ—¶èƒŒæ™¯æ¨¡ç³Šåº•å›¾ï¼Œæ­¤æ—¶è½¬å‘ç»™åŸºç±»æ‰§è¡Œæ•è·ï¼›
-	// å…¶ä»–æè´¨ä¿æŒçº¯ç»ç’ƒï¼ˆæ— åº•å›¾ï¼‰ã€‚å¦åˆ™å¤§é¢æ¿é€‰ Apple ç»ç’ƒä¹Ÿåªæœ‰çº¯è‰²é€æ˜ã€æ— æ¨¡ç³Šã€‚
-	// å¤§é¢æ¿ç»ç’ƒèƒŒæ™¯ä¸æºå¼ºè°ƒè‰²ï¼ˆç»Ÿä¸€æ¨¡å¼ä¸‹ä¸ Dock / ç»„ä»¶èƒŒæ™¯ä¸€è‡´ï¼‰ï¼›
-	// å¼ºè°ƒè‰²åªä½œç”¨äºå¤§é¢æ¿å†…çš„ç•Œé¢å…ƒç´ ï¼ˆé€‰ä¸­æ€ / æœç´¢ç„¦ç‚¹ / æŒ‡ç¤ºç­‰ï¼‰
+	// ´óÃæ°åÕ¹¿ªÊ±²»ÏÔÊ¾²¶»ñµÄ±ÚÖ½±³¾°£¨´¿²£Á§£©¡£»ùÀà»áÔÚ±ÚÖ½±ä»¯/ÍÏ×§½áÊøÊ±
+	// ×Ô¶¯ÖØ²¶µ×Í¼¡ª¡ªÈ«²¿ÆÁ±Î£¬Ãæ°åÊ¼ÖÕ±£³Ö¸É¾»¡£
+	// ÀıÍâ£ºApple ²£Á§£¨LiveBlur£©ĞèÒªÊµÊ±±³¾°Ä£ºıµ×Í¼£¬´ËÊ±×ª·¢¸ø»ùÀàÖ´ĞĞ²¶»ñ£»
+	// ÆäËû²ÄÖÊ±£³Ö´¿²£Á§£¨ÎŞµ×Í¼£©¡£·ñÔò´óÃæ°åÑ¡ Apple ²£Á§Ò²Ö»ÓĞ´¿É«Í¸Ã÷¡¢ÎŞÄ£ºı¡£
+	// ´óÃæ°å²£Á§±³¾°²»²ôÇ¿µ÷É«£¨Í³Ò»Ä£Ê½ÏÂÓë Dock / ×é¼ş±³¾°Ò»ÖÂ£©£»
+	// Ç¿µ÷É«Ö»×÷ÓÃÓÚ´óÃæ°åÄÚµÄ½çÃæÔªËØ£¨Ñ¡ÖĞÌ¬ / ËÑË÷½¹µã / Ö¸Ê¾µÈ£©
 	protected override int AccentForFill => -1;
 
 	public override void Backdrop(bool light)
@@ -630,8 +630,8 @@ public class BoardWindow : GlassWindow
 
 	protected override void AnimateOpen()
 	{
-		// å¤§é¢æ¿çª—å£ä¿æŒå®Œå…¨é™æ­¢ï¼šä¸ä½ç§»ã€ä¸ç¼©æ”¾ã€ä¸æ·¡å…¥ã€‚
-		// å…¥åœºåŠ¨æ•ˆå…¨éƒ¨äº¤ç»™å›¾æ ‡ï¼ˆRender çš„å¯¹è§’é®ç½©æ­ç¤ºï¼‰ï¼Œé¿å…çª—å£åŠ¨ç”»ä¸å†…å®¹åŠ¨ç”»å åŠ é€ æˆ"é—ª"ä¸æŠ½å¸§ã€‚
+		// ´óÃæ°å´°¿Ú±£³ÖÍêÈ«¾²Ö¹£º²»Î»ÒÆ¡¢²»Ëõ·Å¡¢²»µ­Èë¡£
+		// Èë³¡¶¯Ğ§È«²¿½»¸øÍ¼±ê£¨Render µÄ¶Ô½ÇÕÚÕÖ½ÒÊ¾£©£¬±ÜÃâ´°¿Ú¶¯»­ÓëÄÚÈİ¶¯»­µş¼ÓÔì³É"ÉÁ"Óë³éÖ¡¡£
 		BeginAnimation(UIElement.OpacityProperty, null);
 		Root.RenderTransform = Transform.Identity;
 		Opacity = 1.0;
@@ -679,8 +679,8 @@ public class BoardWindow : GlassWindow
 			ConfigureGlass(C.Prefs.Dock, C.Prefs.BoardMaterial);
 			SetSurfaceRadius(C.Prefs.Dock.Radius);
 			GlassPercent = C.Prefs.OpacityPercent ?? 72.0;
-			// ç»ç’ƒè¡¨é¢åœ¨ Open() ä¹‹å¤–ä»ä¸ä¸»åŠ¨é‡å»ºï¼šæ¯æ¬¡æ‰“å¼€æ—¶æŒ‰å½“å‰é€æ˜åº¦/æè´¨é‡ç»˜ï¼Œ
-			// å¦åˆ™ç»Ÿä¸€æ¨¡å¼ä¸‹æ”¹è¿‡çš„é€æ˜åº¦è¦ç­‰åˆ°åˆ«å¤„è§¦å‘ SetGlassOpacity æ‰ç”Ÿæ•ˆï¼ˆè¿Ÿä¸€æ‹ï¼‰
+			// ²£Á§±íÃæÔÚ Open() Ö®Íâ´Ó²»Ö÷¶¯ÖØ½¨£ºÃ¿´Î´ò¿ªÊ±°´µ±Ç°Í¸Ã÷¶È/²ÄÖÊÖØ»æ£¬
+			// ·ñÔòÍ³Ò»Ä£Ê½ÏÂ¸Ä¹ıµÄÍ¸Ã÷¶ÈÒªµÈµ½±ğ´¦´¥·¢ SetGlassOpacity ²ÅÉúĞ§£¨³ÙÒ»ÅÄ£©
 			SetGlassOpacity(GlassPercent);
 			Polish.Apply(this, LightTheme);
 			BuildForSize();
@@ -690,8 +690,8 @@ public class BoardWindow : GlassWindow
 			Show();
 			AnimateOpen();
 			Keyboard.ClearFocus();
-			// æ¿€æ´»çª—å£æ”¾åˆ°å¼€å¯åŠ¨ç”»ä¹‹åï¼ˆä¸‹ä¸€ç©ºé—²å¸§ï¼‰ï¼šSetForegroundWindow çš„ shell å¾€è¿”
-			// åœ¨éƒ¨åˆ†ç³»ç»Ÿä¸Šä¼šé˜»å¡å‡ åæ¯«ç§’ï¼ŒåŸæœ¬å¤¹åœ¨ Show ä¸åŠ¨ç”»ä¹‹é—´æ­£æ˜¯"åŠ¨ç”»å¼€å¤´åœä¸€å¸§"çš„æ¥æºã€‚
+			// ¼¤»î´°¿Ú·Åµ½¿ªÆô¶¯»­Ö®ºó£¨ÏÂÒ»¿ÕÏĞÖ¡£©£ºSetForegroundWindow µÄ shell Íù·µ
+			// ÔÚ²¿·ÖÏµÍ³ÉÏ»á×èÈû¼¸Ê®ºÁÃë£¬Ô­±¾¼ĞÔÚ Show Óë¶¯»­Ö®¼äÕıÊÇ"¶¯»­¿ªÍ·Í£Ò»Ö¡"µÄÀ´Ô´¡£
 			Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(delegate
 			{
 				try
@@ -703,7 +703,7 @@ public class BoardWindow : GlassWindow
 				{
 				}
 			}));
-			// æ‰“å¼€è€—æ—¶è¯Šæ–­ï¼šbuild ä¸º UI æ ‘é‡å»ºï¼ˆå«ç£è´´ï¼‰ï¼Œbackdrop ä¸ºèƒŒæ™¯æ•è·ï¼ˆç¼“å­˜å‘½ä¸­è¿‘ 0ï¼‰
+			// ´ò¿ªºÄÊ±Õï¶Ï£ºbuild Îª UI Ê÷ÖØ½¨£¨º¬´ÅÌù£©£¬backdrop Îª±³¾°²¶»ñ£¨»º´æÃüÖĞ½ü 0£©
 			Store.Trace("BOARD open total=" + openTimer.ElapsedMilliseconds + "ms build=" + buildMs + "ms backdrop=" + backdropMs + "ms");
 		}
 		finally
@@ -776,8 +776,8 @@ public class BoardWindow : GlassWindow
 			Margin = new Thickness(8.0, 4.0, 8.0, 4.0)
 		};
 		Grid grid2 = (Grid)(border.Child = new Grid());
-		// æ”¾å¤§é•œä¸æç¤ºæ–‡å­—æ”¾åœ¨åŒä¸€ä¸ªæ°´å¹³ StackPanel é‡Œï¼Œç´§è´´è¾“å…¥æ¡†å·¦ä¾§ï¼š
-		// å›¾æ ‡åœ¨å‰ã€æ–‡å­—åœ¨åï¼Œä¸¤è€…é«˜åº¦ä¸€è‡´ï¼Œå½»åº•é¿å…å¯¹é½æ­§ä¹‰ã€‚
+		// ·Å´ó¾µÓëÌáÊ¾ÎÄ×Ö·ÅÔÚÍ¬Ò»¸öË®Æ½ StackPanel Àï£¬½ôÌùÊäÈë¿ò×ó²à£º
+		// Í¼±êÔÚÇ°¡¢ÎÄ×ÖÔÚºó£¬Á½Õß¸ß¶ÈÒ»ÖÂ£¬³¹µ×±ÜÃâ¶ÔÆëÆçÒå¡£
 		StackPanel searchHint = new StackPanel
 		{
 			Orientation = System.Windows.Controls.Orientation.Horizontal,
@@ -806,7 +806,7 @@ public class BoardWindow : GlassWindow
 		};
 		TextBlock hint = new TextBlock
 		{
-			Text = "æœç´¢ç³»ç»Ÿåº”ç”¨ã€æ–‡ä»¶ã€æ–‡ä»¶å¤¹â€¦",
+			Text = "ËÑË÷ÏµÍ³Ó¦ÓÃ¡¢ÎÄ¼ş¡¢ÎÄ¼ş¼Ğ¡­",
 			FontSize = 15.0,
 			Foreground = MutedBrush,
 			Margin = new Thickness(6.0, 0.0, 0.0, 0.0),
@@ -848,14 +848,14 @@ public class BoardWindow : GlassWindow
 		Grid.SetColumn(border, 0);
 		grid.Children.Add(border);
 		BuildSearchPopup(border);
-		Button element = Button("+ æ‰¹é‡æ·»åŠ ", (object s, RoutedEventArgs e) =>
+		Button element = Button("+ ÅúÁ¿Ìí¼Ó", (object s, RoutedEventArgs e) =>
 		{
 			C.Choose();
 		}, 106.0);
 		Grid.SetColumn(element, 1);
 		grid.Children.Add(element);
-		editSelection = Button(editing ? "å®Œæˆ" : "å¤šé€‰", null, 68.0);
-		editSelection.ToolTip = "è·¨é¡µå‹¾é€‰ï¼Œä¸€æ¬¡ç§»é™¤å¤šä¸ªå…¥å£";
+		editSelection = Button(editing ? "Íê³É" : "¶àÑ¡", null, 68.0);
+		editSelection.ToolTip = "¿çÒ³¹´Ñ¡£¬Ò»´ÎÒÆ³ı¶à¸öÈë¿Ú";
 		editSelection.Click += (object s, RoutedEventArgs e) =>
 		{
 			SetSelectionMode(!editing);
@@ -864,22 +864,22 @@ public class BoardWindow : GlassWindow
 		};
 		Grid.SetColumn(editSelection, 2);
 		grid.Children.Add(editSelection);
-		Button button = Button("âš™", (object s, RoutedEventArgs e) =>
+		Button button = Button("?", (object s, RoutedEventArgs e) =>
 		{
 			C.Settings();
 		}, 30.0);
 		button.Content = CustomIcons.Settings(18.0, TextBrush);
-		button.ToolTip = "å¤–è§‚ã€ç»„ä»¶ä¸å¿«æ·é”®";
+		button.ToolTip = "Íâ¹Û¡¢×é¼şÓë¿ì½İ¼ü";
 		Grid.SetColumn(button, 3);
 		grid.Children.Add(button);
 		Button button2 = Button("Â·Â·Â·", (object s, RoutedEventArgs e) =>
 		{
 			MoreMenu();
 		}, 32.0);
-		button2.ToolTip = "æ›´å¤šä¸æ˜¾ç¤ºé€‰é¡¹";
+		button2.ToolTip = "¸ü¶àÓëÏÔÊ¾Ñ¡Ïî";
 		Grid.SetColumn(button2, 4);
 		grid.Children.Add(button2);
-		Button element2 = Button("Ã—", (object s, RoutedEventArgs e) =>
+		Button element2 = Button("¡Á", (object s, RoutedEventArgs e) =>
 		{
 			CollapseSmooth();
 		}, 32.0);
@@ -892,7 +892,7 @@ public class BoardWindow : GlassWindow
 		};
 		Grid.SetRow(bulkBar, 2);
 		layout.Children.Add(bulkBar);
-		// â€”â€” åˆ†ç»„æ ï¼ˆç¬¬ 1 è¡Œï¼‰ï¼šåˆ†ç±»åˆ‡æ¢ + ç®¡ç†/è‡ªåŠ¨åˆ†ç»„å…¥å£ï¼›è®¾ç½®é‡Œå¯éšè— â€”â€”
+		// ¡ª¡ª ·Ö×éÀ¸£¨µÚ 1 ĞĞ£©£º·ÖÀàÇĞ»» + ¹ÜÀí/×Ô¶¯·Ö×éÈë¿Ú£»ÉèÖÃÀï¿ÉÒş²Ø ¡ª¡ª
 		WrapPanel groupBar = new WrapPanel
 		{
 			VerticalAlignment = VerticalAlignment.Center,
@@ -906,7 +906,7 @@ public class BoardWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Center
 		};
 		groupBar.Children.Add(groupChips);
-		// ã€Œæ“ä½œã€èŠ¯ç‰‡ï¼šæ ·å¼ä¸åˆ†ç»„èŠ¯ç‰‡ä¸€è‡´ï¼ˆæ— èƒŒæ™¯ + ç»†è¾¹æ¡† + åŒè‰²æ–‡å­—ï¼‰ï¼Œç‚¹å¼€å¤§é¢æ¿ä¸»é¢˜èœå•
+		// ¡¸²Ù×÷¡¹Ğ¾Æ¬£ºÑùÊ½Óë·Ö×éĞ¾Æ¬Ò»ÖÂ£¨ÎŞ±³¾° + Ï¸±ß¿ò + Í¬É«ÎÄ×Ö£©£¬µã¿ª´óÃæ°åÖ÷Ìâ²Ëµ¥
 		groupMore = new Border
 		{
 			CornerRadius = new CornerRadius(11.0),
@@ -919,12 +919,12 @@ public class BoardWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Center,
 			Child = new TextBlock
 			{
-				Text = "æ“ä½œ",
+				Text = "²Ù×÷",
 				FontSize = 12.0,
 				Foreground = Polish.Muted(LightTheme)
 			}
 		};
-		groupMore.ToolTip = "è‡ªåŠ¨åˆ†ç»„ / ç®¡ç†åˆ†ç»„";
+		groupMore.ToolTip = "×Ô¶¯·Ö×é / ¹ÜÀí·Ö×é";
 		groupMore.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
 		{
 			if (groupMore.ContextMenu != null)
@@ -936,7 +936,7 @@ public class BoardWindow : GlassWindow
 		ContextMenu groupMenu = MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.BoardMaterial.Tint, (int)(C.Prefs.OpacityPercent ?? 72.0));
 		MenuItem miAuto = new MenuItem
 		{
-			Header = "è‡ªåŠ¨åˆ†ç»„æœªåˆ†ç»„è½¯ä»¶"
+			Header = "×Ô¶¯·Ö×éÎ´·Ö×éÈí¼ş"
 		};
 		miAuto.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -945,7 +945,7 @@ public class BoardWindow : GlassWindow
 		groupMenu.Items.Add(miAuto);
 		MenuItem miManage = new MenuItem
 		{
-			Header = "ç®¡ç†åˆ†ç»„"
+			Header = "¹ÜÀí·Ö×é"
 		};
 		miManage.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -954,19 +954,19 @@ public class BoardWindow : GlassWindow
 		groupMenu.Items.Add(miManage);
 		groupMore.ContextMenu = groupMenu;
 		groupBar.Children.Add(groupMore);
-		selectAll = Button("å…¨é€‰ç»“æœ", (object s, RoutedEventArgs e) =>
+		selectAll = Button("È«Ñ¡½á¹û", (object s, RoutedEventArgs e) =>
 		{
 			SelectFiltered();
 		}, 90.0);
-		selectAll.ToolTip = "é€‰ä¸­å½“å‰æœç´¢ç»“æœçš„æ‰€æœ‰é¡µï¼›å·²æœ‰å‹¾é€‰ä¼šä¿ç•™";
+		selectAll.ToolTip = "Ñ¡ÖĞµ±Ç°ËÑË÷½á¹ûµÄËùÓĞÒ³£»ÒÑÓĞ¹´Ñ¡»á±£Áô";
 		bulkBar.Children.Add(selectAll);
-		clearSelection = Button("å–æ¶ˆå…¨é€‰", (object s, RoutedEventArgs e) =>
+		clearSelection = Button("È¡ÏûÈ«Ñ¡", (object s, RoutedEventArgs e) =>
 		{
 			selected.Clear();
 			Render();
 		}, 90.0);
 		bulkBar.Children.Add(clearSelection);
-		deleteSelected = Button("ç§»é™¤å·²é€‰", (object s, RoutedEventArgs e) =>
+		deleteSelected = Button("ÒÆ³ıÒÑÑ¡", (object s, RoutedEventArgs e) =>
 		{
 			C.RemoveMany(selected.ToArray());
 		}, 112.0);
@@ -987,7 +987,7 @@ public class BoardWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Center
 		};
 		bulkBar.Children.Add(moveGroup);
-		Button moveSelected = Button("ç§»åŠ¨", (object s, RoutedEventArgs e) =>
+		Button moveSelected = Button("ÒÆ¶¯", (object s, RoutedEventArgs e) =>
 		{
 			if (moveGroup.SelectedItem is string to && selected.Count != 0)
 			{
@@ -995,8 +995,8 @@ public class BoardWindow : GlassWindow
 			}
 		}, 100.0);
 		bulkBar.Children.Add(moveSelected);
-		// æ¯æ¬¡ Build éƒ½ä¼šæ–°å»ºç©ºçš„ groupChips é¢æ¿ï¼šé‡ç½®åŸºçº¿ï¼Œä¿è¯ SyncGroups é‡æ–°å¡«å……èŠ¯ç‰‡
-		// ï¼ˆå¦åˆ™é¢æ¿æ”¶èµ·å ReleaseHiddenView æ¸…ç©ºè§†å›¾ã€å†æ¬¡æ‰“å¼€æ—¶ lastGroups æœªå˜å¯¼è‡´èŠ¯ç‰‡ä¸¢å¤±ï¼‰
+		// Ã¿´Î Build ¶¼»áĞÂ½¨¿ÕµÄ groupChips Ãæ°å£ºÖØÖÃ»ùÏß£¬±£Ö¤ SyncGroups ÖØĞÂÌî³äĞ¾Æ¬
+		// £¨·ñÔòÃæ°åÊÕÆğºó ReleaseHiddenView Çå¿ÕÊÓÍ¼¡¢ÔÙ´Î´ò¿ªÊ± lastGroups Î´±äµ¼ÖÂĞ¾Æ¬¶ªÊ§£©
 		lastGroups = new List<string>();
 		SyncGroups();
 		DockPanel dockPanel = new DockPanel
@@ -1019,10 +1019,10 @@ public class BoardWindow : GlassWindow
 		Tiles = new UniformGrid
 		{
 			Columns = columns,
-			// é¡¶éƒ¨å¯¹é½ï¼šè¡Œæ•°å°‘æ—¶ä¸æŠŠå‰©ä½™é«˜åº¦å‡æ‘Šç»™è¡Œï¼ˆå¦åˆ™å°‘é‡ç£è´´ä¼šè¢«æ‹‰ä¼¸æˆè¶…é«˜æ ¼å­ã€å›¾æ ‡å±…ä¸­æ‚¬ç©ºï¼‰
+			// ¶¥²¿¶ÔÆë£ºĞĞÊıÉÙÊ±²»°ÑÊ£Óà¸ß¶È¾ùÌ¯¸øĞĞ£¨·ñÔòÉÙÁ¿´ÅÌù»á±»À­Éì³É³¬¸ß¸ñ×Ó¡¢Í¼±ê¾ÓÖĞĞü¿Õ£©
 			VerticalAlignment = VerticalAlignment.Top,
-			// Rows ä¸è®¾ = è‡ªåŠ¨æŒ‰å†…å®¹å»¶å±•ï¼Œé…åˆ ScrollViewer å®ç°çºµå‘æ»šåŠ¨
-			// é€æ˜èƒŒæ™¯è®©ç©ºæ ¼å­ä¹Ÿèƒ½å‘½ä¸­æ‹–æ”¾äº‹ä»¶ï¼ˆå¦åˆ™ç©ºç™½å¤„ä¼šç©¿é€åˆ°çª—å£å±‚ï¼‰
+			// Rows ²»Éè = ×Ô¶¯°´ÄÚÈİÑÓÕ¹£¬ÅäºÏ ScrollViewer ÊµÏÖ×İÏò¹ö¶¯
+			// Í¸Ã÷±³¾°ÈÃ¿Õ¸ñ×ÓÒ²ÄÜÃüÖĞÍÏ·ÅÊÂ¼ş£¨·ñÔò¿Õ°×´¦»á´©Í¸µ½´°¿Ú²ã£©
 			Background = Brushes.Transparent,
 			AllowDrop = true
 		};
@@ -1030,7 +1030,7 @@ public class BoardWindow : GlassWindow
 		tileScroller.AllowDrop = true;
 		tileScroller.DragOver += (object s, DragEventArgs e) =>
 		{
-			// ç£è´´æ’æ»¡æ—¶ç½‘æ ¼æ²¡æœ‰ç©ºä½ï¼Œæ»šåˆ°å†…å®¹ä¸‹æ–¹ç©ºç™½å¤„ä»å¯ä½œä¸ºè½ç‚¹ï¼ˆè¿½åŠ åˆ°æœ«å°¾ï¼‰
+			// ´ÅÌùÅÅÂúÊ±Íø¸ñÃ»ÓĞ¿ÕÎ»£¬¹öµ½ÄÚÈİÏÂ·½¿Õ°×´¦ÈÔ¿É×÷ÎªÂäµã£¨×·¼Óµ½Ä©Î²£©
 			if (DraggedEntries(e.Data).Length != 0 && e.OriginalSource == tileScroller)
 			{
 				e.Effects = DragDropEffects.Move;
@@ -1059,7 +1059,7 @@ public class BoardWindow : GlassWindow
 		{
 			QueueSizeRefresh();
 		};
-		// å®¹å™¨çº§æ‹–æ”¾ï¼šä»»æ„ç©ºæ ¼ / æœ«å°¾éƒ½å¯è½ç‚¹ï¼Œæ‚¬åœæ—¶å…¶ä»–å›¾æ ‡å®æ—¶è®©ä½ï¼›è´´è¾¹è‡ªåŠ¨æ»šåŠ¨
+		// ÈİÆ÷¼¶ÍÏ·Å£ºÈÎÒâ¿Õ¸ñ / Ä©Î²¶¼¿ÉÂäµã£¬ĞüÍ£Ê±ÆäËûÍ¼±êÊµÊ±ÈÃÎ»£»Ìù±ß×Ô¶¯¹ö¶¯
 		Tiles.DragOver += (object s, DragEventArgs e) =>
 		{
 			if (e.OriginalSource != Tiles)
@@ -1097,7 +1097,7 @@ public class BoardWindow : GlassWindow
 		};
 		Tiles.DragLeave += (object s, DragEventArgs e) =>
 		{
-			// ç¦»å¼€ç½‘æ ¼åªæ”¶èµ·æŒ‡ç¤ºçº¿ï¼›è®©ä½å¸ƒå±€ä¿ç•™ï¼Œå›åˆ°ç½‘æ ¼ç»§ç»­æ‹–
+			// Àë¿ªÍø¸ñÖ»ÊÕÆğÖ¸Ê¾Ïß£»ÈÃÎ»²¼¾Ö±£Áô£¬»Øµ½Íø¸ñ¼ÌĞøÍÏ
 			HideInsertMarker();
 		};
 		insertMarker = new Border
@@ -1112,7 +1112,7 @@ public class BoardWindow : GlassWindow
 			RenderTransform = new TranslateTransform()
 		};
 		grid3.Children.Add(insertMarker);
-		// æ‹–åŠ¨æœŸé—´ç¦ç”¨ç³»ç»Ÿé»˜è®¤æ‹–æ‹½å…‰æ ‡ï¼šæ¯å¸§é‡ç”»å…‰æ ‡æ˜¯æ‹–æ‹½ã€Œä¸€å¸§ä¸€å¸§ã€æ„Ÿçš„ä¸»å› ä¹‹ä¸€ï¼Œå…³æ‰åè®©ä½åŠ¨ç”»æ›´è·Ÿæ‰‹
+		// ÍÏ¶¯ÆÚ¼ä½ûÓÃÏµÍ³Ä¬ÈÏÍÏ×§¹â±ê£ºÃ¿Ö¡ÖØ»­¹â±êÊÇÍÏ×§¡¸Ò»Ö¡Ò»Ö¡¡¹¸ĞµÄÖ÷ÒòÖ®Ò»£¬¹ØµôºóÈÃÎ»¶¯»­¸ü¸úÊÖ
 		DragDrop.AddGiveFeedbackHandler(this, (object s, GiveFeedbackEventArgs e) =>
 		{
 			e.UseDefaultCursors = false;
@@ -1120,7 +1120,7 @@ public class BoardWindow : GlassWindow
 		});
 		Empty = new TextBlock
 		{
-			Text = "å°†è½¯ä»¶ã€æ–‡æ¡£æˆ–æ–‡ä»¶å¤¹æ‹–åˆ°è¿™é‡Œ\né¢æ¿é»˜è®¤ä¿æŒæ‰“å¼€ï¼›æŒ‰ Esc æ”¶èµ·ï¼Œä¹Ÿå¯ç‚¹å‡»ã€Œæ‰¹é‡æ·»åŠ ã€",
+			Text = "½«Èí¼ş¡¢ÎÄµµ»òÎÄ¼ş¼ĞÍÏµ½ÕâÀï\nÃæ°åÄ¬ÈÏ±£³Ö´ò¿ª£»°´ Esc ÊÕÆğ£¬Ò²¿Éµã»÷¡¸ÅúÁ¿Ìí¼Ó¡¹",
 			TextAlignment = TextAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Center,
 			HorizontalAlignment = HorizontalAlignment.Center,
@@ -1142,7 +1142,7 @@ public class BoardWindow : GlassWindow
 		layout.Children.Add(grid4);
 		Status = new TextBlock
 		{
-			Text = "å›¾æ ‡å¯æ‹–åˆ° Dock å›ºå®š Â· Esc æ”¶èµ· Â· Â·Â·Â· æ˜¾ç¤ºé€‰é¡¹",
+			Text = "Í¼±ê¿ÉÍÏµ½ Dock ¹Ì¶¨ ¡¤ Esc ÊÕÆğ ¡¤ ¡¤¡¤¡¤ ÏÔÊ¾Ñ¡Ïî",
 			Foreground = MutedBrush,
 			FontSize = 11.0,
 			TextTrimming = TextTrimming.CharacterEllipsis,
@@ -1160,18 +1160,18 @@ public class BoardWindow : GlassWindow
 		};
 		Grid.SetColumn(Pager, 1);
 		grid4.Children.Add(Pager);
-		// æ‰“å¼€é¢æ¿æ—¶çª—å£çº§å…¥åœºåŠ¨ç”»ï¼ˆAnimateOpenï¼‰ç»Ÿä¸€è´Ÿè´£ï¼›å†…å®¹ä¸å•ç‹¬æ’­åŠ¨ç”»ï¼Œé¿å…å¤šå±‚å åŠ ä¸ä¸€è‡´
+		// ´ò¿ªÃæ°åÊ±´°¿Ú¼¶Èë³¡¶¯»­£¨AnimateOpen£©Í³Ò»¸ºÔğ£»ÄÚÈİ²»µ¥¶À²¥¶¯»­£¬±ÜÃâ¶à²ãµş¼Ó²»Ò»ÖÂ
 		Render(animate: false);
 	}
 
-	// åŒæ­¥åˆ†ç»„æ ï¼šèŠ¯ç‰‡æ˜¾ç¤º å…¨éƒ¨/æœªåˆ†ç»„/å…¨éƒ¨è‡ªå®šä¹‰åˆ†ç»„ï¼›åˆ†ç»„é›†åˆå˜åŒ–æ—¶é‡å»ºèŠ¯ç‰‡
+	// Í¬²½·Ö×éÀ¸£ºĞ¾Æ¬ÏÔÊ¾ È«²¿/Î´·Ö×é/È«²¿×Ô¶¨Òå·Ö×é£»·Ö×é¼¯ºÏ±ä»¯Ê±ÖØ½¨Ğ¾Æ¬
 	public void SyncGroups()
 	{
 		if (groupChips == null)
 		{
 			return;
 		}
-		List<string> list = new string[2] { "å…¨éƒ¨", "æœªåˆ†ç»„" }.Concat(C.Prefs.Groups).ToList();
+		List<string> list = new string[2] { "È«²¿", "Î´·Ö×é" }.Concat(C.Prefs.Groups).ToList();
 		bool same = lastGroups.Count == list.Count;
 		if (same)
 		{
@@ -1208,7 +1208,7 @@ public class BoardWindow : GlassWindow
 				{
 					SelectGroup(capture);
 				};
-				// æ‹–å›¾æ ‡åˆ°åˆ†ç»„èŠ¯ç‰‡ = è¿›å…¥è¯¥åˆ†ç»„ï¼ˆ"å…¨éƒ¨"é‡Œæ‹–=æ·»åŠ åˆ°è¯¥ç»„ï¼›å…·ä½“åˆ†ç»„é‡Œæ‹–=ç§»åŠ¨è¿‡å»ï¼›æ‹–åˆ°"æœªåˆ†ç»„"=ç§»å‡ºåˆ†ç»„ï¼‰
+				// ÍÏÍ¼±êµ½·Ö×éĞ¾Æ¬ = ½øÈë¸Ã·Ö×é£¨"È«²¿"ÀïÍÏ=Ìí¼Óµ½¸Ã×é£»¾ßÌå·Ö×éÀïÍÏ=ÒÆ¶¯¹ıÈ¥£»ÍÏµ½"Î´·Ö×é"=ÒÆ³ö·Ö×é£©
 				chip.AllowDrop = true;
 				chip.DragOver += (object s, DragEventArgs e) =>
 				{
@@ -1247,14 +1247,14 @@ public class BoardWindow : GlassWindow
 					{
 						return;
 					}
-					if (capture == "å…¨éƒ¨")
+					if (capture == "È«²¿")
 					{
-						SetStatus("ã€Œå…¨éƒ¨ã€æ˜¯è™šæ‹Ÿåˆ†ç±»ï¼Œè¯·æ‹–åˆ°å…·ä½“åˆ†ç»„");
+						SetStatus("¡¸È«²¿¡¹ÊÇĞéÄâ·ÖÀà£¬ÇëÍÏµ½¾ßÌå·Ö×é");
 						return;
 					}
 					if (string.Equals(capture, currentGroup, StringComparison.OrdinalIgnoreCase))
 					{
-						SetStatus("å›¾æ ‡å·²åœ¨ã€Œ" + capture + "ã€åˆ†ç»„");
+						SetStatus("Í¼±êÒÑÔÚ¡¸" + capture + "¡¹·Ö×é");
 						return;
 					}
 					C.TransferEntries(dragged, currentGroup, capture);
@@ -1264,7 +1264,7 @@ public class BoardWindow : GlassWindow
 		}
 		if (!list.Contains(currentGroup))
 		{
-			currentGroup = "å…¨éƒ¨";
+			currentGroup = "È«²¿";
 			selected.Clear();
 		}
 		foreach (object child in groupChips.Children)
@@ -1289,12 +1289,12 @@ public class BoardWindow : GlassWindow
 		{
 			string text = moveGroup.SelectedItem as string;
 			moveGroup.ItemsSource = list.Skip(1).ToList();
-			moveGroup.SelectedItem = (list.Contains(text) ? text : "æœªåˆ†ç»„");
+			moveGroup.SelectedItem = (list.Contains(text) ? text : "Î´·Ö×é");
 		}
 		syncingGroups = false;
 	}
 
-	// ç‚¹å‡»åˆ†ç»„èŠ¯ç‰‡ï¼šåˆ‡æ¢å½“å‰åˆ†ç»„è§†å›¾
+	// µã»÷·Ö×éĞ¾Æ¬£ºÇĞ»»µ±Ç°·Ö×éÊÓÍ¼
 	private void SelectGroup(string g)
 	{
 		if (g != currentGroup)
@@ -1308,7 +1308,7 @@ public class BoardWindow : GlassWindow
 		Render(animate: true);
 	}
 
-	// æ‹–æ‹½åˆ†ç»„é«˜äº®å¤ä½ï¼šæ¢å¤èŠ¯ç‰‡ä¸ºå½“å‰é€‰ä¸­æ€æ ‡å‡†æ ·å¼
+	// ÍÏ×§·Ö×é¸ßÁÁ¸´Î»£º»Ö¸´Ğ¾Æ¬Îªµ±Ç°Ñ¡ÖĞÌ¬±ê×¼ÑùÊ½
 	private void ClearGroupDragHighlight()
 	{
 		if (groupDragTarget == null)
@@ -1326,7 +1326,7 @@ public class BoardWindow : GlassWindow
 		}
 	}
 
-	// æ»šè½®/é”®ç›˜åˆ‡é¡µï¼šdelta +1 ä¸‹ä¸€é¡µã€-1 ä¸Šä¸€é¡µï¼›è¶Šç•Œæˆ–æœªå˜åŒ–æ—¶ä¸é‡æ¸²
+	// ¹öÂÖ/¼üÅÌÇĞÒ³£ºdelta +1 ÏÂÒ»Ò³¡¢-1 ÉÏÒ»Ò³£»Ô½½ç»òÎ´±ä»¯Ê±²»ÖØäÖ
 	private void ChangePage(int delta)
 	{
 		if (Tiles == null)
@@ -1344,7 +1344,7 @@ public class BoardWindow : GlassWindow
 		Render(animate: true);
 	}
 
-	// åˆ†é¡µæäº¤ï¼šæŠŠå½“å‰é¡µçš„å®¹å™¨é¡ºåºå†™å›å®Œæ•´è§†å›¾åºåˆ—ï¼ˆåˆ†ç»„è¿‡æ»¤åçš„ Path åˆ—è¡¨ï¼‰ï¼Œå†äº¤ç»™ Controller é‡æ’
+	// ·ÖÒ³Ìá½»£º°Ñµ±Ç°Ò³µÄÈİÆ÷Ë³ĞòĞ´»ØÍêÕûÊÓÍ¼ĞòÁĞ£¨·Ö×é¹ıÂËºóµÄ Path ÁĞ±í£©£¬ÔÙ½»¸ø Controller ÖØÅÅ
 	private bool CommitPageReorder(string[] pageSeq)
 	{
 		string[] full = BuildFullViewSequence(pageSeq);
@@ -1355,7 +1355,7 @@ public class BoardWindow : GlassWindow
 		return C.ReorderView(full);
 	}
 
-	// ä»¥ Filtered() è§†å›¾ä¸ºåº•ï¼ŒæŠŠå½“å‰é¡µåˆ‡ç‰‡æ›¿æ¢ä¸ºæ‹–æ”¾åçš„é¡ºåºï¼›åˆ‡ç‰‡è·¯å¾„é›†åˆä¸ä¸€è‡´æ—¶è¿”å› null æ”¾å¼ƒæäº¤
+	// ÒÔ Filtered() ÊÓÍ¼Îªµ×£¬°Ñµ±Ç°Ò³ÇĞÆ¬Ìæ»»ÎªÍÏ·ÅºóµÄË³Ğò£»ÇĞÆ¬Â·¾¶¼¯ºÏ²»Ò»ÖÂÊ±·µ»Ø null ·ÅÆúÌá½»
 	private string[] BuildFullViewSequence(string[] pageSeq)
 	{
 		List<Entry> view = Filtered();
@@ -1384,10 +1384,10 @@ public class BoardWindow : GlassWindow
 		return full.ToArray();
 	}
 
-	// å…¥å£æ˜¯å¦å±äºå½“å‰åˆ†ç»„è§†å›¾ï¼ˆåˆ†ç»„æ éšè—æˆ–"å…¨éƒ¨"æ—¶æ’çœŸï¼‰
+	// Èë¿ÚÊÇ·ñÊôÓÚµ±Ç°·Ö×éÊÓÍ¼£¨·Ö×éÀ¸Òş²Ø»ò"È«²¿"Ê±ºãÕæ£©
 	private bool InCurrentGroup(Entry a)
 	{
-		if (C.Prefs.BoardHideGroups || currentGroup == "å…¨éƒ¨")
+		if (C.Prefs.BoardHideGroups || currentGroup == "È«²¿")
 		{
 			return true;
 		}
@@ -1400,7 +1400,7 @@ public class BoardWindow : GlassWindow
 	}
 
 
-	// æ‹–æ‹½è´´è¾¹è‡ªåŠ¨æ»šåŠ¨ï¼ˆæ»šåŠ¨è§†å›¾è¾¹ç¼˜ 56px å†…è§¦å‘ï¼‰
+	// ÍÏ×§Ìù±ß×Ô¶¯¹ö¶¯£¨¹ö¶¯ÊÓÍ¼±ßÔµ 56px ÄÚ´¥·¢£©
 	private void AutoScrollFor(Point p)
 	{
 		if (tileScroller == null || tileScroller.ScrollableHeight <= 0.0)
@@ -1417,7 +1417,7 @@ public class BoardWindow : GlassWindow
 		}
 	}
 
-	// æ»šåŠ¨æ¨¡å¼ä¸‹å½“å‰è¡Œæ•° = ceil(ç£è´´æ•° / åˆ—æ•°)ï¼Œç”¨äºæ‹–æ”¾è®©ä½ä¸æŒ‡ç¤ºçº¿çš„æ ¼ç½‘æ•°å­¦
+	// ¹ö¶¯Ä£Ê½ÏÂµ±Ç°ĞĞÊı = ceil(´ÅÌùÊı / ÁĞÊı)£¬ÓÃÓÚÍÏ·ÅÈÃÎ»ÓëÖ¸Ê¾ÏßµÄ¸ñÍøÊıÑ§
 	private int TileRowCount()
 	{
 		int count = Tiles.Children.Count;
@@ -1439,8 +1439,8 @@ public class BoardWindow : GlassWindow
 			PopupAnimation = PopupAnimation.Fade,
 			VerticalOffset = 2.0
 		};
-		// èƒŒæ™¯è·Ÿéšå¤§é¢æ¿æè´¨ï¼šåŒä¸€ä»½ç»ç’ƒå¡«å……å åŠ åœ¨æ¨¡ç³Šåº•å›¾ä¸Šï¼ˆè§ CaptureSearchBackdropï¼‰ï¼›
-		// æ–‡å­—ä¸æè¾¹æŒ‰æè´¨çš„å®é™…æ˜æš—ï¼ˆå«æ·±è‰² tintï¼‰åˆ¤å®šï¼Œæœç»â€œæ·±è‰²æè´¨é…é»‘å­—â€ã€‚
+		// ±³¾°¸úËæ´óÃæ°å²ÄÖÊ£ºÍ¬Ò»·İ²£Á§Ìî³äµş¼ÓÔÚÄ£ºıµ×Í¼ÉÏ£¨¼û CaptureSearchBackdrop£©£»
+		// ÎÄ×ÖÓëÃè±ß°´²ÄÖÊµÄÊµ¼ÊÃ÷°µ£¨º¬ÉîÉ« tint£©ÅĞ¶¨£¬¶Å¾ø¡°ÉîÉ«²ÄÖÊÅäºÚ×Ö¡±¡£
 		Brush popupBg = GlassMaterials.Fill(C.Prefs.BoardMaterial, C.Prefs.Light, 75.0);
 		bool darkSurface = GlassMaterials.DarkSurface(C.Prefs.BoardMaterial, C.Prefs.Light);
 		System.Windows.Media.Color ink = darkSurface ? System.Windows.Media.Color.FromRgb(244, 246, 252) : System.Windows.Media.Color.FromRgb(32, 38, 53);
@@ -1454,7 +1454,7 @@ public class BoardWindow : GlassWindow
 		};
 		ScrollViewer.SetVerticalScrollBarVisibility(searchList, ScrollBarVisibility.Hidden);
 		ScrollViewer.SetHorizontalScrollBarVisibility(searchList, ScrollBarVisibility.Disabled);
-		// åŒå±‚ç»“æ„ï¼šåº•å±‚æ¨¡ç³ŠèƒŒæ™¯å›¾ï¼ˆé®ä½å¼¹å±‚åæ–¹é€å‡ºçš„æ–‡å­—/å›¾æ ‡ï¼‰+ ä¸Šå±‚æè´¨ tint + åˆ—è¡¨
+		// Ë«²ã½á¹¹£ºµ×²ãÄ£ºı±³¾°Í¼£¨ÕÚ×¡µ¯²ãºó·½Í¸³öµÄÎÄ×Ö/Í¼±ê£©+ ÉÏ²ã²ÄÖÊ tint + ÁĞ±í
 		Image blurBackdrop = new Image
 		{
 			Stretch = Stretch.Fill,
@@ -1479,7 +1479,7 @@ public class BoardWindow : GlassWindow
 			ClipToBounds = true,
 			Child = containerGrid
 		};
-		// åœ†è§’è£åˆ‡éšå®é™…å°ºå¯¸æ›´æ–°ï¼ˆå†…å®¹é«˜åº¦éšç»“æœæ•°å˜åŒ–ï¼‰
+		// Ô²½Ç²ÃÇĞËæÊµ¼Ê³ß´ç¸üĞÂ£¨ÄÚÈİ¸ß¶ÈËæ½á¹ûÊı±ä»¯£©
 		container.SizeChanged += (object s, SizeChangedEventArgs e2) =>
 		{
 			if (container.ActualWidth > 1.0 && container.ActualHeight > 1.0)
@@ -1491,7 +1491,7 @@ public class BoardWindow : GlassWindow
 		{
 			CaptureSearchBackdrop(anchor, blurBackdrop, tintLayer);
 		};
-		// ç»“æœé¢æ¿å®½åº¦è·Ÿéšæœç´¢è¾“å…¥æ¡†ï¼šåˆå§‹æŒ‰å½“å‰å®½åº¦ï¼Œè¾“å…¥æ¡†å°ºå¯¸å˜åŒ–ï¼ˆçª—å£ç¼©æ”¾/å¤§é¢æ¿å°ºå¯¸åˆ‡æ¢ï¼‰æ—¶åŒæ­¥
+		// ½á¹ûÃæ°å¿í¶È¸úËæËÑË÷ÊäÈë¿ò£º³õÊ¼°´µ±Ç°¿í¶È£¬ÊäÈë¿ò³ß´ç±ä»¯£¨´°¿ÚËõ·Å/´óÃæ°å³ß´çÇĞ»»£©Ê±Í¬²½
 		Action syncWidth = delegate
 		{
 			if (anchor != null && container != null && anchor.ActualWidth > 20.0)
@@ -1501,7 +1501,7 @@ public class BoardWindow : GlassWindow
 		};
 		syncWidth();
 		anchor.SizeChanged += (object s, SizeChangedEventArgs e2) => syncWidth();
-		// Popup å†…å®¹ä¸ç»§æ‰¿çª—å£éšå¼æ ·å¼ï¼Œè¿™é‡Œè‡ªå¸¦ä¸€å¥—ï¼šé˜²æ­¢ç³»ç»Ÿé»˜è®¤ç™½è‰² hover/é€‰ä¸­åº•è‰²
+		// Popup ÄÚÈİ²»¼Ì³Ğ´°¿ÚÒşÊ½ÑùÊ½£¬ÕâÀï×Ô´øÒ»Ì×£º·ÀÖ¹ÏµÍ³Ä¬ÈÏ°×É« hover/Ñ¡ÖĞµ×É«
 		Style popupListStyle = new Style(typeof(System.Windows.Controls.ListBox));
 		popupListStyle.Setters.Add(new Setter(Control.BackgroundProperty, Brushes.Transparent));
 		popupListStyle.Setters.Add(new Setter(Control.ForegroundProperty, new SolidColorBrush(ink)));
@@ -1523,8 +1523,8 @@ public class BoardWindow : GlassWindow
 		searchPopup.Child = container;
 	}
 
-	// å¼¹å±‚æ‰“å¼€æ—¶æŠ“å–æœç´¢æ¡†ä¸‹æ–¹çš„å±å¹•åŒºåŸŸå¹¶çƒ˜ç„™æ¨¡ç³Šï¼Œä½œä¸ºç»“æœé¢æ¿çš„èƒŒæ™¯å±‚ï¼š
-	// åé¢é€å‡ºçš„æ¡Œé¢/å¤§é¢æ¿æ–‡å­—è¢«ç³Šæ‰ï¼Œå†å æè´¨ tintï¼ˆ75%ï¼‰ä¿æŒå¯è¯»ã€‚å¤±è´¥é€€å› 92% çº¯æè´¨åº•ã€‚
+	// µ¯²ã´ò¿ªÊ±×¥È¡ËÑË÷¿òÏÂ·½µÄÆÁÄ»ÇøÓò²¢ºæ±ºÄ£ºı£¬×÷Îª½á¹ûÃæ°åµÄ±³¾°²ã£º
+	// ºóÃæÍ¸³öµÄ×ÀÃæ/´óÃæ°åÎÄ×Ö±»ºıµô£¬ÔÙµş²ÄÖÊ tint£¨75%£©±£³Ö¿É¶Á¡£Ê§°ÜÍË»Ø 92% ´¿²ÄÖÊµ×¡£
 	private void CaptureSearchBackdrop(Border anchor, Image blurBackdrop, Border tintLayer)
 	{
 		try
@@ -1557,16 +1557,16 @@ public class BoardWindow : GlassWindow
 				{
 					graphics.CopyFromScreen(px, py, 0, 0, new System.Drawing.Size(pw, ph), System.Drawing.CopyPixelOperation.SourceCopy);
 				}
-				// ä¸åŸºç±»/çµåŠ¨å²›åŒä¸€çƒ˜ç„™ç®¡çº¿ä¸åŒä¸€æ¨¡ç³Šå€¼ï¼šä¸‰å¤„ç»ç’ƒè‰²è°ƒä¸æ¨¡ç³Šè§‚æ„Ÿå¿…é¡»ä¸€è‡´
+				// Óë»ùÀà/Áé¶¯µºÍ¬Ò»ºæ±º¹ÜÏßÓëÍ¬Ò»Ä£ºıÖµ£ºÈı´¦²£Á§É«µ÷ÓëÄ£ºı¹Û¸Ğ±ØĞëÒ»ÖÂ
 				blurBackdrop.Source = GlassMaterials.Bake(bitmap, MaterialBlur, MaterialBlur / 4.0, GlassMaterials.ClampSaturation(C.Prefs.BoardMaterial.Saturation));
 			}
-			// åº•å›¾å°±ç»ªï¼štint ç»Ÿä¸€ç”¨æè´¨è‡ªå·±çš„ GlassPercentï¼ˆä¸å†ç¡¬ç¼–ç  75%â€”â€”
-			// ä¸‰å¤„ç»ç’ƒå¿…é¡»åŒä¸€æµ“åº¦ï¼Œå¦åˆ™å¤§é¢æ¿é¢œè‰²ä¸ Dock/çµåŠ¨å²›å¯¹ä¸ä¸Šï¼‰
+			// µ×Í¼¾ÍĞ÷£ºtint Í³Ò»ÓÃ²ÄÖÊ×Ô¼ºµÄ GlassPercent£¨²»ÔÙÓ²±àÂë 75%¡ª¡ª
+			// Èı´¦²£Á§±ØĞëÍ¬Ò»Å¨¶È£¬·ñÔò´óÃæ°åÑÕÉ«Óë Dock/Áé¶¯µº¶Ô²»ÉÏ£©
 			tintLayer.Background = GlassMaterials.Fill(C.Prefs.BoardMaterial, C.Prefs.Light, GlassPercent);
 		}
 		catch
 		{
-			// æ•è·å¤±è´¥ï¼ˆè¿œç¨‹æ¡Œé¢/é»‘å±/æ— æ¡Œé¢åˆæˆç­‰ï¼‰ï¼šå›é€€ 92% ä¸é€æ˜æè´¨åº•ï¼Œä¿è¯å¯è¯»
+			// ²¶»ñÊ§°Ü£¨Ô¶³Ì×ÀÃæ/ºÚÆÁ/ÎŞ×ÀÃæºÏ³ÉµÈ£©£º»ØÍË 92% ²»Í¸Ã÷²ÄÖÊµ×£¬±£Ö¤¿É¶Á
 			tintLayer.Background = GlassMaterials.Fill(C.Prefs.BoardMaterial, C.Prefs.Light, 92.0);
 		}
 	}
@@ -1672,7 +1672,7 @@ public class BoardWindow : GlassWindow
 
 	private ListBoxItem MakeSearchRow(SystemSearchResult r)
 	{
-		// ä¸å¼¹å±‚ä¸€è‡´ï¼šæ–‡å­—æŒ‰æè´¨å®é™…æ˜æš—åˆ¤å®šï¼›hover ç”¨å¼ºè°ƒè‰²
+		// Óëµ¯²ãÒ»ÖÂ£ºÎÄ×Ö°´²ÄÖÊÊµ¼ÊÃ÷°µÅĞ¶¨£»hover ÓÃÇ¿µ÷É«
 		bool darkSurface = GlassMaterials.DarkSurface(C.Prefs.BoardMaterial, C.Prefs.Light);
 		System.Windows.Media.Color ink = darkSurface ? System.Windows.Media.Color.FromRgb(244, 246, 252) : System.Windows.Media.Color.FromRgb(32, 38, 53);
 		System.Windows.Media.Color accent = IconPacks.AccentColor(C.Prefs.Dock.Accent);
@@ -1697,7 +1697,7 @@ public class BoardWindow : GlassWindow
 		{
 			Orientation = Orientation.Horizontal
 		};
-		// å·¦ï¼šå›¾æ ‡ï¼ˆ36pxï¼‰ï¼Œåº”ç”¨å–çœŸå®å›¾æ ‡ã€æ–‡ä»¶å¤¹ç”¨åŸç”Ÿæ–‡ä»¶å¤¹æ ·å¼ï¼›åº•è¡¬ç”¨å¼ºè°ƒè‰²å¼±æŸ“
+		// ×ó£ºÍ¼±ê£¨36px£©£¬Ó¦ÓÃÈ¡ÕæÊµÍ¼±ê¡¢ÎÄ¼ş¼ĞÓÃÔ­ÉúÎÄ¼ş¼ĞÑùÊ½£»µ×³ÄÓÃÇ¿µ÷É«ÈõÈ¾
 		Border iconHost = new Border
 		{
 			Width = 36.0,
@@ -1724,7 +1724,7 @@ public class BoardWindow : GlassWindow
 			LoadSearchIcon(image, r.Path);
 		}
 		panel.Children.Add(iconHost);
-		// å³ï¼šä¸¤è¡Œâ€”â€”åç§° + ç±»å‹/å‰¯æ ‡é¢˜ï¼ˆä»¿ Windows æœç´¢ï¼‰
+		// ÓÒ£ºÁ½ĞĞ¡ª¡ªÃû³Æ + ÀàĞÍ/¸±±êÌâ£¨·Â Windows ËÑË÷£©
 		StackPanel textColumn = new StackPanel
 		{
 			VerticalAlignment = VerticalAlignment.Center,
@@ -1742,12 +1742,12 @@ public class BoardWindow : GlassWindow
 		string subtitle;
 		if (r.IsFolder)
 		{
-			subtitle = "æ–‡ä»¶å¤¹";
+			subtitle = "ÎÄ¼ş¼Ğ";
 		}
 		else
 		{
 			string ext = ((r.Path.LastIndexOf('.') > r.Path.LastIndexOf('\\')) ? r.Path.Substring(r.Path.LastIndexOf('.') + 1) : "").ToLowerInvariant();
-			subtitle = (ext == "exe" || ext == "lnk" || ext == "url" || ext == "appref-ms") ? "åº”ç”¨" : "æ–‡ä»¶";
+			subtitle = (ext == "exe" || ext == "lnk" || ext == "url" || ext == "appref-ms") ? "Ó¦ÓÃ" : "ÎÄ¼ş";
 		}
 		TextBlock subBlock = new TextBlock
 		{
@@ -1766,7 +1766,7 @@ public class BoardWindow : GlassWindow
 		};
 		row.PreviewMouseRightButtonUp += (object s, MouseButtonEventArgs e2) =>
 		{
-			// ç›´æ¥å¼¹ç¨‹åºè‡ªå¸¦çš„ç³»ç»Ÿå³é”®èœå•ï¼ˆæ‰“å¼€æ–¹å¼/ç®¡ç†å‘˜è¿è¡Œ/å±æ€§ç­‰ï¼‰
+			// Ö±½Óµ¯³ÌĞò×Ô´øµÄÏµÍ³ÓÒ¼ü²Ëµ¥£¨´ò¿ª·½Ê½/¹ÜÀíÔ±ÔËĞĞ/ÊôĞÔµÈ£©
 			e2.Handled = true;
 			if (searchPopup != null)
 			{
@@ -1833,7 +1833,7 @@ public class BoardWindow : GlassWindow
 		dragEntry = null;
 		if (editSelection != null)
 		{
-			editSelection.Content = (enabled ? "å®Œæˆ" : "å¤šé€‰");
+			editSelection.Content = (enabled ? "Íê³É" : "¶àÑ¡");
 		}
 	}
 
@@ -1860,8 +1860,8 @@ public class BoardWindow : GlassWindow
 		selectAll.IsEnabled = editing;
 		clearSelection.IsEnabled = editing && selected.Count > 0;
 		deleteSelected.IsEnabled = editing && selected.Count > 0;
-		deleteSelected.Content = "ç§»é™¤å·²é€‰ï¼ˆ" + selected.Count + "ï¼‰";
-		selectionCount.Text = (editing ? ("å·²é€‰ " + selected.Count + " Â· æ»šåŠ¨ä¿ç•™") : "å¯æ’¤é”€æœ€è¿‘æ“ä½œ");
+		deleteSelected.Content = "ÒÆ³ıÒÑÑ¡£¨" + selected.Count + "£©";
+		selectionCount.Text = (editing ? ("ÒÑÑ¡ " + selected.Count + " ¡¤ ¹ö¶¯±£Áô") : "¿É³·Ïú×î½ü²Ù×÷");
 	}
 
 	public void Render(bool animate = false)
@@ -1876,19 +1876,19 @@ public class BoardWindow : GlassWindow
 		Tiles.Children.Clear();
 		List<Entry> list = Filtered();
 		Empty.Visibility = ((list.Count != 0) ? Visibility.Collapsed : Visibility.Visible);
-		if (!C.Prefs.BoardHideGroups && currentGroup != "å…¨éƒ¨")
+		if (!C.Prefs.BoardHideGroups && currentGroup != "È«²¿")
 		{
-			Empty.Text = "ã€Œ" + currentGroup + "ã€åˆ†ç»„é‡Œè¿˜æ²¡æœ‰è½¯ä»¶\næŠŠå›¾æ ‡æ‹–åˆ°è¿™é‡Œï¼Œå³å¯åŠ å…¥å½“å‰åˆ†ç»„";
+			Empty.Text = "¡¸" + currentGroup + "¡¹·Ö×éÀï»¹Ã»ÓĞÈí¼ş\n°ÑÍ¼±êÍÏµ½ÕâÀï£¬¼´¿É¼ÓÈëµ±Ç°·Ö×é";
 		}
 		else
 		{
-			Empty.Text = "å°†è½¯ä»¶ã€æ–‡æ¡£æˆ–æ–‡ä»¶å¤¹æ‹–åˆ°è¿™é‡Œ\né¢æ¿é»˜è®¤ä¿æŒæ‰“å¼€ï¼›æŒ‰ Esc æ”¶èµ·ï¼Œä¹Ÿå¯ç‚¹å‡»ã€Œæ‰¹é‡æ·»åŠ ã€";
+			Empty.Text = "½«Èí¼ş¡¢ÎÄµµ»òÎÄ¼ş¼ĞÍÏµ½ÕâÀï\nÃæ°åÄ¬ÈÏ±£³Ö´ò¿ª£»°´ Esc ÊÕÆğ£¬Ò²¿Éµã»÷¡¸ÅúÁ¿Ìí¼Ó¡¹";
 		}
 		if (pendingStatus != null)
 		{
 			Status.Text = pendingStatus;
 		}
-		Status.Text = "å…± " + list.Count + " ä¸ªå…¥å£" + ((C.Prefs.BoardHideGroups || currentGroup == "å…¨éƒ¨") ? "" : (" Â· åˆ†ç»„ã€Œ" + currentGroup + "ã€")) + " Â· æ‹–åŠ¨å›¾æ ‡å¯è°ƒæ•´é¡ºåº Â· Esc æ”¶èµ·";
+		Status.Text = "¹² " + list.Count + " ¸öÈë¿Ú" + ((C.Prefs.BoardHideGroups || currentGroup == "È«²¿") ? "" : (" ¡¤ ·Ö×é¡¸" + currentGroup + "¡¹")) + " ¡¤ ÍÏ¶¯Í¼±ê¿Éµ÷ÕûË³Ğò ¡¤ Esc ÊÕÆğ";
 		int pages = LayoutRules.Pages(list.Count, capacity);
 		page = Math.Max(0, Math.Min(page, pages - 1));
 		if (Pager != null)
@@ -1900,11 +1900,11 @@ public class BoardWindow : GlassWindow
 		{
 			Tiles.Children.Add(Tile(item));
 		}
-		// å›¾æ ‡åŠ¨æ•ˆï¼šæ•´é¡µå›¾æ ‡æ²¿"å·¦ä¸Š â†’ å³ä¸‹"å¯¹è§’çº¿ä¾æ¬¡åˆ·å‡ºï¼ˆOpacityMask çº¿æ€§æ¸å˜é®ç½©æ‰«æï¼‰ã€‚
-		// çª—å£é™æ­¢ï¼›è¿™é‡Œåªæœ‰ 2 æ¡ GradientStop.Offset åŠ¨ç”»ï¼Œæ²¡æœ‰ per-tile æ—¶é’Ÿï¼Œ
-		// å¸§ç‡ç¨³å®šä¸æŠ½å¸§ï¼Œæ–¹å‘æ„Ÿæ¸…æ™°ä¸”æ¯æ¬¡æ‰“å¼€/åˆ‡é¡µéƒ½ä¸€è‡´ã€‚
-		// åˆå§‹çŠ¶æ€åŒæ­¥è½ä½ã€åŠ¨ç”»å»¶è¿Ÿåˆ°ä¸‹ä¸€æ¸²æŸ“å¸§å¯åŠ¨ï¼šæ‰“å¼€é¢æ¿æ—¶ Render åœ¨ Show() ä¹‹å‰æ‰§è¡Œï¼Œ
-		// è‹¥å½“åœºå¯åŠ¨åŠ¨ç”»ï¼Œç­‰çª—å£æ˜¾ç¤ºå‡ºæ¥åŠ¨ç”»å·²æ’­å®Œï¼Œç”¨æˆ·å…ˆçœ‹åˆ°å®Œæ•´å†…å®¹ â†’ "é—ªä¸€ä¸‹"ã€‚
+		// Í¼±ê¶¯Ğ§£ºÕûÒ³Í¼±êÑØ"×óÉÏ ¡ú ÓÒÏÂ"¶Ô½ÇÏßÒÀ´ÎË¢³ö£¨OpacityMask ÏßĞÔ½¥±äÕÚÕÖÉ¨Ãè£©¡£
+		// ´°¿Ú¾²Ö¹£»ÕâÀïÖ»ÓĞ 2 Ìõ GradientStop.Offset ¶¯»­£¬Ã»ÓĞ per-tile Ê±ÖÓ£¬
+		// Ö¡ÂÊÎÈ¶¨²»³éÖ¡£¬·½Ïò¸ĞÇåÎúÇÒÃ¿´Î´ò¿ª/ÇĞÒ³¶¼Ò»ÖÂ¡£
+		// ³õÊ¼×´Ì¬Í¬²½ÂäÎ»¡¢¶¯»­ÑÓ³Ùµ½ÏÂÒ»äÖÈ¾Ö¡Æô¶¯£º´ò¿ªÃæ°åÊ± Render ÔÚ Show() Ö®Ç°Ö´ĞĞ£¬
+		// Èôµ±³¡Æô¶¯¶¯»­£¬µÈ´°¿ÚÏÔÊ¾³öÀ´¶¯»­ÒÑ²¥Íê£¬ÓÃ»§ÏÈ¿´µ½ÍêÕûÄÚÈİ ¡ú "ÉÁÒ»ÏÂ"¡£
 		Tiles.RenderTransform = null;
 		LinearGradientBrush reveal = Tiles.OpacityMask as LinearGradientBrush;
 		if (reveal == null || reveal.IsFrozen)
@@ -1924,7 +1924,7 @@ public class BoardWindow : GlassWindow
 		hidden.BeginAnimation(GradientStop.OffsetProperty, null);
 		if (animate && MotionEnabled)
 		{
-			// èµ·å§‹ï¼šä¸é€æ˜åŒºæ•´ä½“ä½äºç”»é¢ä¹‹å¤– â†’ å›¾æ ‡å…¨éƒ¨éšè—ï¼Œéšé®ç½©æ‰«è¿‡ä»å·¦ä¸Šæ–¹ä¾æ¬¡æ˜¾ç°
+			// ÆğÊ¼£º²»Í¸Ã÷ÇøÕûÌåÎ»ÓÚ»­ÃæÖ®Íâ ¡ú Í¼±êÈ«²¿Òş²Ø£¬ËæÕÚÕÖÉ¨¹ı´Ó×óÉÏ·½ÒÀ´ÎÏÔÏÖ
 			revealed.Offset = -0.4;
 			hidden.Offset = -0.05;
 			Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(delegate
@@ -1950,7 +1950,7 @@ public class BoardWindow : GlassWindow
 		}
 	}
 
-	// â€”â€” åª’ä½“æ‚¬æµ®é¢„è§ˆï¼šå›¾ç‰‡æ˜¾ç¤ºå¤§å›¾ï¼Œè§†é¢‘é™éŸ³å¾ªç¯æ’­æ”¾ï¼ˆæ‚¬æµ® 450ms è§¦å‘ï¼‰â€”â€”
+	// ¡ª¡ª Ã½ÌåĞü¸¡Ô¤ÀÀ£ºÍ¼Æ¬ÏÔÊ¾´óÍ¼£¬ÊÓÆµ¾²ÒôÑ­»·²¥·Å£¨Ğü¸¡ 450ms ´¥·¢£©¡ª¡ª
 
 	private void QueueMediaPreview(Entry entry, FrameworkElement anchor)
 	{
@@ -1958,7 +1958,7 @@ public class BoardWindow : GlassWindow
 		{
 			return;
 		}
-		// åŒä¸€å…¥å£çš„é¢„è§ˆå·²æ‰“å¼€æ—¶ä¸é‡å¼€ï¼šæ‚¬æµ®åŠ¨ç”»æŠ–åŠ¨ä¼šåå¤è§¦å‘ Enterï¼Œé‡å¼€ä¼šé—ª
+		// Í¬Ò»Èë¿ÚµÄÔ¤ÀÀÒÑ´ò¿ªÊ±²»ÖØ¿ª£ºĞü¸¡¶¯»­¶¶¶¯»á·´¸´´¥·¢ Enter£¬ÖØ¿ª»áÉÁ
 		if (mediaPreviewPopup != null && mediaPreviewPopup.IsOpen && ReferenceEquals(mediaPreviewAnchor, anchor))
 		{
 			return;
@@ -1992,8 +1992,8 @@ public class BoardWindow : GlassWindow
 		CloseMediaPreview();
 	}
 
-	// æ‚¬æµ®åŠ¨ç”»çš„ç¼©æ”¾/ä½ç§»ä¼šè®©å…‰æ ‡åœ¨ç£è´´è¾¹ç¼˜åå¤è¿›å‡ºï¼ˆEnter/Leave æŠ–åŠ¨ï¼‰ï¼Œ
-	// é¢„è§ˆå·²æ‰“å¼€æ—¶ä¸å†å›  Leave ç«‹å³å…³é—­ï¼Œæ”¹ç”±çª—å£çº§ MouseMove åˆ¤æ–­å…‰æ ‡çœŸæ­£ç¦»å¼€åæ”¶èµ·ã€‚
+	// Ğü¸¡¶¯»­µÄËõ·Å/Î»ÒÆ»áÈÃ¹â±êÔÚ´ÅÌù±ßÔµ·´¸´½ø³ö£¨Enter/Leave ¶¶¶¯£©£¬
+	// Ô¤ÀÀÒÑ´ò¿ªÊ±²»ÔÙÒò Leave Á¢¼´¹Ø±Õ£¬¸ÄÓÉ´°¿Ú¼¶ MouseMove ÅĞ¶Ï¹â±êÕæÕıÀë¿ªºóÊÕÆğ¡£
 	private void OnMediaTileLeave()
 	{
 		if (mediaPreviewPopup != null && mediaPreviewPopup.IsOpen)
@@ -2084,7 +2084,7 @@ public class BoardWindow : GlassWindow
 				host.Children.Clear();
 				host.Children.Add(new TextBlock
 				{
-					Text = "æ— æ³•è§£ç è¯¥è§†é¢‘ï¼ˆç¼ºå°‘ç³»ç»Ÿè§£ç å™¨ï¼‰",
+					Text = "ÎŞ·¨½âÂë¸ÃÊÓÆµ£¨È±ÉÙÏµÍ³½âÂëÆ÷£©",
 					Foreground = new SolidColorBrush(Color.FromRgb(150, 155, 170)),
 					FontSize = 13.0,
 					HorizontalAlignment = HorizontalAlignment.Center,
@@ -2112,10 +2112,10 @@ public class BoardWindow : GlassWindow
 			}
 			else
 			{
-				// ç¼“å­˜æœªå‘½ä¸­ï¼šå…ˆæ”¾å ä½ï¼Œåå°çº¿ç¨‹è§£ç å¤§å›¾ï¼Œè§£ç å®Œæˆå†æ›¿æ¢â€”â€”é¿å… UI çº¿ç¨‹å†»ç»“æŠ½å¸§
+				// »º´æÎ´ÃüÖĞ£ºÏÈ·ÅÕ¼Î»£¬ºóÌ¨Ïß³Ì½âÂë´óÍ¼£¬½âÂëÍê³ÉÔÙÌæ»»¡ª¡ª±ÜÃâ UI Ïß³Ì¶³½á³éÖ¡
 				TextBlock loading = new TextBlock
 				{
-					Text = "é¢„è§ˆåŠ è½½ä¸­â€¦",
+					Text = "Ô¤ÀÀ¼ÓÔØÖĞ¡­",
 					Foreground = new SolidColorBrush(Color.FromRgb(150, 155, 170)),
 					FontSize = 13.0,
 					HorizontalAlignment = HorizontalAlignment.Center,
@@ -2136,12 +2136,12 @@ public class BoardWindow : GlassWindow
 					ImageSource loaded = MediaThumb.LoadPreview(previewPath, 480);
 					System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
 					{
-						// é¢„è§ˆå·²å…³é—­æˆ–å·²åˆ‡æ¢åˆ°åˆ«çš„ç£è´´åˆ™ä¸¢å¼ƒç»“æœ
+						// Ô¤ÀÀÒÑ¹Ø±Õ»òÒÑÇĞ»»µ½±ğµÄ´ÅÌùÔò¶ªÆú½á¹û
 						if (mediaPreviewPopup != null && mediaPreviewPopup.IsOpen && ReferenceEquals(mediaPreviewPopup.Child, host))
 						{
 							if (loaded == null)
 							{
-								loading.Text = "æ— æ³•ç”Ÿæˆé¢„è§ˆ";
+								loading.Text = "ÎŞ·¨Éú³ÉÔ¤ÀÀ";
 							}
 							else
 							{
@@ -2153,7 +2153,7 @@ public class BoardWindow : GlassWindow
 				});
 			}
 		}
-		string sizeText = "â€”";
+		string sizeText = "¡ª";
 		try
 		{
 			sizeText = FormatBytes(new FileInfo(entry.Path).Length);
@@ -2175,7 +2175,7 @@ public class BoardWindow : GlassWindow
 		});
 		caption.Children.Add(new TextBlock
 		{
-			Text = ((isVideo ? "è§†é¢‘ Â· " : "å›¾ç‰‡ Â· ") + sizeText + " Â· ç‚¹å‡»ç£è´´ç”¨é»˜è®¤åº”ç”¨æ‰“å¼€"),
+			Text = ((isVideo ? "ÊÓÆµ ¡¤ " : "Í¼Æ¬ ¡¤ ") + sizeText + " ¡¤ µã»÷´ÅÌùÓÃÄ¬ÈÏÓ¦ÓÃ´ò¿ª"),
 			FontSize = 11.0,
 			Foreground = new SolidColorBrush(Color.FromRgb(150, 155, 170)),
 			Margin = new Thickness(0.0, 3.0, 0.0, 0.0)
@@ -2192,14 +2192,14 @@ public class BoardWindow : GlassWindow
 			Child = layout,
 			SnapsToDevicePixels = true
 		};
-		// ç‚¹å‡»é¢„è§ˆå¡ç‰‡ï¼šå…³é—­æ‚¬æµ®é¢„è§ˆå¹¶ç”¨é»˜è®¤åº”ç”¨æ‰“å¼€ï¼ˆæ­¤å‰ç‚¹å‡»ä¼šç©¿é€åˆ°æ¡Œé¢å¯¼è‡´é¢„è§ˆæ®‹ç•™ï¼‰
+		// µã»÷Ô¤ÀÀ¿¨Æ¬£º¹Ø±ÕĞü¸¡Ô¤ÀÀ²¢ÓÃÄ¬ÈÏÓ¦ÓÃ´ò¿ª£¨´ËÇ°µã»÷»á´©Í¸µ½×ÀÃæµ¼ÖÂÔ¤ÀÀ²ĞÁô£©
 		cardBorder.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
 		{
 			e.Handled = true;
 			CloseMediaPreview();
 			C.Launch(entry);
 		};
-		// å…‰æ ‡ç¦»å¼€é¢„è§ˆå¡ç‰‡ä¸”ä¸åœ¨ç£è´´ä¸Šæ—¶æ”¶èµ·ï¼Œé¿å…é¢„è§ˆæ‚¬æµ®æ®‹ç•™
+		// ¹â±êÀë¿ªÔ¤ÀÀ¿¨Æ¬ÇÒ²»ÔÚ´ÅÌùÉÏÊ±ÊÕÆğ£¬±ÜÃâÔ¤ÀÀĞü¸¡²ĞÁô
 		cardBorder.MouseLeave += (object s, MouseEventArgs e) =>
 		{
 			if (!IsCursorOverMediaPreview())
@@ -2220,7 +2220,7 @@ public class BoardWindow : GlassWindow
 		}
 		if (mediaPreviewPlayer != null)
 		{
-			// LoadedBehavior ä¸ºè‡ªåŠ¨æ¨¡å¼æ—¶è°ƒç”¨ Stop() ä¼šæŠ› NotSupportedExceptionï¼Œç›´æ¥ç½®ç©º Source å³å¯åœæ­¢å¹¶é‡Šæ”¾æ–‡ä»¶å¥æŸ„
+			// LoadedBehavior Îª×Ô¶¯Ä£Ê½Ê±µ÷ÓÃ Stop() »áÅ× NotSupportedException£¬Ö±½ÓÖÃ¿Õ Source ¼´¿ÉÍ£Ö¹²¢ÊÍ·ÅÎÄ¼ş¾ä±ú
 			MediaElement player = mediaPreviewPlayer;
 			mediaPreviewPlayer = null;
 			try
@@ -2247,7 +2247,7 @@ public class BoardWindow : GlassWindow
 		return value.ToString((unit == 0) ? "0" : "0.##", System.Globalization.CultureInfo.InvariantCulture) + " " + units[unit];
 	}
 
-	// åå°å›¾æ ‡å›å¡«ï¼šæŠŠç£è´´å ä½ç¬¦ï¼ˆâ–£ï¼‰æ¢æˆçœŸå›¾æ ‡ï¼›ç£è´´å·²è¢«é‡å»ºï¼ˆè„±ç¦»å¯è§†æ ‘ï¼‰æ—¶æ”¾å¼ƒ
+	// ºóÌ¨Í¼±ê»ØÌî£º°Ñ´ÅÌùÕ¼Î»·û£¨?£©»»³ÉÕæÍ¼±ê£»´ÅÌùÒÑ±»ÖØ½¨£¨ÍÑÀë¿ÉÊÓÊ÷£©Ê±·ÅÆú
 	private void TileSetIcon(StackPanel panel, ImageSource source)
 	{
 		if (source == null || panel == null || panel.Parent == null)
@@ -2264,11 +2264,11 @@ public class BoardWindow : GlassWindow
 		RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
 		if (panel.Children.Count > 0)
 		{
-			// WPF çš„ Children[i]=x èµ‹å€¼ä¼šæŠ›ã€Œç´¢å¼•å·²ç»åœ¨ä½¿ç”¨ã€ï¼›å¿…é¡»å…ˆç§»é™¤å†æ’å…¥ã€‚
+			// WPF µÄ Children[i]=x ¸³Öµ»áÅ×¡¸Ë÷ÒıÒÑ¾­ÔÚÊ¹ÓÃ¡¹£»±ØĞëÏÈÒÆ³ıÔÙ²åÈë¡£
 			panel.Children.RemoveAt(0);
 		}
 		panel.Children.Insert(0, image);
-		// å›¾æ ‡å›å¡«åŠ  120ms æ·¡å…¥ï¼šå¼‚æ­¥å›è°ƒé€ä¸ªæ›¿æ¢å ä½å—æ—¶ä¸å†"çªçª"è·³åŠ¨
+		// Í¼±ê»ØÌî¼Ó 120ms µ­Èë£ºÒì²½»Øµ÷Öğ¸öÌæ»»Õ¼Î»¿éÊ±²»ÔÙ"Í»Í»"Ìø¶¯
 		image.Opacity = 0.0;
 		image.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(120.0)));
 	}
@@ -2290,33 +2290,33 @@ public class BoardWindow : GlassWindow
 			ToolTip = a.Name,
 			AllowDrop = true
 		};
-		// å³é”®ç›´æ¥å¼¹ç³»ç»ŸåŸç”Ÿèœå•ï¼ˆèµ„æºç®¡ç†å™¨åŒæ¬¾ï¼šæ‰“å¼€/ç®¡ç†å‘˜è¿è¡Œ/å±æ€§/å›ºå®šç­‰ï¼‰ã€‚
-		// ä¸å†ä½¿ç”¨å†…ç½®èœå•ï¼Œä¹Ÿé¿å… ContextMenuOpening æƒ°æ€§èµ‹å€¼å¯¼è‡´çš„â€œç¬¬ä¸€æ¬¡å³é”®ä¸å¼¹â€é—®é¢˜ã€‚
+		// ÓÒ¼üÖ±½Óµ¯ÏµÍ³Ô­Éú²Ëµ¥£¨×ÊÔ´¹ÜÀíÆ÷Í¬¿î£º´ò¿ª/¹ÜÀíÔ±ÔËĞĞ/ÊôĞÔ/¹Ì¶¨µÈ£©¡£
+		// ²»ÔÙÊ¹ÓÃÄÚÖÃ²Ëµ¥£¬Ò²±ÜÃâ ContextMenuOpening ¶èĞÔ¸³Öµµ¼ÖÂµÄ¡°µÚÒ»´ÎÓÒ¼ü²»µ¯¡±ÎÊÌâ¡£
 		tile.PreviewMouseRightButtonUp += (object s, MouseButtonEventArgs e2) =>
 		{
 			e2.Handled = true;
 			if (editing)
 			{
-				return; // å¤šé€‰æ¨¡å¼ä¸‹ä¸å¼¹å³é”®èœå•ï¼ˆä¸åŸé€»è¾‘ä¸€è‡´ï¼‰
+				return; // ¶àÑ¡Ä£Ê½ÏÂ²»µ¯ÓÒ¼ü²Ëµ¥£¨ÓëÔ­Âß¼­Ò»ÖÂ£©
 			}
 			CloseMediaPreview();
 			Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(delegate
 			{
 				ShellContextMenu.ShowAtCursor(a.Path, this, delegate
 				{
-					// åŸç”Ÿèœå•æ„å»ºå¤±è´¥ï¼ˆè·¯å¾„ä¸å¯è§£æ/æ—  Shell èœå•ï¼‰æ—¶å›é€€å†…ç½®èœå•ï¼Œä¿è¯å³é”®æ°¸è¿œæœ‰å“åº”
+					// Ô­Éú²Ëµ¥¹¹½¨Ê§°Ü£¨Â·¾¶²»¿É½âÎö/ÎŞ Shell ²Ëµ¥£©Ê±»ØÍËÄÚÖÃ²Ëµ¥£¬±£Ö¤ÓÒ¼üÓÀÔ¶ÓĞÏìÓ¦
 					System.Windows.Controls.ContextMenu menu = C.Menu(a, C.Prefs.BoardMaterial.Tint, (int)(C.Prefs.OpacityPercent ?? 72.0));
 					menu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
 					menu.PlacementTarget = tile;
 					menu.Closed += delegate
 					{
-						// å†…ç½®èœå•å…³é—­åæ”¶èµ·é¢æ¿ï¼ˆæ— è®ºç‚¹æ²¡ç‚¹é¡¹ï¼‰ï¼šå›é€€èœå•æœ¬èº«æ˜¯å…œåº•è·¯å¾„ï¼Œç›´æ¥æ”¶èµ·æœ€ç›´è§‚
+						// ÄÚÖÃ²Ëµ¥¹Ø±ÕºóÊÕÆğÃæ°å£¨ÎŞÂÛµãÃ»µãÏî£©£º»ØÍË²Ëµ¥±¾ÉíÊÇ¶µµ×Â·¾¶£¬Ö±½ÓÊÕÆğ×îÖ±¹Û
 						CollapseSmooth();
 					};
 					menu.IsOpen = true;
 				}, delegate
 				{
-					// ç‚¹å‡»äº†ç³»ç»Ÿèœå•åŠ¨ä½œï¼šé¢æ¿è‡ªåŠ¨æ”¶èµ·ï¼ˆä¸ Dock æ‰“å¼€åº”ç”¨åé¢æ¿æ”¶èµ·çš„ä½“éªŒä¸€è‡´ï¼‰
+					// µã»÷ÁËÏµÍ³²Ëµ¥¶¯×÷£ºÃæ°å×Ô¶¯ÊÕÆğ£¨Óë Dock ´ò¿ªÓ¦ÓÃºóÃæ°åÊÕÆğµÄÌåÑéÒ»ÖÂ£©
 					CollapseSmooth();
 				});
 			}));
@@ -2328,7 +2328,7 @@ public class BoardWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Center
 		};
 		grid.Children.Add(stackPanel);
-		// ç£è´´å›¾æ ‡èµ°åå°ç®¡çº¿ï¼šç¼“å­˜æœªå‘½ä¸­å…ˆæ¸²æŸ“ â–£ å ä½ç¬¦ï¼Œæå–å®Œæˆåå›å¡«
+		// ´ÅÌùÍ¼±ê×ßºóÌ¨¹ÜÏß£º»º´æÎ´ÃüÖĞÏÈäÖÈ¾ ? Õ¼Î»·û£¬ÌáÈ¡Íê³Éºó»ØÌî
 		ImageSource imageSource = IconPipeline.Request(a, C.Prefs.Dock.ShowShortcutOverlays, true, true, img => TileSetIcon(stackPanel, img));
 		if (imageSource != null)
 		{
@@ -2344,8 +2344,8 @@ public class BoardWindow : GlassWindow
 		}
 		else
 		{
-			// å ä½ç”¨æ— å­—ä½“ç°å—ï¼ˆåœ†è§’æ–¹å—ï¼‰ï¼šâ–£ å­—ç¬¦ä¼šè§¦å‘ Segoe UI Symbol å­—ä½“ fallbackï¼Œ
-			// é¦–æ¬¡æ¸²æŸ“å­—ä½“åŠ è½½/æ›¿æ¢å¸§ä¼šé€ æˆé¢æ¿é¦–å¼€æŠ½å¸§ï¼›ç°å—ä¸çœŸå›¾æ ‡åŒå°ºå¯¸ï¼Œå›å¡«æ—¶è§†è§‰å¹³æ»‘
+			// Õ¼Î»ÓÃÎŞ×ÖÌå»Ò¿é£¨Ô²½Ç·½¿é£©£º? ×Ö·û»á´¥·¢ Segoe UI Symbol ×ÖÌå fallback£¬
+			// Ê×´ÎäÖÈ¾×ÖÌå¼ÓÔØ/Ìæ»»Ö¡»áÔì³ÉÃæ°åÊ×¿ª³éÖ¡£»»Ò¿éÓëÕæÍ¼±êÍ¬³ß´ç£¬»ØÌîÊ±ÊÓ¾õÆ½»¬
 			stackPanel.Children.Add(new Border
 			{
 				Width = C.Prefs.BoardIconSize * 0.72,
@@ -2376,8 +2376,8 @@ public class BoardWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Bottom,
 			HorizontalAlignment = HorizontalAlignment.Center,
 			Margin = new Thickness(0.0, 0.0, 0.0, 1.0),
-			ToolTip = "æ­£åœ¨è¿è¡Œï¼Œç‚¹å‡»åˆ‡å›çª—å£",
-			// å¤§é¢æ¿ä¸å†æ˜¾ç¤ºè¿è¡ŒæŒ‡ç¤ºåœ†ç‚¹ï¼ˆDock çš„è¿è¡ŒæŒ‡ç¤ºä¸å—å½±å“ï¼‰
+			ToolTip = "ÕıÔÚÔËĞĞ£¬µã»÷ÇĞ»Ø´°¿Ú",
+			// ´óÃæ°å²»ÔÙÏÔÊ¾ÔËĞĞÖ¸Ê¾Ô²µã£¨Dock µÄÔËĞĞÖ¸Ê¾²»ÊÜÓ°Ïì£©
 			Visibility = Visibility.Collapsed
 		});
 		if (editing)
@@ -2403,7 +2403,7 @@ public class BoardWindow : GlassWindow
 		Action<bool> hover = (bool over) =>
 		{
 			Border border = tile;
-			// ç”¨æˆ·è¦æ±‚ï¼šæ‚¬æµ®ç£è´´ä¸æ˜¾ç¤ºèƒŒæ™¯æ¿ï¼›ç¼–è¾‘æ¨¡å¼é€‰ä¸­æ€èƒŒæ™¯ä¿ç•™
+			// ÓÃ»§ÒªÇó£ºĞü¸¡´ÅÌù²»ÏÔÊ¾±³¾°°å£»±à¼­Ä£Ê½Ñ¡ÖĞÌ¬±³¾°±£Áô
 			border.Background = (isSelected ? selectedBrush : Brushes.Transparent);
 			if (MotionEnabled)
 			{
@@ -2518,8 +2518,8 @@ public class BoardWindow : GlassWindow
 				string[] dropped = DraggedEntries(e.Data);
 				if (dropped.Length != 0 && !dropped.Any((string p) => RecycleBin.IsPath(p)))
 				{
-					// æ‹–åº”ç”¨å…¥å£åˆ°å›æ”¶ç«™ = æŠŠå…¥å£æŒ‡å‘çš„çœŸå®æ–‡ä»¶/æ–‡ä»¶å¤¹é€å…¥ç³»ç»Ÿå›æ”¶ç«™ï¼ˆå¯æ¢å¤ï¼‰ï¼Œ
-					// ä¸æ–‡ä»¶æ‹–å…¥è¡Œä¸ºä¸€è‡´ï¼Œä¸å†åšè‡ªå®šä¹‰ç¡®è®¤/æ’¤é”€ã€‚
+					// ÍÏÓ¦ÓÃÈë¿Úµ½»ØÊÕÕ¾ = °ÑÈë¿ÚÖ¸ÏòµÄÕæÊµÎÄ¼ş/ÎÄ¼ş¼ĞËÍÈëÏµÍ³»ØÊÕÕ¾£¨¿É»Ö¸´£©£¬
+					// ÓëÎÄ¼şÍÏÈëĞĞÎªÒ»ÖÂ£¬²»ÔÙ×ö×Ô¶¨ÒåÈ·ÈÏ/³·Ïú¡£
 					string[] real = (from p in dropped
 						let a = C.Prefs.Apps.FirstOrDefault((Entry x) => string.Equals(x.Path, p, StringComparison.OrdinalIgnoreCase))
 						where a != null && !string.IsNullOrEmpty(a.Path)
@@ -2560,7 +2560,7 @@ public class BoardWindow : GlassWindow
 
 
 
-	// æŒ‰è½ç‚¹ï¼ˆç›¸å¯¹ Tiles çš„åæ ‡ï¼‰æ¢ç®—æ’å…¥ä½ç½®ï¼šè¡Œä¼˜å…ˆï¼Œè¶Šç•Œæ—¶å–æœ«å°¾ï¼ˆè¿½åŠ ï¼‰
+	// °´Âäµã£¨Ïà¶Ô Tiles µÄ×ø±ê£©»»Ëã²åÈëÎ»ÖÃ£ºĞĞÓÅÏÈ£¬Ô½½çÊ±È¡Ä©Î²£¨×·¼Ó£©
 	private int InsertIndexFor(Point p)
 	{
 		if (columns <= 0 || Tiles.ActualWidth <= 0.0)
@@ -2574,7 +2574,7 @@ public class BoardWindow : GlassWindow
 		return Math.Min(row * columns + col, Tiles.Children.Count);
 	}
 
-	// åœ¨ç›®æ ‡æ ¼å·¦ä¾§ç”»ä¸€æ¡æ’å…¥æŒ‡ç¤ºçº¿ï¼›idx == æ•°é‡æ—¶ç”»åœ¨æœ€åä¸€ä¸ªå›¾æ ‡å³ä¾§ï¼ˆè¿½åŠ ï¼‰
+	// ÔÚÄ¿±ê¸ñ×ó²à»­Ò»Ìõ²åÈëÖ¸Ê¾Ïß£»idx == ÊıÁ¿Ê±»­ÔÚ×îºóÒ»¸öÍ¼±êÓÒ²à£¨×·¼Ó£©
 	private void ShowInsertMarker(int idx)
 	{
 		if (Tiles == null || columns <= 0 || Tiles.ActualWidth <= 0.0)
@@ -2615,7 +2615,7 @@ public class BoardWindow : GlassWindow
 		livePreview = false;
 	}
 
-	// å½“å‰è§†å›¾ç£è´´æŒ‰å®¹å™¨é¡ºåºå–å‡ºçš„è·¯å¾„åºåˆ—ï¼ˆæ‹–æ”¾è½ç‚¹ä»¥å®ƒä¸ºå‡†æäº¤ï¼‰
+	// µ±Ç°ÊÓÍ¼´ÅÌù°´ÈİÆ÷Ë³ĞòÈ¡³öµÄÂ·¾¶ĞòÁĞ£¨ÍÏ·ÅÂäµãÒÔËüÎª×¼Ìá½»£©
 	private string[] CurrentPageSequence()
 	{
 		List<string> list = new List<string>();
@@ -2629,8 +2629,8 @@ public class BoardWindow : GlassWindow
 		return list.ToArray();
 	}
 
-	// æ‹–åŠ¨å®æ—¶è®©ä½ï¼šå…¶ä½™å›¾æ ‡å³æ—¶æ»‘å¼€ï¼ˆçº¯æ ¼ç½‘æ•°å­¦ï¼Œä¸åšè§†è§‰æ ‘æµ‹é‡ï¼‰ï¼Œè¢«æ‹–å›¾æ ‡åŠé€æ˜æ”¾åˆ°ç›®æ ‡ä½ç½®ã€‚
-	// ä½ç§»å åŠ åˆ°ç£è´´å½“å‰çš„åŠ¨ç”»ä½ç§»ä¸Šï¼Œé¿å…æ‹–åŠ¨ä¸­é¢‘ç¹é‡æ’äº§ç”Ÿè·³åŠ¨ï¼›è½ç‚¹ç¡®è®¤åç”± Render æ’­æ”¾æ”¶å°¾åŠ¨ç”»ã€‚
+	// ÍÏ¶¯ÊµÊ±ÈÃÎ»£ºÆäÓàÍ¼±ê¼´Ê±»¬¿ª£¨´¿¸ñÍøÊıÑ§£¬²»×öÊÓ¾õÊ÷²âÁ¿£©£¬±»ÍÏÍ¼±ê°ëÍ¸Ã÷·Åµ½Ä¿±êÎ»ÖÃ¡£
+	// Î»ÒÆµş¼Óµ½´ÅÌùµ±Ç°µÄ¶¯»­Î»ÒÆÉÏ£¬±ÜÃâÍÏ¶¯ÖĞÆµ·±ÖØÅÅ²úÉúÌø¶¯£»ÂäµãÈ·ÈÏºóÓÉ Render ²¥·ÅÊÕÎ²¶¯»­¡£
 	private void ApplyLivePreview(string[] paths, int idx)
 	{
 		if (Tiles == null)
@@ -2698,7 +2698,7 @@ public class BoardWindow : GlassWindow
 					slide = new TranslateTransform();
 					content.RenderTransform = slide;
 				}
-				// å åŠ æœªæ”¶å°¾çš„åŠ¨ç”»ä½ç§»ï¼Œæ¶ˆé™¤é‡å¤é‡æ’æ—¶çš„è·³åŠ¨
+				// µş¼ÓÎ´ÊÕÎ²µÄ¶¯»­Î»ÒÆ£¬Ïû³ıÖØ¸´ÖØÅÅÊ±µÄÌø¶¯
 				slide.X += dx;
 				slide.Y += dy;
 				if (Math.Abs(slide.X) > 0.5 || Math.Abs(slide.Y) > 0.5)
@@ -2747,7 +2747,7 @@ public class BoardWindow : GlassWindow
 				where b.Tag as string == "running"
 				select b)
 			{
-				// å¤§é¢æ¿è¿è¡ŒæŒ‡ç¤ºåœ†ç‚¹æ’éšè—ï¼ˆä»… Dock æ˜¾ç¤ºè¿è¡ŒæŒ‡ç¤ºï¼‰ï¼Œé¿å…å‘¨æœŸæ€§åˆ·æ–°æŠŠå®ƒé‡æ–°ç‚¹äº®
+				// ´óÃæ°åÔËĞĞÖ¸Ê¾Ô²µãºãÒş²Ø£¨½ö Dock ÏÔÊ¾ÔËĞĞÖ¸Ê¾£©£¬±ÜÃâÖÜÆÚĞÔË¢ĞÂ°ÑËüÖØĞÂµãÁÁ
 				item2.Visibility = Visibility.Collapsed;
 			}
 		}
@@ -2802,11 +2802,11 @@ public class BoardWindow : GlassWindow
 					if (dataPresent)
 					{
 						string[] array2 = (string[])e.Data.GetData(DataFormats.FileDrop);
-						dragPreviewText.Text = ((array2.Length == 1) ? Path.GetFileName(array2[0]) : ("æ·»åŠ  " + array2.Length + " ä¸ªæ–‡ä»¶"));
+						dragPreviewText.Text = ((array2.Length == 1) ? Path.GetFileName(array2[0]) : ("Ìí¼Ó " + array2.Length + " ¸öÎÄ¼ş"));
 					}
 					else
 					{
-						dragPreviewText.Text = "æ­£åœ¨ç§»åŠ¨å›¾æ ‡";
+						dragPreviewText.Text = "ÕıÔÚÒÆ¶¯Í¼±ê";
 					}
 				}
 				dragPreview.RenderTransform = new TranslateTransform(position.X + 16.0, position.Y + 16.0);
@@ -2849,9 +2849,9 @@ public class BoardWindow : GlassWindow
 		DataObject dataObject = new DataObject();
 		dataObject.SetData("GlassBoard.Entry", entry.Path);
 		dataObject.SetData("GlassBoard.Entries", array);
-		dragPreviewText.Text = ((array.Length == 1) ? entry.Name : (entry.Name + " ç­‰ " + array.Length + " ä¸ª"));
+		dragPreviewText.Text = ((array.Length == 1) ? entry.Name : (entry.Name + " µÈ " + array.Length + " ¸ö"));
 		CloseMediaPreview();
-		// æ‹–æ‹½æ°”æ³¡å›¾æ ‡èµ°åå°ç®¡çº¿ï¼šç¼“å­˜æœªå‘½ä¸­ä¸é˜»å¡æ‹–æ‹½å¯åŠ¨ï¼ˆåŒæ­¥å–å›¾æ ‡æ˜¯æ‹–èµ·ç¬é—´å¡ä¸€ä¸‹çš„å…ƒå‡¶ï¼‰
+		// ÍÏ×§ÆøÅİÍ¼±ê×ßºóÌ¨¹ÜÏß£º»º´æÎ´ÃüÖĞ²»×èÈûÍÏ×§Æô¶¯£¨Í¬²½È¡Í¼±êÊÇÍÏÆğË²¼ä¿¨Ò»ÏÂµÄÔªĞ×£©
 		ImageSource previewIcon = IconPipeline.Request(entry, C.Prefs.Dock.ShowShortcutOverlays, true, true, delegate (ImageSource img)
 		{
 			if (img != null)
@@ -2934,47 +2934,47 @@ public class BoardWindow : GlassWindow
 			};
 			menu.Items.Add(menuItem);
 		};
-		action("æ’¤é”€ Â· Ctrl+Z", () =>
+		action("³·Ïú ¡¤ Ctrl+Z", () =>
 		{
 			C.UndoBoard();
 		}, C.CanUndoRemoval);
-		action("é‡åš Â· Ctrl+Y", () =>
+		action("ÖØ×ö ¡¤ Ctrl+Y", () =>
 		{
 			C.RedoBoard();
 		}, C.CanRedoBoard);
 		menu.Items.Add(new Separator());
-		action("å›¾æ ‡é—´è·ä¸é»˜è®¤å¤§å°", () =>
+		action("Í¼±ê¼ä¾àÓëÄ¬ÈÏ´óĞ¡", () =>
 		{
 			IconSettings();
 		}, arg3: true);
-		action(C.Prefs.BoardHideGroups ? "æ˜¾ç¤ºåˆ†ç»„æ " : "éšè—åˆ†ç»„æ  Â· æ˜¾ç¤ºå…¨éƒ¨å›¾æ ‡", () =>
+		action(C.Prefs.BoardHideGroups ? "ÏÔÊ¾·Ö×éÀ¸" : "Òş²Ø·Ö×éÀ¸ ¡¤ ÏÔÊ¾È«²¿Í¼±ê", () =>
 		{
 			C.Prefs.BoardHideGroups = !C.Prefs.BoardHideGroups;
 			C.Save();
 			ApplyDisplayOptions();
 		}, arg3: true);
-		action("è‡ªåŠ¨åˆ†ç»„æœªåˆ†ç»„è½¯ä»¶", () =>
+		action("×Ô¶¯·Ö×éÎ´·Ö×éÈí¼ş", () =>
 		{
 			C.AutoGroupApps(this);
 		}, arg3: true);
-		action("ç®¡ç†åˆ†ç»„", () =>
+		action("¹ÜÀí·Ö×é", () =>
 		{
 			C.ManageGroups(this);
 		}, arg3: true);
-		action("å·¥ä½œåŒº", () =>
+		action("¹¤×÷Çø", () =>
 		{
 			C.ManageWorkspaces();
 		}, arg3: true);
-		action("å¤–è§‚æ–¹æ¡ˆ", () =>
+		action("Íâ¹Û·½°¸", () =>
 		{
 			C.ManageSchemes();
 		}, arg3: true);
 		menu.Items.Add(new Separator());
-		action("å¯¼å‡ºå®Œæ•´å¤‡ä»½", () =>
+		action("µ¼³öÍêÕû±¸·İ", () =>
 		{
 			C.ExportFullBackup();
 		}, arg3: true);
-		action("æ¢å¤å®Œæ•´å¤‡ä»½", () =>
+		action("»Ö¸´ÍêÕû±¸·İ", () =>
 		{
 			C.RestoreFullBackup();
 		}, arg3: true);
@@ -3013,15 +3013,15 @@ public class BoardWindow : GlassWindow
 			{
 				iconsDirty = false;
 				columns = num;
-				// å›¾æ ‡å¤§å°/é—´è·å˜åŒ–ä¼šåŒæ—¶æ”¹å˜æ¯é¡µå®¹é‡ï¼ˆè¡Œæ•°ï¼‰ï¼Œå¿…é¡»æ•´é‡å»ºï¼šBuildForSize é‡ç®— capacityï¼Œ
-				// Render å†…ä¼šé’³åˆ¶ pageï¼Œåˆ†é¡µç«‹å³ç”Ÿæ•ˆï¼Œä¸å¿…ç­‰ä¸‹æ¬¡æ‰“å¼€é¢æ¿
+				// Í¼±ê´óĞ¡/¼ä¾à±ä»¯»áÍ¬Ê±¸Ä±äÃ¿Ò³ÈİÁ¿£¨ĞĞÊı£©£¬±ØĞëÕûÖØ½¨£ºBuildForSize ÖØËã capacity£¬
+				// Render ÄÚ»áÇ¯ÖÆ page£¬·ÖÒ³Á¢¼´ÉúĞ§£¬²»±ØµÈÏÂ´Î´ò¿ªÃæ°å
 				BuildForSize();
 			}
 		}
 		catch (Exception ex)
 		{
 			Store.Log(ex);
-			SetStatus("é¢æ¿åˆ·æ–°æœªå®Œæˆï¼Œè¯·é‡æ–°æ‰“å¼€é¢æ¿ã€‚");
+			SetStatus("Ãæ°åË¢ĞÂÎ´Íê³É£¬ÇëÖØĞÂ´ò¿ªÃæ°å¡£");
 		}
 		finally
 		{
@@ -3048,7 +3048,7 @@ public class BoardWindow : GlassWindow
 		sizeRefresh.Stop();
 		if (search != Search || tiles != Tiles || Search.Text != text)
 		{
-			throw new Exception("ç¼©æ”¾ä¸åº”é‡å»ºæœç´¢æ¡†æˆ–å›¾æ ‡å®¿ä¸»");
+			throw new Exception("Ëõ·Å²»Ó¦ÖØ½¨ËÑË÷¿ò»òÍ¼±êËŞÖ÷");
 		}
 		Hide();
 	}

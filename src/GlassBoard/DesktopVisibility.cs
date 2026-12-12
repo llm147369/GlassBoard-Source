@@ -55,53 +55,53 @@ public static class DesktopVisibility
 
 	private static bool? iconsHidden;
 
-	// éšè—æ¡Œé¢å›¾æ ‡æ—¶çš„åŸæ³¨å†Œè¡¨ HideIcons å€¼ï¼šé€€å‡º/å´©æºƒæ¢å¤æ—¶è¿˜åŸã€‚
+	// Òş²Ø×ÀÃæÍ¼±êÊ±µÄÔ­×¢²á±í HideIcons Öµ£ºÍË³ö/±ÀÀ£»Ö¸´Ê±»¹Ô­¡£
 	private static int? originalHideIcons;
 
-	// éšè—ä»»åŠ¡æ æ—¶è®°å½•çš„ AppBar åŸå§‹çŠ¶æ€ï¼šæ¢å¤æ—¶è¿˜åŸå·¥ä½œåŒºå ç”¨ã€‚
+	// Òş²ØÈÎÎñÀ¸Ê±¼ÇÂ¼µÄ AppBar Ô­Ê¼×´Ì¬£º»Ö¸´Ê±»¹Ô­¹¤×÷ÇøÕ¼ÓÃ¡£
 	private static uint? originalAppBarState;
 
-	// ä»»åŠ¡æ çª—å£éšè—èŠ‚æµï¼šexplorer é‡å¯é‡å»ºçª—å£æ—¶é¿å…é«˜é¢‘æ‹‰æ‰¯ï¼ˆcomctl32 å´©æºƒå¾ªç¯é˜²æŠ¤ï¼‰ã€‚
+	// ÈÎÎñÀ¸´°¿ÚÒş²Ø½ÚÁ÷£ºexplorer ÖØÆôÖØ½¨´°¿ÚÊ±±ÜÃâ¸ßÆµÀ­³¶£¨comctl32 ±ÀÀ£Ñ­»··À»¤£©¡£
 	private static readonly Dictionary<long, DateTime> lastHide = new Dictionary<long, DateTime>();
 
-	// ç”¨æˆ·æ­£åœ¨ä¸ä»»åŠ¡æ /å¼€å§‹èœå•/æœç´¢äº¤äº’çš„æœ€åæ—¶åˆ»ï¼ˆTickCountï¼‰ï¼šäº¤äº’æœŸé—´ä¸ä¹‹åçš„å®½é™æœŸ
-	// å†…æš‚åœä¸€åˆ‡å‹åˆ¶ï¼ˆSW_HIDE ä¸ AppBar é‡æ–­è¨€ï¼‰ï¼Œé¿å…å¼€å§‹èœå•/æœç´¢å¡é¡¿å’ŒåŠ¨æ€å£çº¸é»‘å±ã€‚
+	// ÓÃ»§ÕıÔÚÓëÈÎÎñÀ¸/¿ªÊ¼²Ëµ¥/ËÑË÷½»»¥µÄ×îºóÊ±¿Ì£¨TickCount£©£º½»»¥ÆÚ¼äÓëÖ®ºóµÄ¿íÏŞÆÚ
+	// ÄÚÔİÍ£Ò»ÇĞÑ¹ÖÆ£¨SW_HIDE Óë AppBar ÖØ¶ÏÑÔ£©£¬±ÜÃâ¿ªÊ¼²Ëµ¥/ËÑË÷¿¨¶ÙºÍ¶¯Ì¬±ÚÖ½ºÚÆÁ¡£
 	private static int lastInteractionTick;
 
-	// AppBar çŠ¶æ€é‡æ–­è¨€å†·å´ï¼šå·¥ä½œåŒºå˜åŒ–ä¼šè§¦å‘æ¡Œé¢ä¸åŠ¨æ€å£çº¸å±‚é‡æ–°å¸ƒå±€ï¼ˆé»‘å±ï¼‰ï¼Œé™åˆ¶é¢‘ç‡ã€‚
+	// AppBar ×´Ì¬ÖØ¶ÏÑÔÀäÈ´£º¹¤×÷Çø±ä»¯»á´¥·¢×ÀÃæÓë¶¯Ì¬±ÚÖ½²ãÖØĞÂ²¼¾Ö£¨ºÚÆÁ£©£¬ÏŞÖÆÆµÂÊ¡£
 	private static int lastAppBarTick;
 
-	// ä»»åŠ¡æ "é—ªç°"é˜²æŠ¤ï¼šABS_AUTOHIDE åªæ˜¯ä¸ºäº†é‡Šæ”¾å…¨å±å·¥ä½œåŒºï¼Œä½† Explorer çš„è‡ªåŠ¨éšè—
-	// çŠ¶æ€æœºåœ¨é¼ æ ‡è§¦åŠå±å¹•åº•è¾¹æ—¶ä»ä¼šè‡ªå·±æŠŠ Shell_TrayWnd é‡æ–°æ˜¾ç¤ºå‡ºæ¥ï¼ˆæˆ‘ä»¬åªæ˜¯ SW_HIDE
-	// äº†çª—å£ï¼‰ã€‚ç”¨ WinEvent ç›‘å¬ SHOW äº‹ä»¶å³æ—¶å‹å›ï¼Œä¸ç­‰ 2 ç§’ç»´æŠ¤å¾ªç¯ï¼Œé¿å…æ‹–åˆ°åº•è¾¹å¼¹ä»»åŠ¡æ ã€‚
+	// ÈÎÎñÀ¸"ÉÁÏÖ"·À»¤£ºABS_AUTOHIDE Ö»ÊÇÎªÁËÊÍ·ÅÈ«ÆÁ¹¤×÷Çø£¬µ« Explorer µÄ×Ô¶¯Òş²Ø
+	// ×´Ì¬»úÔÚÊó±ê´¥¼°ÆÁÄ»µ×±ßÊ±ÈÔ»á×Ô¼º°Ñ Shell_TrayWnd ÖØĞÂÏÔÊ¾³öÀ´£¨ÎÒÃÇÖ»ÊÇ SW_HIDE
+	// ÁË´°¿Ú£©¡£ÓÃ WinEvent ¼àÌı SHOW ÊÂ¼ş¼´Ê±Ñ¹»Ø£¬²»µÈ 2 ÃëÎ¬»¤Ñ­»·£¬±ÜÃâÍÏµ½µ×±ßµ¯ÈÎÎñÀ¸¡£
 	private static IntPtr revealHook = IntPtr.Zero;
 	private static WinEventProc revealProc;
 	private static readonly Dictionary<long, DateTime> lastRehide = new Dictionary<long, DateTime>();
 
-	// ä»»åŠ¡æ çª—å£"åˆšæ˜¾ç¤º"è®°å½•ï¼šçª—å£ç¬¬ä¸€æ¬¡å˜ä¸ºå¯è§çš„æ—¶åˆ»ï¼ˆTickCountï¼‰ã€‚
-	// æ˜¾ç¤ºåçš„ 900ms å†…ä¸å‹åˆ¶â€”â€”å¼€å§‹èœå•/æœç´¢å¼¹å‡ºåŠ¨ç”»éœ€è¦ä»»åŠ¡æ çª—å£åœ¨åœºï¼Œ
-	// åŠ¨ç”»ä¸­é€” SW_HIDE ä¼šæ‹‰æ‰¯ Win10 explorer çŠ¶æ€æœºï¼ˆå´©æºƒ â†’ æ¡Œé¢é»‘å±ï¼‰ã€‚
+	// ÈÎÎñÀ¸´°¿Ú"¸ÕÏÔÊ¾"¼ÇÂ¼£º´°¿ÚµÚÒ»´Î±äÎª¿É¼ûµÄÊ±¿Ì£¨TickCount£©¡£
+	// ÏÔÊ¾ºóµÄ 900ms ÄÚ²»Ñ¹ÖÆ¡ª¡ª¿ªÊ¼²Ëµ¥/ËÑË÷µ¯³ö¶¯»­ĞèÒªÈÎÎñÀ¸´°¿ÚÔÚ³¡£¬
+	// ¶¯»­ÖĞÍ¾ SW_HIDE »áÀ­³¶ Win10 explorer ×´Ì¬»ú£¨±ÀÀ£ ¡ú ×ÀÃæºÚÆÁ£©¡£
 	private static readonly Dictionary<long, int> shownTick = new Dictionary<long, int>();
 
 	private const string ExplorerAdvancedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
 
 	private static readonly DispatcherTimer maintenance;
 
-	// ä¸¤é˜¶æ®µéšè—ä»»åŠ¡æ çš„å»¶è¿Ÿå®šæ—¶å™¨ï¼ˆè§ SetHiddenï¼‰ï¼šAppBar å·¥ä½œåŒºå˜åŒ–ä¸ SW_HIDE
-	// åˆ†å¼€æ‰§è¡Œï¼Œé¿å…æ¡Œé¢çº§å˜æ›´è¿ç»­å åŠ å¼•å‘åŠ¨æ€å£çº¸ï¼ˆWallpaper Engineï¼‰é»‘å±ã€‚
+	// Á½½×¶ÎÒş²ØÈÎÎñÀ¸µÄÑÓ³Ù¶¨Ê±Æ÷£¨¼û SetHidden£©£ºAppBar ¹¤×÷Çø±ä»¯Óë SW_HIDE
+	// ·Ö¿ªÖ´ĞĞ£¬±ÜÃâ×ÀÃæ¼¶±ä¸üÁ¬Ğøµş¼ÓÒı·¢¶¯Ì¬±ÚÖ½£¨Wallpaper Engine£©ºÚÆÁ¡£
 	private static DispatcherTimer hideTaskbarTimer;
 
-	// ä¸¤é˜¶æ®µåˆ‡æ¢æ¡Œé¢å›¾æ ‡çš„å»¶è¿Ÿå®šæ—¶å™¨ï¼ˆè§ SetHiddenï¼‰ï¼šç¬¬ä¸€é˜¶æ®µç«‹å³å†™æ³¨å†Œè¡¨ï¼ˆä¸å¹¿æ’­ï¼‰
-	// å¹¶åˆ‡æ¢å›¾æ ‡åˆ—è¡¨çª—å£ï¼›400ms åå†è¡¥å‘ WM_SETTINGCHANGE å…¨æ¡Œé¢å¹¿æ’­è®© Explorer åŸç”Ÿ
-	// åŒæ­¥çŠ¶æ€ã€‚å¹¿æ’­ä¼šè§¦å‘æ¡Œé¢é‡æ’ï¼Œä¸çª—å£åˆ‡æ¢é”™å¼€ï¼Œé¿å… Wallpaper Engine é»‘å±ã€‚
+	// Á½½×¶ÎÇĞ»»×ÀÃæÍ¼±êµÄÑÓ³Ù¶¨Ê±Æ÷£¨¼û SetHidden£©£ºµÚÒ»½×¶ÎÁ¢¼´Ğ´×¢²á±í£¨²»¹ã²¥£©
+	// ²¢ÇĞ»»Í¼±êÁĞ±í´°¿Ú£»400ms ºóÔÙ²¹·¢ WM_SETTINGCHANGE È«×ÀÃæ¹ã²¥ÈÃ Explorer Ô­Éú
+	// Í¬²½×´Ì¬¡£¹ã²¥»á´¥·¢×ÀÃæÖØÅÅ£¬Óë´°¿ÚÇĞ»»´í¿ª£¬±ÜÃâ Wallpaper Engine ºÚÆÁ¡£
 	private static DispatcherTimer hideIconsTimer;
 
-	// åº”ç”¨ä¾§æœ€è¿‘ä¸€æ¬¡ä¸»åŠ¨åˆ‡æ¢æ¡Œé¢å›¾æ ‡çš„æ—¶é—´æˆ³ï¼ˆTickCountï¼‰ï¼šå¤–éƒ¨å˜åŒ–åŒæ­¥çš„å®½é™æœŸèµ·ç‚¹ï¼Œ
-	// é˜²æ­¢åº”ç”¨è‡ªå·±å†™çš„ HideIcons/çª—å£åˆ‡æ¢è¢«ç»´æŠ¤å¾ªç¯è¯¯è¯»ä¸ºæ¡Œé¢å³é”®çš„å¤–éƒ¨æ“ä½œã€‚
+	// Ó¦ÓÃ²à×î½üÒ»´ÎÖ÷¶¯ÇĞ»»×ÀÃæÍ¼±êµÄÊ±¼ä´Á£¨TickCount£©£ºÍâ²¿±ä»¯Í¬²½µÄ¿íÏŞÆÚÆğµã£¬
+	// ·ÀÖ¹Ó¦ÓÃ×Ô¼ºĞ´µÄ HideIcons/´°¿ÚÇĞ»»±»Î¬»¤Ñ­»·Îó¶ÁÎª×ÀÃæÓÒ¼üµÄÍâ²¿²Ù×÷¡£
 	private static int lastIconsChangeTick;
 
-	// æ¡Œé¢å›¾æ ‡å¤–éƒ¨çŠ¶æ€å˜åŒ–å›è°ƒï¼ˆæ¡Œé¢å³é”®èœå•åˆ‡æ¢ã€Œæ˜¾ç¤ºæ¡Œé¢å›¾æ ‡ã€è§¦å‘ï¼‰ï¼šå‚æ•°=ç³»ç»Ÿå½“å‰æ˜¯å¦éšè—ã€‚
-	// Controller è®¢é˜…ååŒæ­¥ Prefs.HideDesktopIcons ä¸è®¾ç½®ç•Œé¢å¼€å…³ã€‚
+	// ×ÀÃæÍ¼±êÍâ²¿×´Ì¬±ä»¯»Øµ÷£¨×ÀÃæÓÒ¼ü²Ëµ¥ÇĞ»»¡¸ÏÔÊ¾×ÀÃæÍ¼±ê¡¹´¥·¢£©£º²ÎÊı=ÏµÍ³µ±Ç°ÊÇ·ñÒş²Ø¡£
+	// Controller ¶©ÔÄºóÍ¬²½ Prefs.HideDesktopIcons ÓëÉèÖÃ½çÃæ¿ª¹Ø¡£
 	public static Action<bool> ExternalIconsChange;
 
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -160,8 +160,8 @@ public static class DesktopVisibility
 	[DllImport("user32.dll")]
 	private static extern bool UnhookWinEvent(IntPtr hook);
 
-	// æ¡Œé¢å›¾æ ‡èµ° Explorer åŸç”Ÿå¼€å…³ï¼ˆHideIcons æ³¨å†Œè¡¨å€¼ + å¹¿æ’­ WM_SETTINGCHANGEï¼‰ï¼š
-	// Explorer è‡ªå·±è´Ÿè´£éšè—/æ˜¾ç¤ºï¼Œçª—å£å±‚ä¸å†åå¤ SW_HIDEï¼Œå½»åº•æ¶ˆé™¤å›¾æ ‡é—ªçƒã€‚
+	// ×ÀÃæÍ¼±ê×ß Explorer Ô­Éú¿ª¹Ø£¨HideIcons ×¢²á±íÖµ + ¹ã²¥ WM_SETTINGCHANGE£©£º
+	// Explorer ×Ô¼º¸ºÔğÒş²Ø/ÏÔÊ¾£¬´°¿Ú²ã²»ÔÙ·´¸´ SW_HIDE£¬³¹µ×Ïû³ıÍ¼±êÉÁË¸¡£
 	private static int? ReadHideIcons()
 	{
 		using (Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(ExplorerAdvancedKey))
@@ -181,9 +181,9 @@ public static class DesktopVisibility
 		{
 			return;
 		}
-		// WM_SETTINGCHANGE å¹¿æ’­å¿…é¡»æ”¾çº¿ç¨‹æ± ï¼šSendMessageTimeout åˆ° HWND_BROADCAST ä¼š
-		// ä¸²è¡Œç­‰å¾…æ¯ä¸ªé¡¶å±‚çª—å£å¤„ç†æ¶ˆæ¯ï¼ˆExplorer é‡æ’æ¡Œé¢å¯è¾¾æ•°ç™¾æ¯«ç§’ï¼‰ï¼Œåœ¨ UI çº¿ç¨‹
-		// è°ƒç”¨ä¼šå†»ç»“ç•Œé¢â€”â€”ä¸€é”®éšè—å›¾æ ‡å"çŸ­æš‚å¡é¡¿ç”šè‡³æ— å“åº”"çš„æ ¹å› ã€‚
+		// WM_SETTINGCHANGE ¹ã²¥±ØĞë·ÅÏß³Ì³Ø£ºSendMessageTimeout µ½ HWND_BROADCAST »á
+		// ´®ĞĞµÈ´ıÃ¿¸ö¶¥²ã´°¿Ú´¦ÀíÏûÏ¢£¨Explorer ÖØÅÅ×ÀÃæ¿É´ïÊı°ÙºÁÃë£©£¬ÔÚ UI Ïß³Ì
+		// µ÷ÓÃ»á¶³½á½çÃæ¡ª¡ªÒ»¼üÒş²ØÍ¼±êºó"¶ÌÔİ¿¨¶ÙÉõÖÁÎŞÏìÓ¦"µÄ¸ùÒò¡£
 		try
 		{
 			System.Threading.Tasks.Task.Run(delegate
@@ -196,11 +196,11 @@ public static class DesktopVisibility
 		}
 	}
 
-	// ä»…å¹¿æ’­ WM_SETTINGCHANGEï¼ˆä¸¤é˜¶æ®µå›¾æ ‡åˆ‡æ¢çš„ç¬¬äºŒé˜¶æ®µï¼‰ï¼šé€šçŸ¥ Explorer è¯»å–å½“å‰
-	// HideIcons å€¼ï¼ŒåŸç”Ÿéšè—/æ˜¾ç¤ºå›¾æ ‡å±‚ã€‚å¹¿æ’­ä¼šè§¦å‘æ¡Œé¢é‡æ’ï¼Œå¿…é¡»åœ¨çª—å£åˆ‡æ¢ä¹‹åé”™å¼€æ‰§è¡Œã€‚
+	// ½ö¹ã²¥ WM_SETTINGCHANGE£¨Á½½×¶ÎÍ¼±êÇĞ»»µÄµÚ¶ş½×¶Î£©£ºÍ¨Öª Explorer ¶ÁÈ¡µ±Ç°
+	// HideIcons Öµ£¬Ô­ÉúÒş²Ø/ÏÔÊ¾Í¼±ê²ã¡£¹ã²¥»á´¥·¢×ÀÃæÖØÅÅ£¬±ØĞëÔÚ´°¿ÚÇĞ»»Ö®ºó´í¿ªÖ´ĞĞ¡£
 	private static void BroadcastIconsChange()
 	{
-		// ä¸ WriteHideIcons åŒç†ï¼šå¹¿æ’­åœ¨åå°çº¿ç¨‹æ‰§è¡Œï¼ŒUI çº¿ç¨‹é›¶é˜»å¡ã€‚
+		// Óë WriteHideIcons Í¬Àí£º¹ã²¥ÔÚºóÌ¨Ïß³ÌÖ´ĞĞ£¬UI Ïß³ÌÁã×èÈû¡£
 		try
 		{
 			System.Threading.Tasks.Task.Run(delegate
@@ -234,9 +234,9 @@ public static class DesktopVisibility
 		return stringBuilder.ToString();
 	}
 
-	// â€”â€” AppBar çŠ¶æ€ï¼šABS_AUTOHIDE(0x1) è®© Explorer é‡Šæ”¾ä»»åŠ¡æ å ç”¨çš„å±å¹•å·¥ä½œåŒº â€”â€”
-	// å•çº¯ SW_HIDE ä»»åŠ¡æ çª—å£å¹¶ä¸ä¼šé‡Šæ”¾å·¥ä½œåŒºï¼šå…¨å±/æœ€å¤§åŒ–åº”ç”¨ä»æŒ‰â€œä»»åŠ¡æ é«˜åº¦â€ç•™ç©ºï¼Œ
-	// åº•éƒ¨å‡ºç°ä¸€æ¡é€æ˜ä»»åŠ¡æ ä½ç½®ã€‚ç»™ AppBar åŠ ä¸Š ABS_AUTOHIDE å Explorer æ‰ä¼šå¹¿æ’­å…¨å±å·¥ä½œåŒºã€‚
+	// ¡ª¡ª AppBar ×´Ì¬£ºABS_AUTOHIDE(0x1) ÈÃ Explorer ÊÍ·ÅÈÎÎñÀ¸Õ¼ÓÃµÄÆÁÄ»¹¤×÷Çø ¡ª¡ª
+	// µ¥´¿ SW_HIDE ÈÎÎñÀ¸´°¿Ú²¢²»»áÊÍ·Å¹¤×÷Çø£ºÈ«ÆÁ/×î´ó»¯Ó¦ÓÃÈÔ°´¡°ÈÎÎñÀ¸¸ß¶È¡±Áô¿Õ£¬
+	// µ×²¿³öÏÖÒ»ÌõÍ¸Ã÷ÈÎÎñÀ¸Î»ÖÃ¡£¸ø AppBar ¼ÓÉÏ ABS_AUTOHIDE ºó Explorer ²Å»á¹ã²¥È«ÆÁ¹¤×÷Çø¡£
 	private static APPBARDATA AppBarData()
 	{
 		return new APPBARDATA
@@ -249,15 +249,15 @@ public static class DesktopVisibility
 	private static uint AppBarState()
 	{
 		APPBARDATA data = AppBarData();
-		// ä»»åŠ¡æ çª—å£ä¸å­˜åœ¨ï¼ˆexplorer é‡å¯ä¸­ã€ç¬¬ä¸‰æ–¹å¤–å£³æ›¿æ¢æˆ–ç³»ç»Ÿçº§ç§»é™¤ï¼‰æ—¶é™é»˜è¿”å› 0ï¼Œ
-		// ä¸èƒ½æŠ›å¼‚å¸¸â€”â€”Maintain æ¯ 5 ç§’é‡è¯•ä¸€æ¬¡ï¼ŒæŠ›å¼‚å¸¸ä¼šåˆ·çˆ† error.logã€‚
+		// ÈÎÎñÀ¸´°¿Ú²»´æÔÚ£¨explorer ÖØÆôÖĞ¡¢µÚÈı·½Íâ¿ÇÌæ»»»òÏµÍ³¼¶ÒÆ³ı£©Ê±¾²Ä¬·µ»Ø 0£¬
+		// ²»ÄÜÅ×Òì³£¡ª¡ªMaintain Ã¿ 5 ÃëÖØÊÔÒ»´Î£¬Å×Òì³£»áË¢±¬ error.log¡£
 		if (data.Window == IntPtr.Zero)
 		{
 			return 0u;
 		}
-		// SHAppBarMessage ä¼šä¸ explorer è¿›ç¨‹é€šä¿¡ï¼šexplorer å´©æºƒæˆ–æŒ‚èµ·æ—¶è¯¥è°ƒç”¨ä¼šé•¿æ—¶é—´
-		// é˜»å¡ï¼ˆç­‰ shell å“åº”ï¼‰ã€‚å¿…é¡»æ”¾åˆ°çº¿ç¨‹æ± å¹¶åœ¨ 400ms å†…æ‹¿ä¸åˆ°ç»“æœå°±æ”¾å¼ƒï¼Œç»ä¸
-		// è®© UI çº¿ç¨‹é™ªç€ explorer ä¸€èµ·å†»ä½ï¼ˆWin10 ä¸Š explorer å´©æºƒä¼šè®©æ•´ä¸ªç¨‹åºçœ‹ä¼¼é€€å‡ºï¼‰ã€‚
+		// SHAppBarMessage »áÓë explorer ½ø³ÌÍ¨ĞÅ£ºexplorer ±ÀÀ£»ò¹ÒÆğÊ±¸Ãµ÷ÓÃ»á³¤Ê±¼ä
+		// ×èÈû£¨µÈ shell ÏìÓ¦£©¡£±ØĞë·Åµ½Ïß³Ì³Ø²¢ÔÚ 400ms ÄÚÄÃ²»µ½½á¹û¾Í·ÅÆú£¬¾ø²»
+		// ÈÃ UI Ïß³ÌÅã×Å explorer Ò»Æğ¶³×¡£¨Win10 ÉÏ explorer ±ÀÀ£»áÈÃÕû¸ö³ÌĞò¿´ËÆÍË³ö£©¡£
 		try
 		{
 			System.Threading.Tasks.Task<uint> task = System.Threading.Tasks.Task.Run(() => (uint)SHAppBarMessage(4u, ref data).ToUInt64());
@@ -277,7 +277,7 @@ public static class DesktopVisibility
 			return;
 		}
 		data.Param = new IntPtr(state);
-		// å¼‚æ­¥æŠ•é€’ï¼šè°ƒç”¨æ–¹éƒ½ä¸ä¾èµ–ç»“æœï¼Œexplorer æŒ‚èµ·æ—¶åå°ä»»åŠ¡è‡ªç„¶æ’é˜Ÿï¼Œä¸å½±å“ UIã€‚
+		// Òì²½Í¶µİ£ºµ÷ÓÃ·½¶¼²»ÒÀÀµ½á¹û£¬explorer ¹ÒÆğÊ±ºóÌ¨ÈÎÎñ×ÔÈ»ÅÅ¶Ó£¬²»Ó°Ïì UI¡£
 		try
 		{
 			System.Threading.Tasks.Task.Run(() => SHAppBarMessage(10u, ref data));
@@ -287,7 +287,7 @@ public static class DesktopVisibility
 		}
 	}
 
-	// è¿˜åŸéšè—å‰è®°å½•çš„ AppBar çŠ¶æ€ï¼ˆå« ABS_AUTOHIDE ä½ï¼‰ï¼Œæ¢å¤ä»»åŠ¡æ å·¥ä½œåŒºå ç”¨
+	// »¹Ô­Òş²ØÇ°¼ÇÂ¼µÄ AppBar ×´Ì¬£¨º¬ ABS_AUTOHIDE Î»£©£¬»Ö¸´ÈÎÎñÀ¸¹¤×÷ÇøÕ¼ÓÃ
 	private static void RestoreAppBarState()
 	{
 		if (originalAppBarState.HasValue)
@@ -418,8 +418,8 @@ public static class DesktopVisibility
 		}
 	}
 
-	// åªè¿”å›æ¡Œé¢å›¾æ ‡åˆ—è¡¨ï¼ˆSysListView32ï¼‰ã€‚éšè—æ¡Œé¢å›¾æ ‡æ—¶ç»ä¸èƒ½éšè— SHELLDLL_DefViewï¼Œ
-	// å¦åˆ™æ¡Œé¢å³é”®èœå•ä¼šä¸€èµ·å¤±æ•ˆã€‚
+	// Ö»·µ»Ø×ÀÃæÍ¼±êÁĞ±í£¨SysListView32£©¡£Òş²Ø×ÀÃæÍ¼±êÊ±¾ø²»ÄÜÒş²Ø SHELLDLL_DefView£¬
+	// ·ñÔò×ÀÃæÓÒ¼ü²Ëµ¥»áÒ»ÆğÊ§Ğ§¡£
 	private static List<IntPtr> IconLists()
 	{
 		return DesktopLists().Where((IntPtr h) => Class(h) == "SysListView32").ToList();
@@ -448,10 +448,10 @@ public static class DesktopVisibility
 	public static string SetHidden(bool taskbar, bool hide)
 	{
 		List<IntPtr> list = (taskbar ? Taskbars() : IconLists());
-		string text = (taskbar ? "ä»»åŠ¡æ " : "æ¡Œé¢å›¾æ ‡");
+		string text = (taskbar ? "ÈÎÎñÀ¸" : "×ÀÃæÍ¼±ê");
 		if (list.Count == 0)
 		{
-			return "æœªæ‰¾åˆ°" + text + "ï¼Œè¯·ç¡®è®¤ Windows Explorer å·²è¿è¡Œã€‚";
+			return "Î´ÕÒµ½" + text + "£¬ÇëÈ·ÈÏ Windows Explorer ÒÑÔËĞĞ¡£";
 		}
 		int num = 0;
 		Remember(list);
@@ -459,15 +459,15 @@ public static class DesktopVisibility
 		{
 			if (taskbarHidden == true && IsHidden(taskbar: true) == true && AppBarAutohideActive())
 			{
-				// æœ¬ä¼šè¯å·²ä¸»åŠ¨éšè—ï¼ˆé‡å¤åˆ‡æ¢ç­‰ï¼‰ï¼šä¸å†é‡å¤åˆ‡æ¢ AppBar ä¸çª—å£ï¼Œ
-				// é¿å…å·¥ä½œåŒºåå¤å˜åŒ–å¼•å‘ Wallpaper Engine ç­‰åŠ¨æ€å£çº¸é»‘å±ã€‚
-				// æ³¨æ„ï¼šå¿…é¡»å¸¦ taskbarHidden==true å‰ç¼€â€”â€”Windows åŸç”Ÿè‡ªåŠ¨éšè—æ”¶èµ·æ—¶çª—å£
-				// åŒæ ·ä¸å¯è§ï¼Œè‹¥è¯¯åˆ¤ä¸º"å·²éšè—"ä¼šè·³è¿‡çœŸæ­£çš„å¼ºåˆ¶éšè—ï¼ˆä»»åŠ¡æ æ‚¬åœä»å¼¹å‡ºï¼‰ã€‚
+				// ±¾»á»°ÒÑÖ÷¶¯Òş²Ø£¨ÖØ¸´ÇĞ»»µÈ£©£º²»ÔÙÖØ¸´ÇĞ»» AppBar Óë´°¿Ú£¬
+				// ±ÜÃâ¹¤×÷Çø·´¸´±ä»¯Òı·¢ Wallpaper Engine µÈ¶¯Ì¬±ÚÖ½ºÚÆÁ¡£
+				// ×¢Òâ£º±ØĞë´ø taskbarHidden==true Ç°×º¡ª¡ªWindows Ô­Éú×Ô¶¯Òş²ØÊÕÆğÊ±´°¿Ú
+				// Í¬Ñù²»¿É¼û£¬ÈôÎóÅĞÎª"ÒÑÒş²Ø"»áÌø¹ıÕæÕıµÄÇ¿ÖÆÒş²Ø£¨ÈÎÎñÀ¸ĞüÍ£ÈÔµ¯³ö£©¡£
 				Store.Trace("SHELL taskbar already hidden -> skip");
 			}
 			else
 			{
-				// è®°å½•åŸå§‹ AppBar çŠ¶æ€å¹¶åŠ ä¸Š ABS_AUTOHIDEï¼šExplorer é‡Šæ”¾å·¥ä½œåŒºï¼Œå…¨å±ä¸ç•™é€æ˜æ¡ã€‚
+				// ¼ÇÂ¼Ô­Ê¼ AppBar ×´Ì¬²¢¼ÓÉÏ ABS_AUTOHIDE£ºExplorer ÊÍ·Å¹¤×÷Çø£¬È«ÆÁ²»ÁôÍ¸Ã÷Ìõ¡£
 				try
 				{
 					if (originalAppBarState == null)
@@ -486,9 +486,9 @@ public static class DesktopVisibility
 				{
 					Store.Log(ex);
 				}
-				// ä¸¤é˜¶æ®µï¼šå…ˆè®© AppBar å·¥ä½œåŒºå˜åŒ–è¢« Explorer/DWM æ¶ˆåŒ–ï¼ˆæ¡Œé¢ä¸åŠ¨æ€å£çº¸å±‚é‡æ–°
-				// å¸ƒå±€ï¼‰ï¼Œå†æŠŠä»»åŠ¡æ çª—å£è—èµ·æ¥ã€‚åŒä¸€æ—¶åˆ»è¿å‘ä¸¤ä¸ªæ¡Œé¢çº§å˜æ›´æ—¶ï¼ŒWallpaper
-				// Engine çš„å£çº¸å±‚å®¹æ˜“ç¬é—´é»‘å±â€”â€”é”™å¼€ 400ms åå•æ¬¡è¿‡æ¸¡æ›´å¹³æ»‘ã€‚
+				// Á½½×¶Î£ºÏÈÈÃ AppBar ¹¤×÷Çø±ä»¯±» Explorer/DWM Ïû»¯£¨×ÀÃæÓë¶¯Ì¬±ÚÖ½²ãÖØĞÂ
+				// ²¼¾Ö£©£¬ÔÙ°ÑÈÎÎñÀ¸´°¿Ú²ØÆğÀ´¡£Í¬Ò»Ê±¿ÌÁ¬·¢Á½¸ö×ÀÃæ¼¶±ä¸üÊ±£¬Wallpaper
+				// Engine µÄ±ÚÖ½²ãÈİÒ×Ë²¼äºÚÆÁ¡ª¡ª´í¿ª 400ms ºóµ¥´Î¹ı¶É¸üÆ½»¬¡£
 				if (hideTaskbarTimer == null)
 				{
 					hideTaskbarTimer = new DispatcherTimer
@@ -499,7 +499,7 @@ public static class DesktopVisibility
 					{
 						hideTaskbarTimer.Stop();
 						HideTaskbarWindows(list);
-						// å³æ—¶å‹å›ï¼šé¼ æ ‡è§¦åŠåº•è¾¹æ—¶ Explorer ä¼šæŠŠä»»åŠ¡æ é‡æ–°æ˜¾ç¤ºå‡ºæ¥ï¼Œä¸ç­‰ç»´æŠ¤å¾ªç¯
+						// ¼´Ê±Ñ¹»Ø£ºÊó±ê´¥¼°µ×±ßÊ± Explorer »á°ÑÈÎÎñÀ¸ÖØĞÂÏÔÊ¾³öÀ´£¬²»µÈÎ¬»¤Ñ­»·
 						InstallRevealHook();
 					};
 				}
@@ -524,27 +524,27 @@ public static class DesktopVisibility
 		{
 			if (hide && (ReadHideIcons() ?? 0) == 1 && IsHidden(taskbar: false) == true)
 			{
-				// å›¾æ ‡å·²å¤„äºéšè—çŠ¶æ€ï¼ˆä¸Šæ¬¡ä¼šè¯ä¿æŒï¼‰ï¼šè·³è¿‡æ³¨å†Œè¡¨å†™å…¥ä¸ WM_SETTINGCHANGE
-				// å…¨æ¡Œé¢å¹¿æ’­ã€‚è¯¥å¹¿æ’­ä¼šè®© Explorer é‡æ–°å¸ƒå±€æ¡Œé¢ï¼ŒWallpaper Engine ç­‰åŠ¨æ€
-				// å£çº¸ä¼šç¬é—´é»‘å±ï¼Œä¸” SendMessageTimeout æœ€é•¿é˜»å¡ 2 ç§’â€”â€”å¯åŠ¨æ—¶ä¸åº”é‡å‘ã€‚
+				// Í¼±êÒÑ´¦ÓÚÒş²Ø×´Ì¬£¨ÉÏ´Î»á»°±£³Ö£©£ºÌø¹ı×¢²á±íĞ´ÈëÓë WM_SETTINGCHANGE
+				// È«×ÀÃæ¹ã²¥¡£¸Ã¹ã²¥»áÈÃ Explorer ÖØĞÂ²¼¾Ö×ÀÃæ£¬Wallpaper Engine µÈ¶¯Ì¬
+				// ±ÚÖ½»áË²¼äºÚÆÁ£¬ÇÒ SendMessageTimeout ×î³¤×èÈû 2 Ãë¡ª¡ªÆô¶¯Ê±²»Ó¦ÖØ·¢¡£
 				Store.Trace("SHELL icons already hidden -> skip");
 			}
 			else
 			{
-				// è¯Šæ–­ï¼ˆWE å…¼å®¹æ’æŸ¥ï¼‰ï¼šè®°å½•æœªå‘½ä¸­æ—©æœŸè¿”å›çš„åŸå› 
+				// Õï¶Ï£¨WE ¼æÈİÅÅ²é£©£º¼ÇÂ¼Î´ÃüÖĞÔçÆÚ·µ»ØµÄÔ­Òò
 				Store.Trace("SHELL icons full path reg=" + (ReadHideIcons() ?? -1) + " hidden=" + IsHidden(taskbar: false) + " lists=" + DesktopLists().Count);
-				// æ¡Œé¢å›¾æ ‡ï¼šå†™ Explorer åŸç”Ÿ HideIcons å¼€å…³ï¼ˆé¦–æ¬¡è®°å½•åŸå€¼ï¼Œé€€å‡º/å´©æºƒæ¢å¤æ—¶è¿˜åŸï¼‰
+				// ×ÀÃæÍ¼±ê£ºĞ´ Explorer Ô­Éú HideIcons ¿ª¹Ø£¨Ê×´Î¼ÇÂ¼Ô­Öµ£¬ÍË³ö/±ÀÀ£»Ö¸´Ê±»¹Ô­£©
 				if (originalHideIcons == null)
 				{
 					originalHideIcons = ReadHideIcons() ?? 0;
 				}
-				// ç¬¬ä¸€é˜¶æ®µï¼ˆç«‹å³ï¼‰ï¼šä»…å†™æ³¨å†Œè¡¨ï¼ˆä¸å¹¿æ’­ã€ä¸é˜»å¡ UI çº¿ç¨‹ï¼‰ï¼Œå¹¶é©¬ä¸Šåˆ‡æ¢å›¾æ ‡
-				// åˆ—è¡¨çª—å£â€”â€”è§†è§‰å³æ—¶ç”Ÿæ•ˆã€‚SW_HIDE/SW_SHOW ä¸è§¦å‘æ¡Œé¢é‡æ’ï¼Œå¯¹åŠ¨æ€å£çº¸å®‰å…¨ã€‚
+				// µÚÒ»½×¶Î£¨Á¢¼´£©£º½öĞ´×¢²á±í£¨²»¹ã²¥¡¢²»×èÈû UI Ïß³Ì£©£¬²¢ÂíÉÏÇĞ»»Í¼±ê
+				// ÁĞ±í´°¿Ú¡ª¡ªÊÓ¾õ¼´Ê±ÉúĞ§¡£SW_HIDE/SW_SHOW ²»´¥·¢×ÀÃæÖØÅÅ£¬¶Ô¶¯Ì¬±ÚÖ½°²È«¡£
 				WriteHideIcons(hide ? 1 : 0, broadcast: false);
 				num += HideIconWindows(list, hide);
-				// ç¬¬äºŒé˜¶æ®µï¼ˆ400ms åï¼‰ï¼šWM_SETTINGCHANGE å…¨æ¡Œé¢å¹¿æ’­è®© Explorer åŸç”ŸåŒæ­¥
-				// HideIcons çŠ¶æ€ã€‚å¹¿æ’­ä¼šè®© Explorer é‡æ–°å¸ƒå±€æ¡Œé¢ï¼ˆWallpaper Engine ç­‰åŠ¨æ€
-				// å£çº¸é»‘å±çš„æ¥æºï¼‰ï¼Œå¿…é¡»ä¸ä¸Šé¢çš„çª—å£åˆ‡æ¢é”™å¼€ 400msã€‚
+				// µÚ¶ş½×¶Î£¨400ms ºó£©£ºWM_SETTINGCHANGE È«×ÀÃæ¹ã²¥ÈÃ Explorer Ô­ÉúÍ¬²½
+				// HideIcons ×´Ì¬¡£¹ã²¥»áÈÃ Explorer ÖØĞÂ²¼¾Ö×ÀÃæ£¨Wallpaper Engine µÈ¶¯Ì¬
+				// ±ÚÖ½ºÚÆÁµÄÀ´Ô´£©£¬±ØĞëÓëÉÏÃæµÄ´°¿ÚÇĞ»»´í¿ª 400ms¡£
 				if (hideIconsTimer == null)
 				{
 					hideIconsTimer = new DispatcherTimer
@@ -570,16 +570,16 @@ public static class DesktopVisibility
 			iconsHidden = hide;
 			lastIconsChangeTick = Environment.TickCount;
 		}
-		// ç»´æŠ¤å¾ªç¯å¸¸é©»ï¼šé™¤ä»»åŠ¡æ å‹åˆ¶å¤–ï¼Œè¿˜è´Ÿè´£æ¡Œé¢å›¾æ ‡ä¸æ¡Œé¢å³é”®èœå•çš„çŠ¶æ€åŒæ­¥ã€‚
+		// Î¬»¤Ñ­»·³£×¤£º³ıÈÎÎñÀ¸Ñ¹ÖÆÍâ£¬»¹¸ºÔğ×ÀÃæÍ¼±êÓë×ÀÃæÓÒ¼ü²Ëµ¥µÄ×´Ì¬Í¬²½¡£
 		maintenance.Start();
 		if (num <= 0)
 		{
-			return "å·²è¯·æ±‚" + (hide ? "éšè—" : "æ˜¾ç¤º") + text;
+			return "ÒÑÇëÇó" + (hide ? "Òş²Ø" : "ÏÔÊ¾") + text;
 		}
-		return text + "éƒ¨åˆ†çª—å£åˆ‡æ¢å¤±è´¥ï¼Œè¯¦æƒ…å·²è®°å½•åœ¨ error.logã€‚";
+		return text + "²¿·Ö´°¿ÚÇĞ»»Ê§°Ü£¬ÏêÇéÒÑ¼ÇÂ¼ÔÚ error.log¡£";
 	}
 
-	// SW_HIDE å…¨éƒ¨ä»»åŠ¡æ çª—å£ï¼ˆä¸¤é˜¶æ®µéšè—çš„ç¬¬äºŒé˜¶æ®µï¼‰ã€‚å½»åº•éšè—åæ‚¬åœä¸å¼¹å‡ºã€‚
+	// SW_HIDE È«²¿ÈÎÎñÀ¸´°¿Ú£¨Á½½×¶ÎÒş²ØµÄµÚ¶ş½×¶Î£©¡£³¹µ×Òş²ØºóĞüÍ£²»µ¯³ö¡£
 	private static int HideTaskbarWindows(List<IntPtr> list)
 	{
 		int num = 0;
@@ -587,21 +587,21 @@ public static class DesktopVisibility
 		{
 			if (ShellBooting(item) || !ThrottledHide(item))
 			{
-				// explorer æ­£åœ¨é‡å¯åˆå§‹åŒ–æˆ–åˆšéšè—è¿‡ï¼šç”±ç»´æŠ¤å¾ªç¯ç¨åå¤„ç†ï¼Œé¿å…å´©æºƒå¾ªç¯
+				// explorer ÕıÔÚÖØÆô³õÊ¼»¯»ò¸ÕÒş²Ø¹ı£ºÓÉÎ¬»¤Ñ­»·ÉÔºó´¦Àí£¬±ÜÃâ±ÀÀ£Ñ­»·
 				continue;
 			}
 			if (!ShowWindowAsync(item, 0))
 			{
 				num++;
-				Store.Log(new Win32Exception(Marshal.GetLastWin32Error(), "æ— æ³•éšè— " + Class(item)));
+				Store.Log(new Win32Exception(Marshal.GetLastWin32Error(), "ÎŞ·¨Òş²Ø " + Class(item)));
 			}
 		}
 		Store.Trace("SHELL tray hidden windows=" + (list.Count - num) + " failed=" + num);
 		return num;
 	}
 
-	// ä¸¤é˜¶æ®µåˆ‡æ¢æ¡Œé¢å›¾æ ‡çš„ç¬¬ä¸€é˜¶æ®µï¼šå›¾æ ‡åˆ—è¡¨çª—å£çš„ SW_HIDE/SW_SHOWï¼Œè§†è§‰å³æ—¶ç”Ÿæ•ˆã€‚
-	// è¯¥æ“ä½œä¸è§¦å‘æ¡Œé¢é‡æ’ï¼›400ms åç”± BroadcastIconsChange å¹¿æ’­è®© Explorer åŸç”ŸåŒæ­¥ã€‚
+	// Á½½×¶ÎÇĞ»»×ÀÃæÍ¼±êµÄµÚÒ»½×¶Î£ºÍ¼±êÁĞ±í´°¿ÚµÄ SW_HIDE/SW_SHOW£¬ÊÓ¾õ¼´Ê±ÉúĞ§¡£
+	// ¸Ã²Ù×÷²»´¥·¢×ÀÃæÖØÅÅ£»400ms ºóÓÉ BroadcastIconsChange ¹ã²¥ÈÃ Explorer Ô­ÉúÍ¬²½¡£
 	private static int HideIconWindows(List<IntPtr> list, bool hide)
 	{
 		int num = 0;
@@ -609,14 +609,14 @@ public static class DesktopVisibility
 		{
 			if (hide && ShellBooting(item))
 			{
-				// explorer æ­£åœ¨é‡å¯åˆå§‹åŒ–ï¼šè·³è¿‡çª—å£åˆ‡æ¢ï¼ŒHideIcons æ³¨å†Œè¡¨å·²è®© Explorer
-				// åœ¨åˆå§‹åŒ–å®ŒæˆååŸç”Ÿéšè—å›¾æ ‡ï¼Œé¿å…ä¸ SysListView32 åˆå§‹åŒ–ç«äº‰å¼•å‘å´©æºƒå¾ªç¯
+				// explorer ÕıÔÚÖØÆô³õÊ¼»¯£ºÌø¹ı´°¿ÚÇĞ»»£¬HideIcons ×¢²á±íÒÑÈÃ Explorer
+				// ÔÚ³õÊ¼»¯Íê³ÉºóÔ­ÉúÒş²ØÍ¼±ê£¬±ÜÃâÓë SysListView32 ³õÊ¼»¯¾ºÕùÒı·¢±ÀÀ£Ñ­»·
 				continue;
 			}
 			if (!ShowWindowAsync(item, hide ? 0 : 8))
 			{
 				num++;
-				Store.Log(new Win32Exception(Marshal.GetLastWin32Error(), "æ— æ³•" + (hide ? "éšè—" : "æ˜¾ç¤º") + " " + Class(item)));
+				Store.Log(new Win32Exception(Marshal.GetLastWin32Error(), "ÎŞ·¨" + (hide ? "Òş²Ø" : "ÏÔÊ¾") + " " + Class(item)));
 			}
 		}
 		Store.Trace("SHELL icons windows " + (hide ? "hidden=" : "shown=") + (list.Count - num) + " failed=" + num);
@@ -645,15 +645,15 @@ public static class DesktopVisibility
 		return SetHidden(taskbar: false, !DesiredHidden(taskbar: false));
 	}
 
-	// å¸¸é©»å¯åŠ¨ç»´æŠ¤å¾ªç¯ï¼šé™¤ä»»åŠ¡æ /å›¾æ ‡çš„éšè—ç»´æŒå¤–ï¼Œè´Ÿè´£æ¡Œé¢å›¾æ ‡ä¸æ¡Œé¢å³é”®èœå•çš„
-	// å¤–éƒ¨çŠ¶æ€åŒæ­¥ï¼ˆè§ Maintainï¼‰ã€‚å¼€é”€ä»…æ¯ 2 ç§’ä¸€æ¬¡æ³¨å†Œè¡¨è¯»å–ã€‚
+	// ³£×¤Æô¶¯Î¬»¤Ñ­»·£º³ıÈÎÎñÀ¸/Í¼±êµÄÒş²ØÎ¬³ÖÍâ£¬¸ºÔğ×ÀÃæÍ¼±êÓë×ÀÃæÓÒ¼ü²Ëµ¥µÄ
+	// Íâ²¿×´Ì¬Í¬²½£¨¼û Maintain£©¡£¿ªÏú½öÃ¿ 2 ÃëÒ»´Î×¢²á±í¶ÁÈ¡¡£
 	public static void StartWatch()
 	{
 		maintenance.Start();
 	}
 
-	// explorer åˆšå¯åŠ¨çš„ä¸€å°æ®µæ—¶é—´é‡Œæ¡Œé¢å›¾æ ‡åˆ—è¡¨ä»åœ¨åˆå§‹åŒ–ï¼Œæ­¤æ—¶ SW_HIDE å®¹æ˜“ä¸
-	// comctl32 çš„ SysListView32 åˆå§‹åŒ–ç«äº‰ï¼Œå¼•å‘ explorer å´©æºƒå¾ªç¯ï¼ˆ0xc0000005ï¼‰ã€‚
+	// explorer ¸ÕÆô¶¯µÄÒ»Ğ¡¶ÎÊ±¼äÀï×ÀÃæÍ¼±êÁĞ±íÈÔÔÚ³õÊ¼»¯£¬´ËÊ± SW_HIDE ÈİÒ×Óë
+	// comctl32 µÄ SysListView32 ³õÊ¼»¯¾ºÕù£¬Òı·¢ explorer ±ÀÀ£Ñ­»·£¨0xc0000005£©¡£
 	private static bool ShellBooting(IntPtr h)
 	{
 		try
@@ -672,7 +672,7 @@ public static class DesktopVisibility
 		}
 	}
 
-	// å•çª—å£éšè—èŠ‚æµï¼ˆ3 ç§’ï¼‰ï¼Œé¿å… explorer åå¤é‡å»ºæ—¶é«˜é¢‘ ShowWindowAsyncã€‚
+	// µ¥´°¿ÚÒş²Ø½ÚÁ÷£¨3 Ãë£©£¬±ÜÃâ explorer ·´¸´ÖØ½¨Ê±¸ßÆµ ShowWindowAsync¡£
 	private static bool ThrottledHide(IntPtr h)
 	{
 		long key = h.ToInt64();
@@ -714,13 +714,13 @@ public static class DesktopVisibility
 		shownTick.Clear();
 	}
 
-	// ç”¨æˆ·æ­£åœ¨ä¸å¼€å§‹èœå•/æœç´¢/é€šçŸ¥é¢æ¿ç­‰ç³»ç»Ÿ UI äº¤äº’ï¼šæ­¤æ—¶ Explorer çš„çŠ¶æ€æœºæ­£åœ¨é©±åŠ¨
-	// æ˜¾ç¤ºåŠ¨ç”»ï¼Œä»»ä½• SW_HIDE/AppBar å˜æ›´éƒ½ä¼šæ‹‰æ‰¯å®ƒï¼ˆå¼€å§‹èœå•ä¸æœç´¢å¡é¡¿ã€åŠ¨æ€å£çº¸é»‘å±ï¼‰ï¼Œ
-	// å¿…é¡»å®Œå…¨æ”¾æ‰‹ã€‚
-	// æ³¨æ„ï¼šä¸å«"é¼ æ ‡æ‚¬åœå·²æ˜¾ç¤ºä»»åŠ¡æ "åˆ†æ”¯â€”â€”OnReveal/Maintain ä»…åœ¨å¼ºåˆ¶éšè—æ¨¡å¼
-	// ï¼ˆtaskbarHidden==trueï¼‰è¿è¡Œï¼Œè¯¥æ¨¡å¼ä¸‹ä»»åŠ¡æ å¼¹å‡ºå³åº”å‹å›ï¼›é¼ æ ‡æ‚¬åœæ”¾æ‰‹æ˜¯ä¸º
-	// ABS_AUTOHIDE è‡ªåŠ¨éšè—æ¨¡å¼æœåŠ¡çš„ï¼Œé‚£ç§æ¨¡å¼ taskbarHidden==false æ ¹æœ¬ä¸è¿›è¿™é‡Œï¼Œ
-	// æ‚¬åœæ”¾æ‰‹åªä¼šè®©å¼¹å‡ºæ¥çš„ä»»åŠ¡æ æ°¸è¿œå‹ä¸å›å»ï¼ˆ"éšè—å¤±æ•ˆ"æ ¹å› ï¼‰ã€‚
+	// ÓÃ»§ÕıÔÚÓë¿ªÊ¼²Ëµ¥/ËÑË÷/Í¨ÖªÃæ°åµÈÏµÍ³ UI ½»»¥£º´ËÊ± Explorer µÄ×´Ì¬»úÕıÔÚÇı¶¯
+	// ÏÔÊ¾¶¯»­£¬ÈÎºÎ SW_HIDE/AppBar ±ä¸ü¶¼»áÀ­³¶Ëü£¨¿ªÊ¼²Ëµ¥ÓëËÑË÷¿¨¶Ù¡¢¶¯Ì¬±ÚÖ½ºÚÆÁ£©£¬
+	// ±ØĞëÍêÈ«·ÅÊÖ¡£
+	// ×¢Òâ£º²»º¬"Êó±êĞüÍ£ÒÑÏÔÊ¾ÈÎÎñÀ¸"·ÖÖ§¡ª¡ªOnReveal/Maintain ½öÔÚÇ¿ÖÆÒş²ØÄ£Ê½
+	// £¨taskbarHidden==true£©ÔËĞĞ£¬¸ÃÄ£Ê½ÏÂÈÎÎñÀ¸µ¯³ö¼´Ó¦Ñ¹»Ø£»Êó±êĞüÍ£·ÅÊÖÊÇÎª
+	// ABS_AUTOHIDE ×Ô¶¯Òş²ØÄ£Ê½·şÎñµÄ£¬ÄÇÖÖÄ£Ê½ taskbarHidden==false ¸ù±¾²»½øÕâÀï£¬
+	// ĞüÍ£·ÅÊÖÖ»»áÈÃµ¯³öÀ´µÄÈÎÎñÀ¸ÓÀÔ¶Ñ¹²»»ØÈ¥£¨"Òş²ØÊ§Ğ§"¸ùÒò£©¡£
 	private static bool TaskbarInteractionActive()
 	{
 		IntPtr foreground = GetForegroundWindow();
@@ -732,10 +732,10 @@ public static class DesktopVisibility
 				return true;
 			}
 		}
-		// é”®ç›˜ Win é”® / å…¶å®ƒç¨‹åºå¼¹å‡ºå¼€å§‹èœå•ã€æœç´¢ã€é€šçŸ¥é¢æ¿æ—¶ï¼Œå‰å°çª—å£ä»æ˜¯åŸæ¥çš„åº”ç”¨ï¼Œ
-		// ä»»åŠ¡æ ä¼šå…ˆäºèœå•å‡ºç°ã€‚æ­¤æ—¶è‹¥ç«‹å³ SW_HIDE ä»»åŠ¡æ ï¼Œèœå•å¼¹å‡ºåŠ¨ç”»è¢«æ‰“æ–­ï¼Œ
-		// Win10 çš„ explorer çŠ¶æ€æœºè¢«æ‹‰æ‰¯ä¼šç›´æ¥å´©æºƒï¼ˆæ¡Œé¢é»‘å±ï¼‰ã€‚æšä¸¾å¯è§çš„ç³»ç»Ÿé¢æ¿
-		// çª—å£å…œåº•ï¼šé¢æ¿å­˜ç»­æœŸé—´å®Œå…¨æ”¾æ‰‹ï¼Œé¢æ¿å…³é—­åç”±ç»´æŠ¤å¾ªç¯æ¥ç®¡ã€‚
+		// ¼üÅÌ Win ¼ü / ÆäËü³ÌĞòµ¯³ö¿ªÊ¼²Ëµ¥¡¢ËÑË÷¡¢Í¨ÖªÃæ°åÊ±£¬Ç°Ì¨´°¿ÚÈÔÊÇÔ­À´µÄÓ¦ÓÃ£¬
+		// ÈÎÎñÀ¸»áÏÈÓÚ²Ëµ¥³öÏÖ¡£´ËÊ±ÈôÁ¢¼´ SW_HIDE ÈÎÎñÀ¸£¬²Ëµ¥µ¯³ö¶¯»­±»´ò¶Ï£¬
+		// Win10 µÄ explorer ×´Ì¬»ú±»À­³¶»áÖ±½Ó±ÀÀ££¨×ÀÃæºÚÆÁ£©¡£Ã¶¾Ù¿É¼ûµÄÏµÍ³Ãæ°å
+		// ´°¿Ú¶µµ×£ºÃæ°å´æĞøÆÚ¼äÍêÈ«·ÅÊÖ£¬Ãæ°å¹Ø±ÕºóÓÉÎ¬»¤Ñ­»·½Ó¹Ü¡£
 		bool shellPanelOpen = false;
 		EnumWindows((IntPtr h, IntPtr d) =>
 		{
@@ -752,16 +752,16 @@ public static class DesktopVisibility
 		return shellPanelOpen;
 	}
 
-	// äº¤äº’ç»“æŸåç»™ Explorer çŠ¶æ€æœºä¸€ä¸ªå®½é™æœŸæ”¶å°¾åŠ¨ç”»ï¼ˆå¼€å§‹èœå•å…³é—­ã€ä»»åŠ¡æ è‡ªåŠ¨éšè—å›è½ï¼‰ï¼Œ
-	// å®½é™æœŸå†…ä¸å‹åˆ¶ï¼Œè¿‡æœŸåç”±ç»´æŠ¤å¾ªç¯æ¥ç®¡ã€‚
+	// ½»»¥½áÊøºó¸ø Explorer ×´Ì¬»úÒ»¸ö¿íÏŞÆÚÊÕÎ²¶¯»­£¨¿ªÊ¼²Ëµ¥¹Ø±Õ¡¢ÈÎÎñÀ¸×Ô¶¯Òş²Ø»ØÂä£©£¬
+	// ¿íÏŞÆÚÄÚ²»Ñ¹ÖÆ£¬¹ıÆÚºóÓÉÎ¬»¤Ñ­»·½Ó¹Ü¡£
 	private static bool InteractionGraceActive()
 	{
 		return Environment.TickCount - lastInteractionTick < 8000;
 	}
 
-	// å‰å°çª—å£æ˜¯å¦ä¸º"æ™®é€šåº”ç”¨å…¨å±"ï¼ˆè¦†ç›–æŸå°æ˜¾ç¤ºå™¨å®Œæ•´åŒºåŸŸï¼‰ï¼š
-	// å…¨å±åº”ç”¨é‡Œé¼ æ ‡è§¦åº•è§¦å‘ä»»åŠ¡æ å¼¹å‡ºæ—¶ï¼Œä¸è§†ä¸º"ç”¨æˆ·æƒ³ç”¨ä»»åŠ¡æ "ï¼Œç«‹å³å‹å›ã€‚
-	// å¼€å§‹èœå•/æœç´¢/ç³»ç»Ÿé¢æ¿ä¸ç®—â€”â€”å®ƒä»¬çš„å¼¹å‡ºåŠ¨ç”»éœ€è¦ä»»åŠ¡æ çª—å£åœ¨åœºï¼Œä¿æŒåŸæœ‰æ”¾æ‰‹é€»è¾‘ã€‚
+	// Ç°Ì¨´°¿ÚÊÇ·ñÎª"ÆÕÍ¨Ó¦ÓÃÈ«ÆÁ"£¨¸²¸ÇÄ³Ì¨ÏÔÊ¾Æ÷ÍêÕûÇøÓò£©£º
+	// È«ÆÁÓ¦ÓÃÀïÊó±ê´¥µ×´¥·¢ÈÎÎñÀ¸µ¯³öÊ±£¬²»ÊÓÎª"ÓÃ»§ÏëÓÃÈÎÎñÀ¸"£¬Á¢¼´Ñ¹»Ø¡£
+	// ¿ªÊ¼²Ëµ¥/ËÑË÷/ÏµÍ³Ãæ°å²»Ëã¡ª¡ªËüÃÇµÄµ¯³ö¶¯»­ĞèÒªÈÎÎñÀ¸´°¿ÚÔÚ³¡£¬±£³ÖÔ­ÓĞ·ÅÊÖÂß¼­¡£
 	private static bool FullscreenAppActive()
 	{
 		IntPtr foreground = GetForegroundWindow();
@@ -789,7 +789,7 @@ public static class DesktopVisibility
 		return false;
 	}
 
-	// ä»»åŠ¡æ è¢« Explorer é‡æ–°æ˜¾ç¤ºæ—¶ç«‹å³å‹å›ï¼ˆWinEvent å›è°ƒçº¿ç¨‹ï¼Œä»…ç½•è§äº‹ä»¶ï¼‰ã€‚
+	// ÈÎÎñÀ¸±» Explorer ÖØĞÂÏÔÊ¾Ê±Á¢¼´Ñ¹»Ø£¨WinEvent »Øµ÷Ïß³Ì£¬½öº±¼ûÊÂ¼ş£©¡£
 	private static void OnReveal(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint eventThread, uint eventTime)
 	{
 		if (taskbarHidden != true || idObject != 0)
@@ -810,9 +810,9 @@ public static class DesktopVisibility
 			bool fullscreenApp = FullscreenAppActive();
 			if (TaskbarInteractionActive() && !fullscreenApp)
 			{
-				// ç”¨æˆ·åœ¨ä»»åŠ¡æ ä¸Šï¼ˆæ‚¬åœæ˜¾ç¤º/å¼€å§‹èœå•æ‰“å¼€ï¼‰ï¼šäº¤ç»™ Explorer çš„ ABS_AUTOHIDE
-				// çŠ¶æ€æœºè‡ªè¡Œç®¡ç†ï¼Œé¼ æ ‡ç¦»å¼€åå®ƒä¼šè‡ªå·±æ”¶èµ·ï¼Œä¸å† SW_HIDE æ‹‰æ‰¯ã€‚
-				// å…¨å±åº”ç”¨å‰å°æ—¶é™¤å¤–ï¼šè§¦åº•å¼¹å‡ºå±äºè¯¯è§¦ï¼Œç›´æ¥å‹å›ã€‚
+				// ÓÃ»§ÔÚÈÎÎñÀ¸ÉÏ£¨ĞüÍ£ÏÔÊ¾/¿ªÊ¼²Ëµ¥´ò¿ª£©£º½»¸ø Explorer µÄ ABS_AUTOHIDE
+				// ×´Ì¬»ú×ÔĞĞ¹ÜÀí£¬Êó±êÀë¿ªºóËü»á×Ô¼ºÊÕÆğ£¬²»ÔÙ SW_HIDE À­³¶¡£
+				// È«ÆÁÓ¦ÓÃÇ°Ì¨Ê±³ıÍâ£º´¥µ×µ¯³öÊôÓÚÎó´¥£¬Ö±½ÓÑ¹»Ø¡£
 				lastInteractionTick = Environment.TickCount;
 				return;
 			}
@@ -826,8 +826,8 @@ public static class DesktopVisibility
 			}
 			if (RecentlyShown(hwnd) && !fullscreenApp && TaskbarInteractionActive())
 			{
-				// åˆšæ˜¾ç¤º 900ms å†…ä¸”ç³»ç»Ÿé¢æ¿ï¼ˆå¼€å§‹èœå•/æœç´¢ï¼‰äº¤äº’ä¸­ï¼šèœå•å¼¹å‡ºåŠ¨ç”»è¿›è¡Œä¸­ï¼Œä¸æ‰“æ–­ã€‚
-				// é¼ æ ‡è§¦åº•è¯¯å¼¹ï¼ˆæ— ç³»ç»Ÿé¢æ¿äº¤äº’ï¼‰ä¸å…¨å±åº”ç”¨å‰å°æ—¶ä¸é€‚ç”¨ï¼šä»»åŠ¡æ é—ªç°å³å‹å›ï¼Œä¸ç•™æ®‹å½±ã€‚
+				// ¸ÕÏÔÊ¾ 900ms ÄÚÇÒÏµÍ³Ãæ°å£¨¿ªÊ¼²Ëµ¥/ËÑË÷£©½»»¥ÖĞ£º²Ëµ¥µ¯³ö¶¯»­½øĞĞÖĞ£¬²»´ò¶Ï¡£
+				// Êó±ê´¥µ×Îóµ¯£¨ÎŞÏµÍ³Ãæ°å½»»¥£©ÓëÈ«ÆÁÓ¦ÓÃÇ°Ì¨Ê±²»ÊÊÓÃ£ºÈÎÎñÀ¸ÉÁÏÖ¼´Ñ¹»Ø£¬²»Áô²ĞÓ°¡£
 				return;
 			}
 			Store.Trace("TASKBAR reveal " + cls + " -> re-hide" + (fullscreenApp ? " (fullscreen app)" : ""));
@@ -839,7 +839,7 @@ public static class DesktopVisibility
 		}
 	}
 
-	// å•çª—å£å‹å›èŠ‚æµï¼ˆ1000msï¼‰ï¼šExplorer åå¤é‡è¯•æ˜¾ç¤ºæ—¶é¿å…é«˜é¢‘æ‹‰æ‰¯é—ªå±ã€‚
+	// µ¥´°¿ÚÑ¹»Ø½ÚÁ÷£¨1000ms£©£ºExplorer ·´¸´ÖØÊÔÏÔÊ¾Ê±±ÜÃâ¸ßÆµÀ­³¶ÉÁÆÁ¡£
 	private static bool ThrottledRehide(IntPtr h)
 	{
 		long key = h.ToInt64();
@@ -857,8 +857,8 @@ public static class DesktopVisibility
 		return true;
 	}
 
-	// çª—å£åˆšå˜ä¸ºå¯è§çš„ 900ms å®½é™ï¼šé¦–æ¬¡å‘ç°å¯è§æ—¶è®°å½•æ—¶åˆ»å¹¶è¿”å› trueï¼ˆæ”¾è¿‡æœ¬è½®ï¼‰ï¼Œ
-	// ä¹‹åæ¯æ¬¡æ£€æŸ¥ï¼šä»åœ¨ 900ms å†…è¿”å› trueï¼›è¶…æ—¶åˆ™åˆ·æ–°æ—¶åˆ»å¹¶æ”¾è¡Œå‹åˆ¶ã€‚
+	// ´°¿Ú¸Õ±äÎª¿É¼ûµÄ 900ms ¿íÏŞ£ºÊ×´Î·¢ÏÖ¿É¼ûÊ±¼ÇÂ¼Ê±¿Ì²¢·µ»Ø true£¨·Å¹ı±¾ÂÖ£©£¬
+	// Ö®ºóÃ¿´Î¼ì²é£ºÈÔÔÚ 900ms ÄÚ·µ»Ø true£»³¬Ê±ÔòË¢ĞÂÊ±¿Ì²¢·ÅĞĞÑ¹ÖÆ¡£
 	private static bool RecentlyShown(IntPtr h)
 	{
 		long key = h.ToInt64();
@@ -890,10 +890,10 @@ public static class DesktopVisibility
 	{
 		try
 		{
-			// æ¡Œé¢å›¾æ ‡ä¸æ¡Œé¢å³é”®èœå•çš„çŠ¶æ€åŒæ­¥ï¼šç”¨æˆ·åœ¨æ¡Œé¢å³é”®ã€ŒæŸ¥çœ‹ â†’ æ˜¾ç¤ºæ¡Œé¢å›¾æ ‡ã€åˆ‡æ¢æ—¶ï¼Œ
-			// Explorer ä¼šå†™ HideIcons æ³¨å†Œè¡¨å€¼ã€‚æ£€æµ‹åˆ°ä¸åº”ç”¨ä¾§ä¸ä¸€è‡´æ—¶ä»¥ç³»ç»Ÿå®é™…çŠ¶æ€ä¸ºå‡†å¹¶åŒæ­¥
-			// åº”ç”¨åå¥½ï¼ˆä¸å†åƒæ—§ç‰ˆé‚£æ ·å¼ºåˆ¶å†™å›éšè—å€¼ã€ä¸å³é”®èœå•äº’ç›¸æ‹‰æ‰¯ï¼‰ã€‚åº”ç”¨è‡ªå·±åˆšåˆ‡æ¢å®Œ
-			// çš„ 2 ç§’å®½é™æœŸå†…ä¸å“åº”ï¼Œé¿å…è‡ªæˆ‘å›è¯»è¯¯åˆ¤ã€‚
+			// ×ÀÃæÍ¼±êÓë×ÀÃæÓÒ¼ü²Ëµ¥µÄ×´Ì¬Í¬²½£ºÓÃ»§ÔÚ×ÀÃæÓÒ¼ü¡¸²é¿´ ¡ú ÏÔÊ¾×ÀÃæÍ¼±ê¡¹ÇĞ»»Ê±£¬
+			// Explorer »áĞ´ HideIcons ×¢²á±íÖµ¡£¼ì²âµ½ÓëÓ¦ÓÃ²à²»Ò»ÖÂÊ±ÒÔÏµÍ³Êµ¼Ê×´Ì¬Îª×¼²¢Í¬²½
+			// Ó¦ÓÃÆ«ºÃ£¨²»ÔÙÏñ¾É°æÄÇÑùÇ¿ÖÆĞ´»ØÒş²ØÖµ¡¢ÓëÓÒ¼ü²Ëµ¥»¥ÏàÀ­³¶£©¡£Ó¦ÓÃ×Ô¼º¸ÕÇĞ»»Íê
+			// µÄ 2 Ãë¿íÏŞÆÚÄÚ²»ÏìÓ¦£¬±ÜÃâ×ÔÎÒ»Ø¶ÁÎóÅĞ¡£
 			if (Environment.TickCount - lastIconsChangeTick > 2000)
 			{
 				bool iconsOsHidden = (ReadHideIcons() ?? 0) == 1;
@@ -904,28 +904,28 @@ public static class DesktopVisibility
 					ExternalIconsChange?.Invoke(iconsOsHidden);
 				}
 			}
-			// ä¸€æ¬¡æšä¸¾ï¼Œå›¾æ ‡åŒæ­¥ä¸ä»»åŠ¡æ å‹åˆ¶å…±ç”¨ï¼šexplorer å´©æºƒæœŸé—´ Taskbars() è¿”å›ç©ºï¼Œ
-			// åç»­å‹åˆ¶å¾ªç¯è‡ªç„¶è·³è¿‡ï¼ˆçª—å£å·²é”€æ¯ï¼Œæ— ä»æ‹‰èµ·ï¼‰ã€‚
+			// Ò»´ÎÃ¶¾Ù£¬Í¼±êÍ¬²½ÓëÈÎÎñÀ¸Ñ¹ÖÆ¹²ÓÃ£ºexplorer ±ÀÀ£ÆÚ¼ä Taskbars() ·µ»Ø¿Õ£¬
+			// ºóĞøÑ¹ÖÆÑ­»·×ÔÈ»Ìø¹ı£¨´°¿ÚÒÑÏú»Ù£¬ÎŞ´ÓÀ­Æğ£©¡£
 			List<IntPtr> bars = Taskbars();
 			if (taskbarHidden == true)
 			{
 				bool fullscreenApp = FullscreenAppActive();
-				// ç”¨æˆ·æ­£åœ¨æ‰“å¼€/ä½¿ç”¨å¼€å§‹èœå•ã€æœç´¢æˆ–ä»»åŠ¡æ ï¼šå®Œå…¨æ”¾æ‰‹ï¼ˆExplorer çŠ¶æ€æœºæ­£åœ¨
-				// é©±åŠ¨æ˜¾ç¤ºåŠ¨ç”»ï¼Œæ­¤æ—¶ SW_HIDE æˆ–å·¥ä½œåŒºå˜åŒ–ä¼šè®©å¼€å§‹èœå•å¡é¡¿ã€åŠ¨æ€å£çº¸é»‘å±ï¼‰ã€‚
-				// å…¨å±åº”ç”¨å‰å°æ—¶é™¤å¤–ï¼šè§¦åº•å¼¹å‡ºä»»åŠ¡æ å±äºè¯¯è§¦ï¼Œä¿æŒå‹åˆ¶ã€‚
+				// ÓÃ»§ÕıÔÚ´ò¿ª/Ê¹ÓÃ¿ªÊ¼²Ëµ¥¡¢ËÑË÷»òÈÎÎñÀ¸£ºÍêÈ«·ÅÊÖ£¨Explorer ×´Ì¬»úÕıÔÚ
+				// Çı¶¯ÏÔÊ¾¶¯»­£¬´ËÊ± SW_HIDE »ò¹¤×÷Çø±ä»¯»áÈÃ¿ªÊ¼²Ëµ¥¿¨¶Ù¡¢¶¯Ì¬±ÚÖ½ºÚÆÁ£©¡£
+				// È«ÆÁÓ¦ÓÃÇ°Ì¨Ê±³ıÍâ£º´¥µ×µ¯³öÈÎÎñÀ¸ÊôÓÚÎó´¥£¬±£³ÖÑ¹ÖÆ¡£
 				if (TaskbarInteractionActive() && !fullscreenApp)
 				{
 					lastInteractionTick = Environment.TickCount;
 					return;
 				}
-				// äº¤äº’åˆšç»“æŸçš„å®½é™æœŸï¼šç­‰ Explorer çš„è‡ªåŠ¨éšè—åŠ¨ç”»æ”¶å°¾ï¼Œä¸ç«‹å³å‹åˆ¶ã€‚
+				// ½»»¥¸Õ½áÊøµÄ¿íÏŞÆÚ£ºµÈ Explorer µÄ×Ô¶¯Òş²Ø¶¯»­ÊÕÎ²£¬²»Á¢¼´Ñ¹ÖÆ¡£
 				if (InteractionGraceActive() && !fullscreenApp)
 				{
 					return;
 				}
-				// explorer é‡å¯/å…¶ä»–è½¯ä»¶æ”¹åŠ¨åå¯èƒ½æ¸…æ‰ ABS_AUTOHIDEï¼šé‡æ–°æ–­è¨€ï¼Œä¿æŒå·¥ä½œåŒºå…¨å±ã€‚
-				// explorer é‡å¯å 8 ç§’å†…ä¸ç¢°ï¼ˆShellBooting å®½é™ï¼‰ï¼šåˆå§‹åŒ–æœŸæ–­è¨€ä¼šæ‹‰æ‰¯çŠ¶æ€æœºï¼Œ
-				// å¼•å‘å´©æºƒå¾ªç¯ã€‚å†·å´ 5 ç§’ï¼šå·¥ä½œåŒºå˜åŒ–ä¼šè§¦å‘æ¡Œé¢ä¸å£çº¸å±‚é‡æ–°å¸ƒå±€ï¼Œé¢‘ç¹ç¿»è½¬å¿…é»‘å±ã€‚
+				// explorer ÖØÆô/ÆäËûÈí¼ş¸Ä¶¯ºó¿ÉÄÜÇåµô ABS_AUTOHIDE£ºÖØĞÂ¶ÏÑÔ£¬±£³Ö¹¤×÷ÇøÈ«ÆÁ¡£
+				// explorer ÖØÆôºó 8 ÃëÄÚ²»Åö£¨ShellBooting ¿íÏŞ£©£º³õÊ¼»¯ÆÚ¶ÏÑÔ»áÀ­³¶×´Ì¬»ú£¬
+				// Òı·¢±ÀÀ£Ñ­»·¡£ÀäÈ´ 5 Ãë£º¹¤×÷Çø±ä»¯»á´¥·¢×ÀÃæÓë±ÚÖ½²ãÖØĞÂ²¼¾Ö£¬Æµ·±·­×ª±ØºÚÆÁ¡£
 				IntPtr firstBar = bars.Count > 0 ? bars[0] : IntPtr.Zero;
 				try
 				{
@@ -939,8 +939,8 @@ public static class DesktopVisibility
 				{
 					Store.Log(ex);
 				}
-				// ä»»åŠ¡æ çª—å£è¢« explorer é‡å»ºä¸ºå¯è§æ—¶é‡æ–°éšè—ï¼ˆå¸¦å¯åŠ¨å®½é™ã€æ˜¾ç¤ºå®½é™ä¸èŠ‚æµï¼‰ã€‚
-				// å…¨å±åº”ç”¨å‰å°æ—¶è·³è¿‡ 900ms æ˜¾ç¤ºå®½é™ï¼šè§¦åº•å¼¹å‡ºä¸€å¾‹ç«‹å³å‹å›ã€‚
+				// ÈÎÎñÀ¸´°¿Ú±» explorer ÖØ½¨Îª¿É¼ûÊ±ÖØĞÂÒş²Ø£¨´øÆô¶¯¿íÏŞ¡¢ÏÔÊ¾¿íÏŞÓë½ÚÁ÷£©¡£
+				// È«ÆÁÓ¦ÓÃÇ°Ì¨Ê±Ìø¹ı 900ms ÏÔÊ¾¿íÏŞ£º´¥µ×µ¯³öÒ»ÂÉÁ¢¼´Ñ¹»Ø¡£
 				foreach (IntPtr item in bars)
 				{
 					if (IsWindowVisible(item) && !ShellBooting(item) && ThrottledHide(item) && (fullscreenApp || !RecentlyShown(item)))
@@ -963,9 +963,9 @@ public static class DesktopVisibility
 		{
 			return;
 		}
-		// å´©æºƒæ¢å¤ + æ­£å¸¸é‡å¯å…±ç”¨çš„è·¯å¾„ã€‚è‹¥æ–°ä¼šè¯æœ¬æ¥å°±è¦éšè—ä»»åŠ¡æ /æ¡Œé¢å›¾æ ‡ï¼Œ
-		// å°±ä¸è¦å…ˆæŠŠå®ƒä»¬è¿˜åŸå†é‡æ–°éšè—ï¼šè¿˜åŸ+é‡éšä¼šå„è‡ªè§¦å‘ä¸€æ¬¡æ¡Œé¢çº§å˜æ›´
-		// ï¼ˆWM_SETTINGCHANGE å¹¿æ’­ / å·¥ä½œåŒºå˜åŒ–ï¼‰ï¼ŒWallpaper Engine ç­‰åŠ¨æ€å£çº¸ä¼šç¬é—´é»‘å±ã€‚
+		// ±ÀÀ£»Ö¸´ + Õı³£ÖØÆô¹²ÓÃµÄÂ·¾¶¡£ÈôĞÂ»á»°±¾À´¾ÍÒªÒş²ØÈÎÎñÀ¸/×ÀÃæÍ¼±ê£¬
+		// ¾Í²»ÒªÏÈ°ÑËüÃÇ»¹Ô­ÔÙÖØĞÂÒş²Ø£º»¹Ô­+ÖØÒş»á¸÷×Ô´¥·¢Ò»´Î×ÀÃæ¼¶±ä¸ü
+		// £¨WM_SETTINGCHANGE ¹ã²¥ / ¹¤×÷Çø±ä»¯£©£¬Wallpaper Engine µÈ¶¯Ì¬±ÚÖ½»áË²¼äºÚÆÁ¡£
 		using (FileStream stream = File.OpenRead(RecoveryFile))
 		{
 			foreach (ShellState item in (List<ShellState>)new DataContractJsonSerializer(typeof(List<ShellState>)).ReadObject((Stream)stream))
@@ -1042,8 +1042,8 @@ public static class DesktopVisibility
 		{
 			if (keepIconsHidden)
 			{
-				// ç”¨æˆ·è®¾ç½®ã€Œéšè—æ¡Œé¢å›¾æ ‡ã€ä¸ºæŒä¹…åå¥½ï¼šé€€å‡ºæ—¶ä¸è¿˜åŸå›¾æ ‡ï¼Œ
-				// ä¸‹æ¬¡å¯åŠ¨ç›´æ¥è·³è¿‡éšè—æ“ä½œï¼ˆä¸å¹¿æ’­ WM_SETTINGCHANGEï¼‰ï¼Œé¿å…åŠ¨æ€å£çº¸é»‘å±ã€‚
+				// ÓÃ»§ÉèÖÃ¡¸Òş²Ø×ÀÃæÍ¼±ê¡¹Îª³Ö¾ÃÆ«ºÃ£ºÍË³öÊ±²»»¹Ô­Í¼±ê£¬
+				// ÏÂ´ÎÆô¶¯Ö±½ÓÌø¹ıÒş²Ø²Ù×÷£¨²»¹ã²¥ WM_SETTINGCHANGE£©£¬±ÜÃâ¶¯Ì¬±ÚÖ½ºÚÆÁ¡£
 				Store.Trace("SHELL keep icons hidden on exit");
 			}
 			else
@@ -1068,7 +1068,7 @@ public static class DesktopVisibility
 
 	public static void ShowAll()
 	{
-		// æ¢å¤åç»´æŠ¤å¾ªç¯ç»§ç»­è¿è¡Œï¼šæ¡Œé¢å›¾æ ‡ä¸å³é”®èœå•çš„åŒæ­¥ç›‘å¬ä¸èƒ½åœã€‚
+		// »Ö¸´ºóÎ¬»¤Ñ­»·¼ÌĞøÔËĞĞ£º×ÀÃæÍ¼±êÓëÓÒ¼ü²Ëµ¥µÄÍ¬²½¼àÌı²»ÄÜÍ£¡£
 		maintenance.Start();
 		hideTaskbarTimer?.Stop();
 		hideIconsTimer?.Stop();

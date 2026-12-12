@@ -2,8 +2,8 @@ using System;
 
 namespace GlassBoard;
 
-// ç³»ç»Ÿå‘½åç©ºé—´å…¥å£ï¼šæ­¤ç”µè„‘ / å›æ”¶ç«™ï¼Œé»˜è®¤å‡ºç°åœ¨é¢æ¿ä¸­ï¼Œ
-// å›¾æ ‡ä¸å¯åŠ¨å‡ä½¿ç”¨ç³»ç»Ÿå®˜æ–¹å®ç°ã€‚
+// ÏµÍ³ÃüÃû¿Õ¼äÈë¿Ú£º´ËµçÄÔ / »ØÊÕÕ¾£¬Ä¬ÈÏ³öÏÖÔÚÃæ°åÖĞ£¬
+// Í¼±êÓëÆô¶¯¾ùÊ¹ÓÃÏµÍ³¹Ù·½ÊµÏÖ¡£
 public static class SystemPlaces
 {
 	public const string ComputerClsid = "::{20D04FE0-3AEA-1069-A2D9-08002B30309D}";
@@ -22,7 +22,7 @@ public static class SystemPlaces
 	{
 		return new Entry
 		{
-			Name = "æ­¤ç”µè„‘",
+			Name = "´ËµçÄÔ",
 			Path = ComputerClsid,
 			IsFolder = true
 		};

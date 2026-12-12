@@ -39,8 +39,8 @@ public sealed class WidgetWindow : GlassWindow
 
 	public readonly string Kind;
 
-	// æ‰‹åŠ¨æ‹–åŠ¨ç®¡çº¿çŠ¶æ€ï¼šè£¸æ‹–ä¸ grip/æŒ‡é’ˆæ‹–å…±ç”¨ã€‚æŠ“å–åç§»åˆ¶ï¼ˆé¼ æ ‡ âˆ’ çª—å£å·¦ä¸Šè§’ï¼‰ï¼Œ
-	// MouseMove çƒ­è·¯å¾„åªæœ‰ä¸€è¡Œä½ç½®è®¡ç®—ï¼›dragActive æœŸé—´ä¸€åˆ‡ä½ç½®/å°ºå¯¸/é‡çƒ˜ç„™å…¥å£è¢«å®ˆå«ã€‚
+	// ÊÖ¶¯ÍÏ¶¯¹ÜÏß×´Ì¬£ºÂãÍÏÓë grip/Ö¸ÕëÍÏ¹²ÓÃ¡£×¥È¡Æ«ÒÆÖÆ£¨Êó±ê ? ´°¿Ú×óÉÏ½Ç£©£¬
+	// MouseMove ÈÈÂ·¾¶Ö»ÓĞÒ»ĞĞÎ»ÖÃ¼ÆËã£»dragActive ÆÚ¼äÒ»ÇĞÎ»ÖÃ/³ß´ç/ÖØºæ±ºÈë¿Ú±»ÊØÎÀ¡£
 	private bool dragActive;
 	private bool gripDragging;
 	private double dragOffsetX;
@@ -93,7 +93,7 @@ public sealed class WidgetWindow : GlassWindow
 
 	private TextBlock batteryStatus;
 
-	// â€”â€” æ—¥å†å¡ç‰‡ â€”â€”
+	// ¡ª¡ª ÈÕÀú¿¨Æ¬ ¡ª¡ª
 	private DateTime calCardMonth = DateTime.MinValue;
 	private TextBlock[] calWeekCells;
 	private List<Grid> calCardCells;
@@ -111,7 +111,7 @@ public sealed class WidgetWindow : GlassWindow
 
 	private DateTime lastCalCardCheck = DateTime.MinValue;
 
-	// â€”â€” ç³»ç»Ÿç›‘æ§å¡ç‰‡ â€”â€”
+	// ¡ª¡ª ÏµÍ³¼à¿Ø¿¨Æ¬ ¡ª¡ª
 	private TextBlock monCpuText;
 
 	private TextBlock monMemText;
@@ -150,7 +150,7 @@ public sealed class WidgetWindow : GlassWindow
 
 	private NoteItem currentNote;
 
-	// å¾…åŠåŒºï¼ˆtodo å…¥å£åœ¨ Header å³ä¸Šè§’â€œ+â€ï¼›é»˜è®¤æ”¶èµ·ï¼Œå±•å¼€åæ˜¾ç¤ºè¾“å…¥è¡Œ+ä»Šæ—¥/å†å²åˆ—è¡¨ï¼‰
+	// ´ı°ìÇø£¨todo Èë¿ÚÔÚ Header ÓÒÉÏ½Ç¡°+¡±£»Ä¬ÈÏÊÕÆğ£¬Õ¹¿ªºóÏÔÊ¾ÊäÈëĞĞ+½ñÈÕ/ÀúÊ·ÁĞ±í£©
 	private StackPanel todoZone;
 
 	private TextBox todoInput;
@@ -177,7 +177,7 @@ public sealed class WidgetWindow : GlassWindow
 
 	private string clockStamp = "";
 
-	// â€”â€” éŸ³ä¹å¾‹åŠ¨ â€”â€”
+	// ¡ª¡ª ÒôÀÖÂÉ¶¯ ¡ª¡ª
 	private Canvas vizCanvas;
 
 	private DispatcherTimer vizTimer;
@@ -226,19 +226,19 @@ public sealed class WidgetWindow : GlassWindow
 
 	private void InitializeBareDragging()
 	{
-		// å¾‹åŠ¨ç»„ä»¶æ˜¯ç‹¬ç«‹æ— æ¡†è£…é¥°ï¼šç‚¹å‡»ä¸æ‹–åŠ¨ã€æ— ä»»ä½•äº¤äº’ã€‚
+		// ÂÉ¶¯×é¼şÊÇ¶ÀÁ¢ÎŞ¿ò×°ÊÎ£ºµã»÷²»ÍÏ¶¯¡¢ÎŞÈÎºÎ½»»¥¡£
 		if (Kind == "visualizer")
 		{
 			return;
 		}
-		// è£¸æ‹–ï¼ˆä¸ä¾èµ– DragMove æ¨¡æ€ï¼‰ï¼šMouseDown é›¶å»¶è¿Ÿè¿›æ‹–åŠ¨æ€ï¼ˆåªè®°èµ·ç‚¹ï¼Œä¸ Handledã€ä¸æ•è·ï¼Œ
-		// ç‚¹å‡»è¯­ä¹‰åŸæ ·ä¿ç•™ï¼‰â†’ MouseMove å…ˆæ ¡éªŒå·¦é”®ã€å† 1:1 è·Ÿéšï¼ˆçƒ­è·¯å¾„åªç®—ä½ç½®ï¼‰â†’
-		// MouseUp çœŸæ‹–è¿‡æ‰åšä¸€æ¬¡ SolvePlacement è½ä½ + è½ç›˜ã€‚
+		// ÂãÍÏ£¨²»ÒÀÀµ DragMove Ä£Ì¬£©£ºMouseDown ÁãÑÓ³Ù½øÍÏ¶¯Ì¬£¨Ö»¼ÇÆğµã£¬²» Handled¡¢²»²¶»ñ£¬
+		// µã»÷ÓïÒåÔ­Ñù±£Áô£©¡ú MouseMove ÏÈĞ£Ñé×ó¼ü¡¢ÔÙ 1:1 ¸úËæ£¨ÈÈÂ·¾¶Ö»ËãÎ»ÖÃ£©¡ú
+		// MouseUp ÕæÍÏ¹ı²Å×öÒ»´Î SolvePlacement ÂäÎ» + ÂäÅÌ¡£
 		Root.PreviewMouseMove += (object a, MouseEventArgs e) =>
 		{
-			// æ‚¬æµ®è·Ÿèµ°é˜²æŠ¤ç¬¬ä¸€é“ï¼šWin32 å®æ—¶æŒ‰é”®çŠ¶æ€æ ¡éªŒï¼ˆWPF e.LeftButton/Mouse.LeftButton
-			// åœ¨æ•è·æ€å¶å‘è¯¯æŠ¥ Releasedï¼Œä¼šä¸­é€”ææ–­æ‹–åŠ¨ï¼‰ã€‚å·¦é”®æ²¡æŒ‰ä½ç«‹åˆ»æ¸…æ‹–åŠ¨æ€ï¼›
-			// è‹¥æœ¬æ¬¡çœŸæ‹–è¿‡ä½† MouseUp äº‹ä»¶è¢«åï¼ˆæ•è·è¢«å¤º/äº‹ä»¶è·¯ç”±æ–­è£‚ï¼‰ï¼Œè¿™é‡Œå…œåº•è½ä½ã€‚
+			// Ğü¸¡¸ú×ß·À»¤µÚÒ»µÀ£ºWin32 ÊµÊ±°´¼ü×´Ì¬Ğ£Ñé£¨WPF e.LeftButton/Mouse.LeftButton
+			// ÔÚ²¶»ñÌ¬Å¼·¢Îó±¨ Released£¬»áÖĞÍ¾Æş¶ÏÍÏ¶¯£©¡£×ó¼üÃ»°´×¡Á¢¿ÌÇåÍÏ¶¯Ì¬£»
+			// Èô±¾´ÎÕæÍÏ¹ıµ« MouseUp ÊÂ¼ş±»ÍÌ£¨²¶»ñ±»¶á/ÊÂ¼şÂ·ÓÉ¶ÏÁÑ£©£¬ÕâÀï¶µµ×ÂäÎ»¡£
 			if ((Native.GetAsyncKeyState(1) & 0x8000) == 0)
 			{
 				FinishDrag();
@@ -254,8 +254,8 @@ public sealed class WidgetWindow : GlassWindow
 			double dy = current.Y - dragDownPoint.Y;
 			if (!dragMoved)
 			{
-				// æœªè¾¾ä½ç§»é˜ˆå€¼ï¼šä¸ç®—æ‹–åŠ¨ï¼ˆæ­¤æ—¶æ¾æ‰‹ = æ™®é€šç‚¹å‡»ï¼ŒåŸæ ·æ”¾è¡Œç»™åŸå…ƒç´ â€”â€”
-				// æ—¥å†åˆ‡æœˆ/é€‰æ—¥æœŸ/å›ä»Šå¤©å…¨é è¿™æ¡ï¼‰ã€‚é˜ˆå€¼ 4pxï¼ˆæ›¼å“ˆé¡¿ï¼‰é˜²æ‰‹æŠ–è¯¯åç‚¹å‡»ã€‚
+				// Î´´ïÎ»ÒÆãĞÖµ£º²»ËãÍÏ¶¯£¨´ËÊ±ËÉÊÖ = ÆÕÍ¨µã»÷£¬Ô­Ñù·ÅĞĞ¸øÔ­ÔªËØ¡ª¡ª
+				// ÈÕÀúÇĞÔÂ/Ñ¡ÈÕÆÚ/»Ø½ñÌìÈ«¿¿ÕâÌõ£©¡£ãĞÖµ 4px£¨Âü¹ş¶Ù£©·ÀÊÖ¶¶ÎóÍÌµã»÷¡£
 				if (Math.Abs(dx) + Math.Abs(dy) < 4.0)
 				{
 					return;
@@ -278,18 +278,18 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				Store.Trace("WIDGET DRAG moveN kind=" + Kind + " frame=" + dragFrameNo + " dx=" + Math.Round(dx) + " at=" + Math.Round(Left) + "," + Math.Round(Top));
 			}
-			// çƒ­è·¯å¾„å°±è¿™ä¸€è¡Œä½ç½®è®¡ç®—ï¼šé¼ æ ‡å±å¹•åæ ‡ âˆ’ æŠ“å–åç§»ï¼Œä»…å·¥ä½œåŒºé’³åˆ¶ã€‚
-			// å¸é™„/å†²çªè§£ç®—å…¨éƒ¨ç•™åˆ° MouseUp è½ä½æ—¶ä¸€æ¬¡æ‰§è¡Œã€‚
+			// ÈÈÂ·¾¶¾ÍÕâÒ»ĞĞÎ»ÖÃ¼ÆËã£ºÊó±êÆÁÄ»×ø±ê ? ×¥È¡Æ«ÒÆ£¬½ö¹¤×÷ÇøÇ¯ÖÆ¡£
+			// Îü¸½/³åÍ»½âËãÈ«²¿Áôµ½ MouseUp ÂäÎ»Ê±Ò»´ÎÖ´ĞĞ¡£
 			Rect wa = DesktopWindowPolicy.WorkArea(this);
 			Left = FeatureRules.Position(current.X - dragOffsetX, wa.Left, wa.Width, Width);
 			Top = FeatureRules.Position(current.Y - dragOffsetY, wa.Top, wa.Height, Height);
-			// å¼ºåˆ¶æ•´çª—é‡ç»˜ï¼šæ— æ¡†é€æ˜çª—å£å¿«é€Ÿç§»åŠ¨æ—¶ DWM ä¼šåœ¨æ—§ä½ç½®ç•™æ®‹å½±ï¼ˆ"é—ªå‡ºå¦ä¸€ä¸ªç»„ä»¶"ï¼‰ï¼Œ
-			// æ ‡è„è®© WPF æ¯å¸§é‡åˆæˆã€‚
+			// Ç¿ÖÆÕû´°ÖØ»æ£ºÎŞ¿òÍ¸Ã÷´°¿Ú¿ìËÙÒÆ¶¯Ê± DWM »áÔÚ¾ÉÎ»ÖÃÁô²ĞÓ°£¨"ÉÁ³öÁíÒ»¸ö×é¼ş"£©£¬
+			// ±êÔàÈÃ WPF Ã¿Ö¡ÖØºÏ³É¡£
 			Root.InvalidateVisual();
 		};
 		Root.LostMouseCapture += (object a, MouseEventArgs e) =>
 		{
-			// æ‚¬æµ®è·Ÿèµ°é˜²æŠ¤ç¬¬äºŒé“ï¼šæ•è·è¢«å¤º/çª—å£å¤±ç„¦æ—¶æ¸…æ‹–åŠ¨æ€ï¼ˆup ä¸¢å¤±æ—¶ç”±æŒ‰é”®æ ¡éªŒå…œåº•è½ä½ï¼‰ã€‚
+			// Ğü¸¡¸ú×ß·À»¤µÚ¶şµÀ£º²¶»ñ±»¶á/´°¿ÚÊ§½¹Ê±ÇåÍÏ¶¯Ì¬£¨up ¶ªÊ§Ê±ÓÉ°´¼üĞ£Ñé¶µµ×ÂäÎ»£©¡£
 			Store.Trace("WIDGET DRAG lost kind=" + Kind + " active=" + dragActive + " moved=" + dragMoved);
 			if (dragActive && dragMoved)
 			{
@@ -321,7 +321,7 @@ public sealed class WidgetWindow : GlassWindow
 				}
 				if (dependencyObject == Root)
 				{
-					// é›¶å»¶è¿Ÿè¿›å…¥æ‹–åŠ¨æ€ï¼šè®°å½•æŠ“å–åç§»ï¼ˆé¼ æ ‡å±å¹•åæ ‡ âˆ’ çª—å£ Left/Topï¼‰ï¼Œä¸ Handledã€ä¸æ•è·ã€‚
+					// ÁãÑÓ³Ù½øÈëÍÏ¶¯Ì¬£º¼ÇÂ¼×¥È¡Æ«ÒÆ£¨Êó±êÆÁÄ»×ø±ê ? ´°¿Ú Left/Top£©£¬²» Handled¡¢²»²¶»ñ¡£
 					Point p = Mouse.GetPosition(null);
 					dragActive = true;
 					dragMoved = false;
@@ -336,13 +336,13 @@ public sealed class WidgetWindow : GlassWindow
 		};
 	}
 
-	// æ‹–åŠ¨è½ä½ï¼ˆå¹‚ç­‰ï¼‰ï¼šçœŸæ‹–è¿‡æ‰æ‰§è¡Œä¸€æ¬¡ SolvePlacement å¸é™„è§£ç®— + è½ç›˜ + é‡çƒ˜ç„™ã€‚
-	// è°ƒç”¨ç‚¹ï¼šMouseUp äº‹ä»¶ã€MouseMove æŒ‰é”®æ ¡éªŒå…œåº•ï¼ˆup è¢«åæ—¶ï¼‰ã€LostMouseCaptureã€‚
+	// ÍÏ¶¯ÂäÎ»£¨ÃİµÈ£©£ºÕæÍÏ¹ı²ÅÖ´ĞĞÒ»´Î SolvePlacement Îü¸½½âËã + ÂäÅÌ + ÖØºæ±º¡£
+	// µ÷ÓÃµã£ºMouseUp ÊÂ¼ş¡¢MouseMove °´¼üĞ£Ñé¶µµ×£¨up ±»ÍÌÊ±£©¡¢LostMouseCapture¡£
 	private void FinishDrag()
 	{
 		if (!dragMoved)
 		{
-			// æ²¡æ‹–è¿‡ = æ™®é€šç‚¹å‡»ï¼šä»€ä¹ˆéƒ½ä¸åšï¼Œç‚¹å‡»è‡ªç„¶åˆ°è¾¾åŸå…ƒç´ ï¼ˆæ—¥å†åˆ‡æœˆ/é€‰æ—¥æœŸé è¿™ä¸ªä¿æŒå¯é ï¼‰ã€‚
+			// Ã»ÍÏ¹ı = ÆÕÍ¨µã»÷£ºÊ²Ã´¶¼²»×ö£¬µã»÷×ÔÈ»µ½´ïÔ­ÔªËØ£¨ÈÕÀúÇĞÔÂ/Ñ¡ÈÕÆÚ¿¿Õâ¸ö±£³Ö¿É¿¿£©¡£
 			dragActive = false;
 			return;
 		}
@@ -357,7 +357,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		double l = Left;
 		double t = Top;
-		// è½ä½æ—¶æ‰è·‘ä¸€æ¬¡ SolvePlacementï¼šå±å¹•è¾¹å¸é™„ + é‚»å±…å¸é™„ + å†²çªè§£ç®—ã€‚
+		// ÂäÎ»Ê±²ÅÅÜÒ»´Î SolvePlacement£ºÆÁÄ»±ßÎü¸½ + ÁÚ¾ÓÎü¸½ + ³åÍ»½âËã¡£
 		ResolveDrag(ref l, ref t, pointer: false);
 		Store.Trace("WIDGET DRAG solved kind=" + Kind + " raw=" + Math.Round(Left) + "," + Math.Round(Top) + " -> " + Math.Round(l) + "," + Math.Round(t));
 		Left = l;
@@ -373,11 +373,11 @@ public sealed class WidgetWindow : GlassWindow
 		M.C.Save();
 		Backdrop(LightTheme);
 		ApplyWidgetGlass();
-		// æ‹–åŠ¨ç»“æŸåæŠŠ Dock æå›ç»„ä»¶ä¹‹ä¸Šï¼ˆå¾‹åŠ¨/æ—¶é’Ÿç­‰ç»ä¸ç›–ä½ Dockï¼‰ã€‚
+		// ÍÏ¶¯½áÊøºó°Ñ Dock Ìá»Ø×é¼şÖ®ÉÏ£¨ÂÉ¶¯/Ê±ÖÓµÈ¾ø²»¸Ç×¡ Dock£©¡£
 		M.C.Dock.RaiseAboveWidgets();
 	}
 
-	// æ‹–åŠ¨å®ˆå«ï¼šæ‹–åŠ¨æ€æœŸé—´ä»»ä½•è·¯å¾„çš„ Backdrop é‡çƒ˜ç„™éƒ½ç›´æ¥è·³è¿‡ï¼ˆçƒ˜ç„™ç»“æœåŸºäºæ—§ä½ç½®ï¼Œä¼šé—ªï¼‰ã€‚
+	// ÍÏ¶¯ÊØÎÀ£ºÍÏ¶¯Ì¬ÆÚ¼äÈÎºÎÂ·¾¶µÄ Backdrop ÖØºæ±º¶¼Ö±½ÓÌø¹ı£¨ºæ±º½á¹û»ùÓÚ¾ÉÎ»ÖÃ£¬»áÉÁ£©¡£
 	public override void Backdrop(bool light)
 	{
 		if (dragActive)
@@ -387,7 +387,7 @@ public sealed class WidgetWindow : GlassWindow
 		base.Backdrop(light);
 	}
 
-	// æ‰‹åŠ¨æ‹–å…¥å£ï¼šè®°å½•æŠ“å–åç§»å¹¶æ•è·é¼ æ ‡ï¼ˆæ ‡é¢˜æ‹–å…±ç”¨ï¼‰ã€‚
+	// ÊÖ¶¯ÍÏÈë¿Ú£º¼ÇÂ¼×¥È¡Æ«ÒÆ²¢²¶»ñÊó±ê£¨±êÌâÍÏ¹²ÓÃ£©¡£
 	private void BeginManualDrag()
 	{
 		Point p = Mouse.GetPosition(null);
@@ -407,8 +407,8 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// æ‹–åŠ¨ç®¡çº¿ç»Ÿä¸€å…¥å£ï¼šå€™é€‰ä½ç½® â†’ WidgetManager.SolvePlacementï¼ˆå·¥ä½œåŒºé’³åˆ¶ â†’ å±å¹•è¾¹å¸é™„ â†’
-	// é‚»å±…å¸é™„ â†’ å†²çªè§£ç®—ï¼šå…ˆå¹³ç§»è‡ªå·±è®©ä½ã€ä»æ”¾ä¸ä¸‹æ‰é’³åˆ¶è‡ªèº«å°ºå¯¸ï¼Œæ°¸ä¸æ¨é‚»å±…ï¼‰ã€‚
+	// ÍÏ¶¯¹ÜÏßÍ³Ò»Èë¿Ú£ººòÑ¡Î»ÖÃ ¡ú WidgetManager.SolvePlacement£¨¹¤×÷ÇøÇ¯ÖÆ ¡ú ÆÁÄ»±ßÎü¸½ ¡ú
+	// ÁÚ¾ÓÎü¸½ ¡ú ³åÍ»½âËã£ºÏÈÆ½ÒÆ×Ô¼ºÈÃÎ»¡¢ÈÔ·Å²»ÏÂ²ÅÇ¯ÖÆ×ÔÉí³ß´ç£¬ÓÀ²»ÍÆÁÚ¾Ó£©¡£
 	private void ResolveDrag(ref double left, ref double top, bool pointer)
 	{
 		Rect solved = M.SolvePlacement(Kind, new Rect(left, top, Width, Height), snapEdges: true, snapNeighbors: true, allowShrink: false);
@@ -508,9 +508,9 @@ public sealed class WidgetWindow : GlassWindow
 			string text = item.Tag as string;
 			if (WidgetRules.Kinds.Contains(text))
 			{
-				// ä¸€ kind ä¸€çª—åå¡ç‰‡åªæ˜¯å¸ƒå±€å®¹å™¨ï¼šèƒŒæ™¯æµ“åº¦åªç”±çª—å£ç»ç’ƒå±‚ï¼ˆGlassPercentï¼‰æ¶‚ä¸€éï¼Œ
-				// å¡ç‰‡ä¸å†è‡ªæ¶‚ Fill + Lineï¼Œå¦åˆ™ framed ç»„ä»¶å‡ºç°"ç»ç’ƒå¤–åœˆ + å¡ç‰‡å†…åº•"åŒå±‚èƒŒæ™¯ä¸åŒé“æè¾¹ã€‚
-				// æ— æ¡†ï¼ˆBareShellï¼‰æ—¶ç»™é€æ˜ç”»åˆ·ä¿å‘½ä¸­ï¼šæ•´å—ç»„ä»¶é¢ç§¯å¯æŠ“æ‹–ï¼Œä½†ä¸äº§ç”Ÿè§†è§‰èƒŒæ™¯ã€‚
+				// Ò» kind Ò»´°ºó¿¨Æ¬Ö»ÊÇ²¼¾ÖÈİÆ÷£º±³¾°Å¨¶ÈÖ»ÓÉ´°¿Ú²£Á§²ã£¨GlassPercent£©Í¿Ò»±é£¬
+				// ¿¨Æ¬²»ÔÙ×ÔÍ¿ Fill + Line£¬·ñÔò framed ×é¼ş³öÏÖ"²£Á§ÍâÈ¦ + ¿¨Æ¬ÄÚµ×"Ë«²ã±³¾°ÓëË«µÀÃè±ß¡£
+				// ÎŞ¿ò£¨BareShell£©Ê±¸øÍ¸Ã÷»­Ë¢±£ÃüÖĞ£ºÕû¿é×é¼şÃæ»ı¿É×¥ÍÏ£¬µ«²»²úÉúÊÓ¾õ±³¾°¡£
 				item.Background = (BareShell ? System.Windows.Media.Brushes.Transparent : null);
 				item.BorderBrush = null;
 				item.BorderThickness = new Thickness(0.0);
@@ -519,7 +519,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		if (BareShell)
 		{
-			// backdrop åªéšè—ä¸ä¸¢å¼ƒï¼šåˆ‡å›æœ‰æ¡†ç›´æ¥æ¢å¤æ˜¾ç¤ºï¼Œç¦æ­¢é‡æ–°æ•è·+çƒ˜ç„™ã€‚
+			// backdrop Ö»Òş²Ø²»¶ªÆú£ºÇĞ»ØÓĞ¿òÖ±½Ó»Ö¸´ÏÔÊ¾£¬½ûÖ¹ÖØĞÂ²¶»ñ+ºæ±º¡£
 			Surface.Visibility = Visibility.Collapsed;
 			foreach (Border item2 in from b in Root.Children.OfType<Border>()
 				where b.Tag as string == "material" || b.Tag as string == "backdrop"
@@ -542,7 +542,7 @@ public sealed class WidgetWindow : GlassWindow
 	{
 		MenuItem menuItem = new MenuItem
 		{
-			Header = "å¤–è§‚ DIY Â· æ–‡å­—é¢œè‰² / æ— æ¡† / æ ·å¼"
+			Header = "Íâ¹Û DIY ¡¤ ÎÄ×ÖÑÕÉ« / ÎŞ¿ò / ÑùÊ½"
 		};
 		menuItem.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -551,7 +551,7 @@ public sealed class WidgetWindow : GlassWindow
 		menu.Items.Insert(0, menuItem);
 		MenuItem bare = new MenuItem
 		{
-			Header = "æ— æ¡†æ¨¡å¼",
+			Header = "ÎŞ¿òÄ£Ê½",
 			IsCheckable = true,
 			IsChecked = StyleFor(kind).Frameless
 		};
@@ -559,8 +559,8 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			StyleFor(kind).Frameless = bare.IsChecked;
 			M.C.Save();
-			// åªåŠ¨æœ¬çª—ï¼šä¸ M.Sync()ã€ä¸ Build()â€”â€”èƒŒæ™¯åŒ…/æ‹†ç”± ApplyCardAppearance å¤„ç†ï¼Œ
-			// åˆ‡å›æœ‰æ¡†æ—¶ backdrop åªæ¢å¤æ˜¾ç¤ºï¼Œä¸é‡æ–°æ•è·çƒ˜ç„™ã€‚
+			// Ö»¶¯±¾´°£º²» M.Sync()¡¢²» Build()¡ª¡ª±³¾°°ü/²ğÓÉ ApplyCardAppearance ´¦Àí£¬
+			// ÇĞ»ØÓĞ¿òÊ± backdrop Ö»»Ö¸´ÏÔÊ¾£¬²»ÖØĞÂ²¶»ñºæ±º¡£
 			ApplyCardAppearance();
 			ApplyWidgetGlass();
 			FitContent();
@@ -736,7 +736,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		else
 		{
-			SetText(date, (widgetStyle.ClockStyle == 1) ? now.ToString("dd MMMM", cultureInfo) : now.ToString("Mæœˆdæ—¥  dddd"));
+			SetText(date, (widgetStyle.ClockStyle == 1) ? now.ToString("dd MMMM", cultureInfo) : now.ToString("MÔÂdÈÕ  dddd"));
 			SetText(weekday, now.ToString("dddd", cultureInfo));
 		}
 		if (weekday != null)
@@ -759,8 +759,8 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// æ—¶é’Ÿç§’æ•°ç”¨æ¸²æŸ“å¸§é©±åŠ¨ï¼šDispatcherTimer åœ¨ UI çº¿ç¨‹ç¹å¿™æ—¶ä¼šå»¶è¿Ÿè§¦å‘ï¼ˆç°è±¡=ç§’æ•°
-	// éš”ä¸¤ä¸‰ç§’æ‰è·³ä¸€ä¸‹ï¼‰ã€‚æ¸²æŸ“å¸§æ¯å¸§å›è°ƒä¸€æ¬¡ï¼Œç§’å˜åŒ–ç«‹å³åæ˜ ï¼Œæ°¸ä¸ç´¯ç§¯å»¶è¿Ÿã€‚
+	// Ê±ÖÓÃëÊıÓÃäÖÈ¾Ö¡Çı¶¯£ºDispatcherTimer ÔÚ UI Ïß³Ì·±Ã¦Ê±»áÑÓ³Ù´¥·¢£¨ÏÖÏó=ÃëÊı
+	// ¸ôÁ½ÈıÃë²ÅÌøÒ»ÏÂ£©¡£äÖÈ¾Ö¡Ã¿Ö¡»Øµ÷Ò»´Î£¬Ãë±ä»¯Á¢¼´·´Ó³£¬ÓÀ²»ÀÛ»ıÑÓ³Ù¡£
 	private bool clockFrameHooked;
 	private int lastClockSecond = -1;
 	private void HookClockFrame()
@@ -787,7 +787,7 @@ public sealed class WidgetWindow : GlassWindow
 	{
 		if (!IsVisible || clock == null)
 		{
-			// åŒä¿é™©ï¼šçª—å£éšè—åå¸§é’©å¿…é¡»æ‘˜æ‰ï¼ˆæ¸²æŸ“å¾ªç¯ç©ºé—²=æ—  WM_TIMER ç©ºè½¬ï¼‰
+			// Ë«±£ÏÕ£º´°¿ÚÒş²ØºóÖ¡¹³±ØĞëÕªµô£¨äÖÈ¾Ñ­»·¿ÕÏĞ=ÎŞ WM_TIMER ¿Õ×ª£©
 			UnhookClockFrame();
 			return;
 		}
@@ -895,11 +895,11 @@ public sealed class WidgetWindow : GlassWindow
 	{
 		M = manager;
 		Kind = kind;
-		// ç»„ä»¶å†…è¾¹è·è¦†å†™ä¸º 10ï¼ˆåŸºç±» 14 ç•™ç»™çµåŠ¨å²›ï¼‰ï¼›ç»ç’ƒ Surface ä» 10px å†…ç¼˜å¼€å§‹ã€‚
+		// ×é¼şÄÚ±ß¾à¸²Ğ´Îª 10£¨»ùÀà 14 Áô¸øÁé¶¯µº£©£»²£Á§ Surface ´Ó 10px ÄÚÔµ¿ªÊ¼¡£
 		Root.Margin = new Thickness(10.0);
 		InitializeBareDragging();
-		// æ—¶é’Ÿå¸§é’©ç”Ÿå‘½å‘¨æœŸè·Ÿéšå¯è§æ€§ï¼šéšè—å³è„±é’©ï¼ˆRendering è®¢é˜…å­˜åœ¨ä¼šè®© WPF æ¸²æŸ“æ—¶é’Ÿ
-		// æ¯å¸§ tickï¼Œæ¶ˆæ¯æ³µæ¯ç§’ç©ºè½¬å‡ ååœˆï¼‰ï¼›å¯è§æ—¶æŒ‰éœ€é‡æŒ‚ï¼ˆä»…æ—¶é’Ÿé¢æ¿æœ‰ç§’é’ˆå˜åŒ–ï¼‰ã€‚
+		// Ê±ÖÓÖ¡¹³ÉúÃüÖÜÆÚ¸úËæ¿É¼ûĞÔ£ºÒş²Ø¼´ÍÑ¹³£¨Rendering ¶©ÔÄ´æÔÚ»áÈÃ WPF äÖÈ¾Ê±ÖÓ
+		// Ã¿Ö¡ tick£¬ÏûÏ¢±ÃÃ¿Ãë¿Õ×ª¼¸Ê®È¦£©£»¿É¼ûÊ±°´ĞèÖØ¹Ò£¨½öÊ±ÖÓÃæ°åÓĞÃëÕë±ä»¯£©¡£
 		IsVisibleChanged += delegate
 		{
 			if (IsVisible)
@@ -911,7 +911,7 @@ public sealed class WidgetWindow : GlassWindow
 				UnhookClockFrame();
 			}
 		};
-		Title = "GlassBoard ç»„ä»¶ " + WidgetRules.Names[Array.IndexOf(WidgetRules.Kinds, kind)];
+		Title = "GlassBoard ×é¼ş " + WidgetRules.Names[Array.IndexOf(WidgetRules.Kinds, kind)];
 		ShowActivated = false;
 		DesktopCoverGuard.Track(this, (bool r) =>
 		{
@@ -926,20 +926,20 @@ public sealed class WidgetWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Top,
 			Margin = new Thickness(0.0, 9.0, 0.0, 0.0),
 			Cursor = Cursors.SizeAll,
-			ToolTip = "æ‹–åŠ¨ç»„ä»¶é¢æ¿"
+			ToolTip = "ÍÏ¶¯×é¼şÃæ°å"
 		};
 		moveGrip.Template = GlassWindow.GripTemplate();
 		Root.Children.Add(moveGrip);
 		moveGrip.DragStarted += (object s, DragStartedEventArgs e) =>
 		{
-			// æ‹–åŠ¨å®ˆå«ï¼šgrip æ‹–åŠ¨æœŸé—´ä¸è£¸æ‹–åŒç­‰å¯¹å¾…ï¼Œä»»ä½•ä½ç½®/å°ºå¯¸/é‡çƒ˜ç„™å…¥å£éƒ½è¢«è·³è¿‡ã€‚
+			// ÍÏ¶¯ÊØÎÀ£ºgrip ÍÏ¶¯ÆÚ¼äÓëÂãÍÏÍ¬µÈ¶Ô´ı£¬ÈÎºÎÎ»ÖÃ/³ß´ç/ÖØºæ±ºÈë¿Ú¶¼±»Ìø¹ı¡£
 			gripDragging = true;
 		};
 		moveGrip.DragDelta += (object s, DragDeltaEventArgs e) =>
 		{
 			if (!M.C.Prefs.Widgets.Locked)
 			{
-				// æ‹–åŠ¨è¿‡ç¨‹çº¯è·Ÿéšï¼ˆä»…å·¥ä½œåŒºé’³åˆ¶ï¼‰ï¼Œå¸é™„/è§£ç®—ç•™åˆ° DragCompletedã€‚
+				// ÍÏ¶¯¹ı³Ì´¿¸úËæ£¨½ö¹¤×÷ÇøÇ¯ÖÆ£©£¬Îü¸½/½âËãÁôµ½ DragCompleted¡£
 				Rect wa = DesktopWindowPolicy.WorkArea(this);
 				double l = FeatureRules.Position(Left + e.HorizontalChange, wa.Left, wa.Width, Width);
 				double t = FeatureRules.Position(Top + e.VerticalChange, wa.Top, wa.Height, Height);
@@ -966,16 +966,16 @@ public sealed class WidgetWindow : GlassWindow
 			M.C.Save();
 			Backdrop(LightTheme);
 			ApplyWidgetGlass();
-			// æ‹–åŠ¨ç»“æŸåæŠŠ Dock æå›ç»„ä»¶ä¹‹ä¸Šï¼ˆå¾‹åŠ¨/æ—¶é’Ÿç­‰ç»ä¸ç›–ä½ Dockï¼‰ã€‚
+			// ÍÏ¶¯½áÊøºó°Ñ Dock Ìá»Ø×é¼şÖ®ÉÏ£¨ÂÉ¶¯/Ê±ÖÓµÈ¾ø²»¸Ç×¡ Dock£©¡£
 			M.C.Dock.RaiseAboveWidgets();
 		};
-		// ç»„ä»¶å°ºå¯¸åªåœ¨è®¾ç½® DIY å®½/é«˜æ»‘æ†é‡Œè°ƒï¼ˆWidgetSizing è·¯å¾„ï¼‰ï¼Œæ— ç¼©æ”¾æ‰‹æŸ„ã€‚
+		// ×é¼ş³ß´çÖ»ÔÚÉèÖÃ DIY ¿í/¸ß»¬¸ËÀïµ÷£¨WidgetSizing Â·¾¶£©£¬ÎŞËõ·ÅÊÖ±ú¡£
 		Closed += (object s, EventArgs e) =>
 		{
-			// åªæœ‰ç”¨æˆ·ä¸»åŠ¨å…³é—­æ‰ç¦ç”¨ç»„ä»¶ï¼›ç¨‹åºé€€å‡º/ç³»ç»Ÿå…³æœºæ—¶ä¿æŒå¯ç”¨çŠ¶æ€ã€‚
-			// çª—å£å…³é—­ä¸æ•´ä¸ªç¨‹åºé€€å‡ºå¯èƒ½äº¤é”™å‘ç”Ÿï¼ˆå¤–éƒ¨ WM_CLOSEã€åœ¨çº¿æ›´æ–°é‡å¯ç­‰ï¼‰ï¼Œ
-			// å› æ­¤æŠŠç¦ç”¨åˆ¤å®šå»¶è¿Ÿåˆ° UI ç©ºé—²å›è°ƒï¼šè‹¥å±Šæ—¶ç¨‹åºå·²è¿›å…¥é€€å‡ºæµç¨‹
-			// ï¼ˆShuttingDown=trueï¼‰ï¼Œæˆ–å›è°ƒæ ¹æœ¬æ¥ä¸åŠæ‰§è¡Œï¼Œå°±ç»ä¸ç®—"ç”¨æˆ·å…³é—­"ã€‚
+			// Ö»ÓĞÓÃ»§Ö÷¶¯¹Ø±Õ²Å½ûÓÃ×é¼ş£»³ÌĞòÍË³ö/ÏµÍ³¹Ø»úÊ±±£³ÖÆôÓÃ×´Ì¬¡£
+			// ´°¿Ú¹Ø±ÕÓëÕû¸ö³ÌĞòÍË³ö¿ÉÄÜ½»´í·¢Éú£¨Íâ²¿ WM_CLOSE¡¢ÔÚÏß¸üĞÂÖØÆôµÈ£©£¬
+			// Òò´Ë°Ñ½ûÓÃÅĞ¶¨ÑÓ³Ùµ½ UI ¿ÕÏĞ»Øµ÷£ºÈô½ìÊ±³ÌĞòÒÑ½øÈëÍË³öÁ÷³Ì
+			// £¨ShuttingDown=true£©£¬»ò»Øµ÷¸ù±¾À´²»¼°Ö´ĞĞ£¬¾Í¾ø²»Ëã"ÓÃ»§¹Ø±Õ"¡£
 			bool disable = !stopped && !M.C.ShuttingDown;
 			stopped = true;
 			if (Kind == "monitor")
@@ -1011,7 +1011,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// ç³»ç»Ÿä¼šè¯ç»“æŸï¼ˆå…³æœº/æ³¨é”€ï¼‰ï¼šåœ¨çª—å£è¢«é”€æ¯å‰æ ‡è®°é€€å‡ºï¼Œé¿å…ç»„ä»¶è¢«å½“ä½œ"ç”¨æˆ·å…³é—­"è€Œç¦ç”¨
+	// ÏµÍ³»á»°½áÊø£¨¹Ø»ú/×¢Ïú£©£ºÔÚ´°¿Ú±»Ïú»ÙÇ°±ê¼ÇÍË³ö£¬±ÜÃâ×é¼ş±»µ±×÷"ÓÃ»§¹Ø±Õ"¶ø½ûÓÃ
 	public void MarkSessionEnding()
 	{
 		M.C.ShuttingDown = true;
@@ -1021,8 +1021,8 @@ public sealed class WidgetWindow : GlassWindow
 	{
 		if (Kind == "visualizer")
 		{
-			// å¾‹åŠ¨æ°¸è¿œè´´æ¡Œé¢æœ€åº•å±‚ï¼šåªæœ‰æ¡Œé¢ä¿æŠ¤ï¼ˆWin+D æ˜¾ç¤ºæ¡Œé¢ï¼‰æ—¶ç½®é¡¶ï¼Œ
-			// å…¶ä½™æ—¶é—´æ™®é€šå±‚æ²‰åœ¨ Dock ä¹‹ä¸‹ï¼Œâ€œç»„ä»¶ç½®é¡¶â€è®¾ç½®å¯¹å¾‹åŠ¨ä¸ç”Ÿæ•ˆã€‚
+			// ÂÉ¶¯ÓÀÔ¶Ìù×ÀÃæ×îµ×²ã£ºÖ»ÓĞ×ÀÃæ±£»¤£¨Win+D ÏÔÊ¾×ÀÃæ£©Ê±ÖÃ¶¥£¬
+			// ÆäÓàÊ±¼äÆÕÍ¨²ã³ÁÔÚ Dock Ö®ÏÂ£¬¡°×é¼şÖÃ¶¥¡±ÉèÖÃ¶ÔÂÉ¶¯²»ÉúĞ§¡£
 			Topmost = desktopRaised;
 		}
 		else
@@ -1031,8 +1031,8 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// å¾‹åŠ¨ Z åºæ²‰åˆ° Dock æ­£ä¸‹æ–¹ï¼šéç½®é¡¶ + SetWindowPos after=Dockï¼ˆNOSIZE|NOMOVE|NOACTIVATEï¼‰ã€‚
-	// Dock ä¿æŒéç½®é¡¶ï¼Œæ™®é€šåº”ç”¨çª—å£æ¿€æ´»æ—¶ç›–å¾‹åŠ¨ã€Dock åˆå åœ¨å¾‹åŠ¨ä¹‹ä¸Šã€‚
+	// ÂÉ¶¯ Z Ğò³Áµ½ Dock ÕıÏÂ·½£º·ÇÖÃ¶¥ + SetWindowPos after=Dock£¨NOSIZE|NOMOVE|NOACTIVATE£©¡£
+	// Dock ±£³Ö·ÇÖÃ¶¥£¬ÆÕÍ¨Ó¦ÓÃ´°¿Ú¼¤»îÊ±¸ÇÂÉ¶¯¡¢Dock ÓÖµşÔÚÂÉ¶¯Ö®ÉÏ¡£
 	internal void SinkBelow(IntPtr dockHwnd)
 	{
 		try
@@ -1054,19 +1054,19 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// ç»„ä»¶èƒŒæ™¯ä¸æºå¼ºè°ƒè‰²ï¼ˆå¼ºè°ƒè‰²åªç”¨äºæ ‡é¢˜æ–‡å­—ç­‰å‰æ™¯å…ƒç´ ï¼‰
+	// ×é¼ş±³¾°²»²ôÇ¿µ÷É«£¨Ç¿µ÷É«Ö»ÓÃÓÚ±êÌâÎÄ×ÖµÈÇ°¾°ÔªËØ£©
 	protected override int AccentForFill => -1;
 
 	public void UpdateOptions(string kind)
 	{
 		if (dragActive)
 		{
-			// æ‹–åŠ¨å®ˆå«ï¼šé€‰é¡¹åŒæ­¥/é‡å»ºä¼šæŠŠçª—å£æ‹½å›å­˜æ¡£ä½ç½®ä¸å°ºå¯¸ï¼Œæ‹–åŠ¨æ€æœŸé—´æ•´ä¸ªå…¥å£è·³è¿‡ã€‚
-			// æ•°æ®åˆ·æ–°èµ°ç‹¬ç«‹ Tick() é“¾ï¼Œä¸å—å½±å“ã€‚
+			// ÍÏ¶¯ÊØÎÀ£ºÑ¡ÏîÍ¬²½/ÖØ½¨»á°Ñ´°¿Ú×§»Ø´æµµÎ»ÖÃÓë³ß´ç£¬ÍÏ¶¯Ì¬ÆÚ¼äÕû¸öÈë¿ÚÌø¹ı¡£
+			// Êı¾İË¢ĞÂ×ß¶ÀÁ¢ Tick() Á´£¬²»ÊÜÓ°Ïì¡£
 			return;
 		}
 		WidgetOptions widgets = M.C.Prefs.Widgets;
-		// å• kind çª—å£ï¼šKind åœ¨æ„é€ æ—¶å›ºå®šï¼ŒUpdateOptions åªåˆ·æ–°é€‰é¡¹
+		// µ¥ kind ´°¿Ú£ºKind ÔÚ¹¹ÔìÊ±¹Ì¶¨£¬UpdateOptions Ö»Ë¢ĞÂÑ¡Ïî
 		bool flag = signature != Kind + "/" + M.C.Prefs.Light + "/" + widgets.CompactMusic + "/" + AppearanceSignature + "/" + GlassMaterials.DarkSurface(widgets.Material, M.C.Prefs.Light) + "/" + M.C.Prefs.Dock.Accent + "/" + widgets.VisualizerStyle + "/" + widgets.VisualizerColor;
 		LightTheme = M.C.Prefs.Light;
 		MotionEnabled = M.C.Prefs.Dock.MotionEnabled;
@@ -1080,7 +1080,7 @@ public sealed class WidgetWindow : GlassWindow
 		Rect rect = DesktopWindowPolicy.WorkArea(this);
 		if (Kind == "visualizer")
 		{
-			// å¾‹åŠ¨ç»„ä»¶ï¼šå®½é«˜å®Œå…¨ç”± DIY æ»‘æ†å†³å®šï¼Œä¸å‚ä¸ FitContent å†…å®¹è‡ªé€‚åº”ã€‚
+			// ÂÉ¶¯×é¼ş£º¿í¸ßÍêÈ«ÓÉ DIY »¬¸Ë¾ö¶¨£¬²»²ÎÓë FitContent ÄÚÈİ×ÔÊÊÓ¦¡£
 			WidgetKindPosition vizSize = widgets.KindPos(Kind);
 			Width = Math.Max(240.0, Math.Min(vizSize.Width ?? 450.0, rect.Width - 30.0));
 			Height = Math.Max(72.0, Math.Min(vizSize.Height ?? 190.0, rect.Height - 30.0));
@@ -1100,8 +1100,8 @@ public sealed class WidgetWindow : GlassWindow
 		UpdateBattery();
 		if (Kind == "calendar")
 		{
-			// Build æœŸé—´ building=true ä¼šè®© RefreshCalendarCard æ—©é€€ï¼š42 æ ¼éª¨æ¶åœ¨ Build æ”¶å°¾æ—¶è¡¥å»ºï¼Œ
-			// å¦åˆ™æ—¥å†åªå‰©æ ‡é¢˜+æ˜ŸæœŸè¡Œ+ç©ºç½‘æ ¼ï¼ˆçª—å£é«˜åœåœ¨å ä½å€¼ï¼‰ã€‚
+			// Build ÆÚ¼ä building=true »áÈÃ RefreshCalendarCard ÔçÍË£º42 ¸ñ¹Ç¼ÜÔÚ Build ÊÕÎ²Ê±²¹½¨£¬
+			// ·ñÔòÈÕÀúÖ»Ê£±êÌâ+ĞÇÆÚĞĞ+¿ÕÍø¸ñ£¨´°¿Ú¸ßÍ£ÔÚÕ¼Î»Öµ£©¡£
 			RefreshCalendarCard();
 		}
 		FitContent();
@@ -1110,7 +1110,7 @@ public sealed class WidgetWindow : GlassWindow
 		double? num2 = widgetPanelPosition.Top;
 		if (Kind == "visualizer")
 		{
-			// å¾‹åŠ¨ç»„ä»¶ï¼šæŒ‰é”šç‚¹å®šä½åˆ°å·¥ä½œåŒºå››è¾¹ï¼ˆä¸è½ç›˜ Left/Topï¼Œä½ç½®å®Œå…¨ç”±é”šç‚¹+åç§»å†³å®šï¼‰ã€‚
+			// ÂÉ¶¯×é¼ş£º°´Ãªµã¶¨Î»µ½¹¤×÷ÇøËÄ±ß£¨²»ÂäÅÌ Left/Top£¬Î»ÖÃÍêÈ«ÓÉÃªµã+Æ«ÒÆ¾ö¶¨£©¡£
 			VisualizerAnchor(out double vx, out double vy, rect, widgets);
 			num = vx;
 			num2 = vy;
@@ -1122,9 +1122,9 @@ public sealed class WidgetWindow : GlassWindow
 				num = num ?? M.C.Prefs.Placement.WidgetLeft;
 				num2 = num2 ?? M.C.Prefs.Placement.WidgetTop;
 			}
-			// é¦–æ¬¡å®šä½ç«‹å³è½ç›˜ï¼šé»˜è®¤å…¬å¼ä¾èµ–çª—å£å®½é«˜ï¼Œå†…å®¹å˜åŒ–ä¼šè®©ä½ç½®æ¥å›æ¼‚ç§»
-			// ï¼ˆç”¨æˆ·åé¦ˆ"ç»„ä»¶æ¯æ¬¡å‡ºç°ä½ç½®éƒ½ä¸ä¸€æ ·"çš„æ ¹å› ï¼‰ã€‚è½ç›˜åä½ç½®åªéš
-			// ç”¨æˆ·æ‹–åŠ¨æˆ–é‡å é”™ä½å˜åŒ–ï¼Œæ°¸è¿œç¨³å®šã€‚
+			// Ê×´Î¶¨Î»Á¢¼´ÂäÅÌ£ºÄ¬ÈÏ¹«Ê½ÒÀÀµ´°¿Ú¿í¸ß£¬ÄÚÈİ±ä»¯»áÈÃÎ»ÖÃÀ´»ØÆ¯ÒÆ
+			// £¨ÓÃ»§·´À¡"×é¼şÃ¿´Î³öÏÖÎ»ÖÃ¶¼²»Ò»Ñù"µÄ¸ùÒò£©¡£ÂäÅÌºóÎ»ÖÃÖ»Ëæ
+			// ÓÃ»§ÍÏ¶¯»òÖØµş´íÎ»±ä»¯£¬ÓÀÔ¶ÎÈ¶¨¡£
 			if (num == null || num2 == null)
 			{
 				num = num ?? (rect.Right - Width - 18.0 - (double)(Array.IndexOf(WidgetRules.Kinds, Kind) % 2) * (Width - 8.0));
@@ -1136,9 +1136,9 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		double finalLeft = num ?? (rect.Right - Width - 18.0 - (double)(Array.IndexOf(WidgetRules.Kinds, Kind) % 2) * (Width - 8.0));
 		double finalTop = num2 ?? (rect.Top + 18.0 + (double)(Array.IndexOf(WidgetRules.Kinds, Kind) / 2 * 245));
-		// NaN/Infinity å…œåº•ï¼šä»»ä¸€ä½ç½®æºæŸåï¼ˆDock æœªæ˜¾ç¤ºã€é…ç½®å¼‚å¸¸ã€æ˜¾ç¤ºå™¨æšä¸¾ä¸­é€”ï¼‰éƒ½ä¼š
-		// è®©çª—å£ Left/Top=NaN â†’ é¢æ¿åˆ›å»ºæŠ›å¼‚å¸¸è¿›å…¥ 60s å†·å´ â†’ ç»„ä»¶æ°¸è¿œæ‰“ä¸å¼€ã€‚
-		// è¿™é‡Œç»Ÿä¸€è½å›å·¥ä½œåŒºå³ä¸Šé»˜è®¤ä½ï¼Œä¿è¯"æ‰“å¼€"æœ¬èº«æ°¸è¿œæˆåŠŸã€‚
+		// NaN/Infinity ¶µµ×£ºÈÎÒ»Î»ÖÃÔ´Ëğ»µ£¨Dock Î´ÏÔÊ¾¡¢ÅäÖÃÒì³£¡¢ÏÔÊ¾Æ÷Ã¶¾ÙÖĞÍ¾£©¶¼»á
+		// ÈÃ´°¿Ú Left/Top=NaN ¡ú Ãæ°å´´½¨Å×Òì³£½øÈë 60s ÀäÈ´ ¡ú ×é¼şÓÀÔ¶´ò²»¿ª¡£
+		// ÕâÀïÍ³Ò»Âä»Ø¹¤×÷ÇøÓÒÉÏÄ¬ÈÏÎ»£¬±£Ö¤"´ò¿ª"±¾ÉíÓÀÔ¶³É¹¦¡£
 		if (double.IsNaN(finalLeft) || double.IsInfinity(finalLeft))
 		{
 			finalLeft = rect.Right - Width - 18.0;
@@ -1159,7 +1159,7 @@ public sealed class WidgetWindow : GlassWindow
 		UpdateBattery();
 	}
 
-	// é‡å é”™ä½ä¸“ç”¨ï¼šç›´æ¥è½ä½å¹¶åˆ·æ–°ç»ç’ƒï¼ˆä¸é‡å»ºå†…å®¹ã€ä¸åŠ¨é…ç½®é‡Œçš„ Positionï¼Œç”±è°ƒç”¨æ–¹è½ç›˜ï¼‰ã€‚
+	// ÖØµş´íÎ»×¨ÓÃ£ºÖ±½ÓÂäÎ»²¢Ë¢ĞÂ²£Á§£¨²»ÖØ½¨ÄÚÈİ¡¢²»¶¯ÅäÖÃÀïµÄ Position£¬ÓÉµ÷ÓÃ·½ÂäÅÌ£©¡£
 	internal void Relocate(double left, double top)
 	{
 		Left = left;
@@ -1168,9 +1168,9 @@ public sealed class WidgetWindow : GlassWindow
 		ApplyWidgetGlass();
 	}
 
-	// ç»„ä»¶é¦–æ¬¡æ˜¾ç¤ºåæ²‰åˆ°æ™®é€šçª—å£å±‚åº•éƒ¨ï¼šå¼€å¯ç»„ä»¶æ—¶ä¸ç›–ä½ç”¨æˆ·çš„åº”ç”¨çª—å£ã€‚
-	// ç‚¹å‡»ç»„ä»¶ä»å¯æ­£å¸¸æ¿€æ´»äº¤äº’ï¼›Win+D æ˜¾ç¤ºæ¡Œé¢æ—¶ç”± DesktopCoverGuard ä¸´æ—¶ç½®é¡¶ã€‚
-	// å¾‹åŠ¨é™¤å¤–ï¼šå®ƒçš„ Z åºç”± SinkBelow(Dock) é“¾ç®¡ç†ã€‚
+	// ×é¼şÊ×´ÎÏÔÊ¾ºó³Áµ½ÆÕÍ¨´°¿Ú²ãµ×²¿£º¿ªÆô×é¼şÊ±²»¸Ç×¡ÓÃ»§µÄÓ¦ÓÃ´°¿Ú¡£
+	// µã»÷×é¼şÈÔ¿ÉÕı³£¼¤»î½»»¥£»Win+D ÏÔÊ¾×ÀÃæÊ±ÓÉ DesktopCoverGuard ÁÙÊ±ÖÃ¶¥¡£
+	// ÂÉ¶¯³ıÍâ£ºËüµÄ Z ĞòÓÉ SinkBelow(Dock) Á´¹ÜÀí¡£
 	internal void SinkToBottom()
 	{
 		if (Kind == "visualizer")
@@ -1195,7 +1195,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// å¾‹åŠ¨ç»„ä»¶é”šç‚¹å®šä½ï¼šç®—å‡ºåº”å¤„çš„ Left/Topï¼ˆé”šç‚¹è¾¹å›ºå®šï¼Œå°ºå¯¸å˜åŒ–æ—¶é”šç‚¹è¾¹ä¸åŠ¨ï¼‰ã€‚
+	// ÂÉ¶¯×é¼şÃªµã¶¨Î»£ºËã³öÓ¦´¦µÄ Left/Top£¨Ãªµã±ß¹Ì¶¨£¬³ß´ç±ä»¯Ê±Ãªµã±ß²»¶¯£©¡£
 	private void VisualizerAnchor(out double left, out double top, Rect rect, WidgetOptions widgets)
 	{
 		double ox = widgets.VisualizerOffsetX;
@@ -1217,13 +1217,13 @@ public sealed class WidgetWindow : GlassWindow
 			top = centerY + oy;
 			break;
 		default:
-			// ä¸‹æ–¹ï¼šDock æ ä¸Šæ–¹ï¼Œç•™ 12px é—´è·ä¿è¯ä¸é‡åˆï¼ˆåº•è¾¹å›ºå®šï¼Œå‘ä¸Šç”Ÿé•¿ï¼‰ã€‚
+			// ÏÂ·½£ºDock À¸ÉÏ·½£¬Áô 12px ¼ä¾à±£Ö¤²»ÖØºÏ£¨µ×±ß¹Ì¶¨£¬ÏòÉÏÉú³¤£©¡£
 			left = centerX + ox;
 			double dockTop = M.C.Dock.Top;
 			if (double.IsNaN(dockTop) || double.IsInfinity(dockTop) || !M.C.Dock.IsVisible)
 			{
-				// Dock ä»æœªæ˜¾ç¤ºï¼ˆTop=NaNï¼‰/éšè—æ—¶ï¼šè´´å·¥ä½œåŒºåº•éƒ¨ï¼Œç»ä¸æŠŠ NaN ä¼ å…¥çª—å£ä½ç½®
-				// ï¼ˆNaN ä¼šåŸæ ·ç©¿è¿‡ FeatureRules.Positionï¼Œå¾‹åŠ¨é¢æ¿åˆ›å»ºå³å¤±è´¥ï¼Œæ°¸è¿œæ‰“ä¸å¼€ï¼‰ã€‚
+				// Dock ´ÓÎ´ÏÔÊ¾£¨Top=NaN£©/Òş²ØÊ±£ºÌù¹¤×÷Çøµ×²¿£¬¾ø²»°Ñ NaN ´«Èë´°¿ÚÎ»ÖÃ
+				// £¨NaN »áÔ­Ñù´©¹ı FeatureRules.Position£¬ÂÉ¶¯Ãæ°å´´½¨¼´Ê§°Ü£¬ÓÀÔ¶´ò²»¿ª£©¡£
 				top = rect.Bottom - Height - 12.0 + oy;
 			}
 			else
@@ -1234,7 +1234,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// å¾‹åŠ¨ç»„ä»¶åç§»å®æ—¶é¢„è§ˆï¼šåªé‡ç®—ä½ç½®ï¼Œä¸é‡å»ºåœºæ™¯ã€ä¸æ•´çª—åˆ·æ–°ã€‚
+	// ÂÉ¶¯×é¼şÆ«ÒÆÊµÊ±Ô¤ÀÀ£ºÖ»ÖØËãÎ»ÖÃ£¬²»ÖØ½¨³¡¾°¡¢²»Õû´°Ë¢ĞÂ¡£
 	public void RepositionVisualizer()
 	{
 		if (Kind != "visualizer")
@@ -1249,15 +1249,15 @@ public sealed class WidgetWindow : GlassWindow
 
 	private void FitContent()
 	{
-		// å¾‹åŠ¨ç»„ä»¶å°ºå¯¸å®Œå…¨ç”± DIY å®½/é«˜æ»‘æ†å†³å®šï¼ˆViewbox Stretch.Fill æ‹‰ä¼¸ç”»å¸ƒï¼‰ï¼Œ
-		// ä¸åšå†…å®¹è‡ªé€‚åº”ï¼Œå¦åˆ™è°ƒå®½åº¦ä¼šæŒ‰æ¯”ä¾‹è¿å¸¦æ”¹é«˜åº¦ã€ä½ç½®è·Ÿç€æ¼‚ç§»ã€‚
+		// ÂÉ¶¯×é¼ş³ß´çÍêÈ«ÓÉ DIY ¿í/¸ß»¬¸Ë¾ö¶¨£¨Viewbox Stretch.Fill À­Éì»­²¼£©£¬
+		// ²»×öÄÚÈİ×ÔÊÊÓ¦£¬·ñÔòµ÷¿í¶È»á°´±ÈÀıÁ¬´ø¸Ä¸ß¶È¡¢Î»ÖÃ¸ú×ÅÆ¯ÒÆ¡£
 		if (Kind == "visualizer")
 		{
 			return;
 		}
 		if (dragActive)
 		{
-			// æ‹–åŠ¨å®ˆå«ï¼šæ‹–åŠ¨æ€æœŸé—´ä¸€åˆ‡å°ºå¯¸é‡ç®—/ä½ç½®ä¿®æ­£å…¥å£ç›´æ¥è·³è¿‡ï¼Œçª—å£åªè·Ÿéšé¼ æ ‡ã€‚
+			// ÍÏ¶¯ÊØÎÀ£ºÍÏ¶¯Ì¬ÆÚ¼äÒ»ÇĞ³ß´çÖØËã/Î»ÖÃĞŞÕıÈë¿ÚÖ±½ÓÌø¹ı£¬´°¿ÚÖ»¸úËæÊó±ê¡£
 			return;
 		}
 		if (stack == null || contentScale == null || building || resizing)
@@ -1269,11 +1269,11 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			Rect rect = DesktopWindowPolicy.WorkArea(this);
 			double num = Math.Max(100.0, Width - 28.0);
-			// æ—¥å†ï¼šæµ‹é‡å®½æ”¾å®½åˆ° 600ï¼Œè®©è‡ªç„¶å®½æµ®å‡ºæ¥ï¼ˆç¼©æ”¾æ’ 1.0ï¼Œçª—å£å‘è‡ªç„¶å°ºå¯¸é æ‹¢ï¼‰ã€‚
+			// ÈÕÀú£º²âÁ¿¿í·Å¿íµ½ 600£¬ÈÃ×ÔÈ»¿í¸¡³öÀ´£¨Ëõ·Åºã 1.0£¬´°¿ÚÏò×ÔÈ»³ß´ç¿¿Â££©¡£
 			double measureW = (Kind == "calendar" ? 600.0 : 422.0);
 			stack.Width = measureW - 32.0;
-			// LayoutTransform ä¼šç­‰æ¯”æ”¾å¤§ Measure å‡ºçš„ DesiredSizeï¼šå…ˆæ‘˜æ‰å†æµ‹é‡ï¼Œ
-			// å¦åˆ™ä¸Šä¸€æ¬¡çš„ç¼©æ”¾æ¯”ä¾‹åå“ºæœ¬æ¬¡é«˜åº¦è®¡ç®—ï¼Œå½¢æˆ 227â†”277 é«˜åº¦æé™ç¯ã€‚
+			// LayoutTransform »áµÈ±È·Å´ó Measure ³öµÄ DesiredSize£ºÏÈÕªµôÔÙ²âÁ¿£¬
+			// ·ñÔòÉÏÒ»´ÎµÄËõ·Å±ÈÀı·´²¸±¾´Î¸ß¶È¼ÆËã£¬ĞÎ³É 227?277 ¸ß¶È¼«ÏŞ»·¡£
 			System.Windows.Media.Transform savedLayoutTransform = stack.LayoutTransform;
 			stack.LayoutTransform = null;
 			try
@@ -1285,12 +1285,12 @@ public sealed class WidgetWindow : GlassWindow
 				stack.LayoutTransform = savedLayoutTransform;
 			}
 			double num2 = Math.Ceiling(stack.DesiredSize.Height);
-			// æ—¥å†æ•°æ®æœªåˆ°ï¼šæŒ‰ 4 è¡Œæ—¥ç¨‹é¢„ç•™å ä½é«˜åº¦ï¼Œç¦æ­¢å…ˆå°åå¤§è·³å˜
+			// ÈÕÀúÊı¾İÎ´µ½£º°´ 4 ĞĞÈÕ³ÌÔ¤ÁôÕ¼Î»¸ß¶È£¬½ûÖ¹ÏÈĞ¡ºó´óÌø±ä
 			if (Kind == "calendar" && !CalendarService.Loaded)
 			{
 				num2 += 80.0;
 			}
-			// æ—¥å†ä¼˜å…ˆæŠŠçª—å£æ’‘åˆ°è‡ªç„¶å°ºå¯¸ï¼ˆå·¥ä½œåŒºä¸Šé™å†…ï¼‰ï¼Œä¸è½ç›˜ã€‚
+			// ÈÕÀúÓÅÏÈ°Ñ´°¿Ú³Åµ½×ÔÈ»³ß´ç£¨¹¤×÷ÇøÉÏÏŞÄÚ£©£¬²»ÂäÅÌ¡£
 			if (Kind == "calendar")
 			{
 				double natural = Math.Min(rect.Width - 30.0, Math.Max(num, Math.Ceiling(stack.DesiredSize.Width) + 28.0));
@@ -1307,7 +1307,7 @@ public sealed class WidgetWindow : GlassWindow
 			minimumWidgetHeight = WidgetSizing.MinimumHeight(num2, rect.Height - 30.0);
 			double num3 = num2 * (num / measureW) + 28.0;
 			WidgetKindPosition widgetPanelPosition = M.C.Prefs.Widgets.KindPos(Kind);
-			// æ—¥å†æ’æŒ‰è‡ªç„¶é«˜åº¦å®šçª—é«˜ï¼šä¸å‚ä¸æœ€å°é«˜åº¦å…¬å¼ã€ä¸è¢«å­˜é‡ Height å‹å°ã€‚
+			// ÈÕÀúºã°´×ÔÈ»¸ß¶È¶¨´°¸ß£º²»²ÎÓë×îĞ¡¸ß¶È¹«Ê½¡¢²»±»´æÁ¿ Height Ñ¹Ğ¡¡£
 			double num4 = (Kind == "calendar" ? Math.Min(rect.Height - 30.0, Math.Max(72.0, num3)) : (BareShell ? Math.Min(rect.Height - 30.0, Math.Max(72.0, num3)) : Math.Max(minimumWidgetHeight, Math.Min(rect.Height - 30.0, widgetPanelPosition.Height ?? num3))));
 			contentScale.Width = num;
 			contentScale.Height = Math.Max(BareShell ? 44 : 100, num4 - 28.0);
@@ -1327,7 +1327,7 @@ public sealed class WidgetWindow : GlassWindow
 					ApplyWidgetGlass();
 				}
 			}
-			// æ—¥å†éªŒæ”¶ Traceï¼šscale / stack DesiredSize / çª—å£å®½é«˜
+			// ÈÕÀúÑéÊÕ Trace£ºscale / stack DesiredSize / ´°¿Ú¿í¸ß
 			if (Kind == "calendar")
 			{
 				double sc = ((stack.LayoutTransform as System.Windows.Media.ScaleTransform) != null) ? ((System.Windows.Media.ScaleTransform)stack.LayoutTransform).ScaleX : 1.0;
@@ -1340,15 +1340,15 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// Viewbox çš„ RenderTransform ç¼©æ”¾ä¼šæŠŠæ–‡å­—â€œæ …æ ¼åŒ–åå†æ”¾å¤§â€å¯¼è‡´è¶Šæ”¾è¶Šç³Šï¼›
-	// LayoutTransform åœ¨å¸ƒå±€é˜¶æ®µç¼©æ”¾ï¼Œæ–‡å­—æŒ‰æ–°å°ºå¯¸é‡æ–°å¸ƒå±€+é‡æ–°æ …æ ¼åŒ–ï¼Œæ°¸è¿œæ¸…æ™°ã€‚
+	// Viewbox µÄ RenderTransform Ëõ·Å»á°ÑÎÄ×Ö¡°Õ¤¸ñ»¯ºóÔÙ·Å´ó¡±µ¼ÖÂÔ½·ÅÔ½ºı£»
+	// LayoutTransform ÔÚ²¼¾Ö½×¶ÎËõ·Å£¬ÎÄ×Ö°´ĞÂ³ß´çÖØĞÂ²¼¾Ö+ÖØĞÂÕ¤¸ñ»¯£¬ÓÀÔ¶ÇåÎú¡£
 	private void RescaleContent()
 	{
 		if (stack == null || contentScale == null || building)
 		{
 			return;
 		}
-		// æ—¥å†ä¸å‚ä¸ç­‰æ¯”ç¼©æ”¾ï¼šLayoutTransform æ’ä¸º nullï¼ˆscale=1.0ï¼‰ï¼Œçª—å£å°ºå¯¸ç”± FitContent æŒ‰è‡ªç„¶é«˜åº¦å†³å®šã€‚
+		// ÈÕÀú²»²ÎÓëµÈ±ÈËõ·Å£ºLayoutTransform ºãÎª null£¨scale=1.0£©£¬´°¿Ú³ß´çÓÉ FitContent °´×ÔÈ»¸ß¶È¾ö¶¨¡£
 		if (Kind == "calendar")
 		{
 			if (stack.LayoutTransform != null)
@@ -1363,8 +1363,8 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
-		// ç”¨è‡ªç„¶å°ºå¯¸ï¼ˆæ‘˜æ‰ LayoutTransformï¼‰ç®—ç›®æ ‡æ¯”ä¾‹ï¼šå¸¦å˜æ¢æµ‹é‡ä¼šè®©æ¯”ä¾‹
-		// ä¾èµ–ä¸Šä¸€æ¬¡çš„ç¼©æ”¾å€¼ï¼Œä¸ FitContent äº’å–‚å½¢æˆæé™ç¯ã€‚
+		// ÓÃ×ÔÈ»³ß´ç£¨Õªµô LayoutTransform£©ËãÄ¿±ê±ÈÀı£º´ø±ä»»²âÁ¿»áÈÃ±ÈÀı
+		// ÒÀÀµÉÏÒ»´ÎµÄËõ·ÅÖµ£¬Óë FitContent »¥Î¹ĞÎ³É¼«ÏŞ»·¡£
 		System.Windows.Media.Transform savedLayoutTransform = stack.LayoutTransform;
 		stack.LayoutTransform = null;
 		try
@@ -1382,13 +1382,13 @@ public sealed class WidgetWindow : GlassWindow
 			return;
 		}
 		double s = Math.Min(aw / sw, ah / sh);
-		// æ—¥å†æ— æ¡†ï¼šç¼©æ”¾æ¯”ä¸‹é™ 1.0â€”â€”æ”¾å¾—ä¸‹å°±ä¸è®¸ç¼©ï¼ŒFitContent è´Ÿè´£æŠŠçª—å£æ’‘åˆ°è‡ªç„¶å°ºå¯¸ã€‚
+		// ÈÕÀúÎŞ¿ò£ºËõ·Å±ÈÏÂÏŞ 1.0¡ª¡ª·ÅµÃÏÂ¾Í²»ĞíËõ£¬FitContent ¸ºÔğ°Ñ´°¿Ú³Åµ½×ÔÈ»³ß´ç¡£
 		if (Kind == "calendar" && BareShell && s < 1.0)
 		{
 			s = 1.0;
 		}
-		// æ¯”ä¾‹æœªå˜å°±ä¸åŠ¨ LayoutTransformï¼šé‡å¤èµ‹å€¼æ–° ScaleTransform ä¼šè§¦å‘æ•´æ ‘é‡æ’ï¼Œ
-		// æ–‡å­—è¢«é‡æ–°æ …æ ¼åŒ–ï¼ˆClearType ç›¸ä½å˜åŒ–ï¼‰â€”â€”å‘¨æœŸæ€§ SizeChanged ä¼šè®©æ–‡å­—â€œéš”å‡ ç§’è·³ä¸€ä¸‹â€ã€‚
+		// ±ÈÀıÎ´±ä¾Í²»¶¯ LayoutTransform£ºÖØ¸´¸³ÖµĞÂ ScaleTransform »á´¥·¢ÕûÊ÷ÖØÅÅ£¬
+		// ÎÄ×Ö±»ÖØĞÂÕ¤¸ñ»¯£¨ClearType ÏàÎ»±ä»¯£©¡ª¡ªÖÜÆÚĞÔ SizeChanged »áÈÃÎÄ×Ö¡°¸ô¼¸ÃëÌøÒ»ÏÂ¡±¡£
 		double cur = ((stack.LayoutTransform as System.Windows.Media.ScaleTransform) != null) ? ((System.Windows.Media.ScaleTransform)stack.LayoutTransform).ScaleX : 1.0;
 		if (Math.Abs(s - cur) < 0.005)
 		{
@@ -1397,7 +1397,7 @@ public sealed class WidgetWindow : GlassWindow
 		stack.LayoutTransform = (Math.Abs(s - 1.0) < 0.005) ? null : new System.Windows.Media.ScaleTransform(s, s);
 	}
 
-	// è½»é‡ç»ç’ƒé‡ç»˜ï¼ˆä¸é‡å»ºçª—å£ï¼‰ï¼šè®¾ç½®é¡µ/å³é”®é€æ˜åº¦æ»‘æ†æ‹–åŠ¨ä¸­å®æ—¶è°ƒç”¨ã€‚
+	// ÇáÁ¿²£Á§ÖØ»æ£¨²»ÖØ½¨´°¿Ú£©£ºÉèÖÃÒ³/ÓÒ¼üÍ¸Ã÷¶È»¬¸ËÍÏ¶¯ÖĞÊµÊ±µ÷ÓÃ¡£
 	internal void ApplyWidgetGlass()
 	{
 		SetGlassOpacity(BareShell ? 0.0 : WidgetSizing.PresetGlass(M.C.Prefs.Widgets.KindPos(Kind).BgPreset));
@@ -1454,7 +1454,7 @@ public sealed class WidgetWindow : GlassWindow
 		building = true;
 		try
 		{
-			// é‡å»ºåœºæ™¯å‰å…ˆåœæ—§å¾‹åŠ¨å¸§å¾ªç¯ï¼šå¦åˆ™æ—§ vizTimer ç»§ç»­å¼•ç”¨å·²æ¸…ç©ºçš„ç”»å¸ƒå­—æ®µã€‚
+			// ÖØ½¨³¡¾°Ç°ÏÈÍ£¾ÉÂÉ¶¯Ö¡Ñ­»·£º·ñÔò¾É vizTimer ¼ÌĞøÒıÓÃÒÑÇå¿ÕµÄ»­²¼×Ö¶Î¡£
 			DetachViz();
 			musicLayoutSignature = "";
 			shownArtwork = null;
@@ -1482,9 +1482,9 @@ public sealed class WidgetWindow : GlassWindow
 				{
 					Margin = (BareShell ? new Thickness(2.0) : new Thickness(16.0, Kind == "clock" ? 16 : 25, 16.0, 16.0))
 				};
-				// Viewbox ç”¨ RenderTransform ç¼©æ”¾ï¼šæ–‡å­—è¢«â€œæ …æ ¼åŒ–åå†æ”¾å¤§â€ï¼Œç»„ä»¶è¶Šå¤§è¶Šç³Šã€‚
-				// æ”¹ç”¨ Grid + LayoutTransformï¼šç¼©æ”¾å‘ç”Ÿåœ¨å¸ƒå±€é˜¶æ®µï¼Œæ–‡å­—æŒ‰æ–°å°ºå¯¸é‡æ–°å¸ƒå±€å¹¶
-				// é‡æ–°æ …æ ¼åŒ–ï¼Œä»»ä½•æ”¾å¤§å€æ•°ä¸‹éƒ½ä¿æŒåŸç”Ÿæ¸…æ™°åº¦ï¼ˆresize é‡æ’æ˜¯ä½é¢‘æ“ä½œï¼‰ã€‚
+				// Viewbox ÓÃ RenderTransform Ëõ·Å£ºÎÄ×Ö±»¡°Õ¤¸ñ»¯ºóÔÙ·Å´ó¡±£¬×é¼şÔ½´óÔ½ºı¡£
+				// ¸ÄÓÃ Grid + LayoutTransform£ºËõ·Å·¢ÉúÔÚ²¼¾Ö½×¶Î£¬ÎÄ×Ö°´ĞÂ³ß´çÖØĞÂ²¼¾Ö²¢
+				// ÖØĞÂÕ¤¸ñ»¯£¬ÈÎºÎ·Å´ó±¶ÊıÏÂ¶¼±£³ÖÔ­ÉúÇåÎú¶È£¨resize ÖØÅÅÊÇµÍÆµ²Ù×÷£©¡£
 				contentScale = new Grid
 				{
 					HorizontalAlignment = HorizontalAlignment.Center,
@@ -1554,7 +1554,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// å¾‹åŠ¨ç‹¬ç«‹é¢æ¿ï¼šViewbox ç›´æ¥å¡«æ»¡çª—å£ï¼Œå°ºå¯¸å®Œå…¨ç”± DIY å®½/é«˜æ»‘æ†å†³å®šã€‚
+	// ÂÉ¶¯¶ÀÁ¢Ãæ°å£ºViewbox Ö±½ÓÌîÂú´°¿Ú£¬³ß´çÍêÈ«ÓÉ DIY ¿í/¸ß»¬¸Ë¾ö¶¨¡£
 	private void BuildVisualizerPanel()
 	{
 		contentScale = new Grid
@@ -1595,7 +1595,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			MenuItem menuItem = new MenuItem
 			{
-				Header = "é—¹é’Ÿä¸å€’è®¡æ—¶"
+				Header = "ÄÖÖÓÓëµ¹¼ÆÊ±"
 			};
 			menuItem.Click += (object ss, RoutedEventArgs ee) =>
 			{
@@ -1606,13 +1606,13 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		if (kind == "visualizer")
 		{
-			string[] vizNames = new string[6] { "æå…‰é•œåƒæŸ±", "é¢‘è°±æ›²çº¿", "åŒèºæ—‹", "ç²’å­å–·æ³‰", "éŸ³è½¨æ¡å¸¦", "é›·è¾¾é¢‘è°±" };
+			string[] vizNames = new string[6] { "¼«¹â¾µÏñÖù", "ÆµÆ×ÇúÏß", "Ë«ÂİĞı", "Á£×ÓÅçÈª", "Òô¹ìÌõ´ø", "À×´ïÆµÆ×" };
 			for (int i = 0; i < vizNames.Length; i++)
 			{
 				int styleIdx = i;
 				MenuItem menuItemV = new MenuItem
 				{
-					Header = "å¾‹åŠ¨æ ·å¼ Â· " + vizNames[i],
+					Header = "ÂÉ¶¯ÑùÊ½ ¡¤ " + vizNames[i],
 					IsCheckable = true,
 					IsChecked = M.C.Prefs.Widgets.VisualizerStyle == styleIdx
 				};
@@ -1624,10 +1624,10 @@ public sealed class WidgetWindow : GlassWindow
 				};
 				contextMenu.Items.Add(menuItemV);
 			}
-			string[] palNames = new string[10] { "æå…‰è“ç´«", "é’ç»¿", "ç²‰çº¢", "æ©™é‡‘", "ç´«çº¢", "ç»¿", "çº¢", "çº¯ç™½", "å½©è™¹å¾ªç¯", "è·Ÿéšå¼ºè°ƒè‰²" };
+			string[] palNames = new string[10] { "¼«¹âÀ¶×Ï", "ÇàÂÌ", "·Ûºì", "³È½ğ", "×Ïºì", "ÂÌ", "ºì", "´¿°×", "²ÊºçÑ­»·", "¸úËæÇ¿µ÷É«" };
 			MenuItem paletteMenu = new MenuItem
 			{
-				Header = "å¾‹åŠ¨é…è‰²"
+				Header = "ÂÉ¶¯ÅäÉ«"
 			};
 			for (int p = 0; p < palNames.Length; p++)
 			{
@@ -1653,7 +1653,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			MenuItem menuItem2 = new MenuItem
 			{
-				Header = "ç³»ç»ŸéŸ³ä¹æ¨¡å¼",
+				Header = "ÏµÍ³ÒôÀÖÄ£Ê½",
 				IsCheckable = true,
 				IsChecked = !M.Music.Local
 			};
@@ -1664,7 +1664,7 @@ public sealed class WidgetWindow : GlassWindow
 			contextMenu.Items.Add(menuItem2);
 			MenuItem menuItem3 = new MenuItem
 			{
-				Header = "æœ¬åœ°éŸ³ä¹æ¨¡å¼",
+				Header = "±¾µØÒôÀÖÄ£Ê½",
 				IsCheckable = true,
 				IsChecked = M.Music.Local
 			};
@@ -1675,7 +1675,7 @@ public sealed class WidgetWindow : GlassWindow
 			contextMenu.Items.Add(menuItem3);
 			MenuItem compatibility = new MenuItem
 			{
-				Header = "è‡ªåŠ¨è¡¥å……éŸ³ä¹å°é¢",
+				Header = "×Ô¶¯²¹³äÒôÀÖ·âÃæ",
 				IsCheckable = true,
 				IsChecked = M.C.Prefs.Widgets.AutoNativeMediaCompatibility
 			};
@@ -1689,16 +1689,16 @@ public sealed class WidgetWindow : GlassWindow
 			contextMenu.Items.Add(compatibility);
 			MenuItem menuItem4 = new MenuItem
 			{
-				Header = "æŸ¥çœ‹éŸ³ä¹è¯»å–çŠ¶æ€"
+				Header = "²é¿´ÒôÀÖ¶ÁÈ¡×´Ì¬"
 			};
 			menuItem4.Click += (object ss, RoutedEventArgs ee) =>
 			{
-				MessageBox.Show(this, M.Music.Diagnostics(), "éŸ³ä¹è¯»å–çŠ¶æ€");
+				MessageBox.Show(this, M.Music.Diagnostics(), "ÒôÀÖ¶ÁÈ¡×´Ì¬");
 			};
 			contextMenu.Items.Add(menuItem4);
 			MenuItem menuItem5 = new MenuItem
 			{
-				Header = "æ’­æ”¾åˆ—è¡¨"
+				Header = "²¥·ÅÁĞ±í"
 			};
 			menuItem5.Click += (object ss, RoutedEventArgs ee) =>
 			{
@@ -1707,7 +1707,7 @@ public sealed class WidgetWindow : GlassWindow
 			contextMenu.Items.Add(menuItem5);
 			MenuItem menuItem6 = new MenuItem
 			{
-				Header = "æ·»åŠ éŸ³ä¹"
+				Header = "Ìí¼ÓÒôÀÖ"
 			};
 			menuItem6.Click += (object ss, RoutedEventArgs ee) =>
 			{
@@ -1719,7 +1719,7 @@ public sealed class WidgetWindow : GlassWindow
 		contextMenu.Items.Add(new Separator());
 		MenuItem lockPosition = new MenuItem
 		{
-			Header = "é”å®šç»„ä»¶ä½ç½®å’Œå°ºå¯¸",
+			Header = "Ëø¶¨×é¼şÎ»ÖÃºÍ³ß´ç",
 			IsCheckable = true,
 			IsChecked = M.C.Prefs.Widgets.Locked
 		};
@@ -1732,7 +1732,7 @@ public sealed class WidgetWindow : GlassWindow
 		contextMenu.Items.Add(lockPosition);
 		MenuItem menuItem9 = new MenuItem
 		{
-			Header = "æ¢å¤è‡ªåŠ¨å°ºå¯¸"
+			Header = "»Ö¸´×Ô¶¯³ß´ç"
 		};
 		menuItem9.Click += (object ss, RoutedEventArgs ee) =>
 		{
@@ -1744,16 +1744,16 @@ public sealed class WidgetWindow : GlassWindow
 		contextMenu.Items.Add(menuItem9);
 		MenuItem newItem = new MenuItem
 		{
-			Header = "èƒŒæ™¯é¢„è®¾",
+			Header = "±³¾°Ô¤Éè",
 			IsEnabled = false
 		};
 		contextMenu.Items.Add(newItem);
 		string[] presetNames = new string[]
 		{
-			"æ ‡å‡†",
-			"æµ“éƒ",
-			"è½»é€",
-			"æ— æ¡†"
+			"±ê×¼",
+			"Å¨Óô",
+			"ÇáÍ¸",
+			"ÎŞ¿ò"
 		};
 		for (int i = 0; i < presetNames.Length; i++)
 		{
@@ -1778,7 +1778,7 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		MenuItem menuItem10 = new MenuItem
 		{
-			Header = "ç»„ä»¶è®¾ç½®"
+			Header = "×é¼şÉèÖÃ"
 		};
 		menuItem10.Click += (object ss, RoutedEventArgs ee) =>
 		{
@@ -1791,7 +1791,7 @@ public sealed class WidgetWindow : GlassWindow
 
 	private void RootWidgetMenu()
 	{
-		// å¾‹åŠ¨ç»„ä»¶ç‹¬ç«‹æ— æ¡†ï¼šæ— å³é”®èœå•ã€‚
+		// ÂÉ¶¯×é¼ş¶ÀÁ¢ÎŞ¿ò£ºÎŞÓÒ¼ü²Ëµ¥¡£
 		if (Kind == "visualizer")
 		{
 			return;
@@ -1801,7 +1801,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			M.C.Save();
 		};
-		// ç»„ä»¶å·²å…¨éƒ¨åˆ†ç¦»ï¼šç›´æ¥æŠŠæœ¬ç»„ä»¶çš„èœå•é¡¹å¹¶å…¥æ ¹èœå•ã€‚
+		// ×é¼şÒÑÈ«²¿·ÖÀë£ºÖ±½Ó°Ñ±¾×é¼şµÄ²Ëµ¥Ïî²¢Èë¸ù²Ëµ¥¡£
 		ContextMenu contextMenu2 = WidgetMenu(Kind);
 		while (contextMenu2.Items.Count > 0)
 		{
@@ -1828,7 +1828,7 @@ public sealed class WidgetWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Center,
 			HorizontalAlignment = HorizontalAlignment.Left,
 			Cursor = Cursors.SizeAll,
-			ToolTip = "æ‹–åŠ¨æ ‡é¢˜ç§»åŠ¨ç»„ä»¶"
+			ToolTip = "ÍÏ¶¯±êÌâÒÆ¶¯×é¼ş"
 		};
 		textBlock.MouseLeftButtonDown += (object s, MouseButtonEventArgs e) =>
 		{
@@ -1840,12 +1840,12 @@ public sealed class WidgetWindow : GlassWindow
 		grid.Children.Add(textBlock);
 		if (kind == "notes")
 		{
-			// å¾…åŠå…¥å£ï¼šå³ä¸Šè§’åŠ å·ï¼ˆå³ä¸Šè§’æ§ä»¶ç»„å·²åˆ é™¤ï¼ŒåŠ å·å³é¡¶æ›¿å…¶ä½ç½®ï¼‰ã€‚
+			// ´ı°ìÈë¿Ú£ºÓÒÉÏ½Ç¼ÓºÅ£¨ÓÒÉÏ½Ç¿Ø¼ş×éÒÑÉ¾³ı£¬¼ÓºÅ¼´¶¥ÌæÆäÎ»ÖÃ£©¡£
 			Button todoPlus = Glyph("plus", () =>
 			{
 				ToggleTodos();
 			}, 26.0);
-			todoPlus.ToolTip = "å¾…åŠäº‹é¡¹";
+			todoPlus.ToolTip = "´ı°ìÊÂÏî";
 			todoPlus.HorizontalAlignment = HorizontalAlignment.Right;
 			todoPlus.Margin = new Thickness(0.0, 0.0, 0.0, 0.0);
 			grid.Children.Add(todoPlus);
@@ -1878,7 +1878,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			Background = Brushes.Transparent,
 			Cursor = Cursors.SizeAll,
-			ToolTip = "æ‹–åŠ¨æ—¶é—´æˆ–æ—¥æœŸç§»åŠ¨ç»„ä»¶ï¼›é”å®šæ—¶ä¸å¯ç§»åŠ¨"
+			ToolTip = "ÍÏ¶¯Ê±¼ä»òÈÕÆÚÒÆ¶¯×é¼ş£»Ëø¶¨Ê±²»¿ÉÒÆ¶¯"
 		};
 		stackPanel.Children.Add(clock);
 		stackPanel.Children.Add(date);
@@ -1898,7 +1898,7 @@ public sealed class WidgetWindow : GlassWindow
 	private void ClockSettings()
 	{
 		WidgetOptions o = M.C.Prefs.Widgets;
-		Window w = FeatureUi.Dialog("é—¹é’Ÿä¸å€’è®¡æ—¶", this, 540.0, 650.0);
+		Window w = FeatureUi.Dialog("ÄÖÖÓÓëµ¹¼ÆÊ±", this, 540.0, 650.0);
 		StackPanel stackPanel = new StackPanel
 		{
 			Margin = new Thickness(24.0)
@@ -1910,7 +1910,7 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		stackPanel.Children.Add(new TextBlock
 		{
-			Text = "é—¹é’Ÿ",
+			Text = "ÄÖÖÓ",
 			FontSize = 21.0,
 			Margin = new Thickness(0.0, 0.0, 0.0, 12.0)
 		});
@@ -1922,7 +1922,7 @@ public sealed class WidgetWindow : GlassWindow
 		Action fill = () =>
 		{
 			int selectedIndex = list.SelectedIndex;
-			list.ItemsSource = o.Alarms.Select((ClockAlarm a) => (a.Enabled ? "å¼€å¯  " : "å…³é—­  ") + a.Hour.ToString("00") + ":" + a.Minute.ToString("00") + " Â· " + (a.Daily ? "æ¯å¤©" : "å•æ¬¡") + " Â· " + a.Label).ToList();
+			list.ItemsSource = o.Alarms.Select((ClockAlarm a) => (a.Enabled ? "¿ªÆô  " : "¹Ø±Õ  ") + a.Hour.ToString("00") + ":" + a.Minute.ToString("00") + " ¡¤ " + (a.Daily ? "Ã¿Ìì" : "µ¥´Î") + " ¡¤ " + a.Label).ToList();
 			if (selectedIndex >= 0 && selectedIndex < o.Alarms.Count)
 			{
 				list.SelectedIndex = selectedIndex;
@@ -1934,7 +1934,7 @@ public sealed class WidgetWindow : GlassWindow
 			Margin = new Thickness(0.0, 8.0, 0.0, 12.0)
 		};
 		stackPanel.Children.Add(wrapPanel);
-		wrapPanel.Children.Add(FeatureUi.Button("å¼€å¯ / å…³é—­", () =>
+		wrapPanel.Children.Add(FeatureUi.Button("¿ªÆô / ¹Ø±Õ", () =>
 		{
 			int selectedIndex = list.SelectedIndex;
 			if (selectedIndex >= 0)
@@ -1949,7 +1949,7 @@ public sealed class WidgetWindow : GlassWindow
 				fill();
 			}
 		}));
-		wrapPanel.Children.Add(FeatureUi.Button("åˆ é™¤å·²é€‰", () =>
+		wrapPanel.Children.Add(FeatureUi.Button("É¾³ıÒÑÑ¡", () =>
 		{
 			int selectedIndex = list.SelectedIndex;
 			if (selectedIndex >= 0)
@@ -1970,7 +1970,7 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		TextBox label = new TextBox
 		{
-			Text = "é—¹é’Ÿ",
+			Text = "ÄÖÖÓ",
 			Width = 180.0,
 			MinHeight = 38.0
 		};
@@ -1978,20 +1978,20 @@ public sealed class WidgetWindow : GlassWindow
 		wrapPanel2.Children.Add(label);
 		CheckBox daily = new CheckBox
 		{
-			Content = "æ¯å¤©é‡å¤",
+			Content = "Ã¿ÌìÖØ¸´",
 			IsChecked = false,
 			Margin = new Thickness(0.0, 10.0, 0.0, 8.0)
 		};
 		stackPanel.Children.Add(daily);
-		stackPanel.Children.Add(FeatureUi.Button("æ·»åŠ é—¹é’Ÿ", () =>
+		stackPanel.Children.Add(FeatureUi.Button("Ìí¼ÓÄÖÖÓ", () =>
 		{
 			if (!DateTime.TryParseExact(time.Text.Trim(), "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var result))
 			{
-				MessageBox.Show(w, "è¯·å¡«å†™ 24 å°æ—¶åˆ¶æ—¶é—´ï¼Œä¾‹å¦‚ 08:30ã€‚");
+				MessageBox.Show(w, "ÇëÌîĞ´ 24 Ğ¡Ê±ÖÆÊ±¼ä£¬ÀıÈç 08:30¡£");
 			}
 			else if (o.Alarms.Count >= 50)
 			{
-				MessageBox.Show(w, "æœ€å¤šæ·»åŠ  50 ä¸ªé—¹é’Ÿã€‚");
+				MessageBox.Show(w, "×î¶àÌí¼Ó 50 ¸öÄÖÖÓ¡£");
 			}
 			else
 			{
@@ -1999,7 +1999,7 @@ public sealed class WidgetWindow : GlassWindow
 				{
 					Hour = result.Hour,
 					Minute = result.Minute,
-					Label = (string.IsNullOrWhiteSpace(label.Text) ? "é—¹é’Ÿ" : label.Text.Trim()),
+					Label = (string.IsNullOrWhiteSpace(label.Text) ? "ÄÖÖÓ" : label.Text.Trim()),
 					Daily = (daily.IsChecked == true),
 					DueLocal = ClockRules.Next(result.Hour, result.Minute, DateTime.Now)
 				});
@@ -2009,7 +2009,7 @@ public sealed class WidgetWindow : GlassWindow
 		}));
 		stackPanel.Children.Add(new TextBlock
 		{
-			Text = "å€’è®¡æ—¶",
+			Text = "µ¹¼ÆÊ±",
 			FontSize = 21.0,
 			Margin = new Thickness(0.0, 22.0, 0.0, 10.0)
 		});
@@ -2028,16 +2028,16 @@ public sealed class WidgetWindow : GlassWindow
 		stackPanel.Children.Add(minutes);
 		stackPanel.Children.Add(new TextBlock
 		{
-			Text = "åˆ†é’Ÿ Â· 1â€“1440",
+			Text = "·ÖÖÓ ¡¤ 1¨C1440",
 			Margin = new Thickness(0.0, 5.0, 0.0, 8.0)
 		});
 		WrapPanel wrapPanel3 = new WrapPanel();
 		stackPanel.Children.Add(wrapPanel3);
-		wrapPanel3.Children.Add(FeatureUi.Button("å¼€å§‹", () =>
+		wrapPanel3.Children.Add(FeatureUi.Button("¿ªÊ¼", () =>
 		{
 			if (!int.TryParse(minutes.Text, out var result) || result < 1 || result > 1440)
 			{
-				MessageBox.Show(w, "è¯·è¾“å…¥ 1 åˆ° 1440 åˆ†é’Ÿã€‚");
+				MessageBox.Show(w, "ÇëÊäÈë 1 µ½ 1440 ·ÖÖÓ¡£");
 			}
 			else
 			{
@@ -2045,7 +2045,7 @@ public sealed class WidgetWindow : GlassWindow
 				M.C.Save();
 			}
 		}));
-		wrapPanel3.Children.Add(FeatureUi.Button("æš‚åœ / ç»§ç»­", () =>
+		wrapPanel3.Children.Add(FeatureUi.Button("ÔİÍ£ / ¼ÌĞø", () =>
 		{
 			if (o.TimerDueUtc.HasValue)
 			{
@@ -2057,14 +2057,14 @@ public sealed class WidgetWindow : GlassWindow
 			}
 			M.C.Save();
 		}));
-		wrapPanel3.Children.Add(FeatureUi.Button("å–æ¶ˆ", () =>
+		wrapPanel3.Children.Add(FeatureUi.Button("È¡Ïû", () =>
 		{
 			ClockRules.Cancel(o);
 			M.C.Save();
 		}));
 		stackPanel.Children.Add(new TextBlock
 		{
-			Text = "åˆ°æ—¶å¼¹çª—å¹¶æ’­æ”¾ç³»ç»Ÿæç¤ºéŸ³ï¼Œå¯ç¨å 5 åˆ†é’Ÿå†æé†’ã€‚GlassBoard éœ€ä¿æŒè¿è¡Œï¼›éšè—æ—¶é’Ÿä»ä¼šæé†’ã€‚",
+			Text = "µ½Ê±µ¯´°²¢²¥·ÅÏµÍ³ÌáÊ¾Òô£¬¿ÉÉÔºó 5 ·ÖÖÓÔÙÌáĞÑ¡£GlassBoard Ğè±£³ÖÔËĞĞ£»Òş²ØÊ±ÖÓÈÔ»áÌáĞÑ¡£",
 			TextWrapping = TextWrapping.Wrap,
 			FontSize = 12.0,
 			Margin = new Thickness(0.0, 16.0, 0.0, 0.0)
@@ -2143,8 +2143,8 @@ public sealed class WidgetWindow : GlassWindow
 		parent.Children.Add(weatherStatus);
 	}
 
-	// è®¾å¤‡ç”µé‡ï¼šåŸç”Ÿ BatteryCoreï¼ˆç”µè„‘/é¼ æ ‡/é”®ç›˜ï¼‰+ å¯é€‰ BatteryHub æ‰©å±•è¡Œã€‚
-	// å…·ä½“è¡Œç”± UpdateBattery æŒ‰å¼•æ“ Devices åˆ—è¡¨é‡å»ºï¼ˆ60s åˆ·æ–°ä¸€æ¬¡ï¼‰ã€‚
+	// Éè±¸µçÁ¿£ºÔ­Éú BatteryCore£¨µçÄÔ/Êó±ê/¼üÅÌ£©+ ¿ÉÑ¡ BatteryHub À©Õ¹ĞĞ¡£
+	// ¾ßÌåĞĞÓÉ UpdateBattery °´ÒıÇæ Devices ÁĞ±íÖØ½¨£¨60s Ë¢ĞÂÒ»´Î£©¡£
 	private void Battery(StackPanel parent)
 	{
 		batteryList = new StackPanel
@@ -2165,9 +2165,9 @@ public sealed class WidgetWindow : GlassWindow
 		parent.Children.Add(batteryStatus);
 	}
 
-	// æ—¥å†å¡ç‰‡ï¼šç´§å‡‘æœˆç½‘æ ¼ï¼ˆ7 åˆ—ã€å‘¨ä¸€å¼€å¤´ï¼‰+ ä»Šå¤©çš„æ—¥ç¨‹ï¼ˆæœ€å¤š 4 æ¡ï¼‰ã€‚
-	// æ•°æ®èµ° CalendarServiceï¼ˆä¸çµåŠ¨å²›å…±ç”¨æ•´æœˆç¼“å­˜ï¼‰ï¼Œåˆ‡æœˆç›´æ¥æŸ¥è¯¥æœˆï¼Œ
-	// è·¨å¤©/è·¨æœˆä¸ 30 åˆ†é’Ÿå…œåº•ç”± TickCalendarCard é©±åŠ¨ã€‚
+	// ÈÕÀú¿¨Æ¬£º½ô´ÕÔÂÍø¸ñ£¨7 ÁĞ¡¢ÖÜÒ»¿ªÍ·£©+ ½ñÌìµÄÈÕ³Ì£¨×î¶à 4 Ìõ£©¡£
+	// Êı¾İ×ß CalendarService£¨ÓëÁé¶¯µº¹²ÓÃÕûÔÂ»º´æ£©£¬ÇĞÔÂÖ±½Ó²é¸ÃÔÂ£¬
+	// ¿çÌì/¿çÔÂÓë 30 ·ÖÖÓ¶µµ×ÓÉ TickCalendarCard Çı¶¯¡£
 	private void Calendar(StackPanel parent)
 	{
 		Grid head = new Grid
@@ -2194,7 +2194,7 @@ public sealed class WidgetWindow : GlassWindow
 			Cursor = Cursors.Hand,
 			Child = new TextBlock
 			{
-				Text = "â€¹",
+				Text = "?",
 				FontSize = 17.0,
 				Foreground = TextBrush,
 				HorizontalAlignment = HorizontalAlignment.Center,
@@ -2227,7 +2227,7 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		calCardTitle.MouseLeftButtonUp += delegate
 		{
-			// ç‚¹æœˆä»½æ ‡é¢˜å›åˆ°ä»Šå¤©
+			// µãÔÂ·İ±êÌâ»Øµ½½ñÌì
 			DateTime now = DateTime.Now;
 			calCardMonth = new DateTime(now.Year, now.Month, 1);
 			calCardSelected = now.Date;
@@ -2246,7 +2246,7 @@ public sealed class WidgetWindow : GlassWindow
 			Cursor = Cursors.Hand,
 			Child = new TextBlock
 			{
-				Text = "â€º",
+				Text = "?",
 				FontSize = 17.0,
 				Foreground = TextBrush,
 				HorizontalAlignment = HorizontalAlignment.Center,
@@ -2269,7 +2269,7 @@ public sealed class WidgetWindow : GlassWindow
 		head.Children.Add(next);
 		Grid.SetColumn(next, 2);
 		parent.Children.Add(head);
-		// æ˜ŸæœŸè¡Œï¼ˆå‘¨ä¸€å¼€å¤´ï¼Œä¸ç½‘æ ¼ offset å£å¾„ä¸€è‡´ï¼‰
+		// ĞÇÆÚĞĞ£¨ÖÜÒ»¿ªÍ·£¬ÓëÍø¸ñ offset ¿Ú¾¶Ò»ÖÂ£©
 		Grid weekRow = new Grid
 		{
 			Margin = new Thickness(6.0, 0.0, 6.0, 2.0)
@@ -2277,13 +2277,13 @@ public sealed class WidgetWindow : GlassWindow
 		calWeekCells = new TextBlock[7];
 		string[] weekNames = new string[]
 		{
-			"ä¸€",
-			"äºŒ",
-			"ä¸‰",
-			"å››",
-			"äº”",
-			"å…­",
-			"æ—¥"
+			"Ò»",
+			"¶ş",
+			"Èı",
+			"ËÄ",
+			"Îå",
+			"Áù",
+			"ÈÕ"
 		};
 		for (int w = 0; w < 7; w++)
 		{
@@ -2313,7 +2313,7 @@ public sealed class WidgetWindow : GlassWindow
 		parent.Children.Add(calCardList);
 		calCardHint = new TextBlock
 		{
-			Text = "æœªè·å¾—æ—¥å†æƒé™",
+			Text = "Î´»ñµÃÈÕÀúÈ¨ÏŞ",
 			Foreground = MutedBrush,
 			FontSize = 10.0,
 			Margin = new Thickness(0.0, 4.0, 0.0, 0.0),
@@ -2338,7 +2338,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
-		calCardTitle.Text = calCardMonth.ToString("yyyyå¹´Mæœˆ");
+		calCardTitle.Text = calCardMonth.ToString("yyyyÄêMÔÂ");
 		calCardTitle.FontSize = (BareShell ? 15.0 : 14.0);
 		calCardGrid.Children.Clear();
 		calCardGrid.ColumnDefinitions.Clear();
@@ -2355,10 +2355,10 @@ public sealed class WidgetWindow : GlassWindow
 			});
 		}
 		DateTime first = calCardMonth;
-		int offset = ((int)first.DayOfWeek + 6) % 7; // å‘¨ä¸€å¼€å¤´
+		int offset = ((int)first.DayOfWeek + 6) % 7; // ÖÜÒ»¿ªÍ·
 		DateTime gridStart = first.AddDays(-offset);
 		DateTime today = DateTime.Now.Date;
-		// æ˜ŸæœŸè¡Œï¼šå‘¨æœ«å¼±åŒ–ã€ä»Šå¤©æ‰€åœ¨åˆ—åŠ ç²—å¼ºè°ƒ
+		// ĞÇÆÚĞĞ£ºÖÜÄ©Èõ»¯¡¢½ñÌìËùÔÚÁĞ¼Ó´ÖÇ¿µ÷
 		if (calWeekCells != null)
 		{
 			int dow = ((int)today.DayOfWeek + 6) % 7;
@@ -2384,7 +2384,7 @@ public sealed class WidgetWindow : GlassWindow
 			SolidColorBrush accentBrush = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent));
 			if (isToday)
 			{
-				// ä»Šå¤©æ ‡è®°ï¼šç»†çº¿åœ†è§’æ­£æ–¹å½¢åœˆèµ·ã€‚æ— æ¡†=çº¯æè¾¹æ— èƒŒæ™¯ï¼›æœ‰æ¡†=æè¾¹+å¼ºè°ƒè‰²èƒŒæ™¯å¡«å……ï¼Œæ•°å­—åç™½ã€‚
+				// ½ñÌì±ê¼Ç£ºÏ¸ÏßÔ²½ÇÕı·½ĞÎÈ¦Æğ¡£ÎŞ¿ò=´¿Ãè±ßÎŞ±³¾°£»ÓĞ¿ò=Ãè±ß+Ç¿µ÷É«±³¾°Ìî³ä£¬Êı×Ö·´°×¡£
 				Border todayCircle = new Border
 				{
 					Width = 34.0,
@@ -2421,7 +2421,7 @@ public sealed class WidgetWindow : GlassWindow
 				Background = System.Windows.Media.Brushes.Transparent
 			};
 			cell.Children.Add(dayText);
-			// å†œå†å°å­—ï¼ˆèŠ‚æ—¥ > èŠ‚æ°” > åˆä¸€æ˜¾ç¤ºæœˆå > æ—¥åï¼‰
+			// Å©ÀúĞ¡×Ö£¨½ÚÈÕ > ½ÚÆø > ³õÒ»ÏÔÊ¾ÔÂÃû > ÈÕÃû£©
 			string lunarText = CalendarService.LunarText(day);
 			if (lunarText != null)
 			{
@@ -2449,11 +2449,11 @@ public sealed class WidgetWindow : GlassWindow
 			calCardGrid.Children.Add(cell);
 			calCardCells.Add(cell);
 		}
-		// åœ†ç‚¹ä¸æ—¥ç¨‹åˆ—è¡¨èµ°å±€éƒ¨è¡¥åˆ·ï¼ˆéª¨æ¶ä¸ä¾èµ–æ•°æ®ï¼Œåˆ‡æœˆå³æ—¶æ¸²æŸ“ï¼‰
+		// Ô²µãÓëÈÕ³ÌÁĞ±í×ß¾Ö²¿²¹Ë¢£¨¹Ç¼Ü²»ÒÀÀµÊı¾İ£¬ÇĞÔÂ¼´Ê±äÖÈ¾£©
 		RefreshCalendarData();
 	}
 
-	// å±€éƒ¨è¡¥åˆ·ï¼šåªæ›´æ–°ç½‘æ ¼åœ†ç‚¹ä¸ä»Šæ—¥åˆ—è¡¨ï¼Œä¸æ•´å¡é‡å»ºï¼ˆæ•°æ®åˆ°è¾¾/é€‰ä¸­æ—¥å˜åŒ–æ—¶è°ƒç”¨ï¼‰ã€‚
+	// ¾Ö²¿²¹Ë¢£ºÖ»¸üĞÂÍø¸ñÔ²µãÓë½ñÈÕÁĞ±í£¬²»Õû¿¨ÖØ½¨£¨Êı¾İµ½´ï/Ñ¡ÖĞÈÕ±ä»¯Ê±µ÷ÓÃ£©¡£
 	private void RefreshCalendarData()
 	{
 		if (building || calCardGrid == null || calCardCells == null)
@@ -2496,7 +2496,7 @@ public sealed class WidgetWindow : GlassWindow
 		FitContent();
 	}
 
-	// ä»Šæ—¥æ—¥ç¨‹åˆ—è¡¨ï¼ˆå±€éƒ¨é‡å»ºï¼ŒåªåŠ¨ calCardListï¼‰
+	// ½ñÈÕÈÕ³ÌÁĞ±í£¨¾Ö²¿ÖØ½¨£¬Ö»¶¯ calCardList£©
 	private void RebuildCalList()
 	{
 		calCardList.Children.Clear();
@@ -2508,15 +2508,15 @@ public sealed class WidgetWindow : GlassWindow
 		List<CalendarService.CalEntry> items = CalendarService.ForDay(calCardSelected);
 		if (items == null && CalendarService.CacheMonth != DateTime.MinValue)
 		{
-			// ç¼“å­˜é‡Œå·²æœ‰æ•°æ®ï¼ˆå“ªæ€•ä¸æ˜¯å½“å‰æœˆï¼‰ï¼šåˆ‡æ¢æ¨¡å¼/é‡å»ºçª—å£æ—¶é¦–å¸§ç”¨ç°æœ‰ç¼“å­˜æ¸²æŸ“ï¼Œ
-			// ä¸æ˜¾ç¤º"æ­£åœ¨è¯»å–æ—¥å†â€¦"ï¼Œè·¨æœˆæŸ¥è¯¢å®Œæˆå›è°ƒä¼šå†åˆ·æ–°ä¸€æ¬¡ã€‚
+			// »º´æÀïÒÑÓĞÊı¾İ£¨ÄÄÅÂ²»ÊÇµ±Ç°ÔÂ£©£ºÇĞ»»Ä£Ê½/ÖØ½¨´°¿ÚÊ±Ê×Ö¡ÓÃÏÖÓĞ»º´æäÖÈ¾£¬
+			// ²»ÏÔÊ¾"ÕıÔÚ¶ÁÈ¡ÈÕÀú¡­"£¬¿çÔÂ²éÑ¯Íê³É»Øµ÷»áÔÙË¢ĞÂÒ»´Î¡£
 			items = new List<CalendarService.CalEntry>();
 		}
 		if (items == null)
 		{
 			TextBlock loading = new TextBlock
 			{
-				Text = "æ­£åœ¨è¯»å–æ—¥å†â€¦",
+				Text = "ÕıÔÚ¶ÁÈ¡ÈÕÀú¡­",
 				Foreground = MutedBrush,
 				FontSize = 11.0,
 				Margin = new Thickness(0.0, 2.0, 0.0, 0.0)
@@ -2525,7 +2525,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		else if (items.Count == 0)
 		{
-			// ç©ºçŠ¶æ€ä¸æ˜¾ç¤ºä»»ä½•æ–‡å­—ï¼ˆå»æ‰"ä»Šå¤©æ²¡æœ‰æ—¥ç¨‹/å½“å¤©æ²¡æœ‰æ—¥ç¨‹"ï¼‰ã€‚
+			// ¿Õ×´Ì¬²»ÏÔÊ¾ÈÎºÎÎÄ×Ö£¨È¥µô"½ñÌìÃ»ÓĞÈÕ³Ì/µ±ÌìÃ»ÓĞÈÕ³Ì"£©¡£
 		}
 		else
 		{
@@ -2547,7 +2547,7 @@ public sealed class WidgetWindow : GlassWindow
 				row.ColumnDefinitions.Add(new ColumnDefinition());
 				TextBlock time = new TextBlock
 				{
-					Text = (e.AllDay ? "å…¨å¤©" : e.Start.ToString("HH:mm")),
+					Text = (e.AllDay ? "È«Ìì" : e.Start.ToString("HH:mm")),
 					Foreground = MutedBrush,
 					FontSize = 11.0,
 					VerticalAlignment = VerticalAlignment.Center
@@ -2555,7 +2555,7 @@ public sealed class WidgetWindow : GlassWindow
 				row.Children.Add(time);
 				TextBlock subject = new TextBlock
 				{
-					Text = ((e.Subject ?? "").Length == 0 ? "ï¼ˆæ— æ ‡é¢˜ï¼‰" : e.Subject),
+					Text = ((e.Subject ?? "").Length == 0 ? "£¨ÎŞ±êÌâ£©" : e.Subject),
 					Foreground = TextBrush,
 					FontSize = 12.0,
 					VerticalAlignment = VerticalAlignment.Center,
@@ -2576,7 +2576,7 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				TextBlock more = new TextBlock
 				{
-					Text = "è¿˜æœ‰ " + (items.Count - shown) + " æ¡",
+					Text = "»¹ÓĞ " + (items.Count - shown) + " Ìõ",
 					Foreground = MutedBrush,
 					FontSize = 10.0,
 					Margin = new Thickness(0.0, 2.0, 0.0, 0.0)
@@ -2584,7 +2584,7 @@ public sealed class WidgetWindow : GlassWindow
 				calCardList.Children.Add(more);
 			}
 		}
-		// è·¨æœˆæ•°æ®ï¼šæŸ¥è¯¢è¯¥æœˆï¼ˆåœ¨é£åˆ™å®Œæˆå›è°ƒé‡Œç»Ÿä¸€åˆ·æ–°ï¼‰
+		// ¿çÔÂÊı¾İ£º²éÑ¯¸ÃÔÂ£¨ÔÚ·ÉÔòÍê³É»Øµ÷ÀïÍ³Ò»Ë¢ĞÂ£©
 		if (CalendarService.CacheMonth != calCardMonth)
 		{
 			CalendarService.LoadMonthAsync(calCardMonth, delegate
@@ -2595,7 +2595,7 @@ public sealed class WidgetWindow : GlassWindow
 				}
 				else
 				{
-					// å®ˆå«å¤±è´¥ï¼ˆç»„ä»¶é‡å»º/éšè—æœŸï¼‰ï¼šæ ‡è®°å¾…è¡¥ï¼ŒTickCalendarCard ä¸‹ä¸€æ‹ç«‹å³è¡¥åˆ·ï¼Œä¸ä¾èµ– 30 ç§’èŠ‚æµ
+					// ÊØÎÀÊ§°Ü£¨×é¼şÖØ½¨/Òş²ØÆÚ£©£º±ê¼Ç´ı²¹£¬TickCalendarCard ÏÂÒ»ÅÄÁ¢¼´²¹Ë¢£¬²»ÒÀÀµ 30 Ãë½ÚÁ÷
 					calCardStale = true;
 				}
 			});
@@ -2609,7 +2609,7 @@ public sealed class WidgetWindow : GlassWindow
 			return;
 		}
 		DateTime now = DateTime.Now;
-		// è¡¥å¿åˆ·æ–°ï¼šæ•°æ®åˆ°è¾¾æ—¶å›è°ƒå®ˆå«å¤±è´¥ï¼ˆç»„ä»¶é‡å»º/éšè—æœŸï¼‰â†’ ä¸‹ä¸€æ‹ç«‹å³è¡¥åˆ·ï¼Œä¸ä¾èµ– 30 ç§’èŠ‚æµ
+		// ²¹³¥Ë¢ĞÂ£ºÊı¾İµ½´ïÊ±»Øµ÷ÊØÎÀÊ§°Ü£¨×é¼şÖØ½¨/Òş²ØÆÚ£©¡ú ÏÂÒ»ÅÄÁ¢¼´²¹Ë¢£¬²»ÒÀÀµ 30 Ãë½ÚÁ÷
 		if (calCardStale && !building && calCardGrid != null && CalendarService.CacheMonth == calCardMonth)
 		{
 			calCardStale = false;
@@ -2621,14 +2621,14 @@ public sealed class WidgetWindow : GlassWindow
 			return;
 		}
 		lastCalCardCheck = now;
-		// è·¨å¤©ï¼šé€‰ä¸­æ—¥ä¸ç½‘æ ¼é«˜äº®è‡ªåŠ¨è·Ÿéš
+		// ¿çÌì£ºÑ¡ÖĞÈÕÓëÍø¸ñ¸ßÁÁ×Ô¶¯¸úËæ
 		if (calCardSelected != now.Date)
 		{
 			calCardSelected = now.Date;
 			RefreshCalendarCard();
 			return;
 		}
-		// è·¨æœˆè‡ªåŠ¨å›å½“å‰æœˆ + 30 åˆ†é’Ÿå…œåº•é‡æŸ¥
+		// ¿çÔÂ×Ô¶¯»Øµ±Ç°ÔÂ + 30 ·ÖÖÓ¶µµ×ÖØ²é
 		DateTime month0 = new DateTime(now.Year, now.Month, 1);
 		if (calCardMonth != month0)
 		{
@@ -2645,8 +2645,8 @@ public sealed class WidgetWindow : GlassWindow
 		});
 	}
 
-	// ç³»ç»Ÿç›‘æ§å¡ç‰‡ï¼šå››è¡Œç´§å‡‘æŒ‡æ ‡ï¼Œæ ·å¼ç…§è®¾å¤‡ç”µé‡å¡ï¼ˆå­—å·/è¡Œè·/PaintCard ä¸Šè‰²ï¼‰ã€‚
-	// é‡‡æ ·èµ° MonitorServiceï¼ˆä¸çµåŠ¨å²›å…±ç”¨ï¼‰ï¼Œ1 ç§’èŠ‚æ‹ç”± WidgetManager.Tick é©±åŠ¨ã€‚
+	// ÏµÍ³¼à¿Ø¿¨Æ¬£ºËÄĞĞ½ô´ÕÖ¸±ê£¬ÑùÊ½ÕÕÉè±¸µçÁ¿¿¨£¨×ÖºÅ/ĞĞ¾à/PaintCard ÉÏÉ«£©¡£
+	// ²ÉÑù×ß MonitorService£¨ÓëÁé¶¯µº¹²ÓÃ£©£¬1 Ãë½ÚÅÄÓÉ WidgetManager.Tick Çı¶¯¡£
 	private void Monitor(StackPanel parent)
 	{
 		monCpuText = null;
@@ -2658,8 +2658,8 @@ public sealed class WidgetWindow : GlassWindow
 		monGpuBar = null;
 		monGpuRow = null;
 		parent.Children.Add(MonitorRow("CPU", 0.0, out monCpuText, out monCpuBar, true));
-		parent.Children.Add(MonitorRow("å†…å­˜", 0.0, out monMemText, out monMemBar, true));
-		parent.Children.Add(MonitorRow("ç½‘ç»œ", 0.0, out monNetText, out monNetBar, false));
+		parent.Children.Add(MonitorRow("ÄÚ´æ", 0.0, out monMemText, out monMemBar, true));
+		parent.Children.Add(MonitorRow("ÍøÂç", 0.0, out monNetText, out monNetBar, false));
 		monGpuRow = MonitorRow("GPU", 0.0, out monGpuText, out monGpuBar, true);
 		parent.Children.Add(monGpuRow);
 	}
@@ -2731,9 +2731,9 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		monCpuText.Text = MonitorService.CpuPercent.ToString("0") + "%";
 		monCpuBar.Value = MonitorService.CpuPercent;
-		monMemText.Text = MonitorService.MemPercent.ToString("0") + "%ï¼ˆ" + MonitorService.MemUsedGB.ToString("0.0") + "/" + MonitorService.MemTotalGB.ToString("0.0") + " GBï¼‰";
+		monMemText.Text = MonitorService.MemPercent.ToString("0") + "%£¨" + MonitorService.MemUsedGB.ToString("0.0") + "/" + MonitorService.MemTotalGB.ToString("0.0") + " GB£©";
 		monMemBar.Value = MonitorService.MemPercent;
-		monNetText.Text = "â†‘ " + MonitorService.FormatRate(MonitorService.UpRate) + "  â†“ " + MonitorService.FormatRate(MonitorService.DownRate);
+		monNetText.Text = "¡ü " + MonitorService.FormatRate(MonitorService.UpRate) + "  ¡ı " + MonitorService.FormatRate(MonitorService.DownRate);
 		if (monGpuRow != null)
 		{
 			monGpuRow.Visibility = (MonitorService.GpuAvailable ? Visibility.Visible : Visibility.Collapsed);
@@ -2795,7 +2795,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			M.Music.Action("previous");
 		}, 34.0, primary: false);
-		button.ToolTip = "ä¸Šä¸€é¦–";
+		button.ToolTip = "ÉÏÒ»Ê×";
 		stackPanel2.Children.Add(button);
 		play = MusicGlyph("play", () =>
 		{
@@ -2808,13 +2808,13 @@ public sealed class WidgetWindow : GlassWindow
 				M.Music.Action("toggle");
 			}
 		}, 44.0, primary: true);
-		play.ToolTip = "æ’­æ”¾ / æš‚åœ";
+		play.ToolTip = "²¥·Å / ÔİÍ£";
 		stackPanel2.Children.Add(play);
 		Button button2 = MusicGlyph("next", () =>
 		{
 			M.Music.Action("next");
 		}, 34.0, primary: false);
-		button2.ToolTip = "ä¸‹ä¸€é¦–";
+		button2.ToolTip = "ÏÂÒ»Ê×";
 		stackPanel2.Children.Add(button2);
 		parent.Children.Add(stackPanel2);
 		musicStatus = new TextBlock
@@ -2835,7 +2835,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
-		Window w = FeatureUi.Dialog("æ’­æ”¾åˆ—è¡¨", this, 540.0, 510.0);
+		Window w = FeatureUi.Dialog("²¥·ÅÁĞ±í", this, 540.0, 510.0);
 		DockPanel dockPanel = new DockPanel
 		{
 			Margin = new Thickness(22.0)
@@ -2853,12 +2853,12 @@ public sealed class WidgetWindow : GlassWindow
 			list.SelectedIndex = M.C.Prefs.Widgets.TrackIndex;
 		};
 		fill();
-		wrapPanel.Children.Add(FeatureUi.Button("æ·»åŠ ", () =>
+		wrapPanel.Children.Add(FeatureUi.Button("Ìí¼Ó", () =>
 		{
 			M.Music.Pick(w, append: true);
 			fill();
 		}));
-		wrapPanel.Children.Add(FeatureUi.Button("æ’­æ”¾å·²é€‰", () =>
+		wrapPanel.Children.Add(FeatureUi.Button("²¥·ÅÒÑÑ¡", () =>
 		{
 			if (list.SelectedIndex >= 0)
 			{
@@ -2866,7 +2866,7 @@ public sealed class WidgetWindow : GlassWindow
 			}
 			fill();
 		}));
-		wrapPanel.Children.Add(FeatureUi.Button("ç§»é™¤å·²é€‰", () =>
+		wrapPanel.Children.Add(FeatureUi.Button("ÒÆ³ıÒÑÑ¡", () =>
 		{
 			if (list.SelectedIndex >= 0)
 			{
@@ -2884,9 +2884,9 @@ public sealed class WidgetWindow : GlassWindow
 		w.ShowDialog();
 	}
 
-	// ===================== éŸ³ä¹å¾‹åŠ¨ç»„ä»¶ =====================
-	// 6 å¥—å†…ç½®æ ·å¼ï¼Œå…¨éƒ¨ç”± IslandAudio çš„ 24 é¢‘æ®µ WASAPI å›ç¯é¢‘è°±é©±åŠ¨ï¼ˆè¦†ç›–ä»»ä½•æ’­æ”¾å™¨ï¼‰ã€‚
-	// å¸§å¾ªç¯ 15msï¼ˆRender ä¼˜å…ˆçº§ï¼‰ï¼ŒæŒ‡æ•°å¹³æ»‘ + å³°å€¼å¸½ç‹¬ç«‹å›è½ï¼Œè§†è§‰è¿è´¯ä¸æŠ–ã€‚
+	// ===================== ÒôÀÖÂÉ¶¯×é¼ş =====================
+	// 6 Ì×ÄÚÖÃÑùÊ½£¬È«²¿ÓÉ IslandAudio µÄ 24 Æµ¶Î WASAPI »Ø»·ÆµÆ×Çı¶¯£¨¸²¸ÇÈÎºÎ²¥·ÅÆ÷£©¡£
+	// Ö¡Ñ­»· 15ms£¨Render ÓÅÏÈ¼¶£©£¬Ö¸ÊıÆ½»¬ + ·åÖµÃ±¶ÀÁ¢»ØÂä£¬ÊÓ¾õÁ¬¹á²»¶¶¡£
 	private void Visualizer(StackPanel parent)
 	{
 		vizStyle = M.C.Prefs.Widgets.VisualizerStyle;
@@ -2896,8 +2896,8 @@ public sealed class WidgetWindow : GlassWindow
 			Width = 380.0,
 			Height = 190.0
 		};
-		// å†…éƒ¨ç”»å¸ƒå›ºå®š 380Ã—190 åæ ‡ç³»ï¼ˆå„æ ·å¼ç¡¬ç¼–ç å¸ƒå±€ï¼‰ï¼Œç» Viewbox æ‹‰ä¼¸å¡«æ»¡é¢æ¿å†…å®¹åŒºã€‚
-		// ç»„ä»¶å®é™…å¤§å°ç”±é¢æ¿å°ºå¯¸å†³å®šï¼ˆDIYã€Œç»„ä»¶å®½åº¦/é«˜åº¦ã€æ»‘æ† + é¢æ¿å³ä¸‹è§’æ‹–åŠ¨ï¼‰ã€‚
+		// ÄÚ²¿»­²¼¹Ì¶¨ 380¡Á190 ×ø±êÏµ£¨¸÷ÑùÊ½Ó²±àÂë²¼¾Ö£©£¬¾­ Viewbox À­ÉìÌîÂúÃæ°åÄÚÈİÇø¡£
+		// ×é¼şÊµ¼Ê´óĞ¡ÓÉÃæ°å³ß´ç¾ö¶¨£¨DIY¡¸×é¼ş¿í¶È/¸ß¶È¡¹»¬¸Ë + Ãæ°åÓÒÏÂ½ÇÍÏ¶¯£©¡£
 		Viewbox box = new Viewbox
 		{
 			Stretch = Stretch.Fill,
@@ -2908,7 +2908,7 @@ public sealed class WidgetWindow : GlassWindow
 		StartVizLoop();
 	}
 
-	// å¯åŠ¨ 15ms å¸§å¾ªç¯ + WASAPI é‡‡é›†ï¼ˆå¼•ç”¨è®¡æ•°ï¼Œå¾‹åŠ¨ä¸çµåŠ¨å²›å…±ç”¨ï¼‰ã€‚
+	// Æô¶¯ 15ms Ö¡Ñ­»· + WASAPI ²É¼¯£¨ÒıÓÃ¼ÆÊı£¬ÂÉ¶¯ÓëÁé¶¯µº¹²ÓÃ£©¡£
 	private void StartVizLoop()
 	{
 		if (vizAttached)
@@ -2954,7 +2954,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// å®æ—¶é¢„è§ˆå…¥å£ï¼šDIY é‡Œåˆ‡æ¢å¾‹åŠ¨æ ·å¼/é…è‰²æ—¶åªé‡å»ºåœºæ™¯ï¼Œä¸æ•´çª—é‡å»ºã€‚
+	// ÊµÊ±Ô¤ÀÀÈë¿Ú£ºDIY ÀïÇĞ»»ÂÉ¶¯ÑùÊ½/ÅäÉ«Ê±Ö»ÖØ½¨³¡¾°£¬²»Õû´°ÖØ½¨¡£
 	public void UpdateVisualizerStyle()
 	{
 		if (vizCanvas == null)
@@ -2966,7 +2966,7 @@ public sealed class WidgetWindow : GlassWindow
 		BuildVizScene();
 	}
 
-	// é‡‡é›†çº¿ç¨‹å›è°ƒ â†’ åªå­˜ç›®æ ‡å€¼ï¼›ç»˜åˆ¶åœ¨ UI å¸§å¾ªç¯é‡Œåšå¹³æ»‘ã€‚
+	// ²É¼¯Ïß³Ì»Øµ÷ ¡ú Ö»´æÄ¿±êÖµ£»»æÖÆÔÚ UI Ö¡Ñ­»·Àï×öÆ½»¬¡£
 	private void OnVizLevels(double[] levels)
 	{
 		if (levels == null || levels.Length < 24 || vizCanvas == null)
@@ -3134,7 +3134,7 @@ public sealed class WidgetWindow : GlassWindow
 		switch (vizStyle)
 		{
 		case 0:
-			// æå…‰é•œåƒæŸ±ï¼šä¸Šä¸‹å¯¹ç§°ã€ä½éŸ³è“â†’é«˜éŸ³ç´«çº¢
+			// ¼«¹â¾µÏñÖù£ºÉÏÏÂ¶Ô³Æ¡¢µÍÒôÀ¶¡ú¸ßÒô×Ïºì
 			for (int j = 0; j < 32; j++)
 			{
 				SolidColorBrush solidColorBrush = new SolidColorBrush(VizHue(j / 31.0));
@@ -3170,7 +3170,7 @@ public sealed class WidgetWindow : GlassWindow
 			break;
 		case 1:
 		{
-			// é¢‘è°±æ›²çº¿ï¼šå¹³æ»‘é¢‘è°±åŒ…ç»œ + çº¿ä¸‹æ¸å˜å¡«å…… + é¡¶ç‚¹å‘å…‰ï¼ˆå½•éŸ³å®¤é¢‘è°±ä»ªé£ï¼‰
+			// ÆµÆ×ÇúÏß£ºÆ½»¬ÆµÆ×°üÂç + ÏßÏÂ½¥±äÌî³ä + ¶¥µã·¢¹â£¨Â¼ÒôÊÒÆµÆ×ÒÇ·ç£©
 			System.Windows.Shapes.Path fill = new System.Windows.Shapes.Path
 			{
 				Data = new PathGeometry()
@@ -3204,7 +3204,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		case 2:
 		{
-			// åŒèºæ—‹ï¼šä¸¤å¸¦æ­£å¼¦ç¼ ç»• + 24 èŠ‚ç‚¹å‘å…‰ï¼ˆDNA é£ï¼‰
+			// Ë«ÂİĞı£ºÁ½´øÕıÏÒ²øÈÆ + 24 ½Úµã·¢¹â£¨DNA ·ç£©
 			for (int m = 0; m < 24; m++)
 			{
 				Ellipse ellipse2 = new Ellipse
@@ -3236,7 +3236,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		case 3:
 		{
-			// ç²’å­å–·æ³‰ï¼š24 å‘å°„å™¨ Ã— 3 ç²’å­ï¼Œèƒ½é‡å–·å°„ + ç›¸ä½é”™å¼€ + æ¨ªå‘æ¼‚ç§»
+			// Á£×ÓÅçÈª£º24 ·¢ÉäÆ÷ ¡Á 3 Á£×Ó£¬ÄÜÁ¿ÅçÉä + ÏàÎ»´í¿ª + ºáÏòÆ¯ÒÆ
 			vizPartSeed = new double[72];
 			Random random = new Random(12345);
 			for (int m2 = 0; m2 < 72; m2++)
@@ -3257,7 +3257,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		case 4:
 		{
-			// éŸ³è½¨æ¡å¸¦ v2ï¼š48 æ ¹ç»†æŸ±ï¼ˆ24 é‡‡é›†ç‚¹åŒå€æ’å€¼ï¼‰+ å‘å…‰å³°å€¼å¸½
+			// Òô¹ìÌõ´ø v2£º48 ¸ùÏ¸Öù£¨24 ²É¼¯µãË«±¶²åÖµ£©+ ·¢¹â·åÖµÃ±
 			for (int n2 = 0; n2 < 48; n2++)
 			{
 				double x3 = 10.0 + n2 * 7.4;
@@ -3294,7 +3294,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		case 5:
 		{
-			// é›·è¾¾é¢‘è°±ï¼š24 é¢—ç»•å¿ƒæ—‹è½¬çš„é¢‘è°±ç‚¹ + ä¸­å¿ƒä½é¢‘å‘¼å¸æ ¸
+			// À×´ïÆµÆ×£º24 ¿ÅÈÆĞÄĞı×ªµÄÆµÆ×µã + ÖĞĞÄµÍÆµºôÎüºË
 			for (int o = 0; o < 24; o++)
 			{
 				Ellipse ellipse4 = new Ellipse
@@ -3344,10 +3344,10 @@ public sealed class WidgetWindow : GlassWindow
 		double kDn = 1.0 - Math.Exp(-dt / 0.085);
 		for (int i = 0; i < 24; i++)
 		{
-			// æ”»å‡»/é‡Šæ”¾åˆ†ç¦»ï¼šä¸Šå‡è·Ÿå¾—å¿«ï¼ˆé¼“ç‚¹æ„Ÿï¼‰ï¼Œå›è½å¸¦å°¾éŸ³ï¼ˆä¸æ»‘æ„Ÿï¼‰
+			// ¹¥»÷/ÊÍ·Å·ÖÀë£ºÉÏÉı¸úµÃ¿ì£¨¹Äµã¸Ğ£©£¬»ØÂä´øÎ²Òô£¨Ë¿»¬¸Ğ£©
 			double k2 = vizTarget[i] > vizEnv[i] ? kUp : kDn;
 			vizEnv[i] += (vizTarget[i] - vizEnv[i]) * k2;
-			// å³°å€¼å¸½ï¼šç¼“æ…¢å›è½ï¼ŒäºŒæ¬¡å¼¹è½
+			// ·åÖµÃ±£º»ºÂı»ØÂä£¬¶ş´Îµ¯Âä
 			vizPeak[i] = Math.Max(vizEnv[i], vizPeak[i] - dt * 0.35);
 		}
 		vizWavePhase += dt;
@@ -3364,7 +3364,7 @@ public sealed class WidgetWindow : GlassWindow
 			break;
 		case 1:
 		{
-			// é¢‘è°±æ›²çº¿ï¼šä¸‰ç‚¹å¹³æ»‘åé‡å»ºå¡«å……/æè¾¹è·¯å¾„ + é¡¶ç‚¹å‘å…‰
+			// ÆµÆ×ÇúÏß£ºÈıµãÆ½»¬ºóÖØ½¨Ìî³ä/Ãè±ßÂ·¾¶ + ¶¥µã·¢¹â
 			double[] sm = new double[24];
 			for (int i = 0; i < 24; i++)
 			{
@@ -3423,7 +3423,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		case 2:
 		{
-			// åŒèºæ—‹ï¼šä¸¤å¸¦æ­£å¼¦ç¼ ç»• + èŠ‚ç‚¹å‘å…‰ï¼›æ— ä¿¡å·æ—¶ä¿æŒå¾…æœºæ³¢æµªï¼ˆç›¸ä½é©±åŠ¨å‘¼å¸ï¼‰ï¼Œé¿å…é™éŸ³æ—¶é™æ­¢æˆä¸€æ¡çº¿
+			// Ë«ÂİĞı£ºÁ½´øÕıÏÒ²øÈÆ + ½Úµã·¢¹â£»ÎŞĞÅºÅÊ±±£³Ö´ı»ú²¨ÀË£¨ÏàÎ»Çı¶¯ºôÎü£©£¬±ÜÃâ¾²ÒôÊ±¾²Ö¹³ÉÒ»ÌõÏß
 			double beat2 = AvgEnv(0, 10);
 			double idle2 = 6.0 + (Math.Sin(vizWavePhase * 0.9) + 1.0) * 5.0;
 			double amp = Math.Max(beat2 * 26.0 + 7.0, idle2);
@@ -3452,7 +3452,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		case 3:
 		{
-			// ç²’å­å–·æ³‰ï¼šç»å¯¹æ­£å¼¦å–·å‘ + æ¨ªå‘æ¼‚ç§» + ç›¸ä½é”™å¼€
+			// Á£×ÓÅçÈª£º¾ø¶ÔÕıÏÒÅç·¢ + ºáÏòÆ¯ÒÆ + ÏàÎ»´í¿ª
 			for (int n3 = 0; n3 < 24; n3++)
 			{
 				double e2 = vizEnv[n3];
@@ -3495,7 +3495,7 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		case 5:
 		{
-			// é›·è¾¾é¢‘è°±ï¼šç»•å¿ƒæ—‹è½¬ + å¾„å‘è·ç¦»éšé¢‘æ®µèƒ½é‡ + ä¸­å¿ƒå‘¼å¸æ ¸
+			// À×´ïÆµÆ×£ºÈÆĞÄĞı×ª + ¾¶Ïò¾àÀëËæÆµ¶ÎÄÜÁ¿ + ÖĞĞÄºôÎüºË
 			for (int o = 0; o < 24; o++)
 			{
 				double ang = o * 15.0 * Math.PI / 180.0 + vizWavePhase * 0.35;
@@ -3593,7 +3593,7 @@ public sealed class WidgetWindow : GlassWindow
 			HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
 			VerticalContentAlignment = VerticalAlignment.Center,
 			Margin = new Thickness(0.0, 0.0, 0.0, 10.0),
-			ToolTip = "å¤‡å¿˜å½•æ ‡é¢˜"
+			ToolTip = "±¸ÍüÂ¼±êÌâ"
 		};
 		parent.Children.Add(noteTitle);
 		noteBody = new TextBox
@@ -3605,7 +3605,7 @@ public sealed class WidgetWindow : GlassWindow
 			TextWrapping = TextWrapping.Wrap,
 			VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
 			FontSize = 14.0,
-			ToolTip = "éšæ‰‹è®°ä¸‹æƒ³æ³•ï¼Œå†…å®¹è‡ªåŠ¨ä¿å­˜"
+			ToolTip = "ËæÊÖ¼ÇÏÂÏë·¨£¬ÄÚÈİ×Ô¶¯±£´æ"
 		};
 		parent.Children.Add(noteBody);
 		noteTitle.TextChanged += (object s, TextChangedEventArgs e) =>
@@ -3633,22 +3633,22 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			Margin = new Thickness(0.0, 10.0, 0.0, 0.0)
 		};
-		wrapPanel.Children.Add(Small("æ–°å»º", () =>
+		wrapPanel.Children.Add(Small("ĞÂ½¨", () =>
 		{
 			M.Notes.Add();
 			M.RefreshNotes();
 		}, 51.0));
-		wrapPanel.Children.Add(Small("æ¸…å•", () =>
+		wrapPanel.Children.Add(Small("Çåµ¥", () =>
 		{
-			noteBody.SelectedText = "â˜ ";
+			noteBody.SelectedText = "? ";
 			noteBody.Focus();
 		}, 51.0));
-		wrapPanel.Children.Add(Small("å¯¼å‡º", () =>
+		wrapPanel.Children.Add(Small("µ¼³ö", () =>
 		{
 			SaveFileDialog saveFileDialog = new SaveFileDialog
 			{
-				FileName = "å¤‡å¿˜å½•.txt",
-				Filter = "æ–‡æœ¬æ–‡ä»¶|*.txt"
+				FileName = "±¸ÍüÂ¼.txt",
+				Filter = "ÎÄ±¾ÎÄ¼ş|*.txt"
 			};
 			if (saveFileDialog.ShowDialog(this) == true)
 			{
@@ -3658,13 +3658,13 @@ public sealed class WidgetWindow : GlassWindow
 				}
 				catch (Exception ex)
 				{
-					MessageBox.Show(this, ex.Message, "å¯¼å‡ºå¤±è´¥");
+					MessageBox.Show(this, ex.Message, "µ¼³öÊ§°Ü");
 				}
 			}
 		}, 51.0));
-		wrapPanel.Children.Add(Small("åˆ é™¤", () =>
+		wrapPanel.Children.Add(Small("É¾³ı", () =>
 		{
-			if (MessageBox.Show(this, "åˆ é™¤è¿™æ¡å¤‡å¿˜å½•ï¼Ÿ", "GlassBoard-Source", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+			if (MessageBox.Show(this, "É¾³ıÕâÌõ±¸ÍüÂ¼£¿", "GlassBoard-Source", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
 			{
 				M.Notes.Remove();
 				M.RefreshNotes();
@@ -3678,7 +3678,7 @@ public sealed class WidgetWindow : GlassWindow
 			Margin = new Thickness(0.0, 8.0, 0.0, 0.0)
 		};
 		parent.Children.Add(noteStatus);
-		// â”€â”€ å¾…åŠåŒºï¼ˆé»˜è®¤æ”¶èµ·ï¼Œç‚¹ Header å³ä¸Šè§’â€œ+â€å±•å¼€ï¼‰â”€â”€
+		// ©¤©¤ ´ı°ìÇø£¨Ä¬ÈÏÊÕÆğ£¬µã Header ÓÒÉÏ½Ç¡°+¡±Õ¹¿ª£©©¤©¤
 		todoZone = new StackPanel
 		{
 			Margin = new Thickness(0.0, 12.0, 0.0, 0.0),
@@ -3699,7 +3699,7 @@ public sealed class WidgetWindow : GlassWindow
 			MinHeight = 36.0,
 			Padding = new Thickness(10.0, 6.0, 10.0, 6.0),
 			VerticalContentAlignment = VerticalAlignment.Center,
-			ToolTip = "è¾“å…¥å¾…åŠï¼Œå›è½¦æ·»åŠ "
+			ToolTip = "ÊäÈë´ı°ì£¬»Ø³µÌí¼Ó"
 		};
 		Grid.SetColumn(todoInput, 0);
 		todoRow.Children.Add(todoInput);
@@ -3710,7 +3710,7 @@ public sealed class WidgetWindow : GlassWindow
 				AddTodo();
 			}
 		};
-		Button todoOk = Small("æ·»åŠ ", () =>
+		Button todoOk = Small("Ìí¼Ó", () =>
 		{
 			AddTodo();
 		}, 51.0);
@@ -3719,7 +3719,7 @@ public sealed class WidgetWindow : GlassWindow
 		todoZone.Children.Add(todoRow);
 		TextBlock todayHeader = new TextBlock
 		{
-			Text = "ä»Šæ—¥å¾…åŠ",
+			Text = "½ñÈÕ´ı°ì",
 			Foreground = MutedBrush,
 			FontSize = 10.0,
 			FontWeight = FontWeights.SemiBold,
@@ -3734,16 +3734,16 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		TextBlock historyTitle = new TextBlock
 		{
-			Text = "å†å²å¾…åŠ",
+			Text = "ÀúÊ·´ı°ì",
 			Foreground = MutedBrush,
 			FontSize = 10.0,
 			FontWeight = FontWeights.SemiBold,
 			VerticalAlignment = VerticalAlignment.Center
 		};
 		historyHeader.Children.Add(historyTitle);
-		Button todoClear = Small("æ¸…ç©º", () =>
+		Button todoClear = Small("Çå¿Õ", () =>
 		{
-			if (MessageBox.Show(this, "æ¸…ç©ºå…¨éƒ¨å†å²å¾…åŠï¼Ÿ", "GlassBoard-Source", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+			if (MessageBox.Show(this, "Çå¿ÕÈ«²¿ÀúÊ·´ı°ì£¿", "GlassBoard-Source", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
 			{
 				M.Todos.ClearHistory();
 				UpdateTodos();
@@ -3907,7 +3907,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			TextBlock empty = new TextBlock
 			{
-				Text = "æœªæ£€æµ‹åˆ°æ— çº¿è®¾å¤‡",
+				Text = "Î´¼ì²âµ½ÎŞÏßÉè±¸",
 				Foreground = StyleInk("battery"),
 				FontSize = 12.0,
 				Margin = new Thickness(0.0, 0.0, 0.0, 6.0),
@@ -3953,7 +3953,7 @@ public sealed class WidgetWindow : GlassWindow
 			row.Children.Add(name);
 			TextBlock percent = new TextBlock
 			{
-				Text = d.Percent + "%" + (d.Charging ? " âš¡" : ""),
+				Text = d.Percent + "%" + (d.Charging ? " ?" : ""),
 				Foreground = ((d.Percent <= 15) ? new SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 107, 107)) : StyleInk("battery")),
 				FontSize = 12.0,
 				FontWeight = FontWeights.SemiBold,
@@ -3973,13 +3973,13 @@ public sealed class WidgetWindow : GlassWindow
 	{
 		return kind switch
 		{
-			"pc" => "ğŸ’»",
-			"mouse" => "ğŸ–±",
-			"keyboard" => "âŒ¨",
-			"headset" or "headphones" => "ğŸ§",
-			"gamepad" or "controller" => "ğŸ®",
-			"phone" => "ğŸ“±",
-			_ => "ğŸ”‹"
+			"pc" => "??",
+			"mouse" => "??",
+			"keyboard" => "?",
+			"headset" or "headphones" => "??",
+			"gamepad" or "controller" => "??",
+			"phone" => "??",
+			_ => "??"
 		};
 	}
 
@@ -4002,7 +4002,7 @@ public sealed class WidgetWindow : GlassWindow
 		if (weatherTemperature != null)
 		{
 			WeatherSnapshot snapshot = M.Weather.Snapshot;
-			weatherTemperature.Text = ((snapshot == null) ? "â€”Â°" : (snapshot.Current.Temperature.ToString("0.#") + "Â°"));
+			weatherTemperature.Text = ((snapshot == null) ? "¡ª¡ã" : (snapshot.Current.Temperature.ToString("0.#") + "¡ã"));
 			TextBlock textBlock = weatherPlace;
 			string text;
 			if (snapshot != null)
@@ -4011,14 +4011,14 @@ public sealed class WidgetWindow : GlassWindow
 			}
 			else
 			{
-				text = (string.IsNullOrWhiteSpace(M.C.Prefs.Widgets.City) ? "è‡ªåŠ¨å®šä½å¤©æ°”" : M.C.Prefs.Widgets.City);
+				text = (string.IsNullOrWhiteSpace(M.C.Prefs.Widgets.City) ? "×Ô¶¯¶¨Î»ÌìÆø" : M.C.Prefs.Widgets.City);
 			}
 			textBlock.Text = text;
 			if (weatherIcon != null)
 			{
 				((ContentControl)weatherIcon).Content = WeatherSymbol((snapshot == null) ? "cloud" : WeatherPresentation.Icon(snapshot.Current.Code, snapshot.Current.Description));
 			}
-			weatherDetails.Text = ((snapshot == null) ? "" : (WeatherPresentation.Description(snapshot.Current.Code, snapshot.Current.Description) + "  Â·  é£é€Ÿ " + snapshot.Current.Wind.ToString("0.#") + " km/h"));
+			weatherDetails.Text = ((snapshot == null) ? "" : (WeatherPresentation.Description(snapshot.Current.Code, snapshot.Current.Description) + "  ¡¤  ·çËÙ " + snapshot.Current.Wind.ToString("0.#") + " km/h"));
 			weatherStatus.Text = M.Weather.Message;
 			weatherStatus.ToolTip = M.Weather.Message;
 			weatherPlace.ToolTip = weatherPlace.Text;
@@ -4047,16 +4047,16 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				if (music.Local)
 				{
-					text2 = "æœ¬åœ°æ’­æ”¾ Â· " + M.C.Prefs.Widgets.Playlist.Count + " é¦–";
+					text2 = "±¾µØ²¥·Å ¡¤ " + M.C.Prefs.Widgets.Playlist.Count + " Ê×";
 				}
 				else if (music.Session == null || !music.Session.Available)
 				{
-					text2 = ((!string.IsNullOrWhiteSpace(music.Title) && music.Title != "ç­‰å¾…ç³»ç»ŸéŸ³ä¹") ? "çª—å£æ ‡é¢˜è¯»å– Â· æ’­æ”¾ä¸­" : "æš‚æ— éŸ³ä¹æ’­æ”¾");
+					text2 = ((!string.IsNullOrWhiteSpace(music.Title) && music.Title != "µÈ´ıÏµÍ³ÒôÀÖ") ? "´°¿Ú±êÌâ¶ÁÈ¡ ¡¤ ²¥·ÅÖĞ" : "ÔİÎŞÒôÀÖ²¥·Å");
 				}
 				else
 				{
 					string friendlyName = MusicPlatforms.FriendlyName(music.Session?.Source ?? "");
-					text2 = ((friendlyName.Length == 0) ? "ç³»ç»Ÿåª’ä½“ä¼šè¯" : (friendlyName + " Â· åª’ä½“ä¼šè¯"));
+					text2 = ((friendlyName.Length == 0) ? "ÏµÍ³Ã½Ìå»á»°" : (friendlyName + " ¡¤ Ã½Ìå»á»°"));
 				}
 			}
 			else
@@ -4419,7 +4419,7 @@ public sealed class WidgetWindow : GlassWindow
 		string[] kinds = WidgetRules.Kinds;
 		foreach (string text in kinds)
 		{
-			// å¾‹åŠ¨ç»„ä»¶æ˜¯ç‹¬ç«‹æ— æ¡†è£…é¥°ï¼ˆæ— å¡ç‰‡/æ–‡å­—/ç¼–è¾‘æ§ä»¶ï¼‰ï¼Œä¸é€‚ç”¨æœ¬ç»„å¤–è§‚æ£€æŸ¥ã€‚
+			// ÂÉ¶¯×é¼şÊÇ¶ÀÁ¢ÎŞ¿ò×°ÊÎ£¨ÎŞ¿¨Æ¬/ÎÄ×Ö/±à¼­¿Ø¼ş£©£¬²»ÊÊÓÃ±¾×éÍâ¹Û¼ì²é¡£
 			if (text == "visualizer")
 			{
 				continue;
@@ -4438,16 +4438,16 @@ public sealed class WidgetWindow : GlassWindow
 				UpdateLayout();
 				if (Surface.Visibility != Visibility.Collapsed || moveGrip.Visibility != Visibility.Collapsed)
 				{
-					throw new Exception("æ— æ¡†ç»„ä»¶ä»æœ‰å¤–æ¡†æˆ–ç¼–è¾‘æ§ä»¶");
+					throw new Exception("ÎŞ¿ò×é¼şÈÔÓĞÍâ¿ò»ò±à¼­¿Ø¼ş");
 				}
 				Border border = stack.Children.OfType<Border>().Single();
 				if (border.Background != null || border.BorderThickness.Left != 0.0 || border.Padding.Left > 4.0)
 				{
-					throw new Exception("æ— æ¡†ç»„ä»¶ä»æœ‰å¡ç‰‡åº•æ¿æˆ–è¿‡å¤šç•™ç™½");
+					throw new Exception("ÎŞ¿ò×é¼şÈÔÓĞ¿¨Æ¬µ×°å»ò¹ı¶àÁô°×");
 				}
 				if (ContextMenu == null || ContextMenu.Items.Count == 0)
 				{
-					throw new Exception("æ— æ¡†ç»„ä»¶ç¼ºå°‘æ¢å¤å…¥å£");
+					throw new Exception("ÎŞ¿ò×é¼şÈ±ÉÙ»Ö¸´Èë¿Ú");
 				}
 				if (!((text switch
 				{
@@ -4458,18 +4458,18 @@ public sealed class WidgetWindow : GlassWindow
 					_ => noteStatus, 
 				}).Foreground is SolidColorBrush { Color: { R: 51 }, Color: { G: 204 } }))
 				{
-					throw new Exception("æ–‡å­—é…è‰²æœªåº”ç”¨");
+					throw new Exception("ÎÄ×ÖÅäÉ«Î´Ó¦ÓÃ");
 				}
 				if (text == "clock" && j == 1 && (weekday == null || weekday.Opacity >= 0.5))
 				{
-					throw new Exception("æ˜ŸæœŸå å­—å±‚æ¬¡é”™è¯¯");
+					throw new Exception("ĞÇÆÚµş×Ö²ã´Î´íÎó");
 				}
 			}
 			widgetStyle.Frameless = false;
 			UpdateOptions(text);
 			if (Surface.Visibility != Visibility.Visible)
 			{
-				throw new Exception("ç»„ä»¶å¤–æ¡†æ— æ³•æ¢å¤");
+				throw new Exception("×é¼şÍâ¿òÎŞ·¨»Ö¸´");
 			}
 		}
 	}

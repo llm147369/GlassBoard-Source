@@ -3,8 +3,8 @@ using System;
 namespace GlassBoard;
 
 /// <summary>
-/// æ—¶é’Ÿç»„ä»¶å¯é€‰æ—¶åŒºåˆ—è¡¨ä¸æ¢ç®—ã€‚
-/// ç©º Id è¡¨ç¤ºè·Ÿéšç³»ç»Ÿæœ¬åœ°æ—¶åŒºã€‚
+/// Ê±ÖÓ×é¼ş¿ÉÑ¡Ê±ÇøÁĞ±íÓë»»Ëã¡£
+/// ¿Õ Id ±íÊ¾¸úËæÏµÍ³±¾µØÊ±Çø¡£
 /// </summary>
 public static class TimeZones
 {
@@ -16,21 +16,21 @@ public static class TimeZones
 
 	public static readonly Zone[] List = new Zone[]
 	{
-		new Zone { Id = "", Label = "è·Ÿéšç³»ç»Ÿ" },
-		new Zone { Id = "China Standard Time", Label = "ä¸­å›½ Â· åŒ—äº¬" },
-		new Zone { Id = "Singapore Standard Time", Label = "æ–°åŠ å¡" },
-		new Zone { Id = "Tokyo Standard Time", Label = "æ—¥æœ¬ Â· ä¸œäº¬" },
-		new Zone { Id = "Korea Standard Time", Label = "éŸ©å›½ Â· é¦–å°”" },
-		new Zone { Id = "India Standard Time", Label = "å°åº¦" },
-		new Zone { Id = "Arab Standard Time", Label = "é˜¿è”é…‹ Â· è¿ªæ‹œ" },
-		new Zone { Id = "Russian Standard Time", Label = "ä¿„ç½—æ–¯ Â· è«æ–¯ç§‘" },
-		new Zone { Id = "W. Europe Standard Time", Label = "å¾·å›½ Â· æŸæ—" },
-		new Zone { Id = "GMT Standard Time", Label = "è‹±å›½ Â· ä¼¦æ•¦" },
-		new Zone { Id = "Eastern Standard Time", Label = "ç¾å›½ Â· ä¸œéƒ¨" },
-		new Zone { Id = "Central Standard Time", Label = "ç¾å›½ Â· ä¸­éƒ¨" },
-		new Zone { Id = "Pacific Standard Time", Label = "ç¾å›½ Â· è¥¿éƒ¨" },
-		new Zone { Id = "AUS Eastern Standard Time", Label = "æ¾³å¤§åˆ©äºš Â· æ‚‰å°¼" },
-		new Zone { Id = "New Zealand Standard Time", Label = "æ–°è¥¿å…°" }
+		new Zone { Id = "", Label = "¸úËæÏµÍ³" },
+		new Zone { Id = "China Standard Time", Label = "ÖĞ¹ú ¡¤ ±±¾©" },
+		new Zone { Id = "Singapore Standard Time", Label = "ĞÂ¼ÓÆÂ" },
+		new Zone { Id = "Tokyo Standard Time", Label = "ÈÕ±¾ ¡¤ ¶«¾©" },
+		new Zone { Id = "Korea Standard Time", Label = "º«¹ú ¡¤ Ê×¶û" },
+		new Zone { Id = "India Standard Time", Label = "Ó¡¶È" },
+		new Zone { Id = "Arab Standard Time", Label = "°¢ÁªÇõ ¡¤ µÏ°İ" },
+		new Zone { Id = "Russian Standard Time", Label = "¶íÂŞË¹ ¡¤ ÄªË¹¿Æ" },
+		new Zone { Id = "W. Europe Standard Time", Label = "µÂ¹ú ¡¤ °ØÁÖ" },
+		new Zone { Id = "GMT Standard Time", Label = "Ó¢¹ú ¡¤ Â×¶Ø" },
+		new Zone { Id = "Eastern Standard Time", Label = "ÃÀ¹ú ¡¤ ¶«²¿" },
+		new Zone { Id = "Central Standard Time", Label = "ÃÀ¹ú ¡¤ ÖĞ²¿" },
+		new Zone { Id = "Pacific Standard Time", Label = "ÃÀ¹ú ¡¤ Î÷²¿" },
+		new Zone { Id = "AUS Eastern Standard Time", Label = "°Ä´óÀûÑÇ ¡¤ Ï¤Äá" },
+		new Zone { Id = "New Zealand Standard Time", Label = "ĞÂÎ÷À¼" }
 	};
 
 	public static readonly string[] Labels = BuildLabels();
@@ -64,7 +64,7 @@ public static class TimeZones
 		return labels;
 	}
 
-	/// <summary>æŒ‰ Id å–ç›®æ ‡æ—¶åŒºçš„å½“å‰æ—¶é—´ï¼›ç©º Id æˆ–æœªçŸ¥ Id å›é€€ç³»ç»Ÿæœ¬åœ°æ—¶é—´ã€‚</summary>
+	/// <summary>°´ Id È¡Ä¿±êÊ±ÇøµÄµ±Ç°Ê±¼ä£»¿Õ Id »òÎ´Öª Id »ØÍËÏµÍ³±¾µØÊ±¼ä¡£</summary>
 	public static DateTime Now(string id)
 	{
 		if (!string.IsNullOrEmpty(id))
@@ -80,7 +80,7 @@ public static class TimeZones
 		return DateTime.Now;
 	}
 
-	/// <summary>Id æ˜¯å¦å¯ç”¨ï¼ˆç©º = è·Ÿéšç³»ç»Ÿï¼Œæ’å¯ç”¨ï¼‰ã€‚</summary>
+	/// <summary>Id ÊÇ·ñ¿ÉÓÃ£¨¿Õ = ¸úËæÏµÍ³£¬ºã¿ÉÓÃ£©¡£</summary>
 	public static bool Valid(string id)
 	{
 		if (string.IsNullOrEmpty(id))
@@ -98,7 +98,7 @@ public static class TimeZones
 		}
 	}
 
-	/// <summary>Id åœ¨åˆ—è¡¨ä¸­çš„ç´¢å¼•ï¼›æœªçŸ¥ Id è¿”å› 0ï¼ˆè·Ÿéšç³»ç»Ÿï¼‰ã€‚</summary>
+	/// <summary>Id ÔÚÁĞ±íÖĞµÄË÷Òı£»Î´Öª Id ·µ»Ø 0£¨¸úËæÏµÍ³£©¡£</summary>
 	public static int Index(string id)
 	{
 		for (int i = 0; i < List.Length; i++)

@@ -12,10 +12,10 @@ using System.Threading.Tasks;
 
 namespace GlassBoard;
 
-// å®˜æ–¹å£çº¸å›¾åº“ï¼šGitHub ä»“åº“ wallpapers.json æ¸…å• + wallpapers/ ç›®å½•ç›´é“¾ã€‚
-// ç½‘ç»œç­–ç•¥ä¸ OnlineUpdate ä¸€è‡´ï¼šç›´è¿ raw.githubusercontent.com ä¼˜å…ˆï¼Œ
-// å¤±è´¥ä¾æ¬¡å°è¯• ghfast.top / gh-proxy.com / ghproxy.net å‰ç¼€é•œåƒï¼Œå¹¶è®°ä½æœ€è¿‘æˆåŠŸåŸºå€ï¼›
-// æ¸…å•æœ¬åœ°ç¼“å­˜å…œåº•ï¼ˆç¦»çº¿å¯ç”¨ï¼‰ï¼Œä¸‹è½½åæŒ‰ sha256 + å¤§å°æ ¡éªŒå®Œæ•´æ€§ã€‚
+// ¹Ù·½±ÚÖ½Í¼¿â£ºGitHub ²Ö¿â wallpapers.json Çåµ¥ + wallpapers/ Ä¿Â¼Ö±Á´¡£
+// ÍøÂç²ßÂÔÓë OnlineUpdate Ò»ÖÂ£ºÖ±Á¬ raw.githubusercontent.com ÓÅÏÈ£¬
+// Ê§°ÜÒÀ´Î³¢ÊÔ ghfast.top / gh-proxy.com / ghproxy.net Ç°×º¾µÏñ£¬²¢¼Ç×¡×î½ü³É¹¦»ùÖ·£»
+// Çåµ¥±¾µØ»º´æ¶µµ×£¨ÀëÏß¿ÉÓÃ£©£¬ÏÂÔØºó°´ sha256 + ´óĞ¡Ğ£ÑéÍêÕûĞÔ¡£
 internal static class WallpaperCatalog
 {
 	public const string RawPrefix = "https://raw.githubusercontent.com/llm147369/GlassBoard-Source/main/";
@@ -32,7 +32,7 @@ internal static class WallpaperCatalog
 		"https://ghproxy.net/"
 	};
 
-	// æœ€è¿‘ä¸€æ¬¡æˆåŠŸçš„ä¸‹è½½åŸºå€ï¼ˆ""=ç›´è¿ï¼‰ï¼Œä¸‹æ¬¡ä¸‹è½½ä¼˜å…ˆå¤ç”¨
+	// ×î½üÒ»´Î³É¹¦µÄÏÂÔØ»ùÖ·£¨""=Ö±Á¬£©£¬ÏÂ´ÎÏÂÔØÓÅÏÈ¸´ÓÃ
 	private static string lastWorkingBase = "";
 
 	private static readonly string CacheFile = Path.Combine(Store.Folder, "wallpapers.cache.json");
@@ -74,7 +74,7 @@ internal static class WallpaperCatalog
 		return client;
 	}
 
-	// æ¸…å•å€™é€‰åœ°å€ï¼šæœ€è¿‘æˆåŠŸåŸºå€ â†’ ç›´è¿ â†’ å¤‡ç”¨ç›´è¿ â†’ ä¸‰ä¸ªé•œåƒ
+	// Çåµ¥ºòÑ¡µØÖ·£º×î½ü³É¹¦»ùÖ· ¡ú Ö±Á¬ ¡ú ±¸ÓÃÖ±Á¬ ¡ú Èı¸ö¾µÏñ
 	private static IEnumerable<string> ManifestCandidates()
 	{
 		List<string> list = new List<string>();
@@ -98,7 +98,7 @@ internal static class WallpaperCatalog
 		return list;
 	}
 
-	// æ‹‰å–æ¸…å•ï¼šç½‘ç»œå¤±è´¥æ—¶å›é€€æœ¬åœ°ç¼“å­˜ï¼›ç¼“å­˜ä¹Ÿæ²¡æœ‰åˆ™æŠ›å‡ºã€‚
+	// À­È¡Çåµ¥£ºÍøÂçÊ§°ÜÊ±»ØÍË±¾µØ»º´æ£»»º´æÒ²Ã»ÓĞÔòÅ×³ö¡£
 	public static async Task<List<Entry>> FetchAsync()
 	{
 		Exception lastError = null;
@@ -146,7 +146,7 @@ internal static class WallpaperCatalog
 		{
 			lastError = ex;
 		}
-		throw new Exception("æ— æ³•è¿æ¥ GitHub å£çº¸å›¾åº“ï¼Œç½‘ç»œå¯èƒ½å—é™ã€‚", lastError);
+		throw new Exception("ÎŞ·¨Á¬½Ó GitHub ±ÚÖ½Í¼¿â£¬ÍøÂç¿ÉÄÜÊÜÏŞ¡£", lastError);
 	}
 
 	private static List<Entry> Parse(string json)
@@ -158,8 +158,8 @@ internal static class WallpaperCatalog
 		}
 	}
 
-	// æ¸…å•æ¡ç›®è¿‡æ»¤ï¼šåªå…è®¸ wallpapers/ ç›®å½•ä¸‹çš„å›¾ç‰‡ï¼Œç¦æ­¢è·¯å¾„ç©¿è¶Šï¼›
-	// sha256 å¿…é¡»æ˜¯åˆæ³• 64 ä½åå…­è¿›åˆ¶ï¼›å¤§å°åœ¨å…è®¸èŒƒå›´å†…ã€‚
+	// Çåµ¥ÌõÄ¿¹ıÂË£ºÖ»ÔÊĞí wallpapers/ Ä¿Â¼ÏÂµÄÍ¼Æ¬£¬½ûÖ¹Â·¾¶´©Ô½£»
+	// sha256 ±ØĞëÊÇºÏ·¨ 64 Î»Ê®Áù½øÖÆ£»´óĞ¡ÔÚÔÊĞí·¶Î§ÄÚ¡£
 	private static bool Sane(Entry e)
 	{
 		if (e == null || string.IsNullOrWhiteSpace(e.Name) || string.IsNullOrWhiteSpace(e.File))
@@ -206,7 +206,7 @@ internal static class WallpaperCatalog
 		}
 	}
 
-	// ä¸‹è½½åˆ° destï¼šç›´è¿/é•œåƒä¾æ¬¡å°è¯•ï¼Œå®Œæˆåæ ¡éªŒå¤§å° + sha256ï¼Œå¤±è´¥åˆ é™¤åŠæˆå“å¹¶æŠ›å‡ºã€‚
+	// ÏÂÔØµ½ dest£ºÖ±Á¬/¾µÏñÒÀ´Î³¢ÊÔ£¬Íê³ÉºóĞ£Ñé´óĞ¡ + sha256£¬Ê§°ÜÉ¾³ı°ë³ÉÆ·²¢Å×³ö¡£
 	public static async Task DownloadAsync(Entry e, string dest, Action<long, long> onProgress)
 	{
 		Exception lastError = null;
@@ -236,7 +236,7 @@ internal static class WallpaperCatalog
 				byte[] bytes = File.ReadAllBytes(dest);
 				if (bytes.LongLength != e.Size || !string.Equals(UpdateRules.Hash(bytes), e.Sha256, StringComparison.OrdinalIgnoreCase))
 				{
-					throw new InvalidDataException("å£çº¸æ–‡ä»¶æ ¡éªŒå¤±è´¥");
+					throw new InvalidDataException("±ÚÖ½ÎÄ¼şĞ£ÑéÊ§°Ü");
 				}
 				return;
 			}
@@ -255,10 +255,10 @@ internal static class WallpaperCatalog
 				}
 			}
 		}
-		throw new Exception("ä¸‹è½½å£çº¸å¤±è´¥ï¼Œç½‘ç»œå¯èƒ½å—é™ã€‚", lastError);
+		throw new Exception("ÏÂÔØ±ÚÖ½Ê§°Ü£¬ÍøÂç¿ÉÄÜÊÜÏŞ¡£", lastError);
 	}
 
-	// åœ¨çº¿ç¼©ç•¥å›¾ï¼ˆimages.weserv.nl å®æ—¶ç¼©æ”¾ï¼Œä¸å æœ¬åœ°ç©ºé—´ï¼›ç¦»çº¿æ—¶ç¼©ç•¥å›¾é™çº§ä¸ºç©ºï¼‰
+	// ÔÚÏßËõÂÔÍ¼£¨images.weserv.nl ÊµÊ±Ëõ·Å£¬²»Õ¼±¾µØ¿Õ¼ä£»ÀëÏßÊ±ËõÂÔÍ¼½µ¼¶Îª¿Õ£©
 	public static string ThumbUrl(Entry e)
 	{
 		try

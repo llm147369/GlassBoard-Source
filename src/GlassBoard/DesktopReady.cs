@@ -6,14 +6,14 @@ using Microsoft.Win32;
 
 namespace GlassBoard;
 
-// å¼€æœºè‡ªå¯å¢å¼ºï¼ˆæ–¹æ¡ˆ Aï¼‰ï¼šæ¡Œé¢å£çº¸å°±ç»ªæ£€æµ‹ + ç³»ç»Ÿå£çº¸å˜æ›´ç›‘å¬ã€‚
-// å¼€æœºæ—©æœŸ explorer å°šæœªå†™å…¥å£çº¸æ³¨å†Œè¡¨é¡¹ï¼ŒWallpaperSource æ–‡ä»¶ç›´è¯»å¤±è´¥ï¼Œ
-// ç»ç’ƒåº•å›¾åœç•™åœ¨æ—§å€¼ï¼ˆé¦–æ¬¡å¯åŠ¨åˆ™æ˜¯çº¯è‰²åº•ï¼‰ã€‚è¿™é‡Œåšä¸¤ä»¶äº‹ï¼š
-// 1) å¼€æœºæ¨¡å¼ä¸‹åå°é€€é¿æ¢æµ‹å£çº¸å°±ç»ªï¼Œå°±ç»ªååˆ·æ–°å…¨éƒ¨ç»ç’ƒçª—å£åº•å›¾ï¼›
-// 2) å¸¸é©»ç›‘å¬ç³»ç»Ÿå£çº¸å˜æ›´ï¼ˆUserPreferenceChanged Desktop ç±»åˆ«ï¼‰ï¼Œç”¨æˆ·æ¢å£çº¸
-//    åæ‰€æœ‰ç»ç’ƒçª—å£è‡ªåŠ¨è·Ÿéšé‡çƒ˜ï¼ˆæ­¤å‰åªæœ‰ç¨‹åºå†…å£çº¸è®¾ç½®é¡µä¼šè§¦å‘åˆ·æ–°ï¼‰ã€‚
-// å®‰å…¨çº¦æŸï¼ˆå¸å–å…³æœºå´©æºƒæ•™è®­ï¼‰ï¼šSystemEvents å›è°ƒåœ¨å¹¿æ’­çº¿ç¨‹æ‰§è¡Œï¼Œæœ¬ç±»å›è°ƒ
-// åªæŠ•é€’ Dispatcherï¼Œç»ä¸è§¦ç¢° COM / UI å¯¹è±¡ã€‚
+// ¿ª»ú×ÔÆôÔöÇ¿£¨·½°¸ A£©£º×ÀÃæ±ÚÖ½¾ÍĞ÷¼ì²â + ÏµÍ³±ÚÖ½±ä¸ü¼àÌı¡£
+// ¿ª»úÔçÆÚ explorer ÉĞÎ´Ğ´Èë±ÚÖ½×¢²á±íÏî£¬WallpaperSource ÎÄ¼şÖ±¶ÁÊ§°Ü£¬
+// ²£Á§µ×Í¼Í£ÁôÔÚ¾ÉÖµ£¨Ê×´ÎÆô¶¯ÔòÊÇ´¿É«µ×£©¡£ÕâÀï×öÁ½¼şÊÂ£º
+// 1) ¿ª»úÄ£Ê½ÏÂºóÌ¨ÍË±ÜÌ½²â±ÚÖ½¾ÍĞ÷£¬¾ÍĞ÷ºóË¢ĞÂÈ«²¿²£Á§´°¿Úµ×Í¼£»
+// 2) ³£×¤¼àÌıÏµÍ³±ÚÖ½±ä¸ü£¨UserPreferenceChanged Desktop Àà±ğ£©£¬ÓÃ»§»»±ÚÖ½
+//    ºóËùÓĞ²£Á§´°¿Ú×Ô¶¯¸úËæÖØºæ£¨´ËÇ°Ö»ÓĞ³ÌĞòÄÚ±ÚÖ½ÉèÖÃÒ³»á´¥·¢Ë¢ĞÂ£©¡£
+// °²È«Ô¼Êø£¨ÎüÈ¡¹Ø»ú±ÀÀ£½ÌÑµ£©£ºSystemEvents »Øµ÷ÔÚ¹ã²¥Ïß³ÌÖ´ĞĞ£¬±¾Àà»Øµ÷
+// Ö»Í¶µİ Dispatcher£¬¾ø²»´¥Åö COM / UI ¶ÔÏó¡£
 public static class DesktopReady
 {
 	private static Controller controller;
@@ -32,12 +32,12 @@ public static class DesktopReady
 		SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 		if (Program.StartupMode)
 		{
-			// å¼€æœºï¼š2 ç§’åå¼€å§‹é€€é¿æ¢æµ‹ï¼ˆè®©ç™»å½•é£æš´å…ˆè½åœ°ï¼‰ã€‚
+			// ¿ª»ú£º2 Ãëºó¿ªÊ¼ÍË±ÜÌ½²â£¨ÈÃµÇÂ¼·ç±©ÏÈÂäµØ£©¡£
 			readyTimer = new Timer(delegate { PollReady(); }, null, 2000, Timeout.Infinite);
 		}
 	}
 
-	// éå¯åŠ¨å…³é”®è·¯å¾„è°ƒç”¨ï¼ˆCompleteDeferredStartup å†…ï¼‰ï¼Œå¤±è´¥ä¸å½±å“ä¸»æµç¨‹ã€‚
+	// ·ÇÆô¶¯¹Ø¼üÂ·¾¶µ÷ÓÃ£¨CompleteDeferredStartup ÄÚ£©£¬Ê§°Ü²»Ó°ÏìÖ÷Á÷³Ì¡£
 	public static void Start(Controller c)
 	{
 		if (started)
@@ -72,7 +72,7 @@ public static class DesktopReady
 				return;
 			}
 			readyRetries++;
-			// 3s â†’ 6s â†’ 12s â†’ 24s â†’ 48s â†’ 60s å°é¡¶ï¼›è¶…è¿‡ 10 æ¬¡æ”¾å¼ƒï¼ˆæ¡Œé¢ç¯å¢ƒå¼‚å¸¸ï¼‰ã€‚
+			// 3s ¡ú 6s ¡ú 12s ¡ú 24s ¡ú 48s ¡ú 60s ·â¶¥£»³¬¹ı 10 ´Î·ÅÆú£¨×ÀÃæ»·¾³Òì³££©¡£
 			if (readyRetries > 10)
 			{
 				Store.Trace("WALLPAPER ready gave up retries=10");
@@ -87,7 +87,7 @@ public static class DesktopReady
 		}
 	}
 
-	// å¹¿æ’­çº¿ç¨‹å›è°ƒï¼šé›¶ COM é›¶ UIï¼ŒåªæŠ•é€’ã€‚
+	// ¹ã²¥Ïß³Ì»Øµ÷£ºÁã COM Áã UI£¬Ö»Í¶µİ¡£
 	private static void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
 	{
 		if (e.Category != UserPreferenceCategory.Desktop && e.Category != UserPreferenceCategory.VisualStyle && e.Category != UserPreferenceCategory.Color)
@@ -127,7 +127,7 @@ public static class DesktopReady
 		Application.Current?.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(RefreshAllWindows));
 	}
 
-	// UI çº¿ç¨‹ï¼šåˆ·æ–°æ‰€æœ‰å¯è§ç»ç’ƒçª—å£çš„åº•å›¾ï¼ˆDock/é¢æ¿/ç»„ä»¶/æ§åˆ¶ä¸­å¿ƒï¼‰ã€‚
+	// UI Ïß³Ì£ºË¢ĞÂËùÓĞ¿É¼û²£Á§´°¿ÚµÄµ×Í¼£¨Dock/Ãæ°å/×é¼ş/¿ØÖÆÖĞĞÄ£©¡£
 	private static void RefreshAllWindows()
 	{
 		try

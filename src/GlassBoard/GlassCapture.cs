@@ -9,19 +9,19 @@ using System.Text;
 
 namespace GlassBoard;
 
-// 背景只允许来自壁纸文件或专用壁纸 WorkerW。禁止整屏截图：透明浮窗、图标、
-// 桌宠和任何应用窗口都不属于壁纸，采进底图会造成脏影；捕获不可信时由调用方
-// 保留上一张干净底图，绝不猜测。
+// ����ֻ�������Ա�ֽ�ļ���ר�ñ�ֽ WorkerW����ֹ������ͼ��͸��������ͼ�ꡢ
+// ������κ�Ӧ�ô��ڶ������ڱ�ֽ���ɽ���ͼ�������Ӱ�����񲻿���ʱ�ɵ��÷�
+// ������һ�Ÿɾ���ͼ�������²⡣
 
 internal static class GlassCapture
 {
 	private const uint PW_RENDERFULLCONTENT = 0x2u;
 
-	// 优先从 Windows 壁纸文件直接裁切；文件不可读时只读取专用壁纸 WorkerW，
-	// 不读取屏幕合成结果。
-	// fromFile=true 表示结果来自壁纸文件，调用方可以跳过黑帧重试（文件源不可能捕到黑帧）。
-	// allowScreenBlt=false 用于实时帧：本窗未隐藏时禁止整屏兜底（会把自家玻璃拍进去，
-	// 逐帧自反馈→颜色漂移增亮）；非 live 低频路径隐藏本窗后传 true。
+	// ���ȴ� Windows ��ֽ�ļ�ֱ�Ӳ��У��ļ����ɶ�ʱֻ��ȡר�ñ�ֽ WorkerW��
+	// ����ȡ��Ļ�ϳɽ����
+	// fromFile=true ��ʾ������Ա�ֽ�ļ������÷�����������֡���ԣ��ļ�Դ�����ܲ�����֡����
+	// allowScreenBlt=false ����ʵʱ֡������δ����ʱ��ֹ�������ף�����ԼҲ����Ľ�ȥ��
+	// ��֡�Է�������ɫƯ������������ live ��Ƶ·�����ر����� true��
 	public static Bitmap Acquire(Native.RECT rect, out bool fromFile, bool allowScreenBlt)
 	{
 		fromFile = false;
@@ -34,11 +34,11 @@ internal static class GlassCapture
 		return TryCapture(rect, allowScreenBlt);
 	}
 
-	// 渲染指定物理像素矩形对应的壁纸 WorkerW 区域，并做“纯净度校验”：
-	// 把候选 WorkerW 的渲染结果与壁纸文件的静态渲染逐格对比。桌面宠物、
-	// 悬浮窗、应用窗口画进壁纸层的外来内容会破坏一致性 → 丢弃该层，
-	// 直接返回壁纸文件的干净渲染。静态参考（壁纸文件）不可用时一律放弃捕获。
-	// 失败/近黑帧时返回 null（调用方保留现有底图，绝不回退整屏截图）。
+	// ��Ⱦָ���������ؾ��ζ�Ӧ�ı�ֽ WorkerW ���򣬲�����������У�顱��
+	// �Ѻ�ѡ WorkerW ����Ⱦ������ֽ�ļ��ľ�̬��Ⱦ���Աȡ�������
+	// ��������Ӧ�ô��ڻ�����ֽ����������ݻ��ƻ�һ���� �� �����ò㣬
+	// ֱ�ӷ��ر�ֽ�ļ��ĸɾ���Ⱦ����̬�ο�����ֽ�ļ���������ʱһ�ɷ�������
+	// ʧ��/����֡ʱ���� null�����÷��������е�ͼ����������������ͼ����
 	public static Bitmap TryCapture(Native.RECT rect, bool allowScreenBlt)
 	{
 		try
@@ -61,9 +61,9 @@ internal static class GlassCapture
 				}
 				return null;
 			}
-			// 壁纸文件的静态渲染：既是“干净标准”，也是壁纸层被污染时的回退结果。
-			// 静态参考不可用时壁纸层与任意自建 WorkerW / 合成打印结果无法区分，
-			// 绝不猜测 → 放弃捕获，调用方保留现有干净底图
+			// ��ֽ�ļ��ľ�̬��Ⱦ�����ǡ��ɾ���׼����Ҳ�Ǳ�ֽ�㱻��Ⱦʱ�Ļ��˽����
+			// ��̬�ο�������ʱ��ֽ���������Խ� WorkerW / �ϳɴ�ӡ����޷����֣�
+			// �����²� �� �������񣬵��÷��������иɾ���ͼ
 			Bitmap reference = WallpaperSource.RenderStatic(rect);
 			if (reference == null)
 			{
@@ -98,10 +98,10 @@ internal static class GlassCapture
 				}
 				if (IsBlank(crop))
 				{
-					// 材质规范 v1 §3：禁止整屏截图兜底。近黑帧（PrintWindow 对 D3D 壁纸
-					// 窗口如 WPE 恒黑）一律放弃该候选，本帧保留旧底图；低频重捕在所有
-					// 候选都失败时直接采纳壁纸文件的静态渲染参考（干净同色系，绝无
-					// 应用窗口画面，也绝不回退屏幕合成结果）。
+					// ���ʹ淶 v1 ��3����ֹ������ͼ���ס�����֡��PrintWindow �� D3D ��ֽ
+					// ������ WPE ��ڣ�һ�ɷ����ú�ѡ����֡�����ɵ�ͼ����Ƶ�ز�������
+					// ��ѡ��ʧ��ʱֱ�Ӳ��ɱ�ֽ�ļ��ľ�̬��Ⱦ�ο����ɾ�ͬɫϵ������
+					// Ӧ�ô��ڻ��棬Ҳ����������Ļ�ϳɽ������
 					crop.Dispose();
 					continue;
 				}
@@ -125,9 +125,9 @@ internal static class GlassCapture
 			}
 			if (best == null)
 			{
-				// 低频重捕（隐藏本窗路径）：所有候选都打不出干净帧（D3D 壁纸层）或
-				// 壁纸层被污染时，直接采纳壁纸文件的静态渲染参考——捕获源始终是
-				// "壁纸区域裁切"（文件区域读帧 / 壁纸窗口当前帧），整屏截图路径已删除。
+				// ��Ƶ�ز������ر���·���������к�ѡ���򲻳��ɾ�֡��D3D ��ֽ�㣩��
+				// ��ֽ�㱻��Ⱦʱ��ֱ�Ӳ��ɱ�ֽ�ļ��ľ�̬��Ⱦ�ο���������Դʼ����
+				// "��ֽ�������"���ļ������֡ / ��ֽ���ڵ�ǰ֡����������ͼ·����ɾ����
 				if (allowScreenBlt && reference != null)
 				{
 					return reference;
@@ -144,8 +144,8 @@ internal static class GlassCapture
 			}
 			if (!dynamic)
 			{
-				// 静态壁纸：壁纸层必须与文件渲染一致。任何局部高反差内容（宠物/悬浮层
-				// 画进壁纸层）都判为污染 → 丢弃捕获，直接返回文件渲染的干净壁纸
+				// ��̬��ֽ����ֽ��������ļ���Ⱦһ�¡��κξֲ��߷������ݣ�����/������
+				// ������ֽ�㣩����Ϊ��Ⱦ �� ��������ֱ�ӷ����ļ���Ⱦ�ĸɾ���ֽ
 				if (bestRatio <= 0.06 && bestMax <= 24.0)
 				{
 					reference.Dispose();
@@ -154,14 +154,14 @@ internal static class GlassCapture
 				best.Dispose();
 				return reference;
 			}
-			// 动态壁纸（Lively / Wallpaper Engine / 元气 / 火萤等）：接受大面积变化的
-			// 实时壁纸层，两道防线防脏：
-			// 1) 与静态参考几乎一致的候选（静止帧 / 静态垫底副本 / 陈旧的系统壁纸
-			//    缓存）→ 直接采纳；
-			// 2) 其余做块状判定：窗口/图标/桌宠被带进壁纸层时 diff 聚成连通块
-			//    → 判污染回退文件渲染；动画壁纸（粒子/光照/视频）diff 散布全图 → 放行采纳。
-			// 不再因为“与静态参考全域不符”而回退：壁纸软件的正常画面本来就与壁纸
-			// 文件处处不同，那正是用户要的动态画面。
+			// ��̬��ֽ��Lively / Wallpaper Engine / Ԫ�� / ��ө�ȣ������ܴ�����仯��
+			// ʵʱ��ֽ�㣬�������߷��ࣺ
+			// 1) �뾲̬�ο�����һ�µĺ�ѡ����ֹ֡ / ��̬��׸��� / �¾ɵ�ϵͳ��ֽ
+			//    ���棩�� ֱ�Ӳ��ɣ�
+			// 2) ��������״�ж�������/ͼ��/���豻������ֽ��ʱ diff �۳���ͨ��
+			//    �� ����Ⱦ�����ļ���Ⱦ��������ֽ������/����/��Ƶ��diff ɢ��ȫͼ �� ���в��ɡ�
+			// ������Ϊ���뾲̬�ο�ȫ�򲻷��������ˣ���ֽ�������������汾�������ֽ
+			// �ļ�������ͬ���������û�Ҫ�Ķ�̬���档
 			if (bestRatio <= 0.06 && bestMax <= 24.0)
 			{
 				reference.Dispose();
@@ -181,12 +181,12 @@ internal static class GlassCapture
 		}
 	}
 
-	// 打印单个 WorkerW 自身窗口矩形（不依赖虚拟屏尺寸）并裁出目标矩形。
-	// 目标矩形必须完全落在该 WorkerW 内，否则跳过：多显示器下壁纸层可能只覆盖
-	// 主屏，按虚拟屏打印会被拉伸、裁切错位，把别的屏幕内容当壁纸裁进来。
-	// LiveBlur 降本：同一个 tick 波内（约 160ms）多个玻璃窗口共享同一张整层快照，
-	// 整层快照每 tick 只抓一次（视频壁纸走 WebView2 预览帧、其余窗口 PrintWindow 走独立 STA 线程），其余窗口 1:1 裁切。抓取输出归缓存持有，
-	// 缓存替换与裁切都在锁内串行，杜绝跨线程共享 GDI+ 对象的并发读写。
+	// ��ӡ���� WorkerW �������ھ��Σ��������������ߴ磩���ó�Ŀ����Ρ�
+	// Ŀ����α�����ȫ���ڸ� WorkerW �ڣ���������������ʾ���±�ֽ�����ֻ����
+	// ����������������ӡ�ᱻ���졢���д�λ���ѱ����Ļ���ݵ���ֽ�ý�����
+	// LiveBlur ������ͬһ�� tick ���ڣ�Լ 160ms������������ڹ���ͬһ��������գ�
+	// �������ÿ tick ֻץһ�Σ���Ƶ��ֽ�� WebView2 Ԥ��֡�����ര�� PrintWindow �߶��� STA �̣߳������ര�� 1:1 ���С�ץȡ����黺����У�
+	// �����滻����ж������ڴ��У��ž����̹߳��� GDI+ ����Ĳ�����д��
 	private static readonly object snapshotLock = new object();
 
 	private static IntPtr snapshotHwnd;
@@ -199,8 +199,8 @@ internal static class GlassCapture
 
 	private const long SNAPSHOT_TTL = 160L;
 
-	// PrintWindow 熔断：某次打印超时（WM_PRINT 卡死）后 30 秒内不再尝试，
-	// 防止 UI 线程被连环卡住。
+	// PrintWindow �۶ϣ�ĳ�δ�ӡ��ʱ��WM_PRINT �������� 30 ���ڲ��ٳ��ԣ�
+	// ��ֹ UI �̱߳�������ס��
 	private static long printBlockUntil;
 
 	private static Bitmap CaptureRegion(IntPtr hwnd, Native.RECT rect)
@@ -225,9 +225,9 @@ internal static class GlassCapture
 		{
 			return null;
 		}
-		// 自建视频壁纸窗口：优先用 WebView2 合成器预览帧（CapturePreviewAsync 后台
-		// 循环维护的缓存）1:1 裁切。PrintWindow 对 Chromium 窗口走 WM_PRINT 同步
-		// 软渲染，会把 UI 线程卡住数秒（开关壁纸时最明显）。
+		// �Խ���Ƶ��ֽ���ڣ������� WebView2 �ϳ���Ԥ��֡��CapturePreviewAsync ��̨
+		// ѭ��ά���Ļ��棩1:1 ���С�PrintWindow �� Chromium ������ WM_PRINT ͬ��
+		// ����Ⱦ����� UI �߳̿�ס���루���ر�ֽʱ�����ԣ���
 		Bitmap preview = VideoWallpaper.PreviewFrame(hwnd);
 		if (preview != null)
 		{
@@ -265,7 +265,7 @@ internal static class GlassCapture
 		}
 	}
 
-	// 从共享整层快照 1:1 裁出目标矩形（必须在 snapshotLock 内调用）。
+	// �ӹ���������� 1:1 �ó�Ŀ����Σ������� snapshotLock �ڵ��ã���
 	private static Bitmap CropFromSnapshot(Native.RECT wr, Native.RECT rect)
 	{
 		int w = rect.Right - rect.Left;
@@ -278,11 +278,11 @@ internal static class GlassCapture
 		return crop;
 	}
 
-	// PrintWindow 独立 STA 线程 + 800ms 超时 + 30s 熔断：第三方壁纸窗口
-	//（Wallpaper Engine / Lively / 元气 / 火萤等）的 WM_PRINT 可能做同步软渲染，
-	// UI 线程直调会卡死数秒到十几秒。超时后线程无法安全中止（原地放生为后台
-	// 线程等它自己返回），熔断 30 秒内不再尝试。GDI+ 位图无线程亲和性，
-	// 跨线程交回 UI 使用安全。
+	// PrintWindow ���� STA �߳� + 800ms ��ʱ + 30s �۶ϣ���������ֽ����
+	//��Wallpaper Engine / Lively / Ԫ�� / ��ө�ȣ��� WM_PRINT ������ͬ������Ⱦ��
+	// UI �߳�ֱ���Ῠ�����뵽ʮ���롣��ʱ���߳��޷���ȫ��ֹ��ԭ�ط���Ϊ��̨
+	// �̵߳����Լ����أ����۶� 30 ���ڲ��ٳ��ԡ�GDI+ λͼ���߳��׺��ԣ�
+	// ���߳̽��� UI ʹ�ð�ȫ��
 	private static Bitmap PrintWindowOnSta(IntPtr hwnd, int ww, int wh)
 	{
 		if (Environment.TickCount < printBlockUntil)
@@ -339,7 +339,7 @@ internal static class GlassCapture
 	}
 
 
-	// 均匀采样判定近黑帧（与 GlassWindow.IsBlackFrame 同参数：阈值 4、8×8 网格）
+	// ���Ȳ����ж�����֡���� GlassWindow.IsBlackFrame ͬ��������ֵ 4��8��8 ����
 	private static bool IsBlank(Bitmap bitmap)
 	{
 		int num = bitmap.Width - 1;
@@ -358,9 +358,9 @@ internal static class GlassCapture
 		return true;
 	}
 
-	// 32×32 网格均值差：mean=平均格差、changed=格差>24 的格数（全图 1024 格）、maxCell=最大格差、
-	// mask=changed 格掩码（供块状判定）。纯净壁纸层与文件渲染是同一张图，格差接近 0；
-	// 宠物/悬浮窗只在局部制造高反差（maxCell 大），自建 WorkerW 则是全域不符（changed 接近 1024）。
+	// 32��32 �����ֵ�mean=ƽ����changed=���>24 �ĸ�����ȫͼ 1024 �񣩡�maxCell=����
+	// mask=changed �����루����״�ж�����������ֽ�����ļ���Ⱦ��ͬһ��ͼ�����ӽ� 0��
+	// ����/������ֻ�ھֲ�����߷��maxCell �󣩣��Խ� WorkerW ����ȫ�򲻷���changed �ӽ� 1024����
 	private static void GridDiff(Bitmap a, Bitmap b, out double mean, out int changed, out double maxCell, out bool[] mask)
 	{
 		const int G = 32;
@@ -405,17 +405,17 @@ internal static class GlassCapture
 		}
 	}
 
-	// 壁纸层候选：动态壁纸激活时优先取壁纸软件自己的可见大窗口（Wallpaper Engine /
-	// Lively / 元气 / 火萤等用自己的顶层窗口渲染，系统壁纸 WorkerW 只剩陈旧的静态
-	// 垫底图）；否则只认带 SHELLDLL_DefView（图标层）的 WorkerW 之后紧跟的专用壁纸
-	// WorkerW，唯一候选。不兜底其它顶层 WorkerW：第三方软件（桌宠、悬浮窗、桌面
-	// 整理）自建的 WorkerW 内容正是“背景里的脏东西”，且 Win11 上某些 WorkerW 的
-	// PrintWindow 会打印出整桌面合成（含窗口）。找不到候选就返回空，
-	// 调用方保留现有干净底图。不主动向 Progman 发送 0x052C（会改变桌面窗口层级）。
+	// ��ֽ���ѡ����̬��ֽ����ʱ����ȡ��ֽ�����Լ��Ŀɼ��󴰿ڣ�Wallpaper Engine /
+	// Lively / Ԫ�� / ��ө�����Լ��Ķ��㴰����Ⱦ��ϵͳ��ֽ WorkerW ֻʣ�¾ɵľ�̬
+	// ���ͼ��������ֻ�ϴ� SHELLDLL_DefView��ͼ��㣩�� WorkerW ֮�������ר�ñ�ֽ
+	// WorkerW��Ψһ��ѡ���������������� WorkerW�����������������衢������������
+	// �������Խ��� WorkerW �������ǡ���������ණ�������� Win11 ��ĳЩ WorkerW ��
+	// PrintWindow ���ӡ��������ϳɣ������ڣ����Ҳ�����ѡ�ͷ��ؿգ�
+	// ���÷��������иɾ���ͼ���������� Progman ���� 0x052C����ı����洰�ڲ㼶����
 	private static List<IntPtr> FindWallpaperCandidates()
 	{
 		List<IntPtr> list = new List<IntPtr>();
-		// 本应用自建视频壁纸窗口：内容即壁纸层，直接作为唯一候选（最精确）
+		// ��Ӧ���Խ���Ƶ��ֽ���ڣ����ݼ���ֽ�㣬ֱ����ΪΨһ��ѡ���ȷ��
 		IntPtr videoHwnd = VideoWallpaper.CaptureHandle();
 		if (videoHwnd != IntPtr.Zero)
 		{
@@ -427,9 +427,9 @@ internal static class GlassCapture
 			HashSet<int> pids = WallpaperSource.WallpaperProcessIds();
 			if (pids.Count > 0)
 			{
-				// WPE/Lively 的壁纸渲染窗口多数是 Progman 的子窗口（顶层枚举看不到），
-				// 顶层带 WS_EX_TOOLWINDOW 的宿主也会被排除。顶层 + Progman 子窗口两路
-				// 收集，按 pid 过滤 + 可见 + 至少 640x360 才算候选。
+				// WPE/Lively �ı�ֽ��Ⱦ���ڶ����� Progman ���Ӵ��ڣ�����ö�ٿ���������
+				// ����� WS_EX_TOOLWINDOW ������Ҳ�ᱻ�ų������� + Progman �Ӵ�����·
+				// �ռ����� pid ���� + �ɼ� + ���� 640x360 �����ѡ��
 				Action<IntPtr> collect = delegate (IntPtr h)
 				{
 					GetWindowThreadProcessId(h, out uint pid);
@@ -488,10 +488,10 @@ internal static class GlassCapture
 		return list;
 	}
 
-	// 4 连通块状判定：changed 格聚成连通大块 = 窗口/图标/桌宠等矩形内容被带进
-	// 壁纸层（脏东西的特征是局部成块的尖锐 diff）；动画壁纸（粒子/光照/水波）的
-	// diff 散布全图、小块孤立。总数过少（<60，壁纸时钟类小动画）或过多（>700，
-	// 全域重绘）不判块状。
+	// 4 ��ͨ��״�ж���changed ��۳���ͨ��� = ����/ͼ��/����Ⱦ������ݱ�����
+	// ��ֽ�㣨�ණ���������Ǿֲ��ɿ�ļ��� diff����������ֽ������/����/ˮ������
+	// diff ɢ��ȫͼ��С��������������٣�<60����ֽʱ����С����������ࣨ>700��
+	// ȫ���ػ棩���п�״��
 	private static bool Blocky(bool[] changed)
 	{
 		const int G = 32;

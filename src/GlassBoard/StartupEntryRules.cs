@@ -38,7 +38,7 @@ public static class StartupEntryRules
 	public static bool Auxiliary(string path)
 	{
 		string name = Canonical(Stem(path));
-		if (name.StartsWith("unins") || name.StartsWith("uninstall") || name.Contains("å¸è½½") || name.EndsWith("updater") || name.Contains("crashreport") || name.Contains("crashpad"))
+		if (name.StartsWith("unins") || name.StartsWith("uninstall") || name.Contains("Ð¶ÔØ") || name.EndsWith("updater") || name.Contains("crashreport") || name.Contains("crashpad"))
 		{
 			return true;
 		}
@@ -46,7 +46,7 @@ public static class StartupEntryRules
 		{
 			"update", "updater", "autoupdate", "setup", "install", "installer", "crashreporter", "crashreportclient", "crashpadhandler", "cefsubprocess",
 			"qtwebengineprocess", "unitycrashhandler64", "unitycrashhandler32", "werfault", "vc_redist", "vcredist", "dxsetup", "dxwebsetup", "dxdiag", "readme",
-			"license", "help", "è¯´æ˜Ž", "å¸®åŠ©", "repair", "ä¿®å¤", "reportbug", "feedback"
+			"license", "help", "ËµÃ÷", "°ïÖú", "repair", "ÐÞ¸´", "reportbug", "feedback"
 		}.Any((string x) => name == Canonical(x) || name.StartsWith(Canonical(x) + "64") || name.StartsWith(Canonical(x) + "32"));
 	}
 

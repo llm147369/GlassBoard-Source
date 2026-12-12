@@ -6,20 +6,20 @@ using System.Windows.Media.Imaging;
 
 namespace GlassBoard
 {
-	// å›¾æ ‡è§†è§‰ç»Ÿä¸€å™¨ï¼š
-	// Normalize æŠŠä»»æ„æ¥æºå›¾æ ‡è£æ‰é€æ˜è¾¹è·ã€ç­‰æ¯”ç¼©æ”¾è‡³å›ºå®šç”»å¸ƒçš„ 88% å¹¶å±…ä¸­ï¼Œ
-	// è®© Dockã€èœå•ã€é¢æ¿å›¾æ ‡çš„è§†è§‰å¤§å°ä¸€è‡´ã€‚ç»“æœç”¨ DrawingImage çŸ¢é‡åˆæˆ
-	// ï¼ˆä¸ç»è¿‡ RenderTargetBitmap æ …æ ¼åŒ–ï¼‰ï¼Œæ¸²æŸ“èµ° GPU åˆæˆç®¡çº¿ï¼Œé›¶è½¯ä»¶å…‰æ …å¼€é”€ã€‚
+	// Í¼±êÊÓ¾õÍ³Ò»Æ÷£º
+	// Normalize °ÑÈÎÒâÀ´Ô´Í¼±ê²ÃµôÍ¸Ã÷±ß¾à¡¢µÈ±ÈËõ·ÅÖÁ¹Ì¶¨»­²¼µÄ 88% ²¢¾ÓÖĞ£¬
+	// ÈÃ Dock¡¢²Ëµ¥¡¢Ãæ°åÍ¼±êµÄÊÓ¾õ´óĞ¡Ò»ÖÂ¡£½á¹ûÓÃ DrawingImage Ê¸Á¿ºÏ³É
+	// £¨²»¾­¹ı RenderTargetBitmap Õ¤¸ñ»¯£©£¬äÖÈ¾×ß GPU ºÏ³É¹ÜÏß£¬ÁãÈí¼ş¹âÕ¤¿ªÏú¡£
 	internal static class IconNormalizer
 	{
 		private const int CanvasSize = 128;
 		private const double GlyphFill = 0.88;
 
-		// åŸå§‹æº â†’ ç»Ÿä¸€å›¾å½¢ã€‚æŒ‰å¼•ç”¨ç¼“å­˜ï¼ˆå›¾æ ‡æºæœ¬èº«æœ‰å…¨å±€ç¼“å­˜ï¼Œå¼•ç”¨ç¨³å®šï¼‰ï¼Œ
-		// é¿å…é‡å¤è®¡ç®—ï¼›å‘½ä¸­æ—¶è¿”å›çš„æ˜¯è§„èŒƒåŒ–åçš„ç»“æœè€ŒéåŸå§‹å›¾ã€‚
+		// Ô­Ê¼Ô´ ¡ú Í³Ò»Í¼ĞÎ¡£°´ÒıÓÃ»º´æ£¨Í¼±êÔ´±¾ÉíÓĞÈ«¾Ö»º´æ£¬ÒıÓÃÎÈ¶¨£©£¬
+		// ±ÜÃâÖØ¸´¼ÆËã£»ÃüÖĞÊ±·µ»ØµÄÊÇ¹æ·¶»¯ºóµÄ½á¹û¶ø·ÇÔ­Ê¼Í¼¡£
 		private static readonly Dictionary<ImageSource, ImageSource> glyphCache = new Dictionary<ImageSource, ImageSource>();
 
-		// å›¾æ ‡åå°ç®¡çº¿å¼•å…¥åï¼ŒUI çº¿ç¨‹å¿«é€Ÿå‘½ä¸­æ£€æŸ¥ä¸åå°æå–çº¿ç¨‹ä¼šå¹¶å‘è®¿é—® glyphCache
+		// Í¼±êºóÌ¨¹ÜÏßÒıÈëºó£¬UI Ïß³Ì¿ìËÙÃüÖĞ¼ì²éÓëºóÌ¨ÌáÈ¡Ïß³Ì»á²¢·¢·ÃÎÊ glyphCache
 		private static readonly object glyphLock = new object();
 
 		internal static ImageSource Normalize(ImageSource source)
@@ -40,7 +40,7 @@ namespace GlassBoard
 			{
 				if (glyphCache.ContainsKey(source))
 				{
-					// å¹¶å‘æå–åŒä¸€æºæ—¶ä»¥å…ˆå…¥ç¼“å­˜è€…ä¸ºå‡†
+					// ²¢·¢ÌáÈ¡Í¬Ò»Ô´Ê±ÒÔÏÈÈë»º´æÕßÎª×¼
 					result = glyphCache[source];
 				}
 				else
@@ -59,8 +59,8 @@ namespace GlassBoard
 				return;
 			}
 			int drop = glyphCache.Count - 500;
-			// ä¸èƒ½åœ¨ foreach æšä¸¾ Dictionary çš„åŒæ—¶ Removeï¼ˆä¼šæŠ› InvalidOperationException
-			// "é›†åˆå·²ä¿®æ”¹"ï¼‰ï¼šå…ˆæ”¶é›†å¾…åˆ  keyï¼Œæšä¸¾ç»“æŸåå†ç»Ÿä¸€åˆ é™¤ã€‚
+			// ²»ÄÜÔÚ foreach Ã¶¾Ù Dictionary µÄÍ¬Ê± Remove£¨»áÅ× InvalidOperationException
+			// "¼¯ºÏÒÑĞŞ¸Ä"£©£ºÏÈÊÕ¼¯´ıÉ¾ key£¬Ã¶¾Ù½áÊøºóÔÙÍ³Ò»É¾³ı¡£
 			List<ImageSource> victims = new List<ImageSource>(drop);
 			foreach (KeyValuePair<ImageSource, ImageSource> pair in glyphCache)
 			{
@@ -76,7 +76,7 @@ namespace GlassBoard
 			}
 		}
 
-		// ç»Ÿä¸€å›¾å½¢ï¼šè£é€æ˜è¾¹è· â†’ ç­‰æ¯”ç¼©æ”¾è‡³ç”»å¸ƒ 88% â†’ å±…ä¸­ã€‚çŸ¢é‡æºå…ˆæ …æ ¼åŒ–ã€‚
+		// Í³Ò»Í¼ĞÎ£º²ÃÍ¸Ã÷±ß¾à ¡ú µÈ±ÈËõ·ÅÖÁ»­²¼ 88% ¡ú ¾ÓÖĞ¡£Ê¸Á¿Ô´ÏÈÕ¤¸ñ»¯¡£
 		private static ImageSource DoGlyph(ImageSource source)
 		{
 			try
@@ -88,7 +88,7 @@ namespace GlassBoard
 				}
 				else
 				{
-					// çŸ¢é‡å›¾æ ‡ï¼ˆDrawingImage ç­‰ï¼‰å…ˆæ …æ ¼åŒ–åˆ° 256Ã—256 å†èµ°ç»Ÿä¸€æµç¨‹ï¼ˆä¿è¯æ”¾å¤§ä¸ç³Šï¼‰
+					// Ê¸Á¿Í¼±ê£¨DrawingImage µÈ£©ÏÈÕ¤¸ñ»¯µ½ 256¡Á256 ÔÙ×ßÍ³Ò»Á÷³Ì£¨±£Ö¤·Å´ó²»ºı£©
 					RenderTargetBitmap raster = new RenderTargetBitmap(256, 256, 96.0, 96.0, PixelFormats.Pbgra32);
 					DrawingVisual visual = new DrawingVisual();
 					using (DrawingContext dc = visual.RenderOpen())
@@ -107,7 +107,7 @@ namespace GlassBoard
 				int stride = w * 4;
 				byte[] pixels = new byte[stride * h];
 				src.CopyPixels(pixels, stride, 0);
-				// éš”ç‚¹é‡‡æ ·æ‰«æé€æ˜è¾¹ç•Œï¼š4 å€æé€Ÿï¼Œè¯¯å·® Â±1px è§†è§‰ä¸å¯æ„ŸçŸ¥
+				// ¸ôµã²ÉÑùÉ¨ÃèÍ¸Ã÷±ß½ç£º4 ±¶ÌáËÙ£¬Îó²î ¡À1px ÊÓ¾õ²»¿É¸ĞÖª
 				int minX = w;
 				int minY = h;
 				int maxX = -1;
@@ -147,7 +147,7 @@ namespace GlassBoard
 				double scale = Math.Min(CanvasSize * GlyphFill / bounds.Width, CanvasSize * GlyphFill / bounds.Height);
 				double dw = bounds.Width * scale;
 				double dh = bounds.Height * scale;
-				// DrawingImage çŸ¢é‡åˆæˆï¼šç¼©æ”¾ç”±æ¸²æŸ“ç®¡çº¿å®Œæˆï¼Œæ—  RTB è½¯ä»¶å…‰æ …
+				// DrawingImage Ê¸Á¿ºÏ³É£ºËõ·ÅÓÉäÖÈ¾¹ÜÏßÍê³É£¬ÎŞ RTB Èí¼ş¹âÕ¤
 				DrawingImage result = new DrawingImage(new ImageDrawing(content, new Rect((CanvasSize - dw) / 2.0, (CanvasSize - dh) / 2.0, dw, dh)));
 				result.Freeze();
 				return result;

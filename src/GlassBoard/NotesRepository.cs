@@ -24,7 +24,7 @@ public sealed class NotesRepository : IDisposable
 
 	public NoteBook Book;
 
-	public string Status = "å·²ä¿å­˜";
+	public string Status = "ÒÑ±£´æ";
 
 	public NotesRepository()
 	{
@@ -36,7 +36,7 @@ public sealed class NotesRepository : IDisposable
 			timer.Stop();
 			Flush();
 		};
-		// æé†’è°ƒåº¦ï¼šæ¯ 30 ç§’æ£€æŸ¥ä¸€æ¬¡åˆ°æœŸçš„éšæ‰‹è®°ï¼Œé€šè¿‡çµåŠ¨å²›é€šçŸ¥é€šé“å¼¹å¡ã€‚
+		// ÌáĞÑµ÷¶È£ºÃ¿ 30 Ãë¼ì²éÒ»´Îµ½ÆÚµÄËæÊÖ¼Ç£¬Í¨¹ıÁé¶¯µºÍ¨ÖªÍ¨µÀµ¯¿¨¡£
 		remind.Tick += (object s, EventArgs e) =>
 		{
 			try
@@ -51,9 +51,9 @@ public sealed class NotesRepository : IDisposable
 						Flush();
 						IslandNotifications.Push(new IslandNotification
 						{
-							AppName = "éšæ‰‹è®°",
-							Title = "æé†’ Â· " + n.DisplayTitle,
-							Body = string.IsNullOrWhiteSpace(n.Body) ? "ï¼ˆæ— å†…å®¹ï¼‰" : (n.Body.Length > 200 ? n.Body.Substring(0, 200) : n.Body),
+							AppName = "ËæÊÖ¼Ç",
+							Title = "ÌáĞÑ ¡¤ " + n.DisplayTitle,
+							Body = string.IsNullOrWhiteSpace(n.Body) ? "£¨ÎŞÄÚÈİ£©" : (n.Body.Length > 200 ? n.Body.Substring(0, 200) : n.Body),
 							Stamp = DateTime.Now,
 							AlwaysFresh = true
 						});
@@ -77,7 +77,7 @@ public sealed class NotesRepository : IDisposable
 	{
 		dirty = true;
 		Book.Selected.Updated = DateTime.UtcNow.Ticks;
-		Status = "æ­£åœ¨ä¿å­˜â€¦";
+		Status = "ÕıÔÚ±£´æ¡­";
 		timer.Stop();
 		timer.Start();
 	}
@@ -93,13 +93,13 @@ public sealed class NotesRepository : IDisposable
 		{
 			NoteFiles.Write(path, Book);
 			dirty = false;
-			Status = "å·²ä¿å­˜ Â· " + DateTime.Now.ToString("HH:mm");
+			Status = "ÒÑ±£´æ ¡¤ " + DateTime.Now.ToString("HH:mm");
 			return true;
 		}
 		catch (Exception ex)
 		{
 			Store.Log(ex);
-			Status = "ä¿å­˜å¤±è´¥ï¼Œè¯·å…ˆå¯¼å‡ºå¤‡å¿˜å½•";
+			Status = "±£´æÊ§°Ü£¬ÇëÏÈµ¼³ö±¸ÍüÂ¼";
 			dirty = true;
 			return false;
 		}
@@ -146,7 +146,7 @@ public sealed class NotesRepository : IDisposable
 		dirty = false;
 		Book = Load();
 		Book.Normalize();
-		Status = "å·²æ¢å¤";
+		Status = "ÒÑ»Ö¸´";
 	}
 
 	public void Dispose()

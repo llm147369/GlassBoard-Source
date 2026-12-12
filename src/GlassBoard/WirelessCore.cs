@@ -6,8 +6,8 @@ using System.Text;
 
 namespace GlassBoard;
 
-// WLANï¼ˆwlanapiï¼‰ç½‘ç»œæ‰«æä¸è¿æ¥ã€‚æ‰«æ/æ–­å¼€æ— éœ€ç®¡ç†å‘˜æƒé™ï¼›
-// è¿æ¥æ–°ç½‘ç»œé€šè¿‡"æ¯ç”¨æˆ·é…ç½®æ–‡ä»¶"ï¼ˆWLAN_PROFILE_USERï¼‰å®ç°ï¼ŒåŒæ ·æ— éœ€ææƒã€‚
+// WLAN£¨wlanapi£©ÍøÂçÉ¨ÃèÓëÁ¬½Ó¡£É¨Ãè/¶Ï¿ªÎŞĞè¹ÜÀíÔ±È¨ÏŞ£»
+// Á¬½ÓĞÂÍøÂçÍ¨¹ı"Ã¿ÓÃ»§ÅäÖÃÎÄ¼ş"£¨WLAN_PROFILE_USER£©ÊµÏÖ£¬Í¬ÑùÎŞĞèÌáÈ¨¡£
 public static class WirelessCore
 {
 	public sealed class WifiNetwork
@@ -165,7 +165,7 @@ public static class WirelessCore
 	[DllImport("wlanapi.dll")]
 	private static extern void WlanFreeMemory(IntPtr memory);
 
-	// WlanSetProfile çš„å­˜å‚¨ä½ç½®æ ‡å¿—ï¼š0x2=å½“å‰ç”¨æˆ·ï¼ˆæ— éœ€ç®¡ç†å‘˜æƒé™ï¼‰ï¼Œ0x4=æ‰€æœ‰ç”¨æˆ·ï¼ˆéœ€ææƒï¼‰
+	// WlanSetProfile µÄ´æ´¢Î»ÖÃ±êÖ¾£º0x2=µ±Ç°ÓÃ»§£¨ÎŞĞè¹ÜÀíÔ±È¨ÏŞ£©£¬0x4=ËùÓĞÓÃ»§£¨ĞèÌáÈ¨£©
 	private const uint WLAN_PROFILE_USER = 2u;
 	private const uint WLAN_AVAILABLE_NETWORK_CONNECTED = 1u;
 	private const uint ERROR_SUCCESS = 0u;
@@ -175,21 +175,21 @@ public static class WirelessCore
 		iface = Guid.Empty;
 		if (WlanOpenHandle(2u, IntPtr.Zero, out uint negotiated, out IntPtr client) != 0)
 		{
-			throw new InvalidOperationException("æ— æ³•æ‰“å¼€ WLAN æœåŠ¡");
+			throw new InvalidOperationException("ÎŞ·¨´ò¿ª WLAN ·şÎñ");
 		}
 		try
 		{
 			uint result = WlanEnumInterfaces(client, IntPtr.Zero, out IntPtr listPtr);
 			if (result != 0 || listPtr == IntPtr.Zero)
 			{
-				throw new InvalidOperationException("æœªæ‰¾åˆ°å¯ç”¨çš„æ— çº¿ç½‘å¡");
+				throw new InvalidOperationException("Î´ÕÒµ½¿ÉÓÃµÄÎŞÏßÍø¿¨");
 			}
 			try
 			{
 				WLAN_INTERFACE_INFO_LIST header = (WLAN_INTERFACE_INFO_LIST)Marshal.PtrToStructure(listPtr, typeof(WLAN_INTERFACE_INFO_LIST));
 				if (header.dwNumberOfItems == 0)
 				{
-					throw new InvalidOperationException("æœªæ‰¾åˆ°å¯ç”¨çš„æ— çº¿ç½‘å¡");
+					throw new InvalidOperationException("Î´ÕÒµ½¿ÉÓÃµÄÎŞÏßÍø¿¨");
 				}
 				int size = Marshal.SizeOf(typeof(WLAN_INTERFACE_INFO));
 				WLAN_INTERFACE_INFO info = (WLAN_INTERFACE_INFO)Marshal.PtrToStructure(IntPtr.Add(listPtr, 8), typeof(WLAN_INTERFACE_INFO));
@@ -252,8 +252,8 @@ public static class WirelessCore
 		{
 			WlanCloseHandle(client, IntPtr.Zero);
 		}
-		// åŒä¸€ SSID å¯èƒ½æ¥è‡ªå¤šä¸ª BSSIDï¼ˆåŒé¢‘è·¯ç”±å™¨/ä¸­ç»§åœ¨ 2.4G ä¸ 5G å„å¹¿æ’­ä¸€æ¬¡ï¼‰ï¼Œ
-		// å’Œç³»ç»Ÿè‡ªå¸¦åˆ—è¡¨ä¸€æ ·åˆå¹¶æˆä¸€è¡Œï¼šå·²è¿æ¥çš„ä¼˜å…ˆï¼Œå¦åˆ™å–ä¿¡å·æœ€å¼º
+		// Í¬Ò» SSID ¿ÉÄÜÀ´×Ô¶à¸ö BSSID£¨Ë«ÆµÂ·ÓÉÆ÷/ÖĞ¼ÌÔÚ 2.4G Óë 5G ¸÷¹ã²¥Ò»´Î£©£¬
+		// ºÍÏµÍ³×Ô´øÁĞ±íÒ»ÑùºÏ²¢³ÉÒ»ĞĞ£ºÒÑÁ¬½ÓµÄÓÅÏÈ£¬·ñÔòÈ¡ĞÅºÅ×îÇ¿
 		List<WifiNetwork> merged = new List<WifiNetwork>();
 		foreach (IGrouping<string, WifiNetwork> group in list.GroupBy((WifiNetwork n) => n.Ssid, StringComparer.Ordinal))
 		{
@@ -376,7 +376,7 @@ public static class WirelessCore
 		}
 	}
 
-	// å·²ä¿å­˜è¿‡çš„ç½‘ç»œ SSID é›†åˆï¼ˆè§£æé…ç½® XML è¿˜åŸçœŸå® SSIDï¼Œä¸­æ–‡/ç‰¹æ®Šå­—ç¬¦ SSID ä¹Ÿèƒ½æ­£ç¡®åŒ¹é…ï¼‰
+	// ÒÑ±£´æ¹ıµÄÍøÂç SSID ¼¯ºÏ£¨½âÎöÅäÖÃ XML »¹Ô­ÕæÊµ SSID£¬ÖĞÎÄ/ÌØÊâ×Ö·û SSID Ò²ÄÜÕıÈ·Æ¥Åä£©
 	public static HashSet<string> KnownProfiles()
 	{
 		HashSet<string> set = new HashSet<string>(StringComparer.Ordinal);
@@ -396,8 +396,8 @@ public static class WirelessCore
 		return set;
 	}
 
-	// å½“å‰å·²è¿æ¥ Wi-Fi çš„ SSIDï¼ˆå¸¦ 10 ç§’ç¼“å­˜ï¼šçµåŠ¨å²›æ§åˆ¶é¡µ 1.5s è½®è¯¢è°ƒç”¨ï¼Œ
-	// æšä¸¾ç½‘ç»œåˆ—è¡¨è¾ƒé‡ï¼Œç¼“å­˜é¿å…é¢‘ç¹å¼€é”€ï¼›è¿æ¥/æ–­å¼€/å¼€å…³ Wi-Fi åç”± InvalidateSsidCache å¤±æ•ˆï¼‰
+	// µ±Ç°ÒÑÁ¬½Ó Wi-Fi µÄ SSID£¨´ø 10 Ãë»º´æ£ºÁé¶¯µº¿ØÖÆÒ³ 1.5s ÂÖÑ¯µ÷ÓÃ£¬
+	// Ã¶¾ÙÍøÂçÁĞ±í½ÏÖØ£¬»º´æ±ÜÃâÆµ·±¿ªÏú£»Á¬½Ó/¶Ï¿ª/¿ª¹Ø Wi-Fi ºóÓÉ InvalidateSsidCache Ê§Ğ§£©
 	private static string cachedSsid;
 	private static DateTime cachedSsidAt = DateTime.MinValue;
 
@@ -432,7 +432,7 @@ public static class WirelessCore
 		cachedSsidAt = DateTime.MinValue;
 	}
 
-	// æŒ‰çœŸå® SSID æ‰¾åˆ°ç³»ç»Ÿé‡Œå¯¹åº”çš„é…ç½®æ–‡ä»¶åç§°ï¼ˆåˆ‡æ¢è¿æ¥ç”¨ï¼‰
+	// °´ÕæÊµ SSID ÕÒµ½ÏµÍ³Àï¶ÔÓ¦µÄÅäÖÃÎÄ¼şÃû³Æ£¨ÇĞ»»Á¬½ÓÓÃ£©
 	private static string FindProfileName(IntPtr client, ref Guid iface, string target)
 	{
 		string found = null;
@@ -502,7 +502,7 @@ public static class WirelessCore
 		return sb.ToString();
 	}
 
-	// password ä¸º null/ç©º è¡¨ç¤ºå¼€æ”¾å¼ç½‘ç»œï¼›ä¸º null æ—¶è‹¥å­˜åœ¨å·²ä¿å­˜é…ç½®åˆ™æŒ‰ SSID ç›´è¿ï¼ˆè¿æ¥è¿‡çš„ç½‘ç»œå…å¯†ç ï¼‰
+	// password Îª null/¿Õ ±íÊ¾¿ª·ÅÊ½ÍøÂç£»Îª null Ê±Èô´æÔÚÒÑ±£´æÅäÖÃÔò°´ SSID Ö±Á¬£¨Á¬½Ó¹ıµÄÍøÂçÃâÃÜÂë£©
 	public static string Connect(string ssid, string password)
 	{
 		IntPtr client = Open(out Guid iface);
@@ -510,11 +510,11 @@ public static class WirelessCore
 		{
 			if (password == null)
 			{
-				// è¿æ¥å·²ä¿å­˜çš„ç½‘ç»œï¼šæ‰¾åˆ°ç³»ç»Ÿé…ç½®æ–‡ä»¶å¹¶æŒ‰åç§°ç›´è¿ï¼ˆå¯åˆ‡æ¢ç½‘ç»œï¼‰
+				// Á¬½ÓÒÑ±£´æµÄÍøÂç£ºÕÒµ½ÏµÍ³ÅäÖÃÎÄ¼ş²¢°´Ãû³ÆÖ±Á¬£¨¿ÉÇĞ»»ÍøÂç£©
 				string savedProfileName = FindProfileName(client, ref iface, ssid);
 				if (string.IsNullOrEmpty(savedProfileName))
 				{
-					return "æœªæ‰¾åˆ°ã€Œ" + ssid + "ã€çš„å·²ä¿å­˜é…ç½®ï¼Œè¯·é‡æ–°è¾“å…¥å¯†ç ã€‚";
+					return "Î´ÕÒµ½¡¸" + ssid + "¡¹µÄÒÑ±£´æÅäÖÃ£¬ÇëÖØĞÂÊäÈëÃÜÂë¡£";
 				}
 				WLAN_CONNECTION_PARAMETERS saved = default(WLAN_CONNECTION_PARAMETERS);
 				saved.wlanConnectionMode = WLAN_CONNECTION_MODE.Profile;
@@ -524,7 +524,7 @@ public static class WirelessCore
 				uint savedResult = WlanConnect(client, ref iface, ref saved, IntPtr.Zero);
 				if (savedResult != ERROR_SUCCESS)
 				{
-					return "åˆ‡æ¢å¤±è´¥ï¼ˆä»£ç  " + savedResult + "ï¼‰";
+					return "ÇĞ»»Ê§°Ü£¨´úÂë " + savedResult + "£©";
 				}
 				return null;
 			}
@@ -533,7 +533,7 @@ public static class WirelessCore
 			uint setResult = WlanSetProfile(client, ref iface, WLAN_PROFILE_USER, xml, null, overwrite: true, IntPtr.Zero, out reason);
 			if (setResult != ERROR_SUCCESS)
 			{
-				return "ä¿å­˜è¿æ¥é…ç½®å¤±è´¥ï¼ˆä»£ç  " + setResult + "ï¼‰";
+				return "±£´æÁ¬½ÓÅäÖÃÊ§°Ü£¨´úÂë " + setResult + "£©";
 			}
 			WLAN_CONNECTION_PARAMETERS parameters = default(WLAN_CONNECTION_PARAMETERS);
 			parameters.wlanConnectionMode = WLAN_CONNECTION_MODE.Profile;
@@ -542,7 +542,7 @@ public static class WirelessCore
 			uint connectResult = WlanConnect(client, ref iface, ref parameters, IntPtr.Zero);
 			if (connectResult != ERROR_SUCCESS)
 			{
-				return "è¿æ¥å¤±è´¥ï¼ˆä»£ç  " + connectResult + "ï¼‰ã€‚è¯·æ£€æŸ¥å¯†ç æ˜¯å¦æ­£ç¡®ã€‚";
+				return "Á¬½ÓÊ§°Ü£¨´úÂë " + connectResult + "£©¡£Çë¼ì²éÃÜÂëÊÇ·ñÕıÈ·¡£";
 			}
 			return null;
 		}
