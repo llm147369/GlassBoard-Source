@@ -236,7 +236,7 @@ public static class Polish
 		frameworkElementFactory6.SetValue(UIElement.IsHitTestVisibleProperty, false);
 		frameworkElementFactory3.AppendChild(frameworkElementFactory6);
 		FrameworkElementFactory frameworkElementFactory7 = new FrameworkElementFactory(typeof(TextBlock));
-		frameworkElementFactory7.SetValue(TextBlock.TextProperty, "?");
+		frameworkElementFactory7.SetValue(TextBlock.TextProperty, "\u2304");
 		frameworkElementFactory7.SetValue(TextBlock.ForegroundProperty, Muted(light));
 		frameworkElementFactory7.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right);
 		frameworkElementFactory7.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);

@@ -2194,7 +2194,7 @@ public sealed class WidgetWindow : GlassWindow
 			Cursor = Cursors.Hand,
 			Child = new TextBlock
 			{
-				Text = "?",
+				Text = "\u2039",
 				FontSize = 17.0,
 				Foreground = TextBrush,
 				HorizontalAlignment = HorizontalAlignment.Center,
@@ -2246,7 +2246,7 @@ public sealed class WidgetWindow : GlassWindow
 			Cursor = Cursors.Hand,
 			Child = new TextBlock
 			{
-				Text = "?",
+				Text = "\u203A",
 				FontSize = 17.0,
 				Foreground = TextBrush,
 				HorizontalAlignment = HorizontalAlignment.Center,
@@ -3975,7 +3975,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			"pc" => "??",
 			"mouse" => "??",
-			"keyboard" => "?",
+			"keyboard" => "\u2328",
 			"headset" or "headphones" => "??",
 			"gamepad" or "controller" => "??",
 			"phone" => "??",

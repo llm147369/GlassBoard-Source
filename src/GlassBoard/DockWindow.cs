@@ -1011,7 +1011,7 @@ public class DockWindow : GlassWindow
 		int num = (taskWheel.Running ? taskGroups.Count : list.Count);
 		int num2 = dock.VisiblePinned(rect.Width - 20.0 - hExtra0, num);
 		int num3 = ((num > num2) ? Math.Max(0, num2 - 1) : num2);
-		AddSystemButton("glassboard://dock/apps", DockButton("?", null, () =>
+		AddSystemButton("glassboard://dock/apps", DockButton("\u2699", null, () =>
 		{
 			C.Toggle();
 		}, "应用面板"), () =>
@@ -1903,7 +1903,7 @@ public class DockWindow : GlassWindow
 		{
 			element = SystemGlyph(glyphKind, o);
 		}
-		else if (text == "?")
+		else if (text == "\u25A6")
 		{
 			// 启动台：用户对 "apps" 的自定义覆盖优先，其次定制 PNG，最后默认图标
 			bool appsOverride = (C.Prefs.SystemIconGlyphs != null && C.Prefs.SystemIconGlyphs.ContainsKey("apps")) || (C.Prefs.SystemIconImages != null && C.Prefs.SystemIconImages.ContainsKey("apps"));
@@ -1976,11 +1976,11 @@ public class DockWindow : GlassWindow
 				element = SystemGlyph("recycle", o);
 			}
 		}
-		else if (text == "?" || text == "control" || text == "power" || text == "wifi")
+		else if (text == "\u2699" || text == "control" || text == "power" || text == "wifi")
 		{
 			element = SystemGlyph(text switch
 			{
-				"?" => "settings", 
+				"\u2699" => "settings", 
 				"control" => "control", 
 				"power" => "power", 
 				_ => "wifi", 
@@ -3804,7 +3804,7 @@ public class DockWindow : GlassWindow
 	// 每项点击=打开主面板，右键项=子菜单（打开主面板 / 退出程序）。
 	private void AddRunningButton()
 	{
-		System.Windows.Controls.Button running = DockButton("?", null, () => { }, "正在运行的程序", null, "running");
+		System.Windows.Controls.Button running = DockButton("\u25A4", null, () => { }, "正在运行的程序", null, "running");
 		// 与其它系统入口一致：右键=更换图标/向前向后移动，左键=弹出运行列表。
 		// 注意：系统按钮的单击必须走 AddSystemButton 的 action——按钮按下时会先被
 		// BindPointerItem 的 PreviewMouseDown 捕获（供拖拽判定），Button.Click 不会触发。
@@ -4569,7 +4569,7 @@ public class DockWindow : GlassWindow
 			titleRow.Children.Add(titleBlock);
 			System.Windows.Controls.Button closeBtn = new System.Windows.Controls.Button
 			{
-				Content = "?",
+				Content = "\u2715",
 				Width = 22.0,
 				Height = 22.0,
 				FontSize = 11.0,

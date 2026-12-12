@@ -864,7 +864,7 @@ public class BoardWindow : GlassWindow
 		};
 		Grid.SetColumn(editSelection, 2);
 		grid.Children.Add(editSelection);
-		Button button = Button("?", (object s, RoutedEventArgs e) =>
+		Button button = Button("\u2699", (object s, RoutedEventArgs e) =>
 		{
 			C.Settings();
 		}, 30.0);

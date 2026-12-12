@@ -273,7 +273,7 @@ public class ControlCenterWindow : GlassWindow
 			};
 			TextBlock arrowText = new TextBlock
 			{
-				Text = "?",
+				Text = "\u203A",
 				FontSize = 22.0,
 				FontWeight = FontWeights.SemiBold,
 				Foreground = TextBrush,
@@ -731,7 +731,7 @@ public class ControlCenterWindow : GlassWindow
 			Width = GridLength.Auto
 		});
 		head.ColumnDefinitions.Add(new ColumnDefinition());
-		Button back = Button("?", (object s, RoutedEventArgs e) =>
+		Button back = Button("\u2039", (object s, RoutedEventArgs e) =>
 		{
 			ShowPage(0);
 		}, 40.0);
@@ -1646,7 +1646,7 @@ public class ControlCenterWindow : GlassWindow
 		{
 			MenuItem item = new MenuItem
 			{
-				Header = (device.IsDefault ? "? " : "") + device.Name
+				Header = (device.IsDefault ? "\u2713 " : "") + device.Name
 			};
 			AudioCore.AudioDevice captured = device;
 			item.Click += (object s, RoutedEventArgs e) =>
@@ -1742,7 +1742,7 @@ public class ControlCenterWindow : GlassWindow
 			grid.Children.Add(stateText);
 			Button more = new Button
 			{
-				Content = "?",
+				Content = "\u22EF",
 				Width = 30.0,
 				Height = 26.0,
 				Padding = new Thickness(0.0),
