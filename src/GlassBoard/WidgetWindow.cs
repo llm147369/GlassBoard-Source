@@ -64,6 +64,11 @@ public sealed class WidgetWindow : GlassWindow
 	private bool dragMoved;
 	private bool capturedForDrag;
 	private int dragFrameNo;
+	private Rect dragWa;
+	private System.Windows.Media.Effects.Effect dragSavedShadow;
+	private bool dragFrameHooked;
+	private double prevDragLeft;
+	private double prevDragTop;
 
 	private ScrollViewer viewport;
 
@@ -243,6 +248,7 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				FinishDrag();
 				dragActive = false;
+				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
 				return;
 			}
 			if (!dragActive)
@@ -261,6 +267,8 @@ public sealed class WidgetWindow : GlassWindow
 					return;
 				}
 				dragMoved = true;
+				DragShadowOff();
+				HookDragFrame();
 				if (!capturedForDrag)
 				{
 					capturedForDrag = true;
@@ -280,9 +288,15 @@ public sealed class WidgetWindow : GlassWindow
 			}
 			// 热路径就这一行位置计算：鼠标屏幕坐标 ? 抓取偏移，仅工作区钳制。
 			// 吸附/冲突解算全部留到 MouseUp 落位时一次执行。
-			Rect wa = DesktopWindowPolicy.WorkArea(this);
+			Rect wa = dragWa;
+			double prevDragLeft = Left;
+			double prevDragTop = Top;
 			Left = FeatureRules.Position(current.X - dragOffsetX, wa.Left, wa.Width, Width);
 			Top = FeatureRules.Position(current.Y - dragOffsetY, wa.Top, wa.Height, Height);
+			if (Math.Abs(prevDragTop - Top) > 60.0 || Math.Abs(prevDragLeft - Left) > 60.0)
+			{
+				Store.Trace("WIDGET DRAG jump kind=" + Kind + " frame=" + dragFrameNo + " before=" + Math.Round(prevDragLeft) + "," + Math.Round(prevDragTop) + " set=" + Math.Round(Left) + "," + Math.Round(Top) + " size=" + Math.Round(Width) + "x" + Math.Round(Height) + " mouse=" + Math.Round(current.X) + "," + Math.Round(current.Y));
+			}
 			// 强制整窗重绘：无框透明窗口快速移动时 DWM 会在旧位置留残影（"闪出另一个组件"），
 			// 标脏让 WPF 每帧重合成。
 			Root.InvalidateVisual();
@@ -324,10 +338,12 @@ public sealed class WidgetWindow : GlassWindow
 					// 零延迟进入拖动态：记录抓取偏移（鼠标屏幕坐标 ? 窗口 Left/Top），不 Handled、不捕获。
 					Point p = Mouse.GetPosition(null);
 					dragActive = true;
+					GlassWindow.GlobalDragPaused = true;
 					dragMoved = false;
 					capturedForDrag = false;
 					dragFrameNo = 0;
 					dragDownPoint = p;
+							dragWa = DesktopWindowPolicy.WorkArea(this);
 					dragOffsetX = p.X - Left;
 					dragOffsetY = p.Y - Top;
 					Store.Trace("WIDGET DRAG down kind=" + Kind + " src=" + e.OriginalSource.GetType().Name + " off=" + Math.Round(dragOffsetX) + "," + Math.Round(dragOffsetY) + " at=" + Math.Round(Left) + "," + Math.Round(Top));
@@ -344,10 +360,14 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			// 没拖过 = 普通点击：什么都不做，点击自然到达原元素（日历切月/选日期靠这个保持可靠）。
 			dragActive = false;
+				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
 			return;
 		}
 		dragMoved = false;
 		dragActive = false;
+				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
+		UnhookDragFrame();
+		DragShadowOn();
 		try
 		{
 			Root.ReleaseMouseCapture();
@@ -380,22 +400,29 @@ public sealed class WidgetWindow : GlassWindow
 	// 拖动守卫：拖动态期间任何路径的 Backdrop 重烘焙都直接跳过（烘焙结果基于旧位置，会闪）。
 	public override void Backdrop(bool light)
 	{
-		if (dragActive)
+		if (dragActive || gripDragging)
 		{
 			return;
 		}
 		base.Backdrop(light);
 	}
 
+	// 拖动期间暂停实时模糊循环：100ms 重捕+换图会在拖动中周期性锁渲染管线，
+	// 且捕获区含自家窗口画面，底图出现组件副本叠影（用户看到两个相同组件）。
+	// 落位后 FinishDrag 走 Backdrop 隐藏式重烘恢复正确底图。
+	protected override bool PauseLiveBlur => dragActive || gripDragging;
+
 	// 手动拖入口：记录抓取偏移并捕获鼠标（标题拖共用）。
 	private void BeginManualDrag()
 	{
 		Point p = Mouse.GetPosition(null);
 		dragActive = true;
+				GlassWindow.GlobalDragPaused = true;
 		dragMoved = false;
 		capturedForDrag = true;
 		dragFrameNo = 0;
 		dragDownPoint = p;
+			dragWa = DesktopWindowPolicy.WorkArea(this);
 		dragOffsetX = p.X - Left;
 		dragOffsetY = p.Y - Top;
 		try
@@ -414,6 +441,83 @@ public sealed class WidgetWindow : GlassWindow
 		Rect solved = M.SolvePlacement(Kind, new Rect(left, top, Width, Height), snapEdges: true, snapNeighbors: true, allowShrink: false);
 		left = solved.Left;
 		top = solved.Top;
+	}
+
+	// —— 拖动性能三件套：关阴影 / 暂停 LiveBlur / 渲染帧驱动 ——
+
+	// DropShadowEffect 在 AllowsTransparency 透明窗口上是软件渲染大头：拖动每帧整窗
+	// 重绘都要重算阴影，掉帧明显。拖动期间卸下阴影，落位后原样恢复。
+	private void DragShadowOff()
+	{
+		if (Surface.Effect != null)
+		{
+			dragSavedShadow = Surface.Effect;
+			Surface.Effect = null;
+		}
+	}
+
+	private void DragShadowOn()
+	{
+		if (dragSavedShadow != null)
+		{
+			Surface.Effect = dragSavedShadow;
+			dragSavedShadow = null;
+		}
+	}
+
+	// 渲染帧驱动主循环：每渲染帧恰移动一次，窗口位置与合成帧率严格同步。
+	// MouseMove 事件与渲染线程不同步时，事件采样会呈阶梯式落位（一抽一抽），
+	// 由渲染帧统一取最新鼠标位置可完全消除；MouseMove 路径保留作兜底。
+	private void HookDragFrame()
+	{
+		if (dragFrameHooked)
+		{
+			return;
+		}
+		dragFrameHooked = true;
+		CompositionTarget.Rendering += DragFrameTick;
+	}
+
+	private void UnhookDragFrame()
+	{
+		if (!dragFrameHooked)
+		{
+			return;
+		}
+		dragFrameHooked = false;
+		CompositionTarget.Rendering -= DragFrameTick;
+	}
+
+	private void DragFrameTick(object sender, EventArgs e)
+	{
+		if (!dragActive)
+		{
+			UnhookDragFrame();
+			return;
+		}
+		if ((Native.GetAsyncKeyState(1) & 0x8000) == 0)
+		{
+			FinishDrag();
+			dragActive = false;
+				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
+			return;
+		}
+		if (!dragMoved)
+		{
+			return;
+		}
+		Point p = Mouse.GetPosition(null);
+		Rect wa = dragWa;
+		double prevDragLeft = Left;
+		double prevDragTop = Top;
+		Left = FeatureRules.Position(p.X - dragOffsetX, wa.Left, wa.Width, Width);
+		Top = FeatureRules.Position(p.Y - dragOffsetY, wa.Top, wa.Height, Height);
+		if (Math.Abs(prevDragTop - Top) > 60.0 || Math.Abs(prevDragLeft - Left) > 60.0)
+		{
+			Store.Trace("WIDGET DRAG fjump kind=" + Kind + " before=" + Math.Round(prevDragLeft) + "," + Math.Round(prevDragTop) + " set=" + Math.Round(Left) + "," + Math.Round(Top) + " size=" + Math.Round(Width) + "x" + Math.Round(Height) + " mouse=" + Math.Round(p.X) + "," + Math.Round(p.Y));
+		}
+		// 整窗标脏重合成：透明窗口快速移动时 DWM 会在旧位置留残影（闪出另一个组件）。
+		Root.InvalidateVisual();
 	}
 
 
@@ -932,42 +1036,37 @@ public sealed class WidgetWindow : GlassWindow
 		Root.Children.Add(moveGrip);
 		moveGrip.DragStarted += (object s, DragStartedEventArgs e) =>
 		{
+			if (M.C.Prefs.Widgets.Locked)
+			{
+				return;
+			}
 			// 拖动守卫：grip 拖动期间与裸拖同等对待，任何位置/尺寸/重烘焙入口都被跳过。
+			// 位置由渲染帧驱动 + MouseMove 兜底接管（DragDelta 增量与帧驱动绝对坐标会打架，弃用）。
 			gripDragging = true;
+			dragActive = true;
+					GlassWindow.GlobalDragPaused = true;
+			dragMoved = true;
+			capturedForDrag = false;
+			dragFrameNo = 0;
+			Point p = Mouse.GetPosition(null);
+			dragDownPoint = p;
+			dragWa = DesktopWindowPolicy.WorkArea(this);
+			dragOffsetX = p.X - Left;
+			dragOffsetY = p.Y - Top;
+			DragShadowOff();
+			HookDragFrame();
+			Store.Trace("WIDGET GRIP drag start kind=" + Kind + " off=" + Math.Round(dragOffsetX) + "," + Math.Round(dragOffsetY));
 		};
 		moveGrip.DragDelta += (object s, DragDeltaEventArgs e) =>
 		{
-			if (!M.C.Prefs.Widgets.Locked)
-			{
-				// 拖动过程纯跟随（仅工作区钳制），吸附/解算留到 DragCompleted。
-				Rect wa = DesktopWindowPolicy.WorkArea(this);
-				double l = FeatureRules.Position(Left + e.HorizontalChange, wa.Left, wa.Width, Width);
-				double t = FeatureRules.Position(Top + e.VerticalChange, wa.Top, wa.Height, Height);
-				Left = l;
-				Top = t;
-			}
+			// 位置已由渲染帧驱动 + MouseMove 兜底接管，DragDelta 弃用。
 		};
 		moveGrip.DragCompleted += (object s, DragCompletedEventArgs e) =>
 		{
 			gripDragging = false;
-			double l = Left;
-			double t = Top;
-			ResolveDrag(ref l, ref t, pointer: false);
-			Left = l;
-			Top = t;
-			WidgetKindPosition widgetPanelPosition = M.C.Prefs.Widgets.KindPos(Kind);
-			widgetPanelPosition.Left = Left;
-			widgetPanelPosition.Top = Top;
-			if (Kind == "clock")
-			{
-				M.C.Prefs.Placement.WidgetLeft = Left;
-				M.C.Prefs.Placement.WidgetTop = Top;
-			}
-			M.C.Save();
-			Backdrop(LightTheme);
-			ApplyWidgetGlass();
-			// 拖动结束后把 Dock 提回组件之上（律动/时钟等绝不盖住 Dock）。
-			M.C.Dock.RaiseAboveWidgets();
+			GlassWindow.GlobalDragPaused = dragActive;
+			// 与裸拖共用 FinishDrag：落位解算/落盘/重烘/提 Dock 全部幂等，LostMouseCapture 先触发时第二次调用安全早退。
+			FinishDrag();
 		};
 		// 组件尺寸只在设置 DIY 宽/高滑杆里调（WidgetSizing 路径），无缩放手柄。
 		Closed += (object s, EventArgs e) =>
@@ -2589,6 +2688,12 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			CalendarService.LoadMonthAsync(calCardMonth, delegate
 			{
+				if (M != null && M.AnyDragActive())
+				{
+					// 拖动期：月网格重建是 UI 重活，标记待补，拖动结束下一拍 Tick 自动补刷。
+					calCardStale = true;
+					return;
+				}
 				if (!building && calCardGrid != null && CalendarService.CacheMonth == calCardMonth)
 				{
 					RefreshCalendarData();
@@ -2638,6 +2743,12 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		CalendarService.EnsureFresh(delegate
 		{
+			if (M != null && M.AnyDragActive())
+			{
+				// 拖动期：整卡重建让路，标记待补，拖动结束下一拍 Tick 自动补刷。
+				calCardStale = true;
+				return;
+			}
 			if (!building && calCardGrid != null)
 			{
 				RefreshCalendarCard();
@@ -2718,14 +2829,15 @@ public sealed class WidgetWindow : GlassWindow
 		return row;
 	}
 
-	private void TickMonitorCard()
+	private void TickMonitorCard(bool dragging)
 	{
 		if (monCpuText == null)
 		{
 			return;
 		}
+		// 需求上报永远执行（采样表启停由引用计数决定）；UI 刷新在任一组件拖动期间让路。
 		MonitorService.SetActive("widget:" + Kind, Kind == "monitor" && IsVisible);
-		if (!MonitorService.Latest)
+		if (dragging || !MonitorService.Latest)
 		{
 			return;
 		}
@@ -3973,13 +4085,13 @@ public sealed class WidgetWindow : GlassWindow
 	{
 		return kind switch
 		{
-			"pc" => "??",
-			"mouse" => "??",
-			"keyboard" => "\u2328",
-			"headset" or "headphones" => "??",
-			"gamepad" or "controller" => "??",
-			"phone" => "??",
-			_ => "??"
+			"pc" => "\uD83D\uDCBB",
+			"mouse" => "\uD83D\uDDB1",
+			"keyboard" => "\u2328\uFE0F",
+			"headset" or "headphones" => "\uD83C\uDFA7",
+			"gamepad" or "controller" => "\uD83C\uDFAE",
+			"phone" => "\uD83D\uDCF1",
+			_ => "\uD83D\uDD0B"
 		};
 	}
 
@@ -3993,8 +4105,13 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			SetText(noteStatus, M.Notes.Status);
 		}
-		TickCalendarCard();
-		TickMonitorCard();
+		// 任一组件拖动中：日历/监控卡的周期 UI 重活全部让路（UI 线程零打扰，拖动结束后下一拍自动补）。
+		bool dragging = M != null && M.AnyDragActive();
+		if (!dragging)
+		{
+			TickCalendarCard();
+		}
+		TickMonitorCard(dragging);
 	}
 
 	public void UpdateWeather()

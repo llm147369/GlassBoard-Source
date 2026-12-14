@@ -32,7 +32,7 @@ public sealed class IslandPreview : Border
 		}
 		bool light = IslandChrome.EffectiveLight(o, C != null ? C.Prefs.Light : true);
 		// 设置页预览与真实窗口同一逻辑：统一开启时走全局材质填充。
-		bool unified = o.FollowSystemTheme && C != null && C.Prefs.GlobalStyle != null && C.Prefs.GlobalStyle.Unify;
+		bool unified = false; // 灵动岛外观独立：设置页预览不跟随统一外观
 		IslandChrome.Apply(this, o, light, unified);
 		CornerRadius = new CornerRadius(o.CornerRadius);
 		// 顶部吸附模式：与真实窗口一致，顶角为 0、底角为设置圆角，且完全无边框线。

@@ -24,10 +24,14 @@ public static class HealthMonitor
 	private static bool started;
 	private static int hangTicks;
 	private static int markerTicks;
+	private static int probeTicks;
+	private static int memProbeCount;
 	private static int tickCounter;
 	private static volatile int uiBeatInput;
 	private static long lastWorkingSet = -1L;
 	private static string markerPath;
+	private static string uiBeatPath;
+	private static int beatWrite;
 
 	public static string FileName => Path.Combine(Store.Folder, "failures.log");
 
@@ -45,10 +49,18 @@ public static class HealthMonitor
 		// 用 Input 优先级：Background 心跳会被 WPF 渲染管线的 input/render 队列
 		// 持续占先（bg 饿是 Dispatcher 正常语义，不代表输入卡顿）。
 		beatInput = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(500) };
-		beatInput.Tick += delegate { uiBeatInput = Environment.TickCount; };
+		beatInput.Tick += delegate
+		{
+			uiBeatInput = Environment.TickCount;
+			if (++beatWrite % 10 == 0)
+			{
+				WriteUiBeat();
+			}
+		};
 		beatInput.Start();
 		AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
 		TaskScheduler.UnobservedTaskException += OnTaskException;
+		uiBeatPath = Path.Combine(Store.Folder, "ui.beat");
 		CheckPreviousRun();
 		timer = new Timer(Tick, null, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(1));
 	}
@@ -67,6 +79,16 @@ public static class HealthMonitor
 			if (markerPath != null && File.Exists(markerPath))
 			{
 				File.Delete(markerPath);
+			}
+			try
+			{
+				if (uiBeatPath != null && File.Exists(uiBeatPath))
+				{
+					File.Delete(uiBeatPath);
+				}
+			}
+			catch
+			{
 			}
 		}
 		catch
@@ -112,6 +134,10 @@ public static class HealthMonitor
 			if (++markerTicks % 60 == 0)
 			{
 				TouchMarker();
+				if (++memProbeCount % 5 == 0)
+					{
+						MemoryProbe();
+					}
 			}
 		}
 		catch
@@ -212,6 +238,38 @@ public static class HealthMonitor
 				Write("内存异常", "内存骤增：+" + FormatBytes(ws - lastWorkingSet) + "（当前 " + FormatBytes(ws) + "）", 600.0);
 			}
 			lastWorkingSet = ws;
+		}
+	}
+
+	private static void MemoryProbe()
+	{
+		try
+		{
+			using (Process self = Process.GetCurrentProcess())
+			{
+				self.Refresh();
+				long ws = self.WorkingSet64;
+				long priv = self.PrivateMemorySize64;
+				uint gdi = GetGuiResources(self.Handle, 0u);
+				uint user = GetGuiResources(self.Handle, 1u);
+				long gcMem = GC.GetTotalMemory(false);
+				// 探针：每 5 分钟强制一次 full GC + LOH 压缩，观察 GC 段是否可回收（定位 LOH 碎片膨胀）
+				probeTicks++;
+				if (probeTicks >= 5)
+				{
+					probeTicks = 0;
+					long before = self.PrivateMemorySize64;
+					System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+					GC.Collect(2, GCCollectionMode.Forced, true, true);
+					self.Refresh();
+					Store.Trace("MEMPROBE collect before=" + FormatBytes(before) + " after=" + FormatBytes(self.PrivateMemorySize64));
+				}
+				double cpu = self.TotalProcessorTime.TotalSeconds;
+				Store.Trace("MEMPROBE ws=" + FormatBytes(ws) + " priv=" + FormatBytes(priv) + " gc=" + FormatBytes(gcMem) + " gdi=" + gdi + " user=" + user + " handles=" + self.HandleCount + " threads=" + self.Threads.Count + " cpuS=" + cpu.ToString("0.0"));
+			}
+		}
+		catch
+		{
 		}
 	}
 
@@ -326,6 +384,21 @@ public static class HealthMonitor
 				return;
 			}
 			File.WriteAllText(markerPath, Process.GetCurrentProcess().Id + " " + DateTime.Now.ToString("s"));
+		}
+		catch
+		{
+		}
+	}
+
+	/// <summary>UI 心跳文件：每 5 秒写入当前 TickCount。新实例用它判断旧实例是否 UI 僵死。</summary>
+	private static void WriteUiBeat()
+	{
+		try
+		{
+			if (uiBeatPath != null)
+			{
+				File.WriteAllText(uiBeatPath, Environment.TickCount.ToString());
+			}
 		}
 		catch
 		{

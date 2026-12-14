@@ -130,6 +130,18 @@ public static class VideoWallpaper
 		{
 			try
 			{
+				// 退出前先把 WebView2 窗口从 explorer 的 WorkerW/Progman 摘离再销毁：
+				// 跨进程父子销毁消息不再压给 explorer，explorer 忙碌时也不阻塞 UI 线程
+				try
+				{
+					if (window.IsHandleCreated)
+					{
+						SetParent(window.Handle, IntPtr.Zero);
+					}
+				}
+				catch
+				{
+				}
 				window.Close();
 			}
 			catch

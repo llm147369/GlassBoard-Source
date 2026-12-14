@@ -100,14 +100,31 @@ public static class MediaBridgeCore
 				try
 				{
 					var op = GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-					if (op != null)
+					try
 					{
-						var task = op.AsTask();
-						if (!task.Wait(4000))
+						if (op != null)
 						{
-							throw new TimeoutException("Media operation timed out");
+							var task = op.AsTask();
+							if (!task.Wait(4000))
+							{
+								throw new TimeoutException("Media operation timed out");
+							}
+							manager = task.Result;
 						}
-						manager = task.Result;
+					}
+					finally
+					{
+						// WinRT IAsyncOperation 用完必须 Close，防止轮询期间持续泄漏
+						try
+						{
+							if (op != null)
+							{
+								op.Close();
+							}
+						}
+						catch
+						{
+						}
 					}
 				}
 				catch
@@ -136,12 +153,26 @@ public static class MediaBridgeCore
 
 	private static T Await<T>(IAsyncOperation<T> op, int timeoutMs = 4000)
 	{
-		var task = op.AsTask();
-		if (!task.Wait(timeoutMs))
+		try
 		{
-			throw new TimeoutException("Media operation timed out");
+			var task = op.AsTask();
+			if (!task.Wait(timeoutMs))
+			{
+				throw new TimeoutException("Media operation timed out");
+			}
+			return task.Result;
 		}
-		return task.Result;
+		finally
+		{
+			// WinRT IAsyncOperation 用完必须 Close，否则每次调用泄漏句柄与内存（内存持续上涨元凶）
+			try
+			{
+				op.Close();
+			}
+			catch
+			{
+			}
+		}
 	}
 
 	// ---- NPSMLib reflection helpers ----

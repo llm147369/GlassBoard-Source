@@ -115,9 +115,16 @@ internal static class WallpaperSource
 			List<MonitorInfo> monitors = new List<MonitorInfo>();
 			for (uint i = 0u; i < count; i++)
 			{
-				dw.GetMonitorDevicePathAt(i, out string id);
-				dw.GetMonitorRECT(id, out Native.RECT mr);
-				monitors.Add(new MonitorInfo(id, mr));
+				try
+				{
+					dw.GetMonitorDevicePathAt(i, out string id);
+					dw.GetMonitorRECT(id, out Native.RECT mr);
+					monitors.Add(new MonitorInfo(id, mr));
+				}
+				catch
+				{
+					// 个别显示器查询失败（WPE hook / 显示器已拔插）跳过，其余照常枚举
+				}
 			}
 			if (monitors.Count == 0)
 			{

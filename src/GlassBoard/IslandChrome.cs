@@ -71,7 +71,7 @@ public static class IslandChrome
 		}
 		// 统一材质兜底：CustomImage 失败/未设时走与 Dock 同一条填充管线，
 		// 禁止 SolidFill 纯色覆盖（统一+Apple 玻璃下岛必须与 Dock 同观感）。
-		if (bg == null && unified)
+		if (bg == null && unified && o.BgStyle == 3)
 		{
 			try
 			{
@@ -112,12 +112,34 @@ public static class IslandChrome
 	private static Brush SolidFill(IslandOptions o, bool light)
 	{
 		// 材质规范 v1 标准 Tint 色（与 GlassMaterials.Fill 默认一致），仅非统一模式使用。
-		Color c = light ? Color.FromRgb(240, 242, 248) : Color.FromRgb(28, 30, 38);
-		if (TryParseColor(o.BackgroundColor, out Color custom))
+		// BgStyle: 0=black(default, opaque) 1=white 2=custom color 3=follow global material (legacy)
+		Color c;
+		int style = o == null ? 0 : o.BgStyle;
+		if (style == 1)
 		{
-			c = custom; // 兼容旧预设皮肤写入的背景色
+			c = Color.FromRgb(255, 255, 255);
 		}
-		c.A = (byte)Math.Round(Math.Max(0.0, Math.Min(100.0, o.OpacityPercent)) * 255.0 / 100.0);
+		else if (style == 2)
+		{
+			if (!TryParseColor(o.BgColor, out c))
+			{
+				c = Color.FromRgb(0, 0, 0);
+			}
+		}
+		else if (style == 3)
+		{
+			c = light ? Color.FromRgb(240, 242, 248) : Color.FromRgb(28, 30, 38);
+			if (TryParseColor(o.BackgroundColor, out Color custom))
+			{
+				c = custom;
+			}
+		}
+		else
+		{
+			c = Color.FromRgb(0, 0, 0);
+		}
+		double opacity = style == 3 ? o.OpacityPercent : o.BgOpacity;
+		c.A = (byte)Math.Round(Math.Max(0.0, Math.Min(100.0, opacity)) * 255.0 / 100.0);
 		return new SolidColorBrush(c);
 	}
 
@@ -221,6 +243,31 @@ public static class IslandChrome
 		{
 			return new RectangleGeometry(new Rect(0, 0, Math.Max(1.0, w), Math.Max(1.0, h)));
 		}
+	}
+
+	public static void UpdateRoundedRect(System.Windows.Media.PathGeometry g, double w, double h, double tl, double tr, double br, double bl)
+	{
+		w = Math.Max(1.0, w);
+		h = Math.Max(1.0, h);
+		double maxR = Math.Min(w, h) / 2.0;
+		tl = Math.Max(0.5, Math.Min(tl, maxR));
+		tr = Math.Max(0.5, Math.Min(tr, maxR));
+		br = Math.Max(0.5, Math.Min(br, maxR));
+		bl = Math.Max(0.5, Math.Min(bl, maxR));
+		System.Windows.Media.PathFigure f = g.Figures[0];
+		f.StartPoint = new Point(tl, 0.0);
+		((System.Windows.Media.LineSegment)f.Segments[0]).Point = new Point(w - tr, 0.0);
+		((System.Windows.Media.ArcSegment)f.Segments[1]).Point = new Point(w, tr);
+		((System.Windows.Media.ArcSegment)f.Segments[1]).Size = new Size(tr, tr);
+		((System.Windows.Media.LineSegment)f.Segments[2]).Point = new Point(w, h - br);
+		((System.Windows.Media.ArcSegment)f.Segments[3]).Point = new Point(w - br, h);
+		((System.Windows.Media.ArcSegment)f.Segments[3]).Size = new Size(br, br);
+		((System.Windows.Media.LineSegment)f.Segments[4]).Point = new Point(bl, h);
+		((System.Windows.Media.ArcSegment)f.Segments[5]).Point = new Point(0.0, h - bl);
+		((System.Windows.Media.ArcSegment)f.Segments[5]).Size = new Size(bl, bl);
+		((System.Windows.Media.LineSegment)f.Segments[6]).Point = new Point(0.0, tl);
+		((System.Windows.Media.ArcSegment)f.Segments[7]).Point = new Point(tl, 0.0);
+		((System.Windows.Media.ArcSegment)f.Segments[7]).Size = new Size(tl, tl);
 	}
 }
 

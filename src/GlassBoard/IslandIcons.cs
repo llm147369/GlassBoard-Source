@@ -133,22 +133,22 @@ public static class IslandIcons
 
 	public static FrameworkElement Play(Brush brush, double size)
 	{
-		return PathIcon("M8 5.2 L19 12 L8 18.8 Z", brush, size);
+		return PathIcon("M8 5.14v13.72c0 .8.87 1.3 1.56.87l11-6.86c.62-.39.62-1.35 0-1.74l-11-6.86C8.87 3.84 8 4.34 8 5.14z", brush, size);
 	}
 
 	public static FrameworkElement Pause(Brush brush, double size)
 	{
-		return PathIcon("M8 5 H10.8 V19 H8 Z M13.2 5 H16 V19 H13.2 Z", brush, size);
+		return PathIcon("M6 5h4v14H6zM14 5h4v14h-4z", brush, size);
 	}
 
 	public static FrameworkElement Previous(Brush brush, double size)
 	{
-		return PathIcon("M7 5 H9.6 V19 H7 Z M18.5 5 L10.5 12 L18.5 19 Z", brush, size);
+		return PathIcon("M6 6h2v12H6zM9.5 12l8.5 6V6z", brush, size);
 	}
 
 	public static FrameworkElement Next(Brush brush, double size)
 	{
-		return PathIcon("M14.4 5 H17 V19 H14.4 Z M5.5 5 L13.5 12 L5.5 19 Z", brush, size);
+		return PathIcon("M6 18l8.5-6L6 6zM16 6h2v12h-2z", brush, size);
 	}
 
 	public static FrameworkElement Close(Brush brush, double size)

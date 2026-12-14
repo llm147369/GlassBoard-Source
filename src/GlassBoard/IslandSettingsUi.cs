@@ -143,16 +143,11 @@ public static class IslandSettingsUi
 			p.Children.Add(layout);
 
 			// —— ③ 配色与质感 ——
-			Border mat = Polish.Section("材质皮肤", "黑白配色、透明度与模糊程度；其余玻璃质感参数按内置默认。", light);
+			Border mat = Polish.Section("外观皮肤", "黑白配色、自定义颜色与透明度；其余玻璃质感参数按内置默认。", light);
 			StackPanel matPanel = (StackPanel)mat.Child;
-			combo(matPanel, "黑白配色", new[] { "跟随主题", "浅色", "深色" }, d.FollowSystemTheme ? 0 : (d.Light ? 1 : 2), delegate (int v)
-			{
-				d.FollowSystemTheme = v == 0;
-				d.Light = v != 2;
-				Apply();
-			});
-			slider(matPanel, "不透明度", 10, 100, d.OpacityPercent, 1, "%", delegate (double v) { d.OpacityPercent = v; Apply(); });
-			slider(matPanel, "模糊程度", 0, 40, d.BlurRadius, 1, "px", delegate (double v) { d.BlurRadius = v; Apply(); });
+			combo(matPanel, "配色", new[] { "黑色（默认）", "白色", "自定义颜色" }, Math.Min(d.BgStyle, 2), delegate (int v) { d.BgStyle = v; Apply(); });
+			slider(matPanel, "透明度", 0, 100, d.BgOpacity, 1, "%", delegate (double v) { d.BgOpacity = v; Apply(); });
+			combo(matPanel, "自定义颜色", new[] { "纯黑", "纯白", "深灰", "石墨", "暗蓝", "雾蓝", "浅灰", "银白" }, IslandBgPaletteIndex(d.BgColor), delegate (int v) { d.BgColor = IslandBgPaletteHex(v); if (d.BgStyle != 2) { d.BgStyle = 2; } Apply(); });
 			p.Children.Add(mat);
 
 			// —— ④ 收起态内容 ——
@@ -176,7 +171,6 @@ public static class IslandSettingsUi
 			StackPanel motionPanel = (StackPanel)motion.Child;
 			check(motionPanel, "展开动画", d.AnimationEnabled, delegate (bool v) { d.AnimationEnabled = v; Apply(); });
 			slider(motionPanel, "动画速度", 0.5, 3, d.ExpandSpeed, 0.1, "×", delegate (double v) { d.ExpandSpeed = v; Apply(); });
-			combo(motionPanel, "动画风格", new[] { "平滑（默认）", "弹跳（小幅回弹）", "利落（更快）" }, Math.Max(0, Math.Min(2, d.MotionStyle)), delegate (int v) { d.MotionStyle = v; Apply(); });
 			combo(motionPanel, "通知到达动画", new[] { "铃铛摇动 + 数字徽标", "仅数字徽标", "不显示" }, d.NotifyArrivalStyle, delegate (int v) { d.NotifyArrivalStyle = v; Apply(); });
 			slider(motionPanel, "事件卡停留时间", 2, 15, d.NotifyDurationSec, 1, "秒", delegate (double v) { d.NotifyDurationSec = v; Apply(); });
 			check(motionPanel, "音量 / 亮度 HUD", d.HudEnabled, delegate (bool v) { d.HudEnabled = v; Apply(); });
@@ -410,6 +404,26 @@ public static class IslandSettingsUi
 	private static string LyricActiveColorHex(int index)
 	{
 		return index >= 0 && index < LyricActiveColors.Length ? LyricActiveColors[index] : "";
+	}
+
+	// 背景色板（黑白灰为主，选中即切自定义颜色）
+	private static readonly string[] IslandBgPalette = new[] { "#000000", "#FFFFFF", "#1E1E24", "#2C2F3A", "#3A3F4E", "#4A5568", "#E8E8F0", "#C8CBD8" };
+
+	private static int IslandBgPaletteIndex(string hex)
+	{
+		for (int i = 0; i < IslandBgPalette.Length; i++)
+		{
+			if (string.Equals(IslandBgPalette[i], hex ?? "", StringComparison.OrdinalIgnoreCase))
+			{
+				return i;
+			}
+		}
+		return 0;
+	}
+
+	private static string IslandBgPaletteHex(int index)
+	{
+		return index >= 0 && index < IslandBgPalette.Length ? IslandBgPalette[index] : "#000000";
 	}
 
 	// 设置页重建失败时显示可读的错误信息（完整异常已写日志），保证设置页不会整体不可用。

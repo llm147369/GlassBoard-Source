@@ -64,7 +64,7 @@ public sealed class WidgetManager : IDisposable
 		Weather = new WeatherEngine(c);
 		Weather.Changed += () =>
 		{
-			foreach (WidgetWindow value in windows.Values)
+		foreach (WidgetWindow value in new List<WidgetWindow>(windows.Values))
 			{
 				if (value.IsVisible)
 				{
@@ -230,7 +230,7 @@ public sealed class WidgetManager : IDisposable
 
 	public void SetVisible(bool visible)
 	{
-		foreach (WidgetWindow value in windows.Values)
+		foreach (WidgetWindow value in windows.Values.ToList())
 		{
 			if (visible && !C.GlassSuppressed)
 			{
@@ -266,7 +266,7 @@ public sealed class WidgetManager : IDisposable
 	// Dock 要求组件沉到自己正下方（只对律动生效：律动永远贴桌面最底层）。
 	internal void SinkWidgetsBelow(IntPtr dockHwnd)
 	{
-		foreach (WidgetWindow value in windows.Values)
+		foreach (WidgetWindow value in windows.Values.ToList())
 		{
 			if (value.Kind != "visualizer")
 			{
@@ -531,6 +531,20 @@ public sealed class WidgetManager : IDisposable
 		{
 			Store.Log(ex);
 		}
+	}
+
+	// 任一组件拖动中（聚合拖动守卫）：每秒 Tick 的日历/监控周期 UI 重活在拖动期间全部让路，
+	// 保证拖动窗口独占 UI 线程与渲染帧预算。
+	internal bool AnyDragActive()
+	{
+		foreach (WidgetWindow value in windows.Values.ToList())
+		{
+			if (value.DragActive)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// —— 统一 placement 解算入口（四条路径共用：拖动 / DIY 改尺寸 / 重置位置 / 加载自愈）——
@@ -943,7 +957,7 @@ public sealed class WidgetManager : IDisposable
 		{
 			item.Close();
 		}
-		foreach (WidgetWindow value in windows.Values)
+		foreach (WidgetWindow value in windows.Values.ToList())
 		{
 			windows.Remove(value.Kind);
 			TryStop(value);

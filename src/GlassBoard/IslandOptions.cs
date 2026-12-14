@@ -95,6 +95,9 @@ public sealed class IslandOptions
 		FocusEndAlert = 0;
 		QuickLauncher = true;
 		ClassicLayout = false;
+		BgStyle = 0;
+		BgColor = "#000000";
+		BgOpacity = 100.0;
 	}
 
 	// —— 总开关与预设 ——
@@ -435,6 +438,18 @@ public sealed class IslandOptions
 	[DataMember]
 	public bool ClassicLayout = false;
 
+	// 背景风格：0=黑色 1=白色 2=自定义颜色 3=跟随全局材质（旧行为）
+	[DataMember]
+	public int BgStyle = 0;
+
+	// 自定义背景颜色（BgStyle=2），#RRGGBB
+	[DataMember]
+	public string BgColor = "#000000";
+
+	// 背景透明度 0..100（100 = 完全不透明，默认黑色不透明）
+	[DataMember]
+	public double BgOpacity = 100.0;
+
 	public IslandOptions Copy()
 	{
 		return new IslandOptions
@@ -527,7 +542,10 @@ public sealed class IslandOptions
 			FocusEndAlert = FocusEndAlert,
 			QuickLauncher = QuickLauncher,
 			ClassicLayout = ClassicLayout,
-			AlwaysOnTop = AlwaysOnTop
+			AlwaysOnTop = AlwaysOnTop,
+			BgStyle = BgStyle,
+			BgColor = BgColor,
+			BgOpacity = BgOpacity,
 		};
 	}
 
@@ -666,6 +684,12 @@ public sealed class IslandOptions
 		HorizontalOffset = LayoutRules.Clamp(HorizontalOffset, -800.0, 800.0, 0.0);
 		MonitorIndex = Math.Max(0, MonitorIndex);
 		Accent = Math.Max(0, Math.Min(5, Accent));
+		BgStyle = Math.Max(0, Math.Min(3, BgStyle));
+		if (string.IsNullOrWhiteSpace(BgColor))
+		{
+			BgColor = "#000000";
+		}
+		BgOpacity = LayoutRules.Clamp(BgOpacity, 0.0, 100.0, 100.0);
 		if (BackgroundColor == null)
 		{
 			BackgroundColor = "";

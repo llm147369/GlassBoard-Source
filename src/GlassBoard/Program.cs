@@ -75,6 +75,11 @@ public static class Program
 	[STAThread]
 	public static int Main(string[] args)
 	{
+		// 软件渲染：部分显卡驱动（如 AMD）上 WPF D3D9 管线会持续泄漏纹理内存与句柄
+		// （实测私有内存 377MB -> 180MB、句柄 1809 -> 800）。本工具全部是中小窗口 +
+		// CPU 烘焙管线（BoxBlur/壁纸捕获），软件渲染无性能损失，反而更稳。
+		System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+
 		if (args.Length != 0 && args[0] == "--netease-ui-bridge")
 		{
 			return NeteaseUiReader.Run();
@@ -121,7 +126,7 @@ public static class Program
 			StartupMode = true;
 		}
 		bool createdNew;
-		using (new Mutex(initiallyOwned: true, "Local\\GlassBoard.Desktop.v1", out createdNew))
+		using (Mutex single = new Mutex(initiallyOwned: true, "Local\\GlassBoard.Desktop.v1", out createdNew))
 		{
 			if (!createdNew)
 			{
@@ -192,7 +197,59 @@ public static class Program
 				// 都不应打扰用户，第二个实例直接把请求转发给第一个实例。
 				try
 				{
+				// 同路径实例持有单实例锁：正常双开转发即可；但若旧进程退出卡死或 UI 僵死
+				// （ui.beat 心跳过期 20 秒），强杀接管——否则桌面可能永远被壁纸窗口冻住。
+				string beatPath = System.IO.Path.Combine(Store.Folder, "ui.beat");
+				bool hung = false;
+				try
+				{
+					if (System.IO.File.Exists(beatPath))
+					{
+						int lastBeat;
+						if (int.TryParse(System.IO.File.ReadAllText(beatPath).Trim(), out lastBeat))
+						{
+							uint age = (uint)(Environment.TickCount - lastBeat);
+							hung = age > 20000u;
+						}
+					}
+				}
+				catch
+				{
+				}
+				if (hung)
+				{
+					foreach (System.Diagnostics.Process p in System.Diagnostics.Process.GetProcessesByName("GlassBoard"))
+					{
+						if (p.Id == System.Diagnostics.Process.GetCurrentProcess().Id)
+						{
+							continue;
+						}
+						try
+						{
+							string pPath = (p.MainModule?.FileName ?? "").ToLowerInvariant();
+							if (pPath == selfPath)
+							{
+								p.Kill();
+								p.WaitForExit(3000);
+							}
+						}
+						catch
+						{
+						}
+					}
+					try
+					{
+						single.WaitOne(2500);
+					}
+					catch
+					{
+					}
+					System.Threading.Thread.Sleep(400);
+				}
+				else
+				{
 					Native.RequestRestore();
+				}
 				}
 				catch (Exception ex)
 				{
@@ -240,20 +297,11 @@ public static class Program
 				application.Exit += (object s, ExitEventArgs e) =>
 				{
 					Exiting = true;
-					HealthMonitor.Shutdown();
+					// 先恢复 shell（任务栏/桌面图标）再做耗时引擎清理：即使清理卡死被
+					// 兜底强退，桌面也保持完好（不会出现任务栏/图标永久隐藏）。
 					try
 					{
-						controller?.ShutdownEngines();
-					}
-					catch (Exception ex0)
-					{
-						Store.Log(ex0);
-					}
-					try
-					{
-						// 隐藏桌面图标是持久偏好：退出时保留隐藏状态，下次启动免广播、
-						// 免重新隐藏（Wallpaper Engine 兼容修复的一部分）。
-						DesktopVisibility.RestoreOriginal(keepIconsHidden: controller != null && controller.Prefs.HideDesktopIcons);
+						DesktopVisibility.RestoreOriginal();
 					}
 					catch (Exception ex6)
 					{
@@ -266,6 +314,23 @@ public static class Program
 					catch (Exception ex7)
 					{
 						Store.Log(ex7);
+					}
+					HealthMonitor.Shutdown();
+					// 兜底：退出清理 8 秒内没走完就强制终止进程（此时 shell 已恢复）。
+					System.Threading.Thread guard = new System.Threading.Thread(new System.Threading.ThreadStart(delegate
+					{
+						System.Threading.Thread.Sleep(8000);
+						Environment.Exit(0);
+					}));
+					guard.IsBackground = true;
+					guard.Start();
+					try
+					{
+						controller?.ShutdownEngines();
+					}
+					catch (Exception ex0)
+					{
+						Store.Log(ex0);
 					}
 				};
 				application.DispatcherUnhandledException += (object s, DispatcherUnhandledExceptionEventArgs e) =>

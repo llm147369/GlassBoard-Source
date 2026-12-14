@@ -3,6 +3,6 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 
 [assembly: AssemblyTitle("GlassBoard-Source")]
-[assembly: AssemblyFileVersion("0.9.22.12")]
-[assembly: AssemblyVersion("0.9.22.12")]
+[assembly: AssemblyFileVersion("0.9.22.13")]
+[assembly: AssemblyVersion("0.9.22.13")]
 

@@ -58,6 +58,12 @@ public static class PanelDismissGuard
 		}
 		catch
 		{
+		// 等待泵线程退出并完成 Unhook：Join 防 IsBackground 线程被进程退出强杀时钩子残留（鼠标卡几秒）。
+		Thread t = hookThread;
+		if (t != null && t.IsAlive)
+		{
+			t.Join(1000);
+		}
 		}
 	}
 

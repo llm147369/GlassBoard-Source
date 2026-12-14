@@ -827,6 +827,9 @@ Root.Children.Add(ContentGrid);
 	// 避免把中间尺寸的窗口区域烘进底图再 Fill 拉伸（展开面板后面残留收起条画面的根源）。
 	protected virtual bool PauseLiveBlur => false;
 
+	// GlobalDragPaused: any widget drag pauses LiveBlur baking on ALL glass windows (no ghost bake during drag).
+	internal static bool GlobalDragPaused;
+
 	// Shape host hooks: IslandWindow v4 keeps every visual layer inside its own ShapeHost
 	// (Canvas) and swaps one RoundedRect clip per frame; plain windows use false/null.
 	protected virtual bool UseShapeHost => false;
@@ -844,7 +847,7 @@ Root.Children.Add(ContentGrid);
 				};
 				liveBlurTimer.Tick += delegate
 				{
-					if (!IsVisible || GlassPercent == 0.0 || Width < 40.0 || Height < 40.0 || PauseLiveBlur)
+					if (!IsVisible || GlassPercent == 0.0 || Width < 40.0 || Height < 40.0 || PauseLiveBlur || GlobalDragPaused)
 					{
 						return;
 					}
@@ -935,7 +938,7 @@ Root.Children.Add(ContentGrid);
 				Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(delegate
 				{
 					liveBlurBusy = false;
-					if (gen != liveBlurGen || baked == null || !CurrentMaterial.LiveBlur || !IsVisible || PauseLiveBlur)
+					if (gen != liveBlurGen || baked == null || !CurrentMaterial.LiveBlur || !IsVisible || PauseLiveBlur || GlobalDragPaused)
 					{
 						return;
 					}

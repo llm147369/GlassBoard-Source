@@ -153,4 +153,14 @@ public static class MenuAutoDismiss
 
 	[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
 	private static extern IntPtr GetModuleHandle(string lpModuleName);
+	// 退出前显式摘钩：进程退出时 UI 线程钩子若未卸载会残留，导致系统延迟摘钩、鼠标短暂卡顿。
+	public static void Shutdown()
+	{
+		if (hook != IntPtr.Zero)
+		{
+			UnhookWindowsHookEx(hook);
+			hook = IntPtr.Zero;
+			openMenu = null;
+		}
+	}
 }

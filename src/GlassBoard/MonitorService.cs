@@ -59,7 +59,8 @@ namespace GlassBoard
 		// 每拍采样完成后在 UI 线程回调（DispatcherTimer.Tick 触发，订阅方直接刷 UI）
 		public static event Action Updated;
 
-		private static DispatcherTimer timer;
+		private static System.Threading.Timer timer;
+	private static int sampling;
 		private static long lastIdle;
 		private static long lastTotal;
 		private static long lastRx;
@@ -70,7 +71,7 @@ namespace GlassBoard
 		private static PerformanceCounterCategory gpuCat;
 		private static PerformanceCounter[] gpuCounters;
 		private static readonly Dictionary<string, bool> demand = new Dictionary<string, bool>();
-		private static bool active;
+		private static volatile bool active;
 
 		private static long ToLong(FILETIME ft)
 		{
@@ -81,27 +82,27 @@ namespace GlassBoard
 		// 任一消费者需要就采样，全部不需要才停表——与灵动岛共用同一节拍器。
 		public static void SetActive(string key, bool on)
 		{
+			bool start;
+			bool stop;
 			lock (demand)
 			{
 				demand[key] = on;
 				active = demand.Values.Any((bool v) => v);
+				start = (active && timer == null);
+				stop = (!active && timer != null);
 			}
-			if (active)
+			if (start)
 			{
-				if (timer == null)
+				// 后台定时器：dueTime=0 立刻出第一拍，采样在 ThreadPool 线程，UI 线程零占用
+				timer = new System.Threading.Timer(delegate
 				{
-					timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-					timer.Tick += delegate { Tick(); };
-				}
-				if (!timer.IsEnabled)
-				{
-					Tick(); // 立刻出一拍，首屏即有数据
-					timer.Start();
-				}
+					OnTimer();
+				}, null, 0, 1000);
 			}
-			else if (timer != null && timer.IsEnabled)
+			else if (stop)
 			{
-				timer.Stop();
+				timer.Dispose();
+				timer = null;
 			}
 		}
 
@@ -112,7 +113,7 @@ namespace GlassBoard
 			{
 				if (timer != null)
 				{
-					timer.Stop();
+					timer.Dispose();
 					timer = null;
 				}
 				if (gpuCounters != null)
@@ -132,12 +133,13 @@ namespace GlassBoard
 			}
 		}
 
-		private static void Tick()
+		private static void OnTimer()
 		{
-			if (!active)
+			if (!active || System.Threading.Interlocked.Exchange(ref sampling, 1) == 1)
 			{
 				return;
 			}
+			string error = null;
 			try
 			{
 				SampleCpu();
@@ -145,11 +147,31 @@ namespace GlassBoard
 				SampleNetwork();
 				SampleGpu();
 				Latest = true;
-				Updated?.Invoke();
 			}
 			catch (Exception ex)
 			{
-				Store.Trace("MON tick " + ex.Message);
+				error = ex.Message;
+			}
+			finally
+			{
+				sampling = 0;
+			}
+			// Updated 派发回 UI 线程（订阅方直接刷控件）；异常日志也回 UI 线程写，避免跨线程碰日志文件
+			try
+			{
+				System.Windows.Application.Current?.Dispatcher.BeginInvoke(DispatcherPriority.Background, (Action)(() =>
+				{
+					if (error != null)
+					{
+						Store.Trace("MON tick " + error);
+						return;
+					}
+					Updated?.Invoke();
+				}));
+			}
+			catch
+			{
+				// 退出竞态：dispatcher 已 shutdown 时 BeginInvoke 会抛异常，静默吞掉（进程本就在退出）
 			}
 		}
 

@@ -171,7 +171,7 @@ public static class DesktopVisibility
 		}
 	}
 
-	private static void WriteHideIcons(int value, bool broadcast = true)
+	private static void WriteHideIcons(int value, bool broadcast = true, bool sync = false)
 	{
 		using (Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(ExplorerAdvancedKey))
 		{
@@ -180,6 +180,12 @@ public static class DesktopVisibility
 		if (!broadcast)
 		{
 			return;
+		// 退出/恢复路径：同步广播（Task.Run 线程池任务会随进程退出丢失，Explorer 收不到刷新）。
+		if (sync)
+		{
+			SendMessageTimeout(new IntPtr(0xFFFF), 26u, IntPtr.Zero, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", 2u, 250u, out IntPtr _);
+			return;
+		}
 		}
 		// WM_SETTINGCHANGE 广播必须放线程池：SendMessageTimeout 到 HWND_BROADCAST 会
 		// 串行等待每个顶层窗口处理消息（Explorer 重排桌面可达数百毫秒），在 UI 线程
@@ -528,6 +534,11 @@ public static class DesktopVisibility
 				// 全桌面广播。该广播会让 Explorer 重新布局桌面，Wallpaper Engine 等动态
 				// 壁纸会瞬间黑屏，且 SendMessageTimeout 最长阻塞 2 秒——启动时不应重发。
 				Store.Trace("SHELL icons already hidden -> skip");
+				// 图标已隐藏（上次会话残留）：假定为 GlassBoard 行为，记录 0 以便退出/恢复时显示桌面图标。
+				if (originalHideIcons == null)
+				{
+					originalHideIcons = 0;
+				}
 			}
 			else
 			{
@@ -1048,7 +1059,7 @@ public static class DesktopVisibility
 			}
 			else
 			{
-				WriteHideIcons(originalHideIcons.Value);
+				WriteHideIcons(originalHideIcons.Value, sync: true);
 			}
 			originalHideIcons = null;
 		}
@@ -1078,7 +1089,7 @@ public static class DesktopVisibility
 		RestoreAppBarState();
 		if (originalHideIcons.HasValue)
 		{
-			WriteHideIcons(originalHideIcons.Value);
+			WriteHideIcons(originalHideIcons.Value, sync: true);
 			originalHideIcons = null;
 		}
 		IntPtr[] array = Taskbars().Concat(DesktopLists()).ToArray();

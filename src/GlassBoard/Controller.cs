@@ -923,12 +923,6 @@ public class Controller
 		Prefs.Dock.Material = g.Material.Copy();
 		Prefs.BoardMaterial = g.Material.Copy();
 		Prefs.Widgets.Material = g.Material.Copy();
-		if (Prefs.Island == null)
-		{
-			Prefs.Island = new IslandOptions();
-		}
-		Prefs.Island.Material = g.Material.Copy();
-		Prefs.Island.OpacityPercent = g.OpacityPercent;
 		Prefs.Dock.OpacityPercent = g.OpacityPercent;
 		// 统一透明度拉到 100%：Dock 全透且无边框；大面板保留 10% 底与边框（留一点边）。
 		// 组件背景走四档预设（BgPreset），不再读透明度。
@@ -2687,12 +2681,10 @@ public class Controller
 				Board.SetSurfaceRadius(Prefs.Dock.Radius);
 				Board.Render();
 				RefreshWidgets();
-				// 灵动岛“跟随主题”时材质跟随全局材质（轻量刷新，不重建页面）
-				islandHub?.RefreshMaterial();
 			};
 			Slider uOpacity = null;
 			Slider uBoard = null;
-			System.Windows.Controls.CheckBox unifyBox = func3(stackPanel2, "统一 Dock / 大面板 / 组件 / 灵动岛外观（开启后下方全局样式同时作用于四处）", g.Unify, (bool unify) =>
+			System.Windows.Controls.CheckBox unifyBox = func3(stackPanel2, "统一 Dock / 大面板 / 组件外观（开启后下方全局样式同时作用于三处，灵动岛除外）", g.Unify, (bool unify) =>
 			{
 				g.Unify = unify;
 				if (unify)
@@ -2707,7 +2699,7 @@ public class Controller
 			});
 			stackPanel2.Children.Add(new TextBlock
 			{
-				Text = "开启统一后：透明度在 Dock、大面板、组件三个区域读写同一组全局值（圆角请在 Dock DIY 页调整，统一开启时同步三处）；统一开启时 Dock 与大面板的独立透明度灰显，与「统一透明度」同值。关闭统一后下方统一滑杆停用，请到 Dock DIY 或桌面组件页分别调整。大面板在设置打开期间自动收起，透明度 / 材质改动于下次打开大面板时生效。",
+				Text = "开启统一后：透明度在 Dock、大面板、组件三个区域读写同一组全局值（圆角请在 Dock DIY 页调整，统一开启时同步三处）；统一开启时 Dock 与大面板的独立透明度灰显，与「统一透明度」同值。关闭统一后下方统一滑杆停用，请到 Dock DIY 或桌面组件页分别调整。灵动岛不参与统一外观，请到灵动岛设置页单独调节。大面板在设置打开期间自动收起，透明度 / 材质改动于下次打开大面板时生效。",
 				FontSize = 12.0,
 				TextWrapping = TextWrapping.Wrap,
 				Foreground = System.Windows.Media.Brushes.LightGray,
@@ -2729,10 +2721,9 @@ public class Controller
 				Prefs.Dock.Material = g.Material.Copy();
 				liveGlobal();
 				// 未开统一时 live() 会用打开设置时的快照 draft 覆写 Prefs.Dock（旧材质）——
-				// 再补一次直写，保证 Apple 细节滑杆（模糊/饱和度等）实时作用到 Dock 与灵动岛并持久化
+				// 再补一次直写，保证 Apple 细节滑杆（模糊/饱和度等）实时作用到 Dock 并持久化
 				Prefs.Dock.Material = g.Material.Copy();
 				Dock.SetMaterial(Prefs.Dock.Material);
-				islandHub?.RefreshMaterial();
 				Save();
 			};
 			Action<bool> setAppleSliders = delegate (bool enabled)
@@ -4192,12 +4183,32 @@ public class Controller
 		{
 			Store.Log(exChat);
 		}
-		if (Tray != null)
+		try
 		{
-			Tray.Visible = false;
-			Tray.Dispose();
+			if (Tray != null)
+			{
+				Tray.Visible = false;
+				Tray.Dispose();
+			}
+		}
+		catch (Exception exTray)
+		{
+			Store.LogError("Controller.Quit.Tray", exTray);
+		}
+		try
+		{
+			Dock.ReleaseHotkey();
+		}
+		catch (Exception exHot)
+		{
+			Store.LogError("Controller.Quit.ReleaseHotkey", exHot);
 		}
 		Dock.ReleaseHotkey();
+		// 显式摘掉全局鼠标钩子并等待泵线程退出：进程退出前 Unhook，避免钩子残留导致退出后鼠标卡顿数秒。
+		try { Program.Exiting = true; } catch { }
+		try { RunningWindows.ShutdownTrayListener(); } catch { }
+		try { PanelDismissGuard.Shutdown(); } catch { }
+		try { MenuAutoDismiss.Shutdown(); } catch { }
 		System.Windows.Application.Current.Shutdown();
 	}
 

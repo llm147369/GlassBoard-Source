@@ -1110,8 +1110,14 @@ if (idToApp.TryGetValue(item.Id, out string aumid))
 			string tail = null;
 			if (!string.IsNullOrEmpty(aumid))
 			{
-				int i = aumid.LastIndexOf('\\');
-				tail = aumid.Substring(i + 1).Trim();
+				string t = aumid;
+				int ci = t.IndexOf(':');
+				if (ci >= 0)
+				{
+					t = t.Substring(ci + 1); // popup:telegram -> telegram
+				}
+				int i = t.LastIndexOf('\\');
+				tail = t.Substring(i + 1).Trim();
 			}
 			string exeName = null;
 			if (!string.IsNullOrEmpty(tail) && tail.Length >= 3)

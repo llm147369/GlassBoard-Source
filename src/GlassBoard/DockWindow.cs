@@ -1091,7 +1091,7 @@ public class DockWindow : GlassWindow
 			}
 			if (list.Count > num3 && num2 > 0)
 			{
-				System.Windows.Controls.Button more = DockButton("···", null, () =>
+				System.Windows.Controls.Button more = DockButton("\u00B7\u00B7\u00B7", null, () =>
 				{
 				}, "更多固定应用");
 				System.Windows.Controls.ContextMenu menu = MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
@@ -1159,7 +1159,7 @@ public class DockWindow : GlassWindow
 		}
 		if (dock.ShowSettings && !dock.Consolidate)
 		{
-			AddSystemButton("glassboard://dock/settings", DockButton("?", null, () =>
+			AddSystemButton("glassboard://dock/settings", DockButton("\u2699", null, () =>
 			{
 				C.Settings();
 			}, "设置"), () =>
@@ -1991,7 +1991,7 @@ public class DockWindow : GlassWindow
 			element = new TextBlock
 			{
 				Text = (text ?? "□"),
-				FontFamily = new System.Windows.Media.FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI"),
+				FontFamily = new System.Windows.Media.FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI, Segoe UI Symbol"),
 				FontSize = Math.Round(iconSize * 0.72),
 				Width = iconSize,
 				Height = iconSize,
@@ -2057,7 +2057,7 @@ public class DockWindow : GlassWindow
 			dockLabel = new TextBlock
 			{
 				Text = labelText,
-				FontFamily = new System.Windows.Media.FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI"),
+				FontFamily = new System.Windows.Media.FontFamily("PingFang SC, MiSans, Microsoft YaHei UI, Segoe UI, Segoe UI Symbol"),
 				FontSize = 12.0,
 				Foreground = new System.Windows.Media.SolidColorBrush(IconPacks.AccentColor(C.Prefs.Dock.Accent)),
 				TextAlignment = TextAlignment.Center,
@@ -2101,7 +2101,7 @@ public class DockWindow : GlassWindow
 			Border rippleHost = new Border
 			{
 				IsHitTestVisible = false,
-				ClipToBounds = true
+				// v-ripple: clip removed - the wave is sized to stay inside the button, clipping is what cut it
 			};
 			grid2.Children.Add(rippleHost);
 			System.Windows.Media.Brush rippleBrush = new SolidColorBrush((TextBrush is SolidColorBrush tb2) ? tb2.Color : System.Windows.Media.Color.FromArgb(110, byte.MaxValue, byte.MaxValue, byte.MaxValue));
@@ -2123,9 +2123,11 @@ public class DockWindow : GlassWindow
 					return;
 				}
 				System.Windows.Point p = e.GetPosition(rippleHost);
-				// 波纹直径封顶在按钮内容宽度内：超过会被 ClipToBounds 裁成方块，
-				// 动效强度拉得越高越明显。封顶后始终呈现完整圆形水波。
-				double waveSize = Math.Min(iconSize * 2.2 * Math.Max(0.6, MotionLevel), iconSize + 12.0);
+				double hw = rippleHost.ActualWidth > 4.0 ? rippleHost.ActualWidth : iconSize;
+				double hh = rippleHost.ActualHeight > 4.0 ? rippleHost.ActualHeight : iconSize;
+				double dx = Math.Max(p.X, hw - p.X);
+				double dy = Math.Max(p.Y, hh - p.Y);
+				double waveSize = Math.Max(10.0, 2.0 * Math.Max(dx, dy));
 				System.Windows.Shapes.Ellipse wave = new System.Windows.Shapes.Ellipse
 				{
 					Width = waveSize,
@@ -3369,7 +3371,7 @@ public class DockWindow : GlassWindow
 		}
 		if (taskGroups.Count > shown && slots > 0)
 		{
-			System.Windows.Controls.Button more = DockButton("···", null, () =>
+			System.Windows.Controls.Button more = DockButton("\u00B7\u00B7\u00B7", null, () =>
 			{
 			}, "更多正在运行的软件");
 			System.Windows.Controls.ContextMenu menu = MenuTheme.Create(C.Prefs.Light, C.Prefs.Dock.Accent, C.Prefs.Dock.Material.Tint, (int)C.Prefs.Dock.OpacityPercent);
