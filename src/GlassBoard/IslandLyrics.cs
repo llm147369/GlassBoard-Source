@@ -34,6 +34,7 @@ public static class IslandLyrics
 	private static DateTime lastFetch = DateTime.MinValue;
 	private static string lastFetchKey = "";
 	private static double offsetMs = 0.0;
+	private static double driftSec = 0.0; // EMA 校准：播放器绝对位置与 LRC 时间戳的全局漂移（秒）
 	private static bool hasOffsetTag = false;
 
 	// 当前应显示的一句（无歌词返回空串）。必须在 UI 线程读取。
@@ -129,6 +130,7 @@ public static class IslandLyrics
 			lines = null;
 			activeIndex = -1;
 			offsetMs = 0.0;
+					driftSec = 0.0;
 			hasOffsetTag = false;
 		}
 		if (changed && title.Length > 0)
@@ -147,16 +149,27 @@ public static class IslandLyrics
 				activeIndex = -1;
 				return;
 			}
+			// 漂移校准后的有效进度：吸收 GSMTC 位置漂移与 LRC 制作偏移（EMA，行切换时更新）
+			double eff = elapsedSeconds - driftSec;
 			int idx = -1;
 			for (int i = 0; i < lines.Count; i++)
 			{
-				if (lines[i].Time >= 0.0 && lines[i].Time <= elapsedSeconds)
+				if (lines[i].Time >= 0.0 && lines[i].Time <= eff)
 				{
 					idx = i;
 				}
-				else if (lines[i].Time > elapsedSeconds)
+				else if (lines[i].Time > eff)
 				{
 					break;
+				}
+			}
+			if (idx >= 0 && idx != activeIndex && lines[idx].Time > 0.0)
+			{
+				// 行切换瞬间：绝对位置与行时间戳之差即全局漂移；>8s 视为脏数据忽略
+				double d = elapsedSeconds - lines[idx].Time;
+				if (Math.Abs(d) < 8.0)
+				{
+					driftSec = driftSec * 0.65 + d * 0.35;
 				}
 			}
 			activeIndex = idx;
@@ -312,7 +325,7 @@ public static class IslandLyrics
 		});
 		System.Threading.Tasks.Task lbTask = System.Threading.Tasks.Task.Run(delegate
 		{
-			try { lb = TryLrclib(artist, title); }
+			try { lb = TryLrclib(artist, title, album, durationSec); }
 			catch { lb = null; }
 		});
 		try
@@ -331,7 +344,7 @@ public static class IslandLyrics
 		{
 			source = "qq";
 			return qq;
-		}
+			}
 		if (lb != null && lb.Count > 0)
 		{
 			source = "lrclib";
@@ -627,8 +640,60 @@ public static class IslandLyrics
 	}
 
 	// —— lrclib.net 开源歌词库（免费无密钥）——
-	private static List<LyricLine> TryLrclib(string artist, string title)
+	private static List<LyricLine> TryLrclib(string artist, string title, string album, double durationSec)
 	{
+		// 优先 /api/get：官方推荐用于"当前播放曲目"场景，服务端按 artist/track/album/duration
+		// 过滤版本（同名翻唱、live/伴奏易混版本被排除），并返回毫秒级 lyricsfile 逐字数据。
+		try
+		{
+			string u = "https://lrclib.net/api/get?track_name=" + Uri.EscapeDataString(title);
+			if (artist.Length > 0)
+			{
+				u += "&artist_name=" + Uri.EscapeDataString(artist);
+			}
+			if (album != null && album.Length > 0)
+			{
+				u += "&album_name=" + Uri.EscapeDataString(album);
+			}
+			if (durationSec > 5.0)
+			{
+				u += "&duration=" + Math.Round(durationSec).ToString();
+			}
+			LrclibGetResp g = GetJson<LrclibGetResp>(u, null, null);
+			if (g != null && !g.Instrumental && !string.IsNullOrEmpty(g.TrackName))
+			{
+				// 基本匹配校验：get 可能模糊返回同名曲（防串歌）
+				string gt = g.TrackName.Trim().ToLowerInvariant();
+				string ga = (g.ArtistName ?? string.Empty).Trim().ToLowerInvariant();
+				string wt = title.Trim().ToLowerInvariant();
+				string wa = artist.Trim().ToLowerInvariant();
+				bool tOk = gt == wt || (gt.Length > 0 && wt.Length > 0 && (gt.Contains(wt) || wt.Contains(gt)));
+				bool aOk = wa.Length == 0 || ga == wa || (ga.Length > 0 && (ga.Contains(wa) || wa.Contains(ga)));
+				if (tOk && aOk)
+				{
+					if (!string.IsNullOrEmpty(g.LyricsFile))
+					{
+						List<LyricLine> lf = ParseLyricsFile(g.LyricsFile);
+						if (lf != null && lf.Count > 0)
+						{
+							return lf;
+						}
+					}
+					if (!string.IsNullOrEmpty(g.SyncedLyrics))
+					{
+						List<LyricLine> sl = ParseLrc(g.SyncedLyrics);
+						if (sl != null && sl.Count > 0)
+						{
+							return sl;
+						}
+					}
+				}
+			}
+		}
+		catch
+		{
+		}
+		// fallback：旧 search + 打分路径
 		string url = "https://lrclib.net/api/search?track_name=" + Uri.EscapeDataString(title);
 		if (artist.Length > 0)
 		{
@@ -675,6 +740,91 @@ public static class IslandLyrics
 			}
 		}
 		return best == null ? null : ParseLrc(best.SyncedLyrics);
+	}
+
+	// 解析 LRCLIB lyricsfile（YAML 1.0）：行级 start_ms/end_ms 毫秒精度 + words 级逐字时间戳。
+	// 零依赖状态机：按缩进区分行/词层级，不做完整 YAML 反序列化。
+	private static List<LyricLine> ParseLyricsFile(string yaml)
+	{
+		if (string.IsNullOrEmpty(yaml))
+		{
+			return null;
+		}
+		List<LyricLine> result = new List<LyricLine>();
+		string curText = null;
+		double curStartMs = -1.0;
+		bool inWords = false;
+		List<double> words = new List<double>();
+		string nl = "\n";
+		string crnl = "\r\n";
+		string[] rows = yaml.Replace(crnl, nl).Split(new char[] { '\n' });
+		foreach (string raw in rows)
+		{
+			string r = raw;
+			if (r.Length > 0 && r[0] == '\uFEFF')
+			{
+				r = r.Substring(1);
+			}
+			string t2 = r.Trim();
+			if (t2.StartsWith("- text:") && !r.StartsWith("    - text:"))
+			{
+				if (curText != null && curStartMs >= 0.0)
+				{
+					result.Add(new LyricLine { Time = curStartMs / 1000.0, Text = curText, WordTimes = words.Count > 0 ? words : null });
+				}
+				curText = CleanLyricText(t2.Substring(7));
+				curStartMs = -1.0;
+				words = new List<double>();
+				inWords = false;
+				continue;
+			}
+			if (t2.StartsWith("start_ms:") && !inWords)
+			{
+				double v;
+				if (double.TryParse(t2.Substring(9).Trim(), out v))
+				{
+					curStartMs = v;
+				}
+				continue;
+			}
+			if (t2.StartsWith("words:"))
+			{
+				inWords = true;
+				continue;
+			}
+			if (inWords && t2.StartsWith("start_ms:") && curStartMs >= 0.0)
+			{
+				double v;
+				if (double.TryParse(t2.Substring(9).Trim(), out v))
+				{
+					double rel = (v - curStartMs) / 1000.0;
+					if (rel >= 0.0 && rel < 60.0)
+					{
+						words.Add(rel);
+					}
+				}
+			}
+		}
+		if (curText != null && curStartMs >= 0.0)
+		{
+			result.Add(new LyricLine { Time = curStartMs / 1000.0, Text = curText, WordTimes = words.Count > 0 ? words : null });
+		}
+		return result.Count > 0 ? result : null;
+	}
+
+	// 去引号 / 展开字面换行转义。
+	private static string CleanLyricText(string s)
+	{
+		if (s == null)
+		{
+			return string.Empty;
+		}
+		s = s.Replace("\\n", " ").Trim();
+		if (s.Length >= 2 && ((s[0] == '\'' && s[s.Length - 1] == '\'') || (s[0] == '"' && s[s.Length - 1] == '"')))
+		{
+			s = s.Substring(1, s.Length - 2);
+		}
+		return s;
 	}
 
 	// 通用 JSON GET（DataContractJsonSerializer，与项目其余配置一致）；503 服务器忙时重试一次
@@ -841,6 +991,32 @@ public static class IslandLyrics
 
 		[DataMember(Name = "syncedLyrics")]
 		public string SyncedLyrics = null;
+	}
+
+	// LRCLIB /api/get 精确接口返回体（带 duration 过滤与 lyricsfile 毫秒级逐字数据）。
+	[DataContract]
+	private sealed class LrclibGetResp
+	{
+		[DataMember(Name = "trackName")]
+		public string TrackName = null;
+
+		[DataMember(Name = "artistName")]
+		public string ArtistName = null;
+
+		[DataMember(Name = "albumName")]
+		public string AlbumName = null;
+
+		[DataMember(Name = "duration")]
+		public double Duration;
+
+		[DataMember(Name = "instrumental")]
+		public bool Instrumental;
+
+		[DataMember(Name = "syncedLyrics")]
+		public string SyncedLyrics = null;
+
+		[DataMember(Name = "lyricsfile")]
+		public string LyricsFile = null;
 	}
 
 	[DataContract]

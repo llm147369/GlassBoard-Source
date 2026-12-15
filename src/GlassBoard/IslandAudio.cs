@@ -35,6 +35,9 @@ public static class IslandAudio
 	}
 
 	public static event Action<double[]> AudioLevels;
+	// 律动门控：仅音乐播放中为 true（系统提示音/视频等不跳动）。由 MusicEngine 每次轮询更新。
+	public static volatile bool MusicGate;
+	private static readonly double[] silence = new double[BandCount];
 
 	private static WasapiLoopbackCapture capture;
 	private static readonly object gate = new object();
@@ -440,7 +443,7 @@ public static class IslandAudio
 				env[b] = Math.Max(level * attack, env[b] * decay);
 			}
 
-			AudioLevels?.Invoke((double[])env.Clone());
+			AudioLevels?.Invoke(MusicGate ? (double[])env.Clone() : silence);
 		}
 		catch
 		{

@@ -98,6 +98,7 @@ public sealed class MusicEngine : IDisposable
 
 	private string lastCoverFingerprint = "";
 
+	private string rawPlaybackType; // 本次 poll 的原始类型（不进 Recover 合并，防旧值残留）
 	public MediaSnapshot Session = new MediaSnapshot();
 
 	private DateTime lastArtworkPoll = DateTime.MinValue;
@@ -193,7 +194,7 @@ public sealed class MusicEngine : IDisposable
 		{
 			if (!stopped)
 			{
-				timer.Interval = TimeSpan.FromSeconds(C.MusicVisible ? 1 : 5);
+				timer.Interval = TimeSpan.FromSeconds(1.0); // 恒 1 秒：律动门控/播放状态即时响应（原 5 秒导致音乐跳动慢几秒）
 				if (!Local && (DateTime.UtcNow - lastPoll).TotalSeconds >= BackgroundWorkRules.MediaPollSeconds(C.MusicVisible, Session.Available, Session.Playing))
 				{
 					Poll();
@@ -280,9 +281,41 @@ public sealed class MusicEngine : IDisposable
 		}
 	}
 
+	// 律动门控：仅音乐会话播放中为 true（视频/系统音/未知类型关门）。
+	// 播放器不报类型时的兜底：按来源进程名识别常见视频应用（GSMTC 类型是应用自报，国产播放器常缺省）。
+	private static bool LooksLikeVideoApp(string source)
+	{
+		if (string.IsNullOrEmpty(source))
+		{
+			return false;
+		}
+		string s = source.ToLowerInvariant();
+		string[] videoApps = { "potplayer", "mpv", "vlc", "kmplayer", "mplayer", "qqplayer", "qq影音", "xunlei", "iqiyi", "爱奇艺", "youku", "优酷", "bilibili", "哔哩哔哩", "tencentvideo", "腾讯视频", "video", "player", "edge", "chrome", "msedge", "firefox" };
+		foreach (string v in videoApps)
+		{
+			if (s.Contains(v))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+	private void UpdateVizGate()
+	{
+		bool typeMusic = string.Equals(rawPlaybackType, "Music", StringComparison.OrdinalIgnoreCase);
+		bool typeVideo = string.Equals(rawPlaybackType, "Video", StringComparison.OrdinalIgnoreCase);
+		string src = Session != null ? Session.Source : null;
+		bool gate = Playing && !typeVideo && (typeMusic || Local || !LooksLikeVideoApp(src));
+		if (gate != IslandAudio.MusicGate)
+		{
+			Store.Trace("VIZ gate=" + gate + " playing=" + Playing + " local=" + Local + " type=" + (rawPlaybackType ?? "null") + " src=" + (src ?? "null"));
+		}
+		IslandAudio.MusicGate = gate;
+	}
 	public void Update()
 	{
 		bridge.UseNative = true;
+		UpdateVizGate();
 		if (!C.Prefs.Widgets.AutoNativeMediaCompatibility && !C.Prefs.Widgets.NativeMediaCompatibility)
 		{
 			nativeCache = null;
@@ -815,7 +848,8 @@ public sealed class MusicEngine : IDisposable
 				return;
 			}
 			primaryStatus = data.Status ?? "未返回状态";
-			Store.Trace("MUSIC poll avail=" + data.Available + " dur=" + data.Duration + " pos=" + data.Position + " play=" + data.Playing + " seek=" + data.CanSeek + " tl=" + data.TimelineStatus + " be=" + (data.Backend ?? "") + " hasTitle=" + (string.IsNullOrEmpty(data.Title) ? "0" : "1"));
+			Store.Trace("MUSIC poll avail=" + data.Available + " dur=" + data.Duration + " pos=" + data.Position + " play=" + data.Playing + " seek=" + data.CanSeek + " tl=" + data.TimelineStatus + " be=" + (data.Backend ?? "") + " type=" + (data.PlaybackType ?? "") + " hasTitle=" + (string.IsNullOrEmpty(data.Title) ? "0" : "1"));
+			UpdateVizGate();
 			if (!data.Available || string.IsNullOrWhiteSpace(data.Title))
 			{
 				if ((DateTime.UtcNow - lastDiscovery).TotalSeconds >= BackgroundWorkRules.MediaPollSeconds(C.MusicVisible, Session.Available, Session.Playing))
@@ -934,6 +968,7 @@ public sealed class MusicEngine : IDisposable
 			data.Available = false;
 			data.Status = "非音乐来源已忽略（浏览器/视频站）";
 		}
+						rawPlaybackType = data.PlaybackType;
 		Session = MusicMetadataRecovery.Recover(((DateTime.UtcNow - stableMetadataAt).TotalSeconds < 5.0) ? stableMetadata : null, data ?? new MediaSnapshot());
 		ref string status = ref Status;
 		string text;

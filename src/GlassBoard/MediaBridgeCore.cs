@@ -1037,6 +1037,7 @@ public static class MediaBridgeCore
 			Key = key,
 			Cover = newCover,
 			Playing = Convert.ToString(playback.PlaybackStatus) == "Playing",
+				PlaybackType = Convert.ToString(playback.PlaybackType),
 			Position = position,
 			Duration = duration,
 			Age = age,

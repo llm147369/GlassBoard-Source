@@ -10,6 +10,8 @@ public class MediaSnapshot
 
 	[DataMember]
 	public bool Playing;
+	[DataMember]
+	public string PlaybackType;
 
 	[DataMember]
 	public bool CanSeek;
