@@ -435,6 +435,16 @@ Root.Children.Add(ContentGrid);
 		}
 		SetGlassOpacity(GlassPercent);
 		Surface.BorderBrush = ((GlassPercent == 0.0) ? ((System.Windows.Media.Brush)System.Windows.Media.Brushes.Transparent) : ((System.Windows.Media.Brush)new LinearGradientBrush(System.Windows.Media.Color.FromArgb((byte)Math.Min(255.0, 145.0 * EdgeStrength), byte.MaxValue, byte.MaxValue, byte.MaxValue), System.Windows.Media.Color.FromArgb((byte)Math.Min(255.0, 35.0 * EdgeStrength), byte.MaxValue, byte.MaxValue, byte.MaxValue), 90.0)));
+
+		if (WallpaperSource.DynamicWallpaperActive())
+		{
+			// ç›´æ¥ç»™ Surface å¡«çº¯è‰²åŠé€æ˜ï¼Œä¸åˆ å±‚ã€ä¸æ·¡å…¥ã€ä¸é‡å»ºï¼Œæœç»ç«äº‰
+			Surface.Background = new SolidColorBrush(
+				LightTheme ? System.Windows.Media.Color.FromArgb(112, 255, 255, 255)
+						   : System.Windows.Media.Color.FromArgb(193, 20, 22, 26));
+			ReleaseBackdrop();   // åªæ¸…æ‰æ—§çš„æˆªå›¾èƒŒæ™¯å±‚ï¼Œä¿ç•™ Surface çº¯è‰²
+			return;
+		}
 		if (IsVisible)
 		{
 			// ¿É¼û´°¿ÚÖ»ÔÚ¼¸ºÎ¡¢Ö÷Ìâ»òÄ£ºı²ÎÊıÎÈ¶¨ºó¸üĞÂµ×Í¼£¬±£Áô¾ÉÍ¼Ö±µ½ĞÂÍ¼¾ÍĞ÷¡£
@@ -1068,7 +1078,32 @@ Root.Children.Add(ContentGrid);
 		}
 	}
 
-	private void AddBackdrop(BitmapImage bitmapImage)
+
+
+	// Solid tint backdrop for dynamic wallpaper: light rgba(255,255,255,0.35) /
+	// dark rgba(20,22,26,0.5). Alpha is pre-compensated for the backdrop layer
+	// opacity (light 0.8 / dark 0.66) so the effective blend matches the spec.
+	private System.Windows.Media.Imaging.BitmapImage TintBackdrop()
+	{
+		byte r = (byte)(LightTheme ? 255 : 20);
+		byte g = (byte)(LightTheme ? 255 : 22);
+		byte b = (byte)(LightTheme ? 255 : 26);
+		byte a = (byte)(LightTheme ? 112 : 193);
+		byte[] px = new byte[] { b, g, r, a };
+		System.Windows.Media.Imaging.BitmapSource src = System.Windows.Media.Imaging.BitmapSource.Create(1, 1, 96.0, 96.0, System.Windows.Media.PixelFormats.Bgra32, null, px, 4);
+		System.Windows.Media.Imaging.PngBitmapEncoder enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+		enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(src));
+		System.IO.MemoryStream ms = new System.IO.MemoryStream();
+		enc.Save(ms);
+		ms.Position = 0;
+		System.Windows.Media.Imaging.BitmapImage bi = new System.Windows.Media.Imaging.BitmapImage();
+		bi.BeginInit();
+		bi.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+		bi.StreamSource = ms;
+		bi.EndInit();
+		bi.Freeze();
+		return bi;
+	}	private void AddBackdrop(BitmapImage bitmapImage)
 	{
 		if (GlassPercent == 0.0)
 		{

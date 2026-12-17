@@ -59,6 +59,7 @@ public sealed class MusicEngine : IDisposable
 	private string systemKey = "";
 
 	private string loadedPath = "";
+	public string LoadedPath => loadedPath;
 
 	private bool loadedLocal;
 

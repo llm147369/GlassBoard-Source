@@ -35,7 +35,7 @@ public sealed class WidgetWindow : GlassWindow
 	private readonly WidgetManager M;
 	private bool desktopRaised;
 
-	private readonly Thumb moveGrip;
+	private readonly Border moveGrip;
 
 	public readonly string Kind;
 
@@ -217,7 +217,9 @@ public sealed class WidgetWindow : GlassWindow
 
 	private double vizWavePhase;
 
-	private bool BareShell => (Kind == "visualizer" || StyleFor(Kind).Frameless || M.C.Prefs.Widgets.KindPos(Kind).BgPreset == 3);
+
+
+	private bool BareShell => (Kind == "visualizer" || StyleFor(Kind).Frameless);
 
 	private string AppearanceSignature => StyleFor(Kind).Signature() + "/" + M.C.Prefs.Widgets.Locked;
 
@@ -268,38 +270,18 @@ public sealed class WidgetWindow : GlassWindow
 				}
 				dragMoved = true;
 				DragShadowOff();
-				HookDragFrame();
-				if (!capturedForDrag)
+				try
 				{
-					capturedForDrag = true;
-					try
-					{
-						Root.CaptureMouse();
-					}
-					catch
-					{
-					}
+					DragMove();
 				}
-				Store.Trace("WIDGET DRAG move1 kind=" + Kind + " dx=" + Math.Round(dx) + " dy=" + Math.Round(dy));
+				catch
+				{
+				}
+				FinishDrag();
+				dragActive = false;
+				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
+				return;
 			}
-			else if (++dragFrameNo % 25 == 0)
-			{
-				Store.Trace("WIDGET DRAG moveN kind=" + Kind + " frame=" + dragFrameNo + " dx=" + Math.Round(dx) + " at=" + Math.Round(Left) + "," + Math.Round(Top));
-			}
-			// 热路径就这一行位置计算：鼠标屏幕坐标 ? 抓取偏移，仅工作区钳制。
-			// 吸附/冲突解算全部留到 MouseUp 落位时一次执行。
-			Rect wa = dragWa;
-			double prevDragLeft = Left;
-			double prevDragTop = Top;
-			Left = FeatureRules.Position(current.X - dragOffsetX, wa.Left, wa.Width, Width);
-			Top = FeatureRules.Position(current.Y - dragOffsetY, wa.Top, wa.Height, Height);
-			if (Math.Abs(prevDragTop - Top) > 60.0 || Math.Abs(prevDragLeft - Left) > 60.0)
-			{
-				Store.Trace("WIDGET DRAG jump kind=" + Kind + " frame=" + dragFrameNo + " before=" + Math.Round(prevDragLeft) + "," + Math.Round(prevDragTop) + " set=" + Math.Round(Left) + "," + Math.Round(Top) + " size=" + Math.Round(Width) + "x" + Math.Round(Height) + " mouse=" + Math.Round(current.X) + "," + Math.Round(current.Y));
-			}
-			// 强制整窗重绘：无框透明窗口快速移动时 DWM 会在旧位置留残影（"闪出另一个组件"），
-			// 标脏让 WPF 每帧重合成。
-			Root.InvalidateVisual();
 		};
 		Root.LostMouseCapture += (object a, MouseEventArgs e) =>
 		{
@@ -415,23 +397,21 @@ public sealed class WidgetWindow : GlassWindow
 	// 手动拖入口：记录抓取偏移并捕获鼠标（标题拖共用）。
 	private void BeginManualDrag()
 	{
-		Point p = Mouse.GetPosition(null);
-		dragActive = true;
-				GlassWindow.GlobalDragPaused = true;
-		dragMoved = false;
-		capturedForDrag = true;
-		dragFrameNo = 0;
-		dragDownPoint = p;
-			dragWa = DesktopWindowPolicy.WorkArea(this);
-		dragOffsetX = p.X - Left;
-		dragOffsetY = p.Y - Top;
+		if (M.C.Prefs.Widgets.Locked)
+		{
+			return;
+		}
+		DragShadowOff();
 		try
 		{
-			Root.CaptureMouse();
+			DragMove();
 		}
 		catch
 		{
 		}
+		FinishDrag();
+		dragActive = false;
+		GlassWindow.GlobalDragPaused = gripDragging || dragActive;
 	}
 
 	// 拖动管线统一入口：候选位置 → WidgetManager.SolvePlacement（工作区钳制 → 屏幕边吸附 →
@@ -621,7 +601,7 @@ public sealed class WidgetWindow : GlassWindow
 				PaintCard(item, text);
 			}
 		}
-		if (BareShell)
+		if (Kind == "visualizer" || StyleFor(Kind).Frameless)
 		{
 			// backdrop 只隐藏不丢弃：切回有框直接恢复显示，禁止重新捕获+烘焙。
 			Surface.Visibility = Visibility.Collapsed;
@@ -1022,7 +1002,7 @@ public sealed class WidgetWindow : GlassWindow
 			desktopRaised = r;
 			ApplyTopmost();
 		});
-		moveGrip = new Thumb
+		moveGrip = new Border
 		{
 			Width = 48.0,
 			Height = 5.0,
@@ -1030,43 +1010,63 @@ public sealed class WidgetWindow : GlassWindow
 			VerticalAlignment = VerticalAlignment.Top,
 			Margin = new Thickness(0.0, 9.0, 0.0, 0.0),
 			Cursor = Cursors.SizeAll,
-			ToolTip = "拖动组件面板"
+			ToolTip = "拖动组件面板",
+			CornerRadius = new CornerRadius(3.0),
+			Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(90, 180, 195, 215))
 		};
-		moveGrip.Template = GlassWindow.GripTemplate();
 		Root.Children.Add(moveGrip);
-		moveGrip.DragStarted += (object s, DragStartedEventArgs e) =>
+		moveGrip.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) =>
 		{
 			if (M.C.Prefs.Widgets.Locked)
 			{
 				return;
 			}
-			// 拖动守卫：grip 拖动期间与裸拖同等对待，任何位置/尺寸/重烘焙入口都被跳过。
-			// 位置由渲染帧驱动 + MouseMove 兜底接管（DragDelta 增量与帧驱动绝对坐标会打架，弃用）。
+			Point p = Mouse.GetPosition(null);
 			gripDragging = true;
 			dragActive = true;
-					GlassWindow.GlobalDragPaused = true;
-			dragMoved = true;
-			capturedForDrag = false;
+			dragMoved = false;
 			dragFrameNo = 0;
-			Point p = Mouse.GetPosition(null);
 			dragDownPoint = p;
 			dragWa = DesktopWindowPolicy.WorkArea(this);
 			dragOffsetX = p.X - Left;
 			dragOffsetY = p.Y - Top;
-			DragShadowOff();
-			HookDragFrame();
-			Store.Trace("WIDGET GRIP drag start kind=" + Kind + " off=" + Math.Round(dragOffsetX) + "," + Math.Round(dragOffsetY));
 		};
-		moveGrip.DragDelta += (object s, DragDeltaEventArgs e) =>
+		moveGrip.PreviewMouseMove += (object s, MouseEventArgs e) =>
 		{
-			// 位置已由渲染帧驱动 + MouseMove 兜底接管，DragDelta 弃用。
-		};
-		moveGrip.DragCompleted += (object s, DragCompletedEventArgs e) =>
-		{
-			gripDragging = false;
-			GlassWindow.GlobalDragPaused = dragActive;
-			// 与裸拖共用 FinishDrag：落位解算/落盘/重烘/提 Dock 全部幂等，LostMouseCapture 先触发时第二次调用安全早退。
-			FinishDrag();
+			if (!gripDragging)
+			{
+				return;
+			}
+			if ((Native.GetAsyncKeyState(1) & 0x8000) == 0)
+			{
+				FinishDrag();
+				gripDragging = false;
+				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
+				return;
+			}
+			Point current = Mouse.GetPosition(null);
+			double dx = current.X - dragDownPoint.X;
+			double dy = current.Y - dragDownPoint.Y;
+			if (!dragMoved)
+			{
+				if (Math.Abs(dx) + Math.Abs(dy) < 4.0)
+				{
+					return;
+				}
+				dragMoved = true;
+				DragShadowOff();
+				try
+				{
+					DragMove();
+				}
+				catch
+				{
+				}
+				FinishDrag();
+				gripDragging = false;
+				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
+				return;
+			}
 		};
 		// 组件尺寸只在设置 DIY 宽/高滑杆里调（WidgetSizing 路径），无缩放手柄。
 		Closed += (object s, EventArgs e) =>
@@ -1172,7 +1172,7 @@ public sealed class WidgetWindow : GlassWindow
 		MotionLevel = M.C.Prefs.Dock.MotionLevel;
 		ConfigureGlass(M.C.Prefs.Dock, widgets.Material);
 		SetSurfaceRadius(M.C.Prefs.Dock.Radius);
-		GlassPercent = (BareShell ? 0.0 : WidgetSizing.PresetGlass(widgets.KindPos(Kind).BgPreset));
+		GlassPercent = M.C.Prefs.GlobalStyle.OpacityPercent;
 		ApplyTopmost();
 		moveGrip.Visibility = ((BareShell || widgets.Locked || Kind == "clock") ? Visibility.Collapsed : Visibility.Visible);
 		Polish.Apply(this, LightTheme);
@@ -1499,8 +1499,26 @@ public sealed class WidgetWindow : GlassWindow
 	// 轻量玻璃重绘（不重建窗口）：设置页/右键透明度滑杆拖动中实时调用。
 	internal void ApplyWidgetGlass()
 	{
-		SetGlassOpacity(BareShell ? 0.0 : WidgetSizing.PresetGlass(M.C.Prefs.Widgets.KindPos(Kind).BgPreset));
-		Surface.BorderBrush = ((GlassPercent == 0.0) ? Brushes.Transparent : Polish.Line(LightTheme));
+		if (Kind == "visualizer")
+		{
+			// 音乐律动死命令：无背景无边框
+			GlassPercent = 0.0;
+			Surface.Visibility = Visibility.Collapsed;
+			Surface.BorderBrush = Brushes.Transparent;
+			return;
+		}
+		// 材质直接跟随大面板（Prefs.Widgets.Material 已由全局 g.Material 统一同步）
+		SetMaterial(M.C.Prefs.Widgets.Material.Copy());
+		// 透明度跟随全局（GlobalStyle.OpacityPercent：0=全透 100=全实）
+		GlassPercent = M.C.Prefs.GlobalStyle.OpacityPercent;
+		SetGlassOpacity(GlassPercent);
+		// 边框始终保留；100% 透明时把 Surface 从基类 Collapse 拉回，只留一条边框
+		Surface.BorderBrush = Polish.Line(LightTheme);
+		if (GlassPercent == 0.0)
+		{
+			Surface.Visibility = Visibility.Visible;
+			Surface.Background = Brushes.Transparent;
+		}
 		ApplyCardAppearance();
 	}
 
@@ -1841,36 +1859,6 @@ public sealed class WidgetWindow : GlassWindow
 			M.Sync();
 		};
 		contextMenu.Items.Add(menuItem9);
-		MenuItem newItem = new MenuItem
-		{
-			Header = "背景预设",
-			IsEnabled = false
-		};
-		contextMenu.Items.Add(newItem);
-		string[] presetNames = new string[]
-		{
-			"标准",
-			"浓郁",
-			"轻透",
-			"无框"
-		};
-		for (int i = 0; i < presetNames.Length; i++)
-		{
-			int preset = i;
-			MenuItem presetItem = new MenuItem
-			{
-				Header = presetNames[i],
-				IsCheckable = true,
-				IsChecked = (M.C.Prefs.Widgets.KindPos(Kind).BgPreset == preset)
-			};
-			presetItem.Click += (object ss, RoutedEventArgs ee) =>
-			{
-				M.C.Prefs.Widgets.KindPos(Kind).BgPreset = preset;
-				M.C.Save();
-				ApplyWidgetGlass();
-			};
-			contextMenu.Items.Add(presetItem);
-		}
 		contextMenu.Closed += (object ss, RoutedEventArgs ee) =>
 		{
 			M.C.Save();
@@ -4591,3 +4579,9 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 }
+
+
+
+
+
+

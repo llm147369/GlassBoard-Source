@@ -61,6 +61,8 @@ gh release upload vX.Y.Z "publish\GlassBoard_vX.Y.Z_User.zip" --clobber
 6. **视频壁纸**：WebView2 内核；窗口 SetParent 挂 Progman 的 WorkerW 后必须 `SetWindowLong(GWL_STYLE) 转 WS_CHILD`（去掉 WS_POPUP），否则 Win10/11 会把窗口拉回顶层。Chromium 需 `--disable-features=CalculateNativeWinOcclusion...` 否则壁纸层被当后台暂停合成（黑屏）。Win10 缺 WebView2 运行时在设置页有常驻提示。
 7. **换装必须停进程**：exe 运行中复制会 IOException。
 8. **用户环境**：用户开发机 = 本机（D:\软件\GlassBoard-Source，2560×1440，D 盘为数据盘）；用户测试机曾为 Win10 1280×720。视频壁纸测试文件在 `D:\Users\32342\Downloads\`（注意与 `D:\软件\` 是两个盘符根）。
+9. **IslandWindow.cs 是 UTF-16 LE**：既不是 UTF-8 也不是 GBK。edit 工具打开会按 UTF-8 整体重写、直接毁掉文件；对它必须用 PowerShell 显式编码读写（读 `Get-Content -Encoding Unicode`，写 `Set-Content -Encoding Unicode`）。另外 git 对 UTF-16 只当 binary：`git diff` 没有文本 diff，改动核对只能靠脚本断言行数/哨兵/字节数。
+10. **edit 工具会改写行尾**：被 edit 过的文件 CRLF 会整体变 LF-only，字节数随之漂移（LyricsController.cs 行尾改写损失 244 字节，与注释修改 -37 字节混在一起，曾造成差异误判）。行尾/字节数敏感的文件（.ps1、脚本机器产物）不要反复 edit，用生成器脚本或 PowerShell 统一重写。
 
 ## 运行时数据
 

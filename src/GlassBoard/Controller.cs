@@ -925,7 +925,7 @@ public class Controller
 		Prefs.Widgets.Material = g.Material.Copy();
 		Prefs.Dock.OpacityPercent = g.OpacityPercent;
 		// 统一透明度拉到 100%：Dock 全透且无边框；大面板保留 10% 底与边框（留一点边）。
-		// 组件背景走四档预设（BgPreset），不再读透明度。
+		// 组件背景跟随全局材质与透明度（Widgets.Material 与 GlobalStyle 由 ApplyGlobalStyle 统一同步）。
 		Prefs.OpacityPercent = Math.Max(10.0, g.OpacityPercent);
 		Prefs.Dock.BlurRadius = g.Blur;
 		Prefs.Dock.EdgeStrength = g.Edge;

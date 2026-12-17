@@ -24,6 +24,7 @@
     <!-- Windows 10/11 WinRT 元数据：仅编译期引用，运行时由操作系统提供（通知监听） -->
     <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.19041.1" PrivateAssets="All" />
     <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
   </ItemGroup>
   <ItemGroup>
     <!-- 内置界面字体 MiSans（免费商用）：WPF Resource 嵌入，pack://application 引用 -->

@@ -663,7 +663,7 @@ public static class GlassMaterials
 			{
 				// 饱和增强（1.4-1.7）在灰化前执行：灰化后无饱和度概念，必须先做。
 				// 材质规范 v1：饱和度烘焙时应用一次，运行时不参与。
-				double sat = Math.Max(1.4, Math.Min(1.7, saturation));
+				double sat = Math.Max(1.0, Math.Min(1.2, saturation));
 				if (sat > 1.001)
 				{
 					Saturate(small, sat);
@@ -687,7 +687,7 @@ public static class GlassMaterials
 				// （与 Fill 的 TintColor 同源；壁纸明暗层次保留、色相统一）。
 				// 强度 0.45：深色主题下玻璃呈深灰玻璃而非白雾——半透明灰图叠亮壁纸
 				// 就是用户看到的白色雾罩；染色不足时壁纸细节直透、染过头则丢失层次。
-				TintOverlay(small, tint, 0.45);
+				TintOverlay(small, tint, 0.20);
 				small.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
 			}
 			ms.Position = 0L;

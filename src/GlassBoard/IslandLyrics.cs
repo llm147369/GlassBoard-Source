@@ -107,12 +107,12 @@ public static class IslandLyrics
 	}
 
 	// 曲目变化时调用：清空旧歌词并异步检索新曲目。
-	public static void Reset(string artist, string title, string album = null, double durationSec = 0.0)
+	public static void Reset(string artist, string title, string album = null, double durationSec = 0.0, string path = null)
 	{
 		artist = (artist ?? "").Trim();
 		title = (title ?? "").Trim();
 		// 无会话时的占位文案不是真实曲目：忽略且不消耗节流窗口
-		if (title.Length == 0 || title == "等待音乐" || title == "选择本地音乐")
+		if (title.Length == 0 || title == "等待音乐" || title == "选择本地音乐" || artist == "本地音乐")
 		{
 			lock (gate)
 			{
@@ -135,7 +135,7 @@ public static class IslandLyrics
 		}
 		if (changed && title.Length > 0)
 		{
-			FetchAsync(artist, title, album ?? "", durationSec);
+			FetchAsync(artist, title, album ?? "", durationSec, path);
 		}
 	}
 
@@ -149,8 +149,8 @@ public static class IslandLyrics
 				activeIndex = -1;
 				return;
 			}
-			// 漂移校准后的有效进度：吸收 GSMTC 位置漂移与 LRC 制作偏移（EMA，行切换时更新）
-			double eff = elapsedSeconds - driftSec;
+			// ???????????????????????????MediaTimeline.Position ??????????????У????
+			double eff = elapsedSeconds;
 			int idx = -1;
 			for (int i = 0; i < lines.Count; i++)
 			{
@@ -163,20 +163,11 @@ public static class IslandLyrics
 					break;
 				}
 			}
-			if (idx >= 0 && idx != activeIndex && lines[idx].Time > 0.0)
-			{
-				// 行切换瞬间：绝对位置与行时间戳之差即全局漂移；>8s 视为脏数据忽略
-				double d = elapsedSeconds - lines[idx].Time;
-				if (Math.Abs(d) < 8.0)
-				{
-					driftSec = driftSec * 0.65 + d * 0.35;
-				}
-			}
 			activeIndex = idx;
 		}
 	}
 
-	private static void FetchAsync(string artist, string title, string album, double durationSec)
+	private static void FetchAsync(string artist, string title, string album, double durationSec, string path)
 	{
 		// 切歌立即请求；同一曲目的重复轮询才受 10 秒节流限制。
 		lock (gate)
@@ -209,7 +200,7 @@ public static class IslandLyrics
 			try
 			{
 				string src;
-				List<LyricLine> result = FetchChain(artist, title, album, durationSec, out src);
+				List<LyricLine> result = FetchChain(artist, title, album, durationSec, path, out src);
 				lock (gate)
 				{
 					// 只接受“还是当前曲目”的结果，防止切歌后旧歌词覆盖新曲目
@@ -298,8 +289,18 @@ public static class IslandLyrics
 
 	// 多源并行抢答：网易云官方曲库、QQ 音乐曲库、lrclib 同时请求，先到先用；
 	// 质量排序 netease(yrc>lrc) > qq(qrc>lrc) > lrclib——只有更优结果才会替换已显示歌词。
-	private static List<LyricLine> FetchChain(string artist, string title, string album, double durationSec, out string source)
+	private static List<LyricLine> FetchChain(string artist, string title, string album, double durationSec, string path, out string source)
 	{
+            // 本地兜底：同目录 .lrc / 内嵌歌词，命中即返回，不再启动联网任务。
+            if (!string.IsNullOrEmpty(path))
+            {
+                List<LyricLine> local = TryLocalLrc(path);
+                if (local != null && local.Count > 0)
+                {
+                    source = "local";
+                    return local;
+                }
+            }
 		List<LyricLine> ne = null;
 		List<LyricLine> qq = null;
 		List<LyricLine> lb = null;
@@ -328,27 +329,46 @@ public static class IslandLyrics
 			try { lb = TryLrclib(artist, title, album, durationSec); }
 			catch { lb = null; }
 		});
+		// 先到先用 + 更优源后到则升级：不干等最慢的源。
+		List<System.Threading.Tasks.Task> pending = new List<System.Threading.Tasks.Task> { neTask, qqTask, lbTask };
+		List<LyricLine> best = null;
+		string bestSrc = "none";
+		int bestPri = 3;
+		long deadline = Environment.TickCount + 6000;
 		try
 		{
-			System.Threading.Tasks.Task.WaitAll(new[] { neTask, qqTask, lbTask }, 6000);
+			while (pending.Count > 0)
+			{
+				int remain = (int)(deadline - Environment.TickCount);
+				if (remain <= 0) break;
+				int idx = System.Threading.Tasks.Task.WaitAny(pending.ToArray(), remain);
+				if (idx < 0) break;
+				System.Threading.Tasks.Task done = pending[idx];
+				pending.RemoveAt(idx);
+				if (done.IsFaulted) continue;
+				List<LyricLine> cur = null;
+				string curSrc = "none";
+				int pri = 3;
+				if (done == neTask && ne != null && ne.Count > 0) { cur = ne; curSrc = "netease"; pri = 0; }
+				else if (done == qqTask && qq != null && qq.Count > 0) { cur = qq; curSrc = "qq"; pri = 1; }
+				else if (done == lbTask && lb != null && lb.Count > 0) { cur = lb; curSrc = "lrclib"; pri = 2; }
+				if (cur == null) continue;
+				if (pri < bestPri)
+				{
+					best = cur;
+					bestSrc = curSrc;
+					bestPri = pri;
+					if (pri == 0) break;
+				}
+			}
 		}
 		catch
 		{
 		}
-		if (ne != null && ne.Count > 0)
+		if (best != null)
 		{
-			source = "netease";
-			return ne;
-		}
-		if (qq != null && qq.Count > 0)
-		{
-			source = "qq";
-			return qq;
-			}
-		if (lb != null && lb.Count > 0)
-		{
-			source = "lrclib";
-			return lb;
+			source = bestSrc;
+			return best;
 		}
 		if (qqLrc != null && qqLrc.Count > 0)
 		{
@@ -382,10 +402,12 @@ public static class IslandLyrics
 		string t = title.ToLowerInvariant();
 		string a = artist.ToLowerInvariant();
 		string al = (album ?? "").ToLowerInvariant();
-		long bestId = 0;
-		long secondId = 0;
-		int bestScore = -1;
-		int secondScore = -1;
+long bestId = 0;
+long secondId = 0;
+long thirdId = 0;
+int bestScore = -1;
+int secondScore = -1;
+int thirdScore = -1;
 		foreach (NeteaseSong song in search.Result.Songs)
 		{
 			int score = 0;
@@ -416,28 +438,35 @@ public static class IslandLyrics
 			{
 				score += 2;
 			}
-			if (durationSec > 0.0 && song.Duration > 0)
-			{
-				// 只奖不罚：播放器上报的时长可能失真（如汽水音乐 GSMTC 报 99 秒假时长），
-				// 时长不匹配不扣分，防错配交给标题/歌手/专辑。
-				double dur = song.Duration / 1000.0;
-				if (Math.Abs(dur - durationSec) <= 10.0)
-				{
-					score += 2;
-				}
-			}
-			if (score > bestScore)
-			{
-				secondScore = bestScore;
-				secondId = bestId;
-				bestScore = score;
-				bestId = song.Id;
-			}
-			else if (score > secondScore)
-			{
-				secondScore = score;
-				secondId = song.Id;
-			}
+            if (durationSec > 0.0 && song.Duration > 0 && durationSec < 3600.0)
+            {
+                double dur = song.Duration / 1000.0;
+                double diff = Math.Abs(dur - durationSec);
+                if (diff <= 10.0) score += 2;
+                else if (diff >= 40.0) score -= 2;   // 明显别的版本
+                // 10~40 秒：时长可能失真，不计不扣
+            }
+            if (score > bestScore)
+            {
+                thirdScore = secondScore;
+                thirdId = secondId;
+                secondScore = bestScore;
+                secondId = bestId;
+                bestScore = score;
+                bestId = song.Id;
+            }
+            else if (score > secondScore)
+            {
+                thirdScore = secondScore;
+                thirdId = secondId;
+                secondScore = score;
+                secondId = song.Id;
+            }
+            else if (score > thirdScore)
+            {
+                thirdScore = score;
+                thirdId = song.Id;
+            }
 		}
 		if (bestId == 0)
 		{
@@ -448,6 +477,11 @@ public static class IslandLyrics
 		{
 			result = TryNeteaseLyric(secondId);
 		}
+
+            if ((result == null || result.Count == 0) && thirdId != 0)
+            {
+                result = TryNeteaseLyric(thirdId);
+            }
 		return result;
 		}
 		catch (Exception ex)
@@ -456,6 +490,87 @@ public static class IslandLyrics
 			return null;
 		}
 	}
+        // 本地歌词兜底：同目录同名 .lrc / 音频内嵌歌词（USLT/SYLT/FLAC LYRICS）。命中即返回，不再联网。
+        private static List<LyricLine> TryLocalLrc(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+            {
+                return null;
+            }
+            string lrcPath = Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + ".lrc");
+            if (File.Exists(lrcPath))
+            {
+                try
+                {
+                    List<LyricLine> parsed = ParseLrc(ReadTextAuto(lrcPath));
+                    if (parsed.Count > 0)
+                    {
+                        Store.Trace("LYRICS local lrc ok path=" + lrcPath + " lines=" + parsed.Count);
+                        return parsed;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Store.Trace("LYRICS local lrc read fail: " + ex.GetType().Name + " " + ex.Message);
+                }
+            }
+            try
+            {
+                using (TagLib.File tf = TagLib.File.Create(path))
+                {
+                    string embedded = tf.Tag.Lyrics;
+                    if (!string.IsNullOrEmpty(embedded))
+                    {
+                        List<LyricLine> parsed = ParseLrc(embedded);
+                        if (parsed.Count > 0)
+                        {
+                            Store.Trace("LYRICS local tag ok uslt lines=" + parsed.Count);
+                            return parsed;
+                        }
+                    }
+                    TagLib.Id3v2.Tag id3 = tf.Tag as TagLib.Id3v2.Tag;
+                    if (id3 != null)
+                    {
+                        foreach (TagLib.Id3v2.SynchronisedLyricsFrame sf in id3.GetFrames<TagLib.Id3v2.SynchronisedLyricsFrame>())
+                        {
+                            List<LyricLine> synced = new List<LyricLine>();
+                            foreach (var st in sf.Text)
+                            {
+                                if (string.IsNullOrEmpty(st.Text))
+                                {
+                                    continue;
+                                }
+                                synced.Add(new LyricLine { Time = st.Time / 1000.0, Text = st.Text });
+                            }
+                            if (synced.Count > 0)
+                            {
+                                synced.Sort(delegate (LyricLine x, LyricLine y) { return x.Time.CompareTo(y.Time); });
+                                Store.Trace("LYRICS local tag ok sylt lines=" + synced.Count);
+                                return synced;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Store.Trace("LYRICS local tag read fail: " + ex.GetType().Name + " " + ex.Message);
+            }
+            return null;
+        }
+
+        // 文本读法：先严格 UTF-8，失败回退 GBK（.lrc 两种编码都常见）。
+        private static string ReadTextAuto(string path)
+        {
+            try
+            {
+                return System.IO.File.ReadAllText(path, new System.Text.UTF8Encoding(false, true));
+            }
+            catch (System.Text.DecoderFallbackException)
+            {
+                return System.IO.File.ReadAllText(path, System.Text.Encoding.GetEncoding(936));
+            }
+        }
 
 	// 拉取指定网易云歌曲的歌词（yrc 逐字优先，无则 lrc；纯音乐/空歌词返回 null）
 	private static List<LyricLine> TryNeteaseLyric(long id)
