@@ -76,8 +76,8 @@ namespace GlassBoard
 		// 进程名（不含扩展名，小写）→ 显示名
 		private static readonly Dictionary<string, string> appMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 		{
-			{ "weixin", "寰俊" },
-			{ "wechat", "寰俊" },
+			{ "weixin", "\u5FAE\u4FE1" },
+			{ "wechat", "\u5FAE\u4FE1" },
 			{ "qq", "QQ" },
 			{ "tim", "TIM" },
 			{ "dingtalk", "钉钉" },

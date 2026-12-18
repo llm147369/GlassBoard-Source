@@ -162,7 +162,7 @@ public class Controller
 			{
 				islandNeeds = Prefs.Island.Enabled && (Prefs.Island.ShowMusic || Prefs.Island.ShowMusicPage);
 			}
-			return Prefs.Widgets.Music || islandNeeds;
+			return Prefs.Widgets.Music || Prefs.Widgets.Visualizer || islandNeeds;
 		}
 	}
 
@@ -1013,6 +1013,7 @@ public class Controller
 	{
 		try
 		{
+			Store.Trace("LAUNCH diag begin path=" + entry.Path + " exists=" + File.Exists(entry.Path) + " target=" + entry.LaunchTarget);
 			// 用户点击图标 = 已看到该应用：按任务栏惯例熄灭其通知红点。
 			// QQ 等应用把已读通知长期留在通知中心，不能只靠系统事件熄灭。
 			try
@@ -1037,34 +1038,41 @@ public class Controller
 				Board.CollapseSmooth();
 				return;
 			}
-			// 自动记住位置：入口源文件（桌面快捷方式等）被移动/删除后，回退到导入时解析出的目标位置。
+			// 导入时已记录真实目标：优先用 LaunchTarget 启动，源 lnk 删除/移动后也不会失效。
 			string launchPath = entry.Path;
-			if (!File.Exists(launchPath) && !Directory.Exists(launchPath) && !string.IsNullOrWhiteSpace(entry.LaunchTarget) && (File.Exists(entry.LaunchTarget) || Directory.Exists(entry.LaunchTarget)))
+			string launchArgs = "";
+			if (!string.IsNullOrWhiteSpace(entry.LaunchTarget) && (File.Exists(entry.LaunchTarget) || Directory.Exists(entry.LaunchTarget)))
 			{
-				Store.Trace("LAUNCH fallback target=" + entry.LaunchTarget);
 				launchPath = entry.LaunchTarget;
+				launchArgs = entry.LaunchArguments ?? "";
 			}
 			if (!File.Exists(launchPath) && !Directory.Exists(launchPath))
 			{
 				AskRemoveEntry(entry);
 				return;
 			}
+			Store.Trace("LAUNCH diag pre-activate path=" + entry.Path + " isFolder=" + entry.IsFolder);
 			if (entry.IsFolder || Directory.Exists(entry.Path) || !RunningWindows.Activate(entry))
 			{
+				Store.Trace("LAUNCH diag activate-false-or-folder path=" + entry.Path);
 				// 冷却保护：启动器类入口（汽水音乐等）主程序窗口与入口路径不同，
 				// 激活判定失败但 12 秒内刚启动过且进程仍在 → 不再重复拉起。
+				Store.Trace("LAUNCH diag pre-cooldown recent=" + RunningWindows.RecentlyLaunched(entry.Path) + " pids=" + RunningWindows.ActiveLaunchPids(entry.Path).Count);
 				if (RunningWindows.RecentlyLaunched(entry.Path) && RunningWindows.ActiveLaunchPids(entry.Path).Count > 0)
 				{
 					Store.Trace("LAUNCH cooldown path=" + entry.Path);
 					Board.CollapseSmooth();
 					return;
 				}
+				Store.Trace("LAUNCH diag start path=" + launchPath);
 				Process process = Process.Start(new ProcessStartInfo(launchPath)
 				{
-					UseShellExecute = true
+					UseShellExecute = true,
+					Arguments = launchArgs
 				});
 				// 记录本次启动的进程：窗口路径匹配失败（提权/UWP/启动器转主程序）时，
 				// 用它兜底实现"再点 Dock 图标最小化"。
+				Store.Trace("LAUNCH diag started " + (process != null ? "ok" : "NULL"));
 				if (process != null)
 				{
 					try
@@ -1120,8 +1128,9 @@ public class Controller
 			}
 			Board.CollapseSmooth();
 		}
-		catch (Exception)
+		catch (Exception ex)
 		{
+			Store.Trace("LAUNCH diag error path=" + entry.Path + " msg=" + ex.Message);
 			AskRemoveEntry(entry);
 		}
 	}

@@ -23,7 +23,7 @@ public static class WeatherClient
 	{
 		{ "北京", "Beijing" },
 		{ "上海", "Shanghai" },
-		{ "澶╂触", "Tianjin" },
+		{ "\u5929\u6D25", "Tianjin" },
 		{ "重庆", "Chongqing" },
 		{ "杭州", "Hangzhou" },
 		{ "广州", "Guangzhou" },

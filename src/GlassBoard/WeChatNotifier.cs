@@ -632,7 +632,7 @@ namespace GlassBoard
 			Store.Trace("WEIXIN island push count=" + wxMsgCount);
 			IslandNotifications.Push(new IslandNotification
 			{
-				AppName = "微信",
+				AppName = "\u5FAE\u4FE1",
 				Aumid = "popup:weixin",
 				Title = title,
 				Body = "",

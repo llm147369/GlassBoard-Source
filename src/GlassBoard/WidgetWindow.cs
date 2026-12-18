@@ -401,6 +401,8 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
+		double beforeL = Left;
+		double beforeT = Top;
 		DragShadowOff();
 		try
 		{
@@ -409,7 +411,12 @@ public sealed class WidgetWindow : GlassWindow
 		catch
 		{
 		}
+		if (Math.Abs(Left - beforeL) > 0.5 || Math.Abs(Top - beforeT) > 0.5)
+		{
+			dragMoved = true;
+		}
 		FinishDrag();
+		DragShadowOn();
 		dragActive = false;
 		GlassWindow.GlobalDragPaused = gripDragging || dragActive;
 	}

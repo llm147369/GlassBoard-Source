@@ -86,7 +86,7 @@ public sealed class IslandPreview : Border
 		if (ws != null && ws.Current != null)
 		{
 			string desc = WeatherPresentation.Description(ws.Current.Code, ws.Current.Description);
-			TextBlock wt = new TextBlock { Text = ws.Current.Temperature.ToString("0") + "° " + desc, FontSize = Math.Max(10.0, o.FontSize - 1.5), Foreground = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(gap, 0, 0, 0), MaxWidth = 132, TextTrimming = TextTrimming.CharacterEllipsis };
+			TextBlock wt = new TextBlock { Text = ws.Current.Temperature.ToString("0") + "\u00B0 " + desc, FontSize = Math.Max(10.0, o.FontSize - 1.5), Foreground = text, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(gap, 0, 0, 0), MaxWidth = 132, TextTrimming = TextTrimming.CharacterEllipsis };
 			DockPanel.SetDock(wt, Dock.Right);
 			stack.Children.Add(wt);
 		}
