@@ -81,6 +81,13 @@ public class Controller
 
 	private bool glassSuppressed;
 
+	private bool postInit;
+
+	private DispatcherTimer gameModeDebounce;
+	private bool gameModePending;
+	private int gameModePendingTick;
+	private readonly int bootTick = Environment.TickCount;
+
 	private readonly BoardEditHistory editHistory = new BoardEditHistory();
 
 	private WidgetManager widgets;
@@ -343,7 +350,7 @@ public class Controller
 		{
 			try
 			{
-				if (!UiBusy && !Board.IsVisible && ControlCenter == null && settingsWindow == null && (Dock.ContextMenu == null || !Dock.ContextMenu.IsOpen))
+				if (!UiBusy && !Board.IsVisible && ControlCenter == null && settingsWindow == null && (Dock.ContextMenu == null || !Dock.ContextMenu.IsOpen) && !GameModeRules.Active)
 				{
 					GC.Collect(2, GCCollectionMode.Optimized, false);
 					Native.TrimWorkingSet();
@@ -547,6 +554,7 @@ public class Controller
 			// 桌面枚举是 UI 线程上的毫秒级重活，开机时降到 Background 优先级执行，让 Dock 交互先就绪。
 			Dock.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(SyncDesktop));
 		}
+		postInit = true;
 		ApplyGameMode();
 		WarmIconCache();
 	}
@@ -2669,6 +2677,16 @@ public class Controller
 			// 桌面组件(6) / 通用(7) / 支持创作者(8) / 在线反馈(9) / 使用指南(10)。
 			// 初始选中与懒加载检查都以插入完成后的最终索引为准（支持创作者 = 8）。
 			tabs.SelectedIndex = Math.Max(0, Math.Min(8, selectedPage));
+			if (!Prefs.SettingsGuideShown)
+			{
+				Prefs.SettingsGuideShown = true;
+				Save();
+				// 首次进入设置：自动切到使用指南（侧边栏最后一项，索引 10）
+				if (settingsTabs != null && settingsTabs.Items.Count > 10)
+				{
+					settingsTabs.SelectedIndex = 10;
+				}
+			}
 			if (tabs.SelectedIndex == 8)
 			{
 				loadCreator();
@@ -3725,11 +3743,48 @@ public class Controller
 				RefreshWidgets();
 				Save();
 			}));
-			func2(stackPanel5, "本地音乐音量", 0.0, 1.0, Prefs.Widgets.Volume, 0.05, "", (double volume) =>
+			// 组件玻璃透明度：统一开启时跟随统一值（此处禁用），关闭统一后可独立调节。
+			double widgetGlassNow = (Prefs.GlobalStyle.Unify ? Prefs.GlobalStyle.OpacityPercent : Prefs.Widgets.OpacityPercent);
+			TextBlock wgTitle = new TextBlock
 			{
-				Prefs.Widgets.Volume = volume;
+				Text = "组件玻璃透明度 % · " + Math.Round(100.0 - widgetGlassNow),
+				Margin = new Thickness(0.0, 12.0, 0.0, 6.0)
+			};
+			stackPanel5.Children.Add(wgTitle);
+			Slider wgSlider = new Slider
+			{
+				Minimum = 0.0,
+				Maximum = 100.0,
+				Value = 100.0 - widgetGlassNow,
+				TickFrequency = 1.0,
+				IsSnapToTickEnabled = true,
+				MinHeight = 36.0,
+				IsEnabled = !Prefs.GlobalStyle.Unify
+			};
+			wgSlider.ValueChanged += (object a, RoutedPropertyChangedEventArgs<double> e) =>
+			{
+				wgTitle.Text = "组件玻璃透明度 % · " + Math.Round(wgSlider.Value);
+			};
+			Action wgCommit = () =>
+			{
+				Prefs.Widgets.OpacityPercent = 100.0 - wgSlider.Value;
+				Save();
 				RefreshWidgets();
-			});
+			};
+			wgSlider.PreviewMouseLeftButtonUp += (object a, MouseButtonEventArgs e) => wgCommit();
+			wgSlider.KeyUp += (object a, System.Windows.Input.KeyEventArgs e) => wgCommit();
+			stackPanel5.Children.Add(wgSlider);
+			if (Prefs.GlobalStyle.Unify)
+			{
+				stackPanel5.Children.Add(new TextBlock
+				{
+					Text = "已启用「统一透明度」，组件透明度跟随统一值；关闭统一后可在此独立调节。",
+					TextWrapping = TextWrapping.Wrap,
+					Foreground = System.Windows.Media.Brushes.LightGray,
+					Margin = new Thickness(0.0, 0.0, 0.0, 8.0)
+				});
+			}
+
 			stackPanel5.Children.Add(new TextBlock
 			{
 				Text = "音乐支持封面、系统媒体会话、持久播放列表、随机与循环。备忘录自动保存并提供文本导出；切换布局或外观方案保留文字。玻璃材质在「常规」页统一选择。",
@@ -4518,7 +4573,7 @@ public class Controller
 					oySlider.KeyUp += (object a, System.Windows.Input.KeyEventArgs e) => oyCommit();
 					editor.Children.Add(oySlider);
 				// viz size sliders: component size = panel size (same as other widgets' width slider)
-				double defW = Prefs.Widgets.KindPos(k).Width ?? 450.0;
+				double defW = widgets.SnapshotWindows.FirstOrDefault(w => w.Kind == k)?.Width ?? Prefs.Widgets.KindPos(k).Width ?? 450.0;
 				double defH = Prefs.Widgets.KindPos(k).Height ?? 190.0;
 				TextBlock wTitle = new TextBlock
 				{
@@ -4673,7 +4728,7 @@ public class Controller
 					};
 					wrapPanel2.Children.Add(button);
 				}
-				action3("文字不透明度 %", 0.0, 100.0, s.TextOpacity, (double v) =>
+								action3("文字不透明度 %", 0.0, 100.0, s.TextOpacity, (double v) =>
 				{
 					s.TextOpacity = v;
 				});
@@ -4687,7 +4742,7 @@ public class Controller
 				});
 				label("无框时可拖动文字区域移动组件；音乐按钮、备忘录输入正常使用。右键可重新进入 DIY，锁定后可从总设置解锁。");
 				label("所在面板宽度 · 实时生效，松手落盘");
-				double kindWidthNow = Prefs.Widgets.KindPos(k).Width ?? 450.0;
+				double kindWidthNow = widgets.SnapshotWindows.FirstOrDefault(w => w.Kind == k)?.Width ?? Prefs.Widgets.KindPos(k).Width ?? 450.0;
 				TextBlock kwTitle = new TextBlock
 				{
 					Text = "所在面板宽度 · " + Math.Round(kindWidthNow),
@@ -4696,7 +4751,7 @@ public class Controller
 				editor.Children.Add(kwTitle);
 				Slider kwSlider = new Slider
 				{
-					Minimum = 240.0,
+					Minimum = (k == "calendar" ? 140.0 : 240.0),
 					Maximum = 1000.0,
 					Value = kindWidthNow,
 					TickFrequency = 1.0,
@@ -4781,6 +4836,10 @@ public class Controller
 					action2("播放按钮样式", new string[5] { "经典圆形", "极简线性", "实心图标", "圆角方形", "玻璃胶囊" }, s.MusicButtons, (int v) =>
 					{
 						s.MusicButtons = v;
+					});
+					action2("布局样式", new string[3] { "横向封面", "纵向居中", "圆形唱片" }, s.MusicLayout, (int v) =>
+					{
+						s.MusicLayout = v;
 					});
 				}
 				WrapPanel wrapPanel3 = new WrapPanel
@@ -5055,7 +5114,107 @@ public class Controller
 	public void ApplyGameMode()
 	{
 		Dock.GamePolling(Prefs.AutoGameMode);
-		bool flag = GameModeRules.Suppressed(Prefs.GameMode, Prefs.AutoGameMode, Prefs.AutoGameMode && FullscreenState.Active(), desktop: false);
+		bool autoFullscreen = Environment.TickCount - bootTick > 10000 && FullscreenState.Active();
+		bool flag = GameModeRules.Suppressed(Prefs.GameMode, Prefs.AutoGameMode, Prefs.AutoGameMode && autoFullscreen, desktop: false);
+		if (!postInit)
+		{
+			// 初始化未完成：仅置状态让各模块静默轮询，不执行窗口隐藏/恢复（启动早期 Hide 易卡死渲染管线）
+			GameModeRules.Active = flag;
+			glassSuppressed = flag;
+			return;
+		}
+		if (flag && !GameModeRules.Active && !Prefs.GameMode)
+		{
+			// 自动全屏进入去抖：瞬时全屏（启动闪屏/切窗动画）不立即切换，连续 1.5s 仍全屏才进入
+			if (!gameModePending)
+			{
+				gameModePending = true;
+				gameModePendingTick = Environment.TickCount;
+				if (gameModeDebounce == null)
+				{
+					gameModeDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+					gameModeDebounce.Tick += GameModeDebounceTick;
+				}
+				if (!gameModeDebounce.IsEnabled)
+				{
+					gameModeDebounce.Start();
+				}
+			}
+			return;
+		}
+		if (!flag)
+		{
+			gameModePending = false;
+			if (gameModeDebounce != null && gameModeDebounce.IsEnabled)
+			{
+				gameModeDebounce.Stop();
+			}
+		}
+		ApplyGameModeNow(flag);
+	}
+
+	private void GameModeDebounceTick(object sender, EventArgs e)
+	{
+		if (!gameModePending)
+		{
+			if (gameModeDebounce != null)
+			{
+				gameModeDebounce.Stop();
+			}
+			return;
+		}
+		if (Environment.TickCount - gameModePendingTick < 1500)
+		{
+			return;
+		}
+		gameModePending = false;
+		if (gameModeDebounce != null)
+		{
+			gameModeDebounce.Stop();
+		}
+		if (!GameModeRules.Active)
+		{
+			bool still = GameModeRules.Suppressed(Prefs.GameMode, Prefs.AutoGameMode, Prefs.AutoGameMode && FullscreenState.Active(), desktop: false);
+			if (still)
+			{
+				ApplyGameModeNow(true);
+			}
+		}
+	}
+
+	private void ApplyGameModeNow(bool flag)
+	{
+		GameModeRules.Active = flag;
+		if (flag)
+		{
+			// 游戏模式全屏静默：停 LL 鼠标钩子、音频采集、轮询、动态壁纸、弹窗等，自动模式每次进入幂等安全
+			PanelDismissGuard.Suppress();
+			IslandAudio.GameModePause();
+			if (Music != null)
+			{
+				Music.PausePolling();
+			}
+			if (Island != null)
+			{
+				Island.GameModePause();
+			}
+			VideoWallpaper.PauseForGameMode();
+		}
+		else
+		{
+			// 退出游戏模式：恢复动态壁纸、弹窗、音频采集、轮询、LL 鼠标钩子
+			VideoWallpaper.ResumeFromGameMode();
+			if (Island != null)
+			{
+				Island.GameModeResume();
+			}
+			if (Music != null)
+			{
+				Music.ResumePolling();
+			}
+			IslandAudio.GameModeResume();
+			PanelDismissGuard.Resume();
+		}
 		if (flag == glassSuppressed)
 		{
 			return;

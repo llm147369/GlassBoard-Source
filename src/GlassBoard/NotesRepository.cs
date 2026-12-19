@@ -41,6 +41,10 @@ public sealed class NotesRepository : IDisposable
 		{
 			try
 			{
+				if (GameModeRules.Active)
+				{
+					return; // 游戏模式全静默：提醒延后，退出游戏模式后下一拍补弹
+				}
 				long now = DateTime.UtcNow.Ticks;
 				foreach (NoteItem n in Book.Items)
 				{

@@ -217,6 +217,22 @@ public sealed class MusicEngine : IDisposable
 		}
 	}
 
+	// 游戏模式全静默：停/启轮询计时器（引擎保活，退出后恢复）。
+	public void PausePolling()
+	{
+		if (timer.IsEnabled)
+		{
+			timer.Stop();
+		}
+	}
+
+	public void ResumePolling()
+	{
+		if (!stopped && !timer.IsEnabled)
+		{
+			timer.Start();
+		}
+	}
 	public void Start()
 	{
 		if (!stopped && !timer.IsEnabled)
@@ -819,7 +835,7 @@ public sealed class MusicEngine : IDisposable
 
 	private async void Poll()
 	{
-		if (polling || stopped || Local || Program.Exiting)
+		if (polling || stopped || Local || Program.Exiting || GameModeRules.Active)
 		{
 			return;
 		}

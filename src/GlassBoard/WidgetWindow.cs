@@ -61,6 +61,21 @@ public sealed class WidgetWindow : GlassWindow
 	private string signature = "";
 
 	private StackPanel stack;
+
+	// 非日历组件的字号缩放（与日历 FitContent 同机制）：缩放一律直接改 FontSize，
+	// 文字按最终字号重新排版 + 重新栅格化，任何缩放系数下都清晰；LayoutTransform 恒为 null。
+	private double contentFontScale = 1.0;
+	private Grid clockStyle1Grid;
+	private Viewbox clockStyle1Box;
+	private Viewbox clockStyle5Box;
+	private Grid clockColGrid;
+	private Grid clockTransformGrid;
+	private Grid weatherGrid;
+	private Grid musicGrid;
+	private Button musicPrev;
+	private Button musicNext;
+	private readonly List<Grid> monRows = new List<Grid>();
+	private readonly List<Grid> batteryRows = new List<Grid>();
 	private bool dragMoved;
 	private bool capturedForDrag;
 	private int dragFrameNo;
@@ -98,23 +113,18 @@ public sealed class WidgetWindow : GlassWindow
 
 	private TextBlock batteryStatus;
 
-	// —— 日历卡片 ——
-	private DateTime calCardMonth = DateTime.MinValue;
-	private TextBlock[] calWeekCells;
-	private List<Grid> calCardCells;
-	private bool calCardStale;
+	// —— 今日卡片 ——
+	private TextBlock calCardHeader;
 
-	private DateTime calCardSelected = DateTime.MinValue;
+	private TextBlock calCardBigDay;
 
-	private TextBlock calCardTitle;
+	private TextBlock calCardLunar;
 
-	private Grid calCardGrid;
+	private TextBlock calCardTerm;
 
-	private StackPanel calCardList;
-
-	private TextBlock calCardHint;
-
-	private DateTime lastCalCardCheck = DateTime.MinValue;
+		// 今日卡片基准内容宽（基准字号 78/84 下的大数字文本宽）：字号缩放 k 的分母，恒定不变防极限环。
+		private double calBaseContentW = 128.0;
+		private DateTime lastCalCardCheck;
 
 	// —— 系统监控卡片 ——
 	private TextBlock monCpuText;
@@ -146,6 +156,28 @@ public sealed class WidgetWindow : GlassWindow
 	private Border cover;
 
 	private Button play;
+
+	private Border musicBarTrack;
+
+	private Border musicBarFill;
+
+	private TextBlock musicTime;
+
+	private TextBlock musicTimeCur;
+
+	private TextBlock musicTimeTotal;
+
+	private Grid musicTimeGrid;
+
+	private Grid musicCoverSpinHost;
+
+	private RotateTransform musicCoverSpin;
+
+	private double musicCoverBaseRadius = 16.0;
+
+	private bool musicSeeking;
+
+	private DispatcherTimer musicProgressTimer;
 
 	private ComboBox notePicker;
 
@@ -184,6 +216,7 @@ public sealed class WidgetWindow : GlassWindow
 
 	// —— 音乐律动 ——
 	private Canvas vizCanvas;
+	private Grid vizScaleHost;
 
 	private DispatcherTimer vizTimer;
 
@@ -667,7 +700,7 @@ public sealed class WidgetWindow : GlassWindow
 		clock = new TextBlock
 		{
 			FontSize = widgetStyle.ClockSize,
-			FontWeight = FontWeights.Light,
+			FontWeight = FontWeights.SemiBold,
 			Foreground = TextBrush
 		};
 		date = new TextBlock
@@ -701,6 +734,7 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				Height = 126.0
 			};
+			clockStyle1Grid = grid;
 			weekday = new TextBlock
 			{
 				FontFamily = new FontFamily("Segoe Script"),
@@ -709,13 +743,18 @@ public sealed class WidgetWindow : GlassWindow
 				HorizontalAlignment = HorizontalAlignment.Center,
 				VerticalAlignment = VerticalAlignment.Center
 			};
-			grid.Children.Add(new Viewbox
+			Viewbox weekdayBox = new Viewbox
 			{
 				Child = weekday,
 				Stretch = Stretch.Uniform,
+				StretchDirection = StretchDirection.DownOnly,
+				HorizontalAlignment = HorizontalAlignment.Center,
+				VerticalAlignment = VerticalAlignment.Center,
 				Margin = new Thickness(0.0, 0.0, 0.0, 8.0),
 				MaxHeight = 112.0
-			});
+			};
+			clockStyle1Box = weekdayBox;
+			grid.Children.Add(weekdayBox);
 			StackPanel stackPanel2 = new StackPanel
 			{
 				VerticalAlignment = VerticalAlignment.Center,
@@ -741,13 +780,13 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				FontSize = widgetStyle.ClockSize,
 				FontFamily = clock.FontFamily,
-				FontWeight = FontWeights.Light
+				FontWeight = FontWeights.SemiBold
 			};
 			clockMinutes = new TextBlock
 			{
 				FontSize = widgetStyle.ClockSize,
 				FontFamily = clock.FontFamily,
-				FontWeight = FontWeights.Light
+				FontWeight = FontWeights.SemiBold
 			};
 			TextBlock[] array = new TextBlock[2] { clockHours, clockMinutes };
 			foreach (TextBlock child in array)
@@ -1021,6 +1060,29 @@ public sealed class WidgetWindow : GlassWindow
 			CornerRadius = new CornerRadius(3.0),
 			Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(90, 180, 195, 215))
 		};
+		IsVisibleChanged += (object s, DependencyPropertyChangedEventArgs e) =>
+		{
+			if (musicProgressTimer == null)
+			{
+				return;
+			}
+			if ((bool)e.NewValue)
+			{
+				musicProgressTimer.Start();
+			}
+			else
+			{
+				musicProgressTimer.Stop();
+			}
+		};
+		Closed += (object s, EventArgs e) =>
+		{
+			if (musicProgressTimer != null)
+			{
+				musicProgressTimer.Stop();
+				musicProgressTimer = null;
+			}
+		};
 		Root.Children.Add(moveGrip);
 		moveGrip.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) =>
 		{
@@ -1179,7 +1241,7 @@ public sealed class WidgetWindow : GlassWindow
 		MotionLevel = M.C.Prefs.Dock.MotionLevel;
 		ConfigureGlass(M.C.Prefs.Dock, widgets.Material);
 		SetSurfaceRadius(M.C.Prefs.Dock.Radius);
-		GlassPercent = M.C.Prefs.GlobalStyle.OpacityPercent;
+		GlassPercent = EffectiveGlassPercent();
 		ApplyTopmost();
 		moveGrip.Visibility = ((BareShell || widgets.Locked || Kind == "clock") ? Visibility.Collapsed : Visibility.Visible);
 		Polish.Apply(this, LightTheme);
@@ -1190,10 +1252,14 @@ public sealed class WidgetWindow : GlassWindow
 			WidgetKindPosition vizSize = widgets.KindPos(Kind);
 			Width = Math.Max(240.0, Math.Min(vizSize.Width ?? 450.0, rect.Width - 30.0));
 			Height = Math.Max(72.0, Math.Min(vizSize.Height ?? 190.0, rect.Height - 30.0));
+			if (vizScaleHost != null)
+			{
+				vizScaleHost.LayoutTransform = new System.Windows.Media.ScaleTransform((Width - 28.0) / 380.0, (Height - 28.0) / 190.0);
+			}
 		}
 		else
 		{
-			Width = Math.Max(Math.Min(240.0, rect.Width - 30.0), Math.Min(widgets.KindPos(Kind).Width ?? WidgetSizing.SuggestedWidth(Kind, Math.Min(450.0, rect.Width * 0.32)), rect.Width - 30.0));
+			Width = Math.Max(Math.Min((Kind == "calendar" ? 140.0 : 240.0), rect.Width - 30.0), Math.Min(widgets.KindPos(Kind).Width ?? WidgetSizing.SuggestedWidth(Kind, rect.Width), rect.Width - 30.0));
 		}
 		if (flag)
 		{
@@ -1378,45 +1444,102 @@ public sealed class WidgetWindow : GlassWindow
 			// 日历：测量宽放宽到 600，让自然宽浮出来（缩放恒 1.0，窗口向自然尺寸靠拢）。
 			double measureW = (Kind == "calendar" ? 600.0 : 422.0);
 			stack.Width = measureW - 32.0;
-			// LayoutTransform 会等比放大 Measure 出的 DesiredSize：先摘掉再测量，
-			// 否则上一次的缩放比例反哺本次高度计算，形成 227?277 高度极限环。
-			System.Windows.Media.Transform savedLayoutTransform = stack.LayoutTransform;
-			stack.LayoutTransform = null;
-			try
-			{
-				stack.Measure(new Size(measureW, double.PositiveInfinity));
-			}
-			finally
-			{
-				stack.LayoutTransform = savedLayoutTransform;
-			}
-			double num2 = Math.Ceiling(stack.DesiredSize.Height);
-			// 日历数据未到：按 4 行日程预留占位高度，禁止先小后大跳变
-			if (Kind == "calendar" && !CalendarService.Loaded)
-			{
-				num2 += 80.0;
-			}
-			// 日历优先把窗口撑到自然尺寸（工作区上限内），不落盘。
+			double num2;
 			if (Kind == "calendar")
 			{
-				double natural = Math.Min(rect.Width - 30.0, Math.Max(num, Math.Ceiling(stack.DesiredSize.Width) + 28.0));
-				if (Math.Abs(natural - Width) > 0.5 && !double.IsNaN(natural))
+				// LayoutTransform 会等比放大 Measure 出的 DesiredSize：先摘掉再测量，
+				// 否则上一次的缩放比例反哺本次高度计算，形成 227?277 高度极限环。
+				System.Windows.Media.Transform savedLayoutTransform = stack.LayoutTransform;
+				stack.LayoutTransform = null;
+				try
 				{
-					Width = natural;
-					num = Math.Max(100.0, natural - 28.0);
+					stack.Measure(new Size(measureW, double.PositiveInfinity));
+				}
+				finally
+				{
+					stack.LayoutTransform = savedLayoutTransform;
+				}
+				num2 = Math.Ceiling(stack.DesiredSize.Height);
+				// 日历数据未到：按 4 行日程预留占位高度，禁止先小后大跳变
+				// 日历：无 DIY 宽度时撑到自然尺寸；用户 DIY 指定过宽度则尊重用户值（Normalize 已保证 >=140）。
+				stack.Width = double.NaN; // 清掉临时测量宽，否则文字按568宽容器居中排到窗口外
+				double? diyW = M.C.Prefs.Widgets.KindPos(Kind).Width;
+				double contentW = 0.0;
+				if (calCardBigDay != null)
+				{
+					calCardBigDay.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+					contentW = Math.Max(contentW, calCardBigDay.DesiredSize.Width);
+					if (calCardHeader != null)
+					{
+						calCardHeader.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+						contentW = Math.Max(contentW, calCardHeader.DesiredSize.Width);
+					}
+					if (calCardLunar != null)
+					{
+						calCardLunar.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+						contentW = Math.Max(contentW, calCardLunar.DesiredSize.Width);
+					}
+					if (calCardTerm != null)
+					{
+						calCardTerm.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+						contentW = Math.Max(contentW, calCardTerm.DesiredSize.Width);
+					}
+				}
+				double natural = Math.Min(rect.Width - 30.0, Math.Max(140.0, contentW + 28.0));
+				double want = (diyW.HasValue ? diyW.Value : natural);
+				if (Math.Abs(want - Width) > 0.5 && !double.IsNaN(want))
+				{
+					Width = want;
+					num = Math.Max(100.0, want - 28.0);
 					if (IsVisible)
 					{
 						Left = FeatureRules.Position(Left, rect.Left, rect.Width, Width);
 					}
 				}
+			// 字号跟随面板宽度等比缩放：DIY 拖宽时字跟着大（k=可用宽/自然内容宽，自然宽时恒 1.0）。
+			
+if (calCardBigDay != null)
+			{
+				
+double contentBase = calBaseContentW;
+				
+double k = Math.Max(0.6, Math.Min(4.0, num / contentBase));
+				
+calCardBigDay.FontSize = (BareShell ? 78.0 : 72.0) * k;
+				
+calCardHeader.FontSize = (BareShell ? 17.0 : 15.0) * Math.Min(k, 2.0);
+				
+calCardLunar.FontSize = (BareShell ? 14.0 : 13.0) * k;
+				
+calCardTerm.FontSize = (BareShell ? 13.5 : 12.5) * k;
+				
+stack.Measure(new Size(num, double.PositiveInfinity));
+				
+num2 = Math.Ceiling(stack.DesiredSize.Height);
+			}
+			}
+			else
+			{
+				// 非日历组件：与日历同机制——先把字号归一到基准值测自然宽，再按
+				// “可用宽/自然宽”的系数 k 直接缩放字号（stack.LayoutTransform 恒为 null）。
+				// 文字按最终字号重新排版 + 重新栅格化，任何缩放系数下都与日历一样清晰。
+				ApplyFontScale(1.0);
+				stack.Measure(new Size(measureW, double.PositiveInfinity));
+				double sw = stack.DesiredSize.Width;
+				double k = (sw > 0.0) ? Math.Max(0.2, Math.Min(8.0, num / sw)) : 1.0;
+				ApplyFontScale(k);
+				// 换行宽随 k 同步收放：390k + 24k 边距 = num，与旧 LayoutTransform 视觉宽度一致
+				stack.Width = Math.Max(64.0, (measureW - 32.0) * k);
+				stack.Measure(new Size(num, double.PositiveInfinity));
+				num2 = Math.Ceiling(stack.DesiredSize.Height);
 			}
 			minimumWidgetHeight = WidgetSizing.MinimumHeight(num2, rect.Height - 30.0);
-			double num3 = num2 * (num / measureW) + 28.0;
+			double num3 = num2 + 20.0;
 			WidgetKindPosition widgetPanelPosition = M.C.Prefs.Widgets.KindPos(Kind);
 			// 日历恒按自然高度定窗高：不参与最小高度公式、不被存量 Height 压小。
 			double num4 = (Kind == "calendar" ? Math.Min(rect.Height - 30.0, Math.Max(72.0, num3)) : (BareShell ? Math.Min(rect.Height - 30.0, Math.Max(72.0, num3)) : Math.Max(minimumWidgetHeight, Math.Min(rect.Height - 30.0, widgetPanelPosition.Height ?? num3))));
 			contentScale.Width = num;
-			contentScale.Height = Math.Max(BareShell ? 44 : 100, num4 - 28.0);
+			contentScale.Height = Math.Max(BareShell ? 44 : 100, num4 - 20.0);
 			viewport.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
 			viewport.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
 			if (!BareShell && widgetPanelPosition.Height.HasValue)
@@ -1446,11 +1569,259 @@ public sealed class WidgetWindow : GlassWindow
 		}
 	}
 
-	// Viewbox 的 RenderTransform 缩放会把文字“栅格化后再放大”导致越放越糊；
-	// LayoutTransform 在布局阶段缩放，文字按新尺寸重新布局+重新栅格化，永远清晰。
+	// —— 非日历组件的字号缩放（与日历 FitContent 同机制）——
+	// 缩放一律直接改写 FontSize：文字按最终字号重新排版 + 重新栅格化，任何缩放
+	// 系数下都清晰；固定像素尺寸（封面/图标/列宽/行高/边距）随同一系数缩放，
+	// 保持原有布局比例。LayoutTransform 恒为 null，唯一例外是纯矢量图形
+	// （时钟样式 8/9 表盘：无文字无 ClearType，矢量重画不会发虚）。
+	private void ApplyFontScale(double k)
+	{
+		if (stack == null)
+		{
+			return;
+		}
+		double ratio = (contentFontScale > 0.001) ? (k / contentFontScale) : 1.0;
+		if (Math.Abs(ratio - 1.0) > 1E-06)
+		{
+			ScaleTexts(stack, ratio);
+			ScaleFixedParts(ratio, k);
+		}
+		contentFontScale = k;
+	}
+
+	// 逻辑树遍历：只动本组件自己创建的元素（模板内元素走 FontSize 继承，不会重复缩放）。
+	private static void ScaleTexts(DependencyObject root, double ratio)
+	{
+		foreach (object child in System.Windows.LogicalTreeHelper.GetChildren(root))
+		{
+			if (!(child is DependencyObject dep))
+			{
+				continue;
+			}
+			if (dep is FrameworkElement tagged && tagged.Tag is string tagStr && tagStr == "fontFixed")
+			{
+				// 样式 9 表盘内文字：由 Viewbox + LayoutTransform 统一缩放，不重复改字号
+				continue;
+			}
+			if (dep is TextBlock textBlock && !double.IsNaN(textBlock.FontSize))
+			{
+				textBlock.FontSize = textBlock.FontSize * ratio;
+			}
+			else if (dep is Control control && !double.IsNaN(control.FontSize))
+			{
+				control.FontSize = control.FontSize * ratio;
+			}
+			if (dep is ContentControl contentControl && contentControl.Content is FrameworkElement contentIcon)
+			{
+				ScaleIcon(contentIcon, ratio);
+			}
+			if (dep is System.Windows.Controls.Decorator decorator && decorator.Child is FrameworkElement childIcon)
+			{
+				ScaleIcon(childIcon, ratio);
+			}
+			ScaleTexts(dep, ratio);
+		}
+	}
+
+	// 矢量图标（Viewbox/Path）只改宽高：几何按新尺寸重画，保持锐利；位图 Image 不动。
+	private static void ScaleIcon(FrameworkElement icon, double ratio)
+	{
+		if (icon is Viewbox box)
+		{
+			if (!double.IsNaN(box.Width))
+			{
+				box.Width = box.Width * ratio;
+			}
+			if (!double.IsNaN(box.Height))
+			{
+				box.Height = box.Height * ratio;
+			}
+			return;
+		}
+		if (icon is System.Windows.Shapes.Path path)
+		{
+			if (!double.IsNaN(path.Width))
+			{
+				path.Width = path.Width * ratio;
+			}
+			if (!double.IsNaN(path.Height))
+			{
+				path.Height = path.Height * ratio;
+			}
+		}
+	}
+
+	// 各组件固定像素尺寸随缩放系数等比调整（与字号同乘 k，视觉比例与旧 LayoutTransform 一致）。
+	private void ScaleFixedParts(double ratio, double k)
+	{
+		Thickness margin = stack.Margin;
+		stack.Margin = new Thickness(margin.Left * ratio, margin.Top * ratio, margin.Right * ratio, margin.Bottom * ratio);
+		if (Kind == "clock")
+		{
+			if (clockStyle1Grid != null)
+			{
+				clockStyle1Grid.Height = clockStyle1Grid.Height * ratio;
+			}
+			if (clockStyle1Box != null)
+			{
+				clockStyle1Box.MaxHeight = clockStyle1Box.MaxHeight * ratio;
+			}
+			if (clockStyle5Box != null)
+			{
+				clockStyle5Box.MaxHeight = clockStyle5Box.MaxHeight * ratio;
+			}
+			if (clockColGrid != null)
+			{
+				foreach (ColumnDefinition columnDefinition in clockColGrid.ColumnDefinitions)
+				{
+					if (columnDefinition.Width.IsAbsolute)
+					{
+						columnDefinition.Width = new GridLength(columnDefinition.Width.Value * ratio);
+					}
+				}
+			}
+			if (clockTransformGrid != null)
+			{
+				// 样式 8/9 表盘：LayoutTransform 设绝对系数 k（纯矢量，清晰）。
+				clockTransformGrid.LayoutTransform = (Math.Abs(k - 1.0) < 1E-06) ? null : new System.Windows.Media.ScaleTransform(k, k);
+			}
+			if (clockHours != null && clockHours.LineHeight > 0.0)
+			{
+				clockHours.LineHeight = clockHours.FontSize * 1.5 / 1.55;
+			}
+			if (clockMinutes != null && clockMinutes.LineHeight > 0.0)
+			{
+				clockMinutes.LineHeight = clockMinutes.FontSize * 1.5 / 1.55;
+			}
+		}
+		else if (Kind == "weather")
+		{
+			if (weatherIcon != null)
+			{
+				weatherIcon.Width = weatherIcon.Width * ratio;
+				weatherIcon.Height = weatherIcon.Height * ratio;
+			}
+			if (weatherGrid != null && weatherGrid.ColumnDefinitions.Count > 1 && weatherGrid.ColumnDefinitions[1].Width.IsAbsolute)
+			{
+				weatherGrid.ColumnDefinitions[1].Width = new GridLength(weatherGrid.ColumnDefinitions[1].Width.Value * ratio);
+			}
+			if (weatherStatus != null)
+			{
+				weatherStatus.MaxHeight = weatherStatus.MaxHeight * ratio;
+			}
+		}
+		else if (Kind == "music")
+		{
+			if (cover != null)
+			{
+				cover.Width = cover.Width * ratio;
+				cover.Height = cover.Height * ratio;
+				cover.CornerRadius = new CornerRadius(musicCoverBaseRadius * k);
+				cover.Clip = new RectangleGeometry(new Rect(0.0, 0.0, cover.Width, cover.Height), musicCoverBaseRadius * k, musicCoverBaseRadius * k);
+			}
+			if (musicCoverSpinHost != null)
+			{
+				musicCoverSpinHost.Width = musicCoverSpinHost.Width * ratio;
+				musicCoverSpinHost.Height = musicCoverSpinHost.Height * ratio;
+			}
+			if (musicBarTrack != null)
+			{
+				musicBarTrack.Height = musicBarTrack.Height * ratio;
+				musicBarTrack.CornerRadius = new CornerRadius(1.25 * k);
+			}
+			if (musicBarFill != null)
+			{
+				musicBarFill.Height = musicBarFill.Height * ratio;
+				musicBarFill.CornerRadius = new CornerRadius(1.25 * k);
+			}
+			if (musicGrid != null && musicGrid.ColumnDefinitions.Count > 0 && musicGrid.ColumnDefinitions[0].Width.IsAbsolute)
+			{
+				musicGrid.ColumnDefinitions[0].Width = new GridLength(musicGrid.ColumnDefinitions[0].Width.Value * ratio);
+			}
+			if (musicPrev != null)
+			{
+				musicPrev.Width = musicPrev.Width * ratio;
+				musicPrev.Height = musicPrev.Height * ratio;
+			}
+			if (play != null)
+			{
+				play.Width = play.Width * ratio;
+				play.Height = play.Height * ratio;
+			}
+			if (musicNext != null)
+			{
+				musicNext.Width = musicNext.Width * ratio;
+				musicNext.Height = musicNext.Height * ratio;
+			}
+			if (musicTitle != null)
+			{
+				musicTitle.MaxHeight = musicTitle.MaxHeight * ratio;
+			}
+			if (musicStatus != null)
+			{
+				musicStatus.MaxHeight = musicStatus.MaxHeight * ratio;
+			}
+		}
+		else if (Kind == "monitor")
+		{
+			foreach (Grid grid in monRows)
+			{
+				if (grid.ColumnDefinitions.Count > 0 && grid.ColumnDefinitions[0].Width.IsAbsolute)
+				{
+					grid.ColumnDefinitions[0].Width = new GridLength(grid.ColumnDefinitions[0].Width.Value * ratio);
+				}
+			}
+			ScaleBar(monCpuBar, ratio);
+			ScaleBar(monMemBar, ratio);
+			ScaleBar(monGpuBar, ratio);
+		}
+		else if (Kind == "battery")
+		{
+			foreach (Grid grid in batteryRows)
+			{
+				if (grid.ColumnDefinitions.Count > 0 && grid.ColumnDefinitions[0].Width.IsAbsolute)
+				{
+					grid.ColumnDefinitions[0].Width = new GridLength(grid.ColumnDefinitions[0].Width.Value * ratio);
+				}
+			}
+			if (batteryStatus != null)
+			{
+				batteryStatus.MaxHeight = batteryStatus.MaxHeight * ratio;
+			}
+		}
+		else
+		{
+			if (noteBody != null)
+			{
+				noteBody.Height = noteBody.Height * ratio;
+			}
+			if (noteTitle != null)
+			{
+				noteTitle.MinHeight = noteTitle.MinHeight * ratio;
+			}
+			if (notePicker != null)
+			{
+				notePicker.MinHeight = notePicker.MinHeight * ratio;
+			}
+			if (todoInput != null)
+			{
+				todoInput.MinHeight = todoInput.MinHeight * ratio;
+			}
+		}
+	}
+
+	private static void ScaleBar(FrameworkElement bar, double ratio)
+	{
+		if (bar != null && !double.IsNaN(bar.Height))
+		{
+			bar.Height = bar.Height * ratio;
+		}
+	}
+
+	// 组件自身 Viewbox/文字统一缩放后的溢出校正入口（原 RescaleContent）。
 	private void RescaleContent()
 	{
-		if (stack == null || contentScale == null || building)
+		if (stack == null || contentScale == null || building || resizing)
 		{
 			return;
 		}
@@ -1469,38 +1840,19 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
-		// 用自然尺寸（摘掉 LayoutTransform）算目标比例：带变换测量会让比例
-		// 依赖上一次的缩放值，与 FitContent 互喂形成极限环。
-		System.Windows.Media.Transform savedLayoutTransform = stack.LayoutTransform;
-		stack.LayoutTransform = null;
-		try
-		{
-			stack.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
-		}
-		finally
-		{
-			stack.LayoutTransform = savedLayoutTransform;
-		}
-		double sw = stack.DesiredSize.Width;
+		// 非日历组件的缩放已由 FitContent 用 ApplyFontScale 直接改字号完成，这里只做
+		// 溢出校正：DIY 高度小于内容自然高时按比例再收一次字号，避免内容被 viewport 裁掉。
+		stack.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
 		double sh = stack.DesiredSize.Height;
-		if (sw <= 0.0 || sh <= 0.0)
+		if (sh <= 0.0)
 		{
 			return;
 		}
-		double s = Math.Min(aw / sw, ah / sh);
-		// 日历无框：缩放比下限 1.0——放得下就不许缩，FitContent 负责把窗口撑到自然尺寸。
-		if (Kind == "calendar" && BareShell && s < 1.0)
+		double fix = ah / sh;
+		if (fix < 0.995)
 		{
-			s = 1.0;
+			ApplyFontScale(contentFontScale * fix);
 		}
-		// 比例未变就不动 LayoutTransform：重复赋值新 ScaleTransform 会触发整树重排，
-		// 文字被重新栅格化（ClearType 相位变化）——周期性 SizeChanged 会让文字“隔几秒跳一下”。
-		double cur = ((stack.LayoutTransform as System.Windows.Media.ScaleTransform) != null) ? ((System.Windows.Media.ScaleTransform)stack.LayoutTransform).ScaleX : 1.0;
-		if (Math.Abs(s - cur) < 0.005)
-		{
-			return;
-		}
-		stack.LayoutTransform = (Math.Abs(s - 1.0) < 0.005) ? null : new System.Windows.Media.ScaleTransform(s, s);
 	}
 
 	// 轻量玻璃重绘（不重建窗口）：设置页/右键透明度滑杆拖动中实时调用。
@@ -1517,7 +1869,7 @@ public sealed class WidgetWindow : GlassWindow
 		// 材质直接跟随大面板（Prefs.Widgets.Material 已由全局 g.Material 统一同步）
 		SetMaterial(M.C.Prefs.Widgets.Material.Copy());
 		// 透明度跟随全局（GlobalStyle.OpacityPercent：0=全透 100=全实）
-		GlassPercent = M.C.Prefs.GlobalStyle.OpacityPercent;
+		GlassPercent = EffectiveGlassPercent();
 		SetGlassOpacity(GlassPercent);
 		// 边框始终保留；100% 透明时把 Surface 从基类 Collapse 拉回，只留一条边框
 		Surface.BorderBrush = Polish.Line(LightTheme);
@@ -1527,6 +1879,15 @@ public sealed class WidgetWindow : GlassWindow
 			Surface.Background = Brushes.Transparent;
 		}
 		ApplyCardAppearance();
+	}
+	// 组件玻璃浓度：统一模式跟随全局；非统一模式用组件独立透明度（Widgets.OpacityPercent）。
+	internal double EffectiveGlassPercent()
+	{
+		if (M.C.Prefs.GlobalStyle.Unify)
+		{
+			return M.C.Prefs.GlobalStyle.OpacityPercent;
+		}
+		return M.C.Prefs.Widgets.OpacityPercent;
 	}
 
 	private Button Small(string text, Action action, double width = 30.0)
@@ -1596,6 +1957,33 @@ public sealed class WidgetWindow : GlassWindow
 			todoHistoryList = null;
 			todoOpen = false;
 			refreshingTodos = false;
+			contentFontScale = 1.0;
+			clockStyle1Grid = null;
+			clockStyle1Box = null;
+			clockStyle5Box = null;
+			clockColGrid = null;
+			clockTransformGrid = null;
+			weatherGrid = null;
+			musicGrid = null;
+			musicPrev = null;
+			musicNext = null;
+			musicBarTrack = null;
+			musicBarFill = null;
+			musicTime = null;
+			musicTimeCur = null;
+			musicTimeTotal = null;
+			musicTimeGrid = null;
+			musicCoverSpinHost = null;
+			musicCoverSpin = null;
+			musicCoverBaseRadius = 16.0;
+			musicSeeking = false;
+			if (musicProgressTimer != null)
+			{
+				musicProgressTimer.Stop();
+				musicProgressTimer = null;
+			}
+			monRows.Clear();
+			batteryRows.Clear();
 			if (Kind == "visualizer")
 			{
 				BuildVisualizerPanel();
@@ -1604,7 +1992,7 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				stack = new StackPanel
 				{
-					Margin = (BareShell ? new Thickness(2.0) : new Thickness(16.0, Kind == "clock" ? 16 : 25, 16.0, 16.0))
+					Margin = (BareShell ? new Thickness(2.0) : (Kind == "calendar" ? new Thickness(8.0, 10.0, 8.0, 8.0) : new Thickness(12.0, 14.0, 12.0, 10.0)))
 				};
 				// Viewbox 用 RenderTransform 缩放：文字被“栅格化后再放大”，组件越大越糊。
 				// 改用 Grid + LayoutTransform：缩放发生在布局阶段，文字按新尺寸重新布局并
@@ -1670,6 +2058,18 @@ public sealed class WidgetWindow : GlassWindow
 					break;
 				}
 				PaintCard(border, kind);
+				if (kind == "music")
+				{
+					musicProgressTimer = new DispatcherTimer
+					{
+						Interval = TimeSpan.FromSeconds(1.0)
+					};
+					musicProgressTimer.Tick += (object s, EventArgs e) => UpdateMusicProgress();
+					if (IsVisible)
+					{
+						musicProgressTimer.Start();
+					}
+				}
 			}
 		}
 		finally
@@ -1693,14 +2093,15 @@ public sealed class WidgetWindow : GlassWindow
 			Width = 380.0,
 			Height = 190.0
 		};
-		Viewbox box = new Viewbox
+		// 律动画布固定 380x190 坐标系：用 LayoutTransform 布局级缩放替代 Viewbox 渲染级拉伸，
+		// 柱条/文字按物理尺寸重新栅格化，放大不糊（Viewbox 是栅格化后拉伸）。
+		vizScaleHost = new Grid
 		{
-			Stretch = Stretch.Fill,
 			HorizontalAlignment = HorizontalAlignment.Stretch,
-			VerticalAlignment = VerticalAlignment.Stretch,
-			Child = vizCanvas
+			VerticalAlignment = VerticalAlignment.Stretch
 		};
-		contentScale.Children.Add(box);
+		vizScaleHost.Children.Add(vizCanvas);
+		contentScale.Children.Add(vizScaleHost);
 		viewport = new ScrollViewer
 		{
 			Content = contentScale,
@@ -1908,33 +2309,25 @@ public sealed class WidgetWindow : GlassWindow
 
 	private void Header(StackPanel parent, string kind)
 	{
-		int num = Array.IndexOf(WidgetRules.Kinds, kind);
+		// 标题文字已按用户要求删除；保留一条细窄透明拖拽热区（移动组件入口）。
 		Grid grid = new Grid
 		{
-			Margin = new Thickness(0.0, 0.0, 0.0, 10.0)
-		};
-		TextBlock textBlock = new TextBlock
-		{
-			Text = WidgetRules.Names[num],
-			Foreground = new System.Windows.Media.SolidColorBrush(IconPacks.AccentColor(AccentIndex)),
-			FontSize = 11.0,
-			FontWeight = FontWeights.SemiBold,
-			VerticalAlignment = VerticalAlignment.Center,
-			HorizontalAlignment = HorizontalAlignment.Left,
+			Height = (kind == "notes" ? 26.0 : 8.0),
+			Margin = new Thickness(0.0, 0.0, 0.0, 4.0),
+			Background = System.Windows.Media.Brushes.Transparent,
 			Cursor = Cursors.SizeAll,
-			ToolTip = "拖动标题移动组件"
+			ToolTip = "拖动移动组件"
 		};
-		textBlock.MouseLeftButtonDown += (object s, MouseButtonEventArgs e) =>
+		grid.MouseLeftButtonDown += (object s, MouseButtonEventArgs e) =>
 		{
 			if (!M.C.Prefs.Widgets.Locked && e.ButtonState == MouseButtonState.Pressed)
 			{
 				BeginManualDrag();
 			}
 		};
-		grid.Children.Add(textBlock);
 		if (kind == "notes")
 		{
-			// 待办入口：右上角加号（右上角控件组已删除，加号即顶替其位置）。
+			// 待办入口：右上角加号（顶替已删除的标题行位置）。
 			Button todoPlus = Glyph("plus", () =>
 			{
 				ToggleTodos();
@@ -1946,7 +2339,6 @@ public sealed class WidgetWindow : GlassWindow
 		}
 		parent.Children.Add(grid);
 	}
-
 	private void Clock(StackPanel parent)
 	{
 		clock = new TextBlock
@@ -2193,6 +2585,7 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		parent.Children.Add(weatherPlace);
 		Grid grid = new Grid();
+		weatherGrid = grid;
 		grid.ColumnDefinitions.Add(new ColumnDefinition());
 		grid.ColumnDefinitions.Add(new ColumnDefinition
 		{
@@ -2204,7 +2597,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			Foreground = TextBrush,
 			FontSize = 43.0,
-			FontWeight = FontWeights.Light,
+			FontWeight = FontWeights.SemiBold,
 			Margin = new Thickness(0.0, 4.0, 0.0, 0.0)
 		};
 		stackPanel.Children.Add(weatherTemperature);
@@ -2259,498 +2652,127 @@ public sealed class WidgetWindow : GlassWindow
 		parent.Children.Add(batteryStatus);
 	}
 
-	// 日历卡片：紧凑月网格（7 列、周一开头）+ 今天的日程（最多 4 条）。
-	// 数据走 CalendarService（与灵动岛共用整月缓存），切月直接查该月，
-	// 跨天/跨月与 30 分钟兜底由 TickCalendarCard 驱动。
+	// 今日卡片：顶行(月日·星期) + 大日期数字 + 农历 + 节气倒计时（全本地计算，零联网零权限）。
+	// 农历走 CalendarService.LunarText，节气走 CalendarService.TermOf（1900-2100 通用公式，误差 <1 天）。
+	// 跨天由 TickCalendarCard 驱动刷新。
 	private void Calendar(StackPanel parent)
 	{
-		Grid head = new Grid
+		calCardHeader = new TextBlock
 		{
-			Margin = new Thickness(0.0, 0.0, 0.0, 6.0)
+			FontSize = (BareShell ? 17.0 : 15.0),
+			FontWeight = FontWeights.SemiBold,
+			Foreground = MutedBrush,
+			HorizontalAlignment = HorizontalAlignment.Center,
+			TextWrapping = TextWrapping.NoWrap,
+			Margin = new Thickness(0.0, 2.0, 0.0, 0.0),
+			Background = System.Windows.Media.Brushes.Transparent
 		};
-		head.ColumnDefinitions.Add(new ColumnDefinition
+		Viewbox calHeaderBox = new Viewbox
 		{
-			Width = new GridLength(36.0)
-		});
-		head.ColumnDefinitions.Add(new ColumnDefinition());
-		head.ColumnDefinitions.Add(new ColumnDefinition
-		{
-			Width = new GridLength(36.0)
-		});
-		Border prev = new Border
-		{
-			Width = 36.0,
-			Height = 36.0,
-			CornerRadius = new CornerRadius(10.0),
-			Background = System.Windows.Media.Brushes.Transparent,
-			HorizontalAlignment = HorizontalAlignment.Left,
-			VerticalAlignment = VerticalAlignment.Center,
-			Cursor = Cursors.Hand,
-			Child = new TextBlock
-			{
-				Text = "\u2039",
-				FontSize = 17.0,
-				Foreground = TextBrush,
-				HorizontalAlignment = HorizontalAlignment.Center,
-				VerticalAlignment = VerticalAlignment.Center
-			}
+			Stretch = Stretch.Uniform,
+			StretchDirection = StretchDirection.DownOnly,
+			HorizontalAlignment = HorizontalAlignment.Center,
+			Child = calCardHeader
 		};
-		prev.MouseEnter += delegate
+		parent.Children.Add(calHeaderBox);
+		calCardBigDay = new TextBlock
 		{
-			prev.Background = Polish.Card(!LightTheme);
-		};
-		prev.MouseLeave += delegate
-		{
-			prev.Background = System.Windows.Media.Brushes.Transparent;
-		};
-		prev.MouseLeftButtonUp += delegate
-		{
-			calCardMonth = calCardMonth.AddMonths(-1);
-			RefreshCalendarCard();
-		};
-		head.Children.Add(prev);
-		Grid.SetColumn(prev, 0);
-		calCardTitle = new TextBlock
-		{
-			FontSize = 14.0,
+			FontSize = (BareShell ? 78.0 : 72.0),
 			FontWeight = FontWeights.SemiBold,
 			Foreground = TextBrush,
 			HorizontalAlignment = HorizontalAlignment.Center,
-			VerticalAlignment = VerticalAlignment.Center,
+			Margin = new Thickness(0.0, -10.0, 0.0, -8.0),
 			Background = System.Windows.Media.Brushes.Transparent
 		};
-		calCardTitle.MouseLeftButtonUp += delegate
+		parent.Children.Add(calCardBigDay);
+		calCardLunar = new TextBlock
 		{
-			// 点月份标题回到今天
-			DateTime now = DateTime.Now;
-			calCardMonth = new DateTime(now.Year, now.Month, 1);
-			calCardSelected = now.Date;
-			RefreshCalendarCard();
-		};
-		head.Children.Add(calCardTitle);
-		Grid.SetColumn(calCardTitle, 1);
-		Border next = new Border
-		{
-			Width = 36.0,
-			Height = 36.0,
-			CornerRadius = new CornerRadius(10.0),
-			Background = System.Windows.Media.Brushes.Transparent,
-			HorizontalAlignment = HorizontalAlignment.Right,
-			VerticalAlignment = VerticalAlignment.Center,
-			Cursor = Cursors.Hand,
-			Child = new TextBlock
-			{
-				Text = "\u203A",
-				FontSize = 17.0,
-				Foreground = TextBrush,
-				HorizontalAlignment = HorizontalAlignment.Center,
-				VerticalAlignment = VerticalAlignment.Center
-			}
-		};
-		next.MouseEnter += delegate
-		{
-			next.Background = Polish.Card(!LightTheme);
-		};
-		next.MouseLeave += delegate
-		{
-			next.Background = System.Windows.Media.Brushes.Transparent;
-		};
-		next.MouseLeftButtonUp += delegate
-		{
-			calCardMonth = calCardMonth.AddMonths(1);
-			RefreshCalendarCard();
-		};
-		head.Children.Add(next);
-		Grid.SetColumn(next, 2);
-		parent.Children.Add(head);
-		// 星期行（周一开头，与网格 offset 口径一致）
-		Grid weekRow = new Grid
-		{
-			Margin = new Thickness(6.0, 0.0, 6.0, 2.0)
-		};
-		calWeekCells = new TextBlock[7];
-		string[] weekNames = new string[]
-		{
-			"一",
-			"二",
-			"三",
-			"四",
-			"五",
-			"六",
-			"日"
-		};
-		for (int w = 0; w < 7; w++)
-		{
-			weekRow.ColumnDefinitions.Add(new ColumnDefinition());
-			TextBlock wt = new TextBlock
-			{
-				Text = weekNames[w],
-				FontSize = 10.0,
-				HorizontalAlignment = HorizontalAlignment.Center,
-				VerticalAlignment = VerticalAlignment.Center,
-				Foreground = ((w >= 5) ? MutedBrush : TextBrush)
-			};
-			weekRow.Children.Add(wt);
-			Grid.SetColumn(wt, w);
-			calWeekCells[w] = wt;
-		}
-		parent.Children.Add(weekRow);
-		calCardGrid = new Grid
-		{
-			Margin = new Thickness(6.0, 0.0, 6.0, 6.0)
-		};
-		parent.Children.Add(calCardGrid);
-		calCardList = new StackPanel
-		{
-			Margin = new Thickness(0.0, 2.0, 0.0, 0.0)
-		};
-		parent.Children.Add(calCardList);
-		calCardHint = new TextBlock
-		{
-			Text = "未获得日历权限",
+			FontSize = (BareShell ? 14.0 : 13.0),
 			Foreground = MutedBrush,
-			FontSize = 10.0,
-			Margin = new Thickness(0.0, 4.0, 0.0, 0.0),
-			Visibility = Visibility.Collapsed,
-			TextWrapping = TextWrapping.Wrap,
+			HorizontalAlignment = HorizontalAlignment.Center,
 			Background = System.Windows.Media.Brushes.Transparent
 		};
-		calCardHint.MouseLeftButtonUp += delegate
+		parent.Children.Add(calCardLunar);
+		calCardTerm = new TextBlock
 		{
-			CalendarService.OpenSystemCalendar();
+			FontSize = (BareShell ? 13.5 : 12.5),
+			Foreground = MutedBrush,
+			HorizontalAlignment = HorizontalAlignment.Center,
+			Margin = new Thickness(0.0, 8.0, 0.0, 0.0),
+			Background = System.Windows.Media.Brushes.Transparent
 		};
-		parent.Children.Add(calCardHint);
-		DateTime now2 = DateTime.Now;
-		calCardMonth = new DateTime(now2.Year, now2.Month, 1);
-		calCardSelected = now2.Date;
+		parent.Children.Add(calCardTerm);
+
+
 		RefreshCalendarCard();
 	}
 
+	// 局部刷新：只更新今日卡片的四个文本块，不重建容器。
 	private void RefreshCalendarCard()
 	{
-		if (building || calCardGrid == null)
+		if (calCardHeader == null)
 		{
 			return;
 		}
-		calCardTitle.Text = calCardMonth.ToString("yyyy年M月");
-		calCardTitle.FontSize = (BareShell ? 15.0 : 14.0);
-		calCardGrid.Children.Clear();
-		calCardGrid.ColumnDefinitions.Clear();
-		calCardGrid.RowDefinitions.Clear();
-		for (int i = 0; i < 7; i++)
+		DateTime today = DateTime.Now;
+		string[] weekCn = new string[]
 		{
-			calCardGrid.ColumnDefinitions.Add(new ColumnDefinition());
-		}
-		for (int j = 0; j < 6; j++)
+			"周一",
+			"周二",
+			"周三",
+			"周四",
+			"周五",
+			"周六",
+			"周日"
+		};
+		int dow = ((int)today.DayOfWeek + 6) % 7;
+				calCardHeader.Inlines.Clear();
+		calCardHeader.Inlines.Add(new System.Windows.Documents.Run(today.ToString("yyyy年M月") + "  "));
+		calCardHeader.Inlines.Add(new System.Windows.Documents.Run(weekCn[dow]) { FontSize = (BareShell ? 12.0 : 11.0) });
+		calCardBigDay.Text = today.Day.ToString();
+		string termToday = CalendarService.TermOf(today);
+		if (termToday != null)
 		{
-			calCardGrid.RowDefinitions.Add(new RowDefinition
-			{
-				Height = new GridLength(40.0)
-			});
-		}
-		DateTime first = calCardMonth;
-		int offset = ((int)first.DayOfWeek + 6) % 7; // 周一开头
-		DateTime gridStart = first.AddDays(-offset);
-		DateTime today = DateTime.Now.Date;
-		// 星期行：周末弱化、今天所在列加粗强调
-		if (calWeekCells != null)
-		{
-			int dow = ((int)today.DayOfWeek + 6) % 7;
-			for (int w = 0; w < 7; w++)
-			{
-				bool isDow = (w == dow);
-				calWeekCells[w].FontSize = (BareShell ? 11.5 : 10.0);
-				calWeekCells[w].FontWeight = (isDow ? FontWeights.Bold : FontWeights.Normal);
-				calWeekCells[w].Foreground = (isDow ? new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent)) : ((w >= 5) ? MutedBrush : TextBrush));
-			}
-		}
-		calCardCells = new List<Grid>();
-		for (int d = 0; d < 42; d++)
-		{
-			DateTime day = gridStart.AddDays(d);
-			bool inMonth = day.Month == calCardMonth.Month && day.Year == calCardMonth.Year;
-			bool isToday = day == today;
-			bool selected = day == calCardSelected;
-			Grid cell = new Grid
-			{
-				Background = System.Windows.Media.Brushes.Transparent
-			};
-			SolidColorBrush accentBrush = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent));
-			if (isToday)
-			{
-				// 今天标记：细线圆角正方形圈起。无框=纯描边无背景；有框=描边+强调色背景填充，数字反白。
-				Border todayCircle = new Border
-				{
-					Width = 34.0,
-					Height = 34.0,
-					CornerRadius = new CornerRadius(6.0),
-					BorderThickness = new Thickness(1.0),
-					BorderBrush = accentBrush,
-					Background = (BareShell ? System.Windows.Media.Brushes.Transparent : accentBrush),
-					HorizontalAlignment = HorizontalAlignment.Center,
-					VerticalAlignment = VerticalAlignment.Center
-				};
-				cell.Children.Add(todayCircle);
-			}
-			else if (selected)
-			{
-				Border fill = new Border
-				{
-					CornerRadius = new CornerRadius(6.0),
-					Background = Polish.Card(!LightTheme),
-					Margin = new Thickness(1.0)
-				};
-				cell.Children.Add(fill);
-			}
-			TextBlock dayText = new TextBlock
-			{
-				Text = day.Day.ToString(),
-				FontSize = (BareShell ? 14.0 : 11.0),
-				FontWeight = (isToday ? FontWeights.SemiBold : FontWeights.Normal),
-				HorizontalAlignment = HorizontalAlignment.Center,
-				VerticalAlignment = VerticalAlignment.Top,
-				Foreground = (isToday ? (BareShell ? accentBrush : System.Windows.Media.Brushes.White) : ((inMonth ? TextBrush : MutedBrush))),
-				Opacity = (isToday || inMonth ? 1.0 : 0.45),
-				Margin = new Thickness(0.0, 2.0, 0.0, 0.0),
-				Background = System.Windows.Media.Brushes.Transparent
-			};
-			cell.Children.Add(dayText);
-			// 农历小字（节日 > 节气 > 初一显示月名 > 日名）
-			string lunarText = CalendarService.LunarText(day);
-			if (lunarText != null)
-			{
-				TextBlock lunar = new TextBlock
-				{
-					Text = lunarText,
-					FontSize = (BareShell ? 10.5 : 9.5),
-					HorizontalAlignment = HorizontalAlignment.Center,
-					VerticalAlignment = VerticalAlignment.Bottom,
-					Foreground = (isToday ? (BareShell ? accentBrush : System.Windows.Media.Brushes.White) : MutedBrush),
-					Opacity = (isToday || inMonth ? (isToday ? 0.9 : 0.75) : 0.45),
-					Margin = new Thickness(0.0, 0.0, 0.0, 3.0),
-					Background = System.Windows.Media.Brushes.Transparent
-				};
-				cell.Children.Add(lunar);
-			}
-			DateTime captured = day;
-			cell.MouseLeftButtonUp += delegate
-			{
-				calCardSelected = captured;
-				RefreshCalendarCard();
-			};
-			Grid.SetColumn(cell, d % 7);
-			Grid.SetRow(cell, d / 7);
-			calCardGrid.Children.Add(cell);
-			calCardCells.Add(cell);
-		}
-		// 圆点与日程列表走局部补刷（骨架不依赖数据，切月即时渲染）
-		RefreshCalendarData();
-	}
-
-	// 局部补刷：只更新网格圆点与今日列表，不整卡重建（数据到达/选中日变化时调用）。
-	private void RefreshCalendarData()
-	{
-		if (building || calCardGrid == null || calCardCells == null)
-		{
-			return;
-		}
-		HashSet<DateTime> dots = CalendarService.DaysWithEvents(calCardMonth);
-		DateTime first = calCardMonth;
-		int offset = ((int)first.DayOfWeek + 6) % 7;
-		DateTime gridStart = first.AddDays(-offset);
-		for (int d = 0; d < 42 && d < calCardCells.Count; d++)
-		{
-			DateTime day = gridStart.AddDays(d);
-			bool inMonth = day.Month == calCardMonth.Month && day.Year == calCardMonth.Year;
-			bool hasDot = dots != null && dots.Contains(day) && inMonth;
-			Grid cell = calCardCells[d];
-			Ellipse old = cell.Children.OfType<Ellipse>().FirstOrDefault();
-			if (hasDot)
-			{
-				if (old == null)
-				{
-					Ellipse dot = new Ellipse
-					{
-						Width = 3.5,
-						Height = 3.5,
-						Fill = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent)),
-						HorizontalAlignment = HorizontalAlignment.Center,
-						VerticalAlignment = VerticalAlignment.Bottom,
-						Margin = new Thickness(0.0, 0.0, 0.0, 1.0)
-					};
-					cell.Children.Add(dot);
-				}
-			}
-			else if (old != null)
-			{
-				cell.Children.Remove(old);
-			}
-		}
-		RebuildCalList();
-		FitContent();
-	}
-
-	// 今日日程列表（局部重建，只动 calCardList）
-	private void RebuildCalList()
-	{
-		calCardList.Children.Clear();
-		calCardHint.Visibility = Visibility.Collapsed;
-		if (!CalendarService.Authorized)
-		{
-			calCardHint.Visibility = Visibility.Visible;
-		}
-		List<CalendarService.CalEntry> items = CalendarService.ForDay(calCardSelected);
-		if (items == null && CalendarService.CacheMonth != DateTime.MinValue)
-		{
-			// 缓存里已有数据（哪怕不是当前月）：切换模式/重建窗口时首帧用现有缓存渲染，
-			// 不显示"正在读取日历…"，跨月查询完成回调会再刷新一次。
-			items = new List<CalendarService.CalEntry>();
-		}
-		if (items == null)
-		{
-			TextBlock loading = new TextBlock
-			{
-				Text = "正在读取日历…",
-				Foreground = MutedBrush,
-				FontSize = 11.0,
-				Margin = new Thickness(0.0, 2.0, 0.0, 0.0)
-			};
-			calCardList.Children.Add(loading);
-		}
-		else if (items.Count == 0)
-		{
-			// 空状态不显示任何文字（去掉"今天没有日程/当天没有日程"）。
+			// 今天恰逢节气：农历行让位（LunarText 在节气日也返回节气名），节气行高亮"今日xx"。
+			calCardLunar.Text = "";
+			calCardTerm.Text = "今日" + termToday;
+			calCardTerm.Foreground = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent));
 		}
 		else
 		{
-			int shown = 0;
-			foreach (CalendarService.CalEntry e in items)
+			string lunar = CalendarService.LunarText(today);
+			calCardLunar.Text = (string.IsNullOrEmpty(lunar) ? "" : "农历" + lunar);
+			string nextTerm = null;
+			int days = 0;
+			for (int d = 1; d <= 40; d++)
 			{
-				if (shown >= 4)
+				nextTerm = CalendarService.TermOf(today.AddDays(d));
+				if (nextTerm != null)
 				{
+					days = d;
 					break;
 				}
-				Grid row = new Grid
-				{
-					Margin = new Thickness(0.0, 2.0, 0.0, 2.0)
-				};
-				row.ColumnDefinitions.Add(new ColumnDefinition
-				{
-					Width = new GridLength(46.0)
-				});
-				row.ColumnDefinitions.Add(new ColumnDefinition());
-				TextBlock time = new TextBlock
-				{
-					Text = (e.AllDay ? "全天" : e.Start.ToString("HH:mm")),
-					Foreground = MutedBrush,
-					FontSize = 11.0,
-					VerticalAlignment = VerticalAlignment.Center
-				};
-				row.Children.Add(time);
-				TextBlock subject = new TextBlock
-				{
-					Text = ((e.Subject ?? "").Length == 0 ? "（无标题）" : e.Subject),
-					Foreground = TextBrush,
-					FontSize = 12.0,
-					VerticalAlignment = VerticalAlignment.Center,
-					TextTrimming = TextTrimming.CharacterEllipsis,
-					Margin = new Thickness(4.0, 0.0, 0.0, 0.0)
-				};
-				Grid.SetColumn(subject, 1);
-				row.Children.Add(subject);
-				CalendarService.CalEntry captured = e;
-				row.MouseLeftButtonUp += delegate
-				{
-					CalendarService.Open(captured);
-				};
-				calCardList.Children.Add(row);
-				shown++;
 			}
-			if (items.Count > shown)
-			{
-				TextBlock more = new TextBlock
-				{
-					Text = "还有 " + (items.Count - shown) + " 条",
-					Foreground = MutedBrush,
-					FontSize = 10.0,
-					Margin = new Thickness(0.0, 2.0, 0.0, 0.0)
-				};
-				calCardList.Children.Add(more);
-			}
+			calCardTerm.Text = ((nextTerm == null) ? "" : ("距" + nextTerm + "还有 " + days + " 天"));
+			calCardTerm.Foreground = MutedBrush;
 		}
-		// 跨月数据：查询该月（在飞则完成回调里统一刷新）
-		if (CalendarService.CacheMonth != calCardMonth)
-		{
-			CalendarService.LoadMonthAsync(calCardMonth, delegate
-			{
-				if (M != null && M.AnyDragActive())
-				{
-					// 拖动期：月网格重建是 UI 重活，标记待补，拖动结束下一拍 Tick 自动补刷。
-					calCardStale = true;
-					return;
-				}
-				if (!building && calCardGrid != null && CalendarService.CacheMonth == calCardMonth)
-				{
-					RefreshCalendarData();
-				}
-				else
-				{
-					// 守卫失败（组件重建/隐藏期）：标记待补，TickCalendarCard 下一拍立即补刷，不依赖 30 秒节流
-					calCardStale = true;
-				}
-			});
-		}
+		FitContent();
 	}
 
 	private void TickCalendarCard()
 	{
-		if (calCardTitle == null || !IsVisible)
+		if (calCardHeader == null || !IsVisible)
 		{
 			return;
 		}
+		Store.Trace("CAL render hdrAw=" + calCardHeader.ActualWidth + "x" + calCardHeader.ActualHeight + " bigAw=" + calCardBigDay.ActualWidth + "x" + calCardBigDay.ActualHeight + " lunarAw=" + calCardLunar.ActualWidth + "x" + calCardLunar.ActualHeight + " termAw=" + calCardTerm.ActualWidth + "x" + calCardTerm.ActualHeight + " vis=" + IsVisible + " op=" + calCardHeader.Opacity + " fg=" + calCardHeader.Foreground + " cs=" + (contentScale != null ? contentScale.ActualWidth + "x" + contentScale.ActualHeight : "null") + " winW=" + Width);
 		DateTime now = DateTime.Now;
-		// 补偿刷新：数据到达时回调守卫失败（组件重建/隐藏期）→ 下一拍立即补刷，不依赖 30 秒节流
-		if (calCardStale && !building && calCardGrid != null && CalendarService.CacheMonth == calCardMonth)
+		if (lastCalCardCheck.Date != now.Date)
 		{
-			calCardStale = false;
-			RefreshCalendarData();
-			return;
-		}
-		if ((now - lastCalCardCheck).TotalSeconds < 30.0)
-		{
-			return;
-		}
-		lastCalCardCheck = now;
-		// 跨天：选中日与网格高亮自动跟随
-		if (calCardSelected != now.Date)
-		{
-			calCardSelected = now.Date;
+			lastCalCardCheck = now;
 			RefreshCalendarCard();
-			return;
 		}
-		// 跨月自动回当前月 + 30 分钟兜底重查
-		DateTime month0 = new DateTime(now.Year, now.Month, 1);
-		if (calCardMonth != month0)
-		{
-			calCardMonth = month0;
-			RefreshCalendarCard();
-			return;
-		}
-		CalendarService.EnsureFresh(delegate
-		{
-			if (M != null && M.AnyDragActive())
-			{
-				// 拖动期：整卡重建让路，标记待补，拖动结束下一拍 Tick 自动补刷。
-				calCardStale = true;
-				return;
-			}
-			if (!building && calCardGrid != null)
-			{
-				RefreshCalendarCard();
-			}
-		});
 	}
-
 	// 系统监控卡片：四行紧凑指标，样式照设备电量卡（字号/行距/PaintCard 上色）。
 	// 采样走 MonitorService（与灵动岛共用），1 秒节拍由 WidgetManager.Tick 驱动。
 	private void Monitor(StackPanel parent)
@@ -2821,6 +2843,7 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		Grid.SetColumn(valueText, 2);
 		row.Children.Add(valueText);
+		monRows.Add(row);
 		return row;
 	}
 
@@ -2851,32 +2874,38 @@ public sealed class WidgetWindow : GlassWindow
 
 	private void Music(StackPanel parent)
 	{
-		Grid grid = new Grid();
-		grid.ColumnDefinitions.Add(new ColumnDefinition
-		{
-			Width = new GridLength(72.0)
-		});
-		grid.ColumnDefinitions.Add(new ColumnDefinition());
+		int musicLayout = Math.Max(0, Math.Min(2, StyleFor("music").MusicLayout));
+		bool round = musicLayout == 2;
+		double coverSize = ((musicLayout == 0) ? 96.0 : 120.0);
+		musicCoverBaseRadius = (round ? coverSize / 2.0 : 16.0);
 		cover = new Border
 		{
-			Width = 72.0,
-			Height = 72.0,
-			CornerRadius = new CornerRadius(16.0),
+			Width = coverSize,
+			Height = coverSize,
+			CornerRadius = new CornerRadius(musicCoverBaseRadius),
 			Background = Polish.Card(LightTheme),
-			Clip = new RectangleGeometry(new Rect(0.0, 0.0, 72.0, 72.0), 16.0, 16.0)
+			Clip = new RectangleGeometry(new Rect(0.0, 0.0, coverSize, coverSize), musicCoverBaseRadius, musicCoverBaseRadius)
 		};
-		grid.Children.Add(cover);
-		StackPanel stackPanel = new StackPanel
+		FrameworkElement coverHost = cover;
+		if (round)
 		{
-			Margin = new Thickness(14.0, 2.0, 0.0, 0.0),
-			VerticalAlignment = VerticalAlignment.Center
-		};
-		Grid.SetColumn(stackPanel, 1);
-		grid.Children.Add(stackPanel);
+			musicCoverSpin = new RotateTransform(0.0);
+			cover.RenderTransform = musicCoverSpin;
+			cover.RenderTransformOrigin = new Point(0.5, 0.5);
+			Grid spinGrid = new Grid
+			{
+				Width = coverSize,
+				Height = coverSize,
+				HorizontalAlignment = HorizontalAlignment.Center
+			};
+			spinGrid.Children.Add(cover);
+			musicCoverSpinHost = spinGrid;
+			coverHost = spinGrid;
+		}
 		musicTitle = new TextBlock
 		{
 			Foreground = TextBrush,
-			FontSize = 17.0,
+			FontSize = 18.0,
 			FontWeight = FontWeights.SemiBold,
 			TextWrapping = TextWrapping.Wrap,
 			MaxHeight = 48.0,
@@ -2889,9 +2918,89 @@ public sealed class WidgetWindow : GlassWindow
 			TextTrimming = TextTrimming.CharacterEllipsis,
 			Margin = new Thickness(0.0, 5.0, 0.0, 0.0)
 		};
-		stackPanel.Children.Add(musicTitle);
-		stackPanel.Children.Add(musicArtist);
-		parent.Children.Add(grid);
+		musicBarTrack = new Border
+		{
+			Height = 2.5,
+			CornerRadius = new CornerRadius(1.25),
+			Background = Polish.Line(LightTheme),
+			Opacity = 0.55,
+			Cursor = System.Windows.Input.Cursors.Hand
+		};
+		musicBarFill = new Border
+		{
+			Height = 2.5,
+			CornerRadius = new CornerRadius(1.25),
+			Background = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent)),
+			Width = 0.0,
+			HorizontalAlignment = HorizontalAlignment.Left
+		};
+		Grid barGrid = new Grid();
+		barGrid.Children.Add(musicBarTrack);
+		barGrid.Children.Add(musicBarFill);
+		HookMusicSeek(musicBarTrack);
+		barGrid.Margin = new Thickness(0.0, 8.0, 0.0, 2.0);
+		if (musicLayout == 0)
+		{
+			Grid grid = new Grid();
+			musicGrid = grid;
+			grid.ColumnDefinitions.Add(new ColumnDefinition
+			{
+				Width = new GridLength(coverSize)
+			});
+			grid.ColumnDefinitions.Add(new ColumnDefinition());
+			grid.Children.Add(cover);
+			StackPanel stackPanel = new StackPanel
+			{
+				Margin = new Thickness(14.0, 2.0, 0.0, 0.0),
+				VerticalAlignment = VerticalAlignment.Center
+			};
+			Grid.SetColumn(stackPanel, 1);
+			grid.Children.Add(stackPanel);
+			stackPanel.Children.Add(musicTitle);
+			stackPanel.Children.Add(musicArtist);
+			stackPanel.Children.Add(barGrid);
+			musicTime = new TextBlock
+			{
+				Foreground = MutedBrush,
+				FontSize = 10.0,
+				Margin = new Thickness(0.0, 4.0, 0.0, 0.0)
+			};
+			stackPanel.Children.Add(musicTime);
+			parent.Children.Add(grid);
+		}
+		else
+		{
+			coverHost.Margin = new Thickness(0.0, 2.0, 0.0, 10.0);
+			parent.Children.Add(coverHost);
+			musicTitle.HorizontalAlignment = HorizontalAlignment.Center;
+			musicTitle.TextAlignment = TextAlignment.Center;
+			parent.Children.Add(musicTitle);
+			musicArtist.HorizontalAlignment = HorizontalAlignment.Center;
+			musicArtist.TextAlignment = TextAlignment.Center;
+			parent.Children.Add(musicArtist);
+			barGrid.Margin = new Thickness(0.0, 10.0, 0.0, 4.0);
+			parent.Children.Add(barGrid);
+			Grid timeGrid = new Grid
+			{
+				Margin = new Thickness(0.0, 2.0, 0.0, 4.0)
+			};
+			musicTimeGrid = timeGrid;
+			musicTimeCur = new TextBlock
+			{
+				Foreground = MutedBrush,
+				FontSize = 10.0,
+				HorizontalAlignment = HorizontalAlignment.Left
+			};
+			musicTimeTotal = new TextBlock
+			{
+				Foreground = MutedBrush,
+				FontSize = 10.0,
+				HorizontalAlignment = HorizontalAlignment.Right
+			};
+			timeGrid.Children.Add(musicTimeCur);
+			timeGrid.Children.Add(musicTimeTotal);
+			parent.Children.Add(timeGrid);
+		}
 		StackPanel stackPanel2 = new StackPanel
 		{
 			Orientation = Orientation.Horizontal,
@@ -2904,6 +3013,7 @@ public sealed class WidgetWindow : GlassWindow
 		}, 34.0, primary: false);
 		button.ToolTip = "上一首";
 		stackPanel2.Children.Add(button);
+		musicPrev = button;
 		play = MusicGlyph("play", () =>
 		{
 			if (M.Music.Local && M.C.Prefs.Widgets.Playlist.Count == 0)
@@ -2923,6 +3033,7 @@ public sealed class WidgetWindow : GlassWindow
 		}, 34.0, primary: false);
 		button2.ToolTip = "下一首";
 		stackPanel2.Children.Add(button2);
+		musicNext = button2;
 		parent.Children.Add(stackPanel2);
 		musicStatus = new TextBlock
 		{
@@ -3005,12 +3116,10 @@ public sealed class WidgetWindow : GlassWindow
 		};
 		// 内部画布固定 380×190 坐标系（各样式硬编码布局），经 Viewbox 拉伸填满面板内容区。
 		// 组件实际大小由面板尺寸决定（DIY「组件宽度/高度」滑杆 + 面板右下角拖动）。
-		Viewbox box = new Viewbox
-		{
-			Stretch = Stretch.Fill,
-			Child = vizCanvas
-		};
-		parent.Children.Add(box);
+		// 同独立面板：LayoutTransform 布局级缩放，放大清晰。
+		vizScaleHost = new Grid();
+		vizScaleHost.Children.Add(vizCanvas);
+		parent.Children.Add(vizScaleHost);
 		BuildVizScene();
 		StartVizLoop();
 	}
@@ -3436,6 +3545,10 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
+		if (GameModeRules.Active)
+		{
+			return; // 游戏模式全静默：律动 15ms 帧循环空转
+		}
 		DateTime now = DateTime.UtcNow;
 		double dt = (vizLast == DateTime.MinValue) ? 0.016 : (now - vizLast).TotalSeconds;
 		vizLast = now;
@@ -3675,6 +3788,7 @@ public sealed class WidgetWindow : GlassWindow
 		notePicker = new ComboBox
 		{
 			MinHeight = 42.0,
+			FontSize = 14.0,
 			Margin = new Thickness(0.0, 0.0, 0.0, 10.0),
 			HorizontalContentAlignment = HorizontalAlignment.Stretch
 		};
@@ -3682,7 +3796,6 @@ public sealed class WidgetWindow : GlassWindow
 		frameworkElementFactory.SetBinding(TextBlock.TextProperty, new Binding("DisplayTitle"));
 		frameworkElementFactory.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
 		frameworkElementFactory.SetValue(TextBlock.ForegroundProperty, StyleInk("notes"));
-		frameworkElementFactory.SetValue(TextBlock.FontSizeProperty, 14.0);
 		frameworkElementFactory.SetValue(FrameworkElement.MaxWidthProperty, Math.Max(80.0, Width - 160.0));
 		notePicker.ItemTemplate = new DataTemplate
 		{
@@ -3933,7 +4046,7 @@ public sealed class WidgetWindow : GlassWindow
 			Content = item.Text,
 			IsChecked = (item.Done > 0),
 			Margin = new Thickness(0.0, 2.0, 0.0, 2.0),
-			FontSize = 13.0
+			FontSize = 13.0 * contentFontScale
 		};
 		check.Click += (object s, RoutedEventArgs e) =>
 		{
@@ -4010,13 +4123,14 @@ public sealed class WidgetWindow : GlassWindow
 		DeviceBattery engine = M.Battery;
 		List<DeviceBatteryInfo> devices = engine.Devices ?? new List<DeviceBatteryInfo>();
 		batteryList.Children.Clear();
+		batteryRows.Clear();
 		if (devices.Count == 0)
 		{
 			TextBlock empty = new TextBlock
 			{
 				Text = "未检测到无线设备",
 				Foreground = StyleInk("battery"),
-				FontSize = 12.0,
+				FontSize = 12.0 * contentFontScale,
 				Margin = new Thickness(0.0, 0.0, 0.0, 6.0),
 				TextWrapping = TextWrapping.Wrap
 			};
@@ -4030,7 +4144,7 @@ public sealed class WidgetWindow : GlassWindow
 			};
 			row.ColumnDefinitions.Add(new ColumnDefinition
 			{
-				Width = new GridLength(34.0)
+				Width = new GridLength(34.0 * contentFontScale)
 			});
 			row.ColumnDefinitions.Add(new ColumnDefinition());
 			row.ColumnDefinitions.Add(new ColumnDefinition
@@ -4040,7 +4154,7 @@ public sealed class WidgetWindow : GlassWindow
 			TextBlock icon = new TextBlock
 			{
 				Text = BatteryGlyph(d.Kind),
-				FontSize = 16.0,
+				FontSize = 16.0 * contentFontScale,
 				VerticalAlignment = VerticalAlignment.Center,
 				Opacity = (d.Asleep ? 0.45 : 1.0)
 			};
@@ -4049,7 +4163,7 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				Text = d.Name + (string.IsNullOrWhiteSpace(d.Via) ? "" : ("\n" + d.Via)),
 				Foreground = StyleInk("battery"),
-				FontSize = 12.0,
+				FontSize = 12.0 * contentFontScale,
 				VerticalAlignment = VerticalAlignment.Center,
 				TextWrapping = TextWrapping.Wrap,
 				Margin = new Thickness(0.0, 0.0, 6.0, 0.0),
@@ -4062,7 +4176,7 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				Text = d.Percent + "%" + (d.Charging ? " ?" : ""),
 				Foreground = ((d.Percent <= 15) ? new SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 107, 107)) : StyleInk("battery")),
-				FontSize = 12.0,
+				FontSize = 12.0 * contentFontScale,
 				FontWeight = FontWeights.SemiBold,
 				VerticalAlignment = VerticalAlignment.Center,
 				Opacity = (d.Asleep ? 0.45 : 1.0)
@@ -4070,6 +4184,7 @@ public sealed class WidgetWindow : GlassWindow
 			Grid.SetColumn(percent, 2);
 			row.Children.Add(percent);
 			batteryList.Children.Add(row);
+			batteryRows.Add(row);
 		}
 		batteryStatus.Text = engine.Message;
 		batteryStatus.ToolTip = engine.Message;
@@ -4168,7 +4283,7 @@ public sealed class WidgetWindow : GlassWindow
 				else
 				{
 					string friendlyName = MusicPlatforms.FriendlyName(music.Session?.Source ?? "");
-					text2 = ((friendlyName.Length == 0) ? "系统媒体会话" : (friendlyName + " · 媒体会话"));
+					text2 = friendlyName;
 				}
 			}
 			else
@@ -4176,6 +4291,7 @@ public sealed class WidgetWindow : GlassWindow
 				text2 = music.Status;
 			}
 			textBlock.Text = text2;
+			textBlock.Visibility = ((text2.Length == 0) ? Visibility.Collapsed : Visibility.Visible);
 			musicStatus.ToolTip = music.Status;
 			if (shownArtwork != (music.Artwork ?? music.AppIcon) || cover.Child == null)
 			{
@@ -4190,9 +4306,148 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				shownPlaying = music.Playing;
 				play.Content = TransportIcon(music.Playing ? "pause" : "play", primary: true);
+				ApplyCoverSpin(music.Playing);
 			}
 			FitContent();
 		}
+		UpdateMusicProgress();
+	}
+
+	private void UpdateMusicProgress()
+	{
+		if (musicBarTrack == null || musicBarFill == null || M.Music == null)
+		{
+			return;
+		}
+		double duration = M.Music.Duration;
+		if (duration <= 0.0)
+		{
+			if (musicBarTrack.Visibility != Visibility.Collapsed)
+			{
+				musicBarTrack.Visibility = Visibility.Collapsed;
+				musicBarFill.Visibility = Visibility.Collapsed;
+				if (musicTime != null)
+				{
+					musicTime.Visibility = Visibility.Collapsed;
+				}
+				if (musicTimeGrid != null)
+				{
+					musicTimeGrid.Visibility = Visibility.Collapsed;
+				}
+				FitContent();
+			}
+			return;
+		}
+		if (musicBarTrack.Visibility != Visibility.Visible)
+		{
+			musicBarTrack.Visibility = Visibility.Visible;
+			musicBarFill.Visibility = Visibility.Visible;
+			if (musicTime != null)
+			{
+				musicTime.Visibility = Visibility.Visible;
+			}
+			if (musicTimeGrid != null)
+			{
+				musicTimeGrid.Visibility = Visibility.Visible;
+			}
+			FitContent();
+		}
+		double position = Math.Max(0.0, Math.Min(M.Music.Position, duration));
+		double trackWidth = musicBarTrack.ActualWidth;
+		if (trackWidth > 0.0)
+		{
+			musicBarFill.Width = trackWidth * (position / duration);
+		}
+		string cur = FormatMusicTime(position);
+		string total = FormatMusicTime(duration);
+		if (musicTime != null)
+		{
+			musicTime.Text = cur + " / " + total;
+		}
+		if (musicTimeCur != null)
+		{
+			musicTimeCur.Text = cur;
+			musicTimeTotal.Text = total;
+		}
+	}
+
+	private static string FormatMusicTime(double seconds)
+	{
+		TimeSpan span = TimeSpan.FromSeconds(Math.Max(0.0, seconds));
+		if (span.Hours > 0)
+		{
+			return span.Hours + ":" + span.Minutes.ToString("00") + ":" + span.Seconds.ToString("00");
+		}
+		return ((int)span.TotalMinutes) + ":" + span.Seconds.ToString("00");
+	}
+
+	private void ApplyCoverSpin(bool spinning)
+	{
+		if (musicCoverSpin == null)
+		{
+			return;
+		}
+		if (spinning)
+		{
+			double from = musicCoverSpin.Angle % 360.0;
+			System.Windows.Media.Animation.DoubleAnimation animation = new System.Windows.Media.Animation.DoubleAnimation(from, from + 360.0, new Duration(TimeSpan.FromSeconds(24.0)));
+			animation.RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever;
+			musicCoverSpin.BeginAnimation(RotateTransform.AngleProperty, animation);
+		}
+		else
+		{
+			double angle = musicCoverSpin.Angle;
+			musicCoverSpin.BeginAnimation(RotateTransform.AngleProperty, null);
+			musicCoverSpin.Angle = angle;
+		}
+	}
+
+	private void HookMusicSeek(Border track)
+	{
+		musicSeeking = false;
+		track.MouseLeftButtonDown += (object s, MouseButtonEventArgs e) =>
+		{
+			if (M.Music == null || M.Music.Duration <= 0.0 || !M.Music.CanSeek)
+			{
+				return;
+			}
+			musicSeeking = true;
+			track.CaptureMouse();
+			SeekPreview(e.GetPosition(track));
+			e.Handled = true;
+		};
+		track.MouseMove += (object s, MouseEventArgs e) =>
+		{
+			if (musicSeeking)
+			{
+				SeekPreview(e.GetPosition(track));
+			}
+		};
+		track.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
+		{
+			if (!musicSeeking)
+			{
+				return;
+			}
+			musicSeeking = false;
+			track.ReleaseMouseCapture();
+			if (M.Music != null && M.Music.Duration > 0.0 && M.Music.CanSeek)
+			{
+				double ratio = Math.Max(0.0, Math.Min(1.0, e.GetPosition(track).X / Math.Max(1.0, track.ActualWidth)));
+				M.Music.Seek(ratio * M.Music.Duration);
+			}
+			e.Handled = true;
+		};
+	}
+
+	private void SeekPreview(Point point)
+	{
+		if (musicBarTrack == null || musicBarFill == null)
+		{
+			return;
+		}
+		double ratio = Math.Max(0.0, Math.Min(1.0, point.X / Math.Max(1.0, musicBarTrack.ActualWidth)));
+		musicBarFill.Width = musicBarTrack.ActualWidth * ratio;
 	}
 
 	private void ResetAdvancedClock()
@@ -4209,7 +4464,7 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			FontSize = size,
 			Foreground = StyleInk("clock"),
-			FontWeight = FontWeights.Light
+			FontWeight = FontWeights.SemiBold
 		};
 		if (!string.IsNullOrEmpty(font))
 		{
@@ -4238,13 +4493,17 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			weekday = ClockText(34.0);
 			weekday.FontWeight = FontWeights.SemiBold;
-			body.Children.Add(new Viewbox
+			Viewbox weekdayBox5 = new Viewbox
 			{
 				Child = weekday,
 				Stretch = Stretch.Uniform,
+				StretchDirection = StretchDirection.DownOnly,
+				HorizontalAlignment = HorizontalAlignment.Center,
 				MaxHeight = 45.0,
 				Margin = new Thickness(0.0, 4.0, 0.0, 4.0)
-			});
+			};
+			clockStyle5Box = weekdayBox5;
+			body.Children.Add(weekdayBox5);
 			body.Children.Add(ClockRule(34.0));
 			TextBlock textBlock = date;
 			HorizontalAlignment horizontalAlignment = (clock.HorizontalAlignment = HorizontalAlignment.Center);
@@ -4257,6 +4516,7 @@ public sealed class WidgetWindow : GlassWindow
 		else if (s.ClockStyle == 6 || s.ClockStyle == 12)
 		{
 			Grid grid = new Grid();
+			clockColGrid = grid;
 			grid.ColumnDefinitions.Add(new ColumnDefinition
 			{
 				Width = new GridLength((s.ClockStyle == 6) ? 125 : 90)
@@ -4310,6 +4570,7 @@ public sealed class WidgetWindow : GlassWindow
 		else if (s.ClockStyle == 7)
 		{
 			Grid grid2 = new Grid();
+			clockColGrid = grid2;
 			grid2.ColumnDefinitions.Add(new ColumnDefinition
 			{
 				Width = new GridLength(135.0)
@@ -4352,6 +4613,7 @@ public sealed class WidgetWindow : GlassWindow
 				HorizontalAlignment = HorizontalAlignment.Center,
 				Margin = new Thickness(0.0, 4.0, 0.0, 8.0)
 			};
+			clockTransformGrid = grid3;
 			grid3.Children.Add(new Ellipse
 			{
 				Stroke = StyleInk("clock"),
@@ -4436,23 +4698,27 @@ public sealed class WidgetWindow : GlassWindow
 				StackPanel stackPanel5 = new StackPanel
 				{
 					VerticalAlignment = VerticalAlignment.Center,
-					HorizontalAlignment = HorizontalAlignment.Center
+					HorizontalAlignment = HorizontalAlignment.Center,
+					Tag = "fontFixed"
 				};
-				clock.FontSize = s.ClockSize * 0.65;
+				clock.FontSize = s.ClockSize * 1.15;
 				clock.HorizontalAlignment = HorizontalAlignment.Center;
-				orbitLabel = ClockText(10.0);
+				orbitLabel = ClockText(18.0);
 				orbitLabel.HorizontalAlignment = HorizontalAlignment.Center;
 				stackPanel5.Children.Add(clock);
 				stackPanel5.Children.Add(orbitLabel);
-				grid3.Children.Add(new Viewbox
+				Viewbox orbitBox = new Viewbox
 				{
 					Child = stackPanel5,
 					Width = 150.0,
 					Height = 95.0,
 					Stretch = Stretch.Uniform,
+					StretchDirection = StretchDirection.DownOnly,
 					HorizontalAlignment = HorizontalAlignment.Center,
-					VerticalAlignment = VerticalAlignment.Center
-				});
+					VerticalAlignment = VerticalAlignment.Center,
+					Tag = "fontFixed"
+				};
+				grid3.Children.Add(orbitBox);
 				body.Children.Add(grid3);
 			}
 			date.HorizontalAlignment = HorizontalAlignment.Center;

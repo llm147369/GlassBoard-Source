@@ -83,7 +83,7 @@ public class WidgetKindPosition
 	public void Normalize()
 	{
 		Kind = (Kind ?? "").Trim();
-		Width = WidgetSizing.Dimension(Width, 240.0, 1600.0);
+		Width = WidgetSizing.Dimension(Width, (Kind == "calendar" ? 140.0 : 240.0), 1600.0);
 		Height = WidgetSizing.Dimension(Height, 140.0, 1600.0);
 		if (OpacityPercent.HasValue)
 		{

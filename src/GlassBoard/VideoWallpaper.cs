@@ -24,6 +24,7 @@ public static class VideoWallpaper
 	private static VideoWindow window;
 
 	private static bool attached;
+	private static VideoWindow pausedForGameMode; // 游戏模式暂停中的窗口（判重/幂等）
 
 	private static double currentVolume = 100.0;
 
@@ -31,6 +32,7 @@ public static class VideoWallpaper
 
 	private static System.Windows.Threading.DispatcherTimer watchdog;
 	private static int kickedCount;
+	private static int wallScanCounter;
 	private static Action<string> lastStatus;
 
 	public static bool IsActive
@@ -59,7 +61,7 @@ public static class VideoWallpaper
 		{
 			return;
 		}
-		if (IsWallpaperEngineRunning())
+				if (IsWallpaperEngineRunning())
 		{
 			// Wallpaper Engine 持续清理壁纸 WorkerW 内的外来窗口（每帧移出/销毁），
 			// 同时运行会导致视频壁纸无法稳定显示——互斥并给出明确提示。
@@ -70,15 +72,20 @@ public static class VideoWallpaper
 		}
 		// Win10/精简系统常见：未装 WebView2 运行时。提前探测并给出明确指引，
 		// 避免只报"启动失败、查看日志"而日志里又找不到对应条目。
-		try
+				// 只认独立 WebView2 Runtime 的注册表与文件。新版 loader 的 GetAvailableBrowserVersionString()
+		// 会通过 channel search 把已安装的 Edge 浏览器借用为内核，无 Runtime 时不报错，用户收不到指引；
+		// 此处直查注册表，保证无独立 Runtime（如 Win7 / 精简系统）时明确弹窗提示下载链接。
+		string wv2pv = null;
+		try { using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}")) wv2pv = k?.GetValue("pv") as string; } catch { }
+		if (string.IsNullOrEmpty(wv2pv)) { try { using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}")) wv2pv = k?.GetValue("pv") as string; } catch { } }
+		if (string.IsNullOrEmpty(wv2pv)) { try { using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}")) wv2pv = k?.GetValue("pv") as string; } catch { } }
+		string wv2exe = null;
+		if (!string.IsNullOrEmpty(wv2pv)) wv2exe = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "EdgeWebView", "Application", wv2pv, "msedgewebview2.exe");
+		if (string.IsNullOrEmpty(wv2pv) || !System.IO.File.Exists(wv2exe))
 		{
-			Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString();
-		}
-		catch (Exception rtx)
-		{
-			Store.Trace("VIDEOWALL runtime missing: " + rtx.GetType().Name + " " + rtx.Message);
-			Store.LogError("VIDEOWALL runtime missing: " + rtx.GetType().Name + " " + rtx.Message);
-			PostStatus(status, "未检测到 WebView2 运行时（Win10 未安装时为常见原因）：请到 https://developer.microsoft.com/microsoft-edge/webview2/ 下载安装后重启应用。");
+			Store.Trace("VIDEOWALL runtime missing: pv=" + (wv2pv ?? "<null>"));
+			Store.LogError("VIDEOWALL runtime missing: pv=" + (wv2pv ?? "<null>"));
+			PostStatus(status, "未检测到 WebView2 运行时（Win10 未安装时为常见原因），请到 https://developer.microsoft.com/microsoft-edge/webview2/ 下载安装后重启应用。");
 			return;
 		}
 		try
@@ -87,11 +94,27 @@ public static class VideoWallpaper
 			{
 				return;
 			}
-			window = new VideoWindow();
+					// 超分辨率代理：缓存命中直接播代理；否则后台探测分辨率并按需转码（原片兜底播放）
+		string playPath = path;
+		string cachedProxy = ProxyPathFor(path);
+		if (!string.IsNullOrEmpty(cachedProxy) && File.Exists(cachedProxy) && new FileInfo(cachedProxy).Length > 0)
+		{
+			playPath = cachedProxy;
+			Store.Trace("VIDEOWALL using cached proxy: " + cachedProxy);
+		}
+		else
+		{
+			ThreadPool.QueueUserWorkItem(delegate
+			{
+				ProbeAndMaybeProxy(path);
+			});
+		}
+		EnsureProxyPoll();
+window = new VideoWindow();
 			CurrentPath = path;
 			currentVolume = Math.Max(0.0, Math.Min(100.0, volume));
 			currentMuted = muted;
-			window.Load(path, currentVolume, currentMuted, FindWallWorkerW(), status);
+			window.Load(playPath, currentVolume, currentMuted, FindWallWorkerW(), status);
 			// Load 内部失败会调用 Stop() 把 window 置空（异步 void 的同步段直接抛），
 			// 此处必须复查，否则继续解引用 null 产生 NullReferenceException。
 			if (window == null || window.IsDisposed || !window.IsHandleCreated)
@@ -101,6 +124,10 @@ public static class VideoWallpaper
 			AttachToDesktop(window);
 			attached = true;
 			EnsureWatchdog();
+			if (GameModeRules.Active)
+			{
+				PauseForGameMode(); // 游戏模式下启动（设置页开启/切片）：直接进暂停态
+			}
 		}
 		catch (Exception ex)
 		{
@@ -149,7 +176,57 @@ public static class VideoWallpaper
 			}
 			window = null;
 		}
+		pausedForGameMode = null;
 		CurrentPath = null;
+	}
+
+	// 游戏模式全静默：暂停视频壁纸（隐藏窗口停渲染 + v.pause() 停解码 + 预览帧/看门狗停）。
+	public static void PauseForGameMode()
+	{
+		try
+		{
+			if (pausedForGameMode != null && !pausedForGameMode.IsDisposed && ReferenceEquals(pausedForGameMode, window))
+			{
+				return; // 已暂停（自动模式每 350ms 重入，幂等）
+			}
+			pausedForGameMode = window;
+			if (window == null || window.IsDisposed)
+			{
+				return;
+			}
+						//  壁纸窗口：隐藏 WebView2 会触发 Chromium CalculateNativeWinOcclusion 停合成（黑屏）并给显卡驱动加压，改由 PausePlayback 停止渲染
+			window.PausePlayback(); // 看门狗不停：遮挡计时与 30 秒释放由 EvaluateCover 接管
+			Store.Trace("VIDEOWALL pause for game mode");
+		}
+		catch
+		{
+		}
+	}
+
+	public static void ResumeFromGameMode()
+	{
+		try
+		{
+			if (pausedForGameMode == null)
+			{
+				return;
+			}
+			VideoWindow w = pausedForGameMode;
+			pausedForGameMode = null;
+			if (w.IsDisposed || !ReferenceEquals(w, window))
+			{
+				return; // 暂停期间已换片/关闭：不恢复旧窗口
+			}
+						w.ResumePlayback();
+			if (watchdog != null && attached)
+			{
+				watchdog.Start();
+			}
+			Store.Trace("VIDEOWALL resume from game mode");
+		}
+		catch
+		{
+		}
 	}
 
 	// 其他壁纸软件（Folia 等）接管壁纸层时主动让位：发状态消息后停止播放。
@@ -216,6 +293,23 @@ public static class VideoWallpaper
 	{
 		if (status == null)
 		{
+			try
+			{
+				if (System.Windows.Application.Current != null)
+				{
+					// 无回调（托盘/右键/开机恢复等入口）：弹提示 + 一键跳转下载
+					var r = System.Windows.MessageBox.Show(
+						msg + "\n\n是否现在打开 WebView2 运行时下载页？",
+						"视频壁纸",
+						System.Windows.MessageBoxButton.YesNo,
+						System.Windows.MessageBoxImage.Warning);
+					if (r == System.Windows.MessageBoxResult.Yes)
+					{
+						try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://developer.microsoft.com/microsoft-edge/webview2/") { UseShellExecute = true }); } catch { }
+					}
+				}
+			}
+			catch { }
 			return;
 		}
 		try
@@ -234,7 +328,403 @@ public static class VideoWallpaper
 		}
 	}
 
-	private static bool IsWallpaperEngineRunning()
+		// —— 遮挡感知：全屏/最大化/锁屏/电池时暂停解码，持续遮挡 30 秒释放 WebView2 ——
+	private static DateTime coveredSince = DateTime.MinValue;
+
+	internal static bool SessionLocked;
+
+	private struct MONITORINFO
+	{
+		public int Size;
+
+		public RECT Monitor;
+
+		public RECT Work;
+
+		public uint Flags;
+	}
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr GetForegroundWindow();
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
+
+	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
+	private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
+
+	[DllImport("wtsapi32.dll")]
+	internal static extern bool WTSRegisterSessionNotification(IntPtr hWnd, int dwFlags);
+
+	[DllImport("wtsapi32.dll")]
+	internal static extern bool WTSUnRegisterSessionNotification(IntPtr hWnd);
+
+	// 综合遮挡判定：游戏模式 / 锁屏 / 电池供电 / 前台窗口盖满其显示器工作区（全屏或最大化）
+	public static bool CoveredNow
+	{
+		get
+		{
+			try
+			{
+				if (GameModeRules.Active || SessionLocked)
+				{
+					return true;
+				}
+				if (System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline)
+				{
+					return true;
+				}
+				return CoveredByForeground();
+			}
+			catch
+			{
+				return false;
+			}
+		}
+	}
+
+	private static bool CoveredByForeground()
+	{
+		try
+		{
+			IntPtr fg = GetForegroundWindow();
+			if (fg == IntPtr.Zero)
+			{
+				return false;
+			}
+			if (window != null && window.IsHandleCreated && fg == window.Handle)
+			{
+				return false;
+			}
+			var cn = new System.Text.StringBuilder(256);
+			GetClassName(fg, cn, 256);
+			string cls = cn.ToString();
+			if (cls == "Progman" || cls == "WorkerW" || cls == "Shell_TrayWnd" || cls == "Shell_SecondaryTrayWnd")
+			{
+				return false;
+			}
+			RECT r;
+			if (!GetWindowRect(fg, out r))
+			{
+				return false;
+			}
+			MONITORINFO mi = new MONITORINFO
+			{
+				Size = Marshal.SizeOf(typeof(MONITORINFO))
+			};
+			IntPtr mon = MonitorFromWindow(fg, 2u);
+			if (mon == IntPtr.Zero || !GetMonitorInfo(mon, ref mi))
+			{
+				return false;
+			}
+			return r.Left <= mi.Work.Left && r.Top <= mi.Work.Top && r.Right >= mi.Work.Right && r.Bottom >= mi.Work.Bottom;
+		}
+		catch
+		{
+			return false;
+		}
+	}
+
+	// 每 2 秒看门狗驱动 + 锁屏事件即时驱动：被盖暂停 → 30 秒释放 → 恢复重建续播
+	internal static void EvaluateCover()
+	{
+		try
+		{
+			if (window == null || window.IsDisposed || Program.Exiting)
+			{
+				return;
+			}
+			bool covered = CoveredNow;
+			if (covered)
+			{
+				if (coveredSince == DateTime.MinValue)
+				{
+					coveredSince = DateTime.UtcNow;
+					Store.Trace("VIDEOWALL covered: pause playback");
+				}
+				if (!window.WebReleased)
+				{
+					window.PausePlayback();
+					if (DateTime.UtcNow - coveredSince >= TimeSpan.FromSeconds(30.0))
+					{
+						Store.Trace("VIDEOWALL covered 30s: release webview2");
+						window.ReleaseForCover();
+					}
+				}
+			}
+			else
+			{
+				if (coveredSince != DateTime.MinValue || window.WebReleased)
+				{
+					coveredSince = DateTime.MinValue;
+					if (window.WebReleased)
+					{
+						Store.Trace("VIDEOWALL uncovered: rebuild webview2");
+						window.RebuildFromCover();
+					}
+					else
+					{
+						Store.Trace("VIDEOWALL uncovered: resume playback");
+						window.ResumePlayback();
+					}
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			Store.Trace("VIDEOWALL cover eval error: " + ex.GetType().Name + " " + ex.Message);
+		}
+	}
+
+	// —— 超分辨率代理：>屏幕分辨率的视频用 FFmpeg 转屏幕尺寸 H.264，播代理不播原片 ——
+	private static string cachedFfmpeg;
+
+	private static int ffmpegMissing; // 0 未探测 1 可用 -1 不可用
+
+	private static System.Diagnostics.Process proxyProc;
+
+	private static string proxyOutPath;
+
+	private static string pendingSwitchProxy;
+
+	private static Timer proxyPoll;
+
+	private static string FindFfmpeg()
+	{
+		if (ffmpegMissing != 0)
+		{
+			return ffmpegMissing > 0 ? cachedFfmpeg : null;
+		}
+		string local = System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData);
+		string[] cands = {
+			System.IO.Path.Combine(local, "Programs", "ffmpeg", "ffmpeg.exe"),
+			System.IO.Path.Combine(local, "Microsoft", "WindowsApps", "ffmpeg.exe"),
+			System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ffmpeg.exe"),
+		};
+		foreach (string c in cands)
+		{
+			if (File.Exists(c))
+			{
+				cachedFfmpeg = c;
+				ffmpegMissing = 1;
+				return c;
+			}
+		}
+		ffmpegMissing = -1;
+		return null;
+	}
+
+	private static string ProxyKey(string path)
+	{
+		try
+		{
+			FileInfo fi = new FileInfo(path);
+			int sw = GetSystemMetrics(0);
+			int sh = GetSystemMetrics(1);
+			string raw = path + "|" + fi.Length + "|" + fi.LastWriteTimeUtc.Ticks + "|" + sw + "x" + sh;
+			using (System.Security.Cryptography.SHA1 sha = System.Security.Cryptography.SHA1.Create())
+			{
+				byte[] b = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(raw));
+				return BitConverter.ToString(b).Replace("-", "").ToLowerInvariant();
+			}
+		}
+		catch
+		{
+			return null;
+		}
+	}
+
+	private static string ProxyPathFor(string path)
+	{
+		string key = ProxyKey(path);
+		return key == null ? null : System.IO.Path.Combine(Store.Folder, "VideoProxy", key + ".mp4");
+	}
+
+	// 后台探测分辨率并转码；转码期间窗口继续播原片，就绪后由轮询无缝切换
+	private static void ProbeAndMaybeProxy(string path)
+	{
+		try
+		{
+			string ff = FindFfmpeg();
+			if (ff == null)
+			{
+				Store.Trace("VIDEOWALL proxy skip: ffmpeg not found");
+				return;
+			}
+			if (proxyProc != null)
+			{
+				try
+				{
+					if (!proxyProc.HasExited)
+					{
+						return; // 已有转码在跑，跳过
+					}
+				}
+				catch
+				{
+				}
+				proxyProc = null;
+			}
+			int sw = GetSystemMetrics(0);
+			int sh = GetSystemMetrics(1);
+			var psi = new System.Diagnostics.ProcessStartInfo
+			{
+				FileName = ff,
+				Arguments = "-hide_banner -i \"" + path + "\"",
+				UseShellExecute = false,
+				RedirectStandardError = true,
+				RedirectStandardOutput = true,
+				CreateNoWindow = true,
+			};
+			string err;
+			using (System.Diagnostics.Process p = System.Diagnostics.Process.Start(psi))
+			{
+				err = p.StandardError.ReadToEnd();
+				p.WaitForExit();
+			}
+			var m = System.Text.RegularExpressions.Regex.Match(err, @"Video:[^\r\n]*?(\d{3,5})x(\d{3,5})");
+			if (!m.Success)
+			{
+				Store.Trace("VIDEOWALL proxy skip: resolution unknown");
+				return;
+			}
+			int w = int.Parse(m.Groups[1].Value);
+			int h = int.Parse(m.Groups[2].Value);
+			if (w <= sw && h <= sh)
+			{
+				Store.Trace("VIDEOWALL proxy skip: " + w + "x" + h + " within screen");
+				return;
+			}
+			double scale = Math.Min((double)sw / w, (double)sh / h);
+			int tw = Math.Max(2, (int)(w * scale) / 2 * 2);
+			int th = Math.Max(2, (int)(h * scale) / 2 * 2);
+			string outp = ProxyPathFor(path);
+			if (outp == null)
+			{
+				return;
+			}
+			if (File.Exists(outp) && new FileInfo(outp).Length > 0)
+			{
+				Store.Trace("VIDEOWALL proxy cached: " + outp);
+				TrySwitchProxy(outp);
+				return;
+			}
+			System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(outp));
+			proxyOutPath = outp;
+			string args = "-y -hide_banner -loglevel error -i \"" + path + "\" -vf scale=" + tw + ":" + th + " -c:v libx264 -preset veryfast -crf 23 -an -movflags +faststart \"" + outp + "\"";
+			proxyProc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+			{
+				FileName = ff,
+				Arguments = args,
+				UseShellExecute = false,
+				CreateNoWindow = true,
+			});
+			Store.Trace("VIDEOWALL proxy transcoding " + w + "x" + h + " -> " + tw + "x" + th);
+		}
+		catch (Exception ex)
+		{
+			Store.Trace("VIDEOWALL proxy error: " + ex.GetType().Name + " " + ex.Message);
+		}
+	}
+
+	private static void TrySwitchProxy(string proxy)
+	{
+		try
+		{
+			if (window == null || window.IsDisposed)
+			{
+				return;
+			}
+			if (!window.WebReady || window.WebReleased)
+			{
+				pendingSwitchProxy = proxy;
+				Store.Trace("VIDEOWALL proxy switch queued");
+				return;
+			}
+			if (System.Windows.Application.Current != null)
+			{
+				System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(delegate
+				{
+					if (window != null && !window.IsDisposed && !window.WebReleased)
+					{
+						window.SwitchToProxy(proxy);
+					}
+				}));
+			}
+			else
+			{
+				window.SwitchToProxy(proxy);
+			}
+		}
+		catch (Exception ex)
+		{
+			Store.Trace("VIDEOWALL proxy switch dispatch error: " + ex.GetType().Name);
+		}
+	}
+
+	internal static void FlushPendingProxy()
+	{
+		try
+		{
+			if (string.IsNullOrEmpty(pendingSwitchProxy))
+			{
+				return;
+			}
+			string orig = CurrentPath;
+			if (!string.IsNullOrEmpty(orig))
+			{
+				string expect = ProxyPathFor(orig);
+				if (!string.Equals(expect, pendingSwitchProxy, StringComparison.OrdinalIgnoreCase))
+				{
+					pendingSwitchProxy = null;
+					return;
+				}
+			}
+			string p = pendingSwitchProxy;
+			pendingSwitchProxy = null;
+			TrySwitchProxy(p);
+		}
+		catch
+		{
+		}
+	}
+
+	private static void EnsureProxyPoll()
+	{
+		if (proxyPoll != null)
+		{
+			return;
+		}
+		proxyPoll = new Timer(delegate
+		{
+			try
+			{
+				if (proxyProc == null)
+				{
+					return;
+				}
+				if (!proxyProc.HasExited)
+				{
+					return;
+				}
+				proxyProc.Dispose();
+				proxyProc = null;
+				string outp = proxyOutPath;
+				proxyOutPath = null;
+				bool ok = !string.IsNullOrEmpty(outp) && File.Exists(outp) && new FileInfo(outp).Length > 0;
+				Store.Trace("VIDEOWALL proxy done ok=" + ok + " " + outp);
+				if (ok)
+				{
+					TrySwitchProxy(outp);
+				}
+			}
+			catch (Exception ex)
+			{
+				Store.Trace("VIDEOWALL proxy poll error: " + ex.GetType().Name);
+			}
+		}, null, TimeSpan.FromSeconds(2.0), TimeSpan.FromSeconds(2.0));
+	}
+private static bool IsWallpaperEngineRunning()
 	{
 		// 只有 WPE 的壁纸窗口真正挂在 WorkerW 里才算"接管壁纸层"。
 		// wallpaperservice64/32 是常驻服务（开机自启、退出 WPE 后仍在），
@@ -291,6 +781,11 @@ public static class VideoWallpaper
 			try
 			{
 				if (window == null || Program.Exiting)
+				{
+					return;
+				}
+				EvaluateCover();
+				if (GameModeRules.Active)
 				{
 					return;
 				}
@@ -444,7 +939,11 @@ public static class VideoWallpaper
 	{
 		var sb = new System.Text.StringBuilder();
 		WallScan(sb);
-		Store.Trace("VIDEOWALL wallscan " + sb);
+		wallScanCounter++;
+		if ((wallScanCounter % 15) == 0)
+		{
+			Store.Trace("VIDEOWALL wallscan " + sb);
+		}
 		IntPtr progman = FindWindow("Progman", null);
 		// ① 首选：Progman 的 TOPMOST WorkerW 子窗口（EnumChildWindows 自顶向下枚举，
 		//    命中的第一个就是 z 序最高者=图标层之下、壁纸绘制之上的标准挂载层；
@@ -835,7 +1334,18 @@ public class VideoWindow
 	private Timer previewTimer;
 
 	private Microsoft.Web.WebView2.Core.CoreWebView2 core;
-
+	private bool webReleased; // 长时间遮挡后 WebView2 已释放（窗口+静态帧保留）
+	private bool rebuildBusy; // 遮挡恢复重建中（单飞）
+	private DateTime lastRebuildTry = DateTime.MinValue; // 重建失败限频
+	private double coverPosition; // 释放时记录的播放位置（续播）
+	private Bitmap coverFrame; // 释放前的最后一帧（静态底）
+	private System.Windows.Forms.PictureBox coverBox; // 静态帧宿主
+	private string loadedPath; // 当前实际加载的视频（原片或代理）
+	private string loadedDir; // 当前视频目录（虚拟主机映射）
+	private string loadedFile; // 当前视频文件名
+	private int winW; // 窗口物理宽
+	private int winH; // 窗口物理高
+	private Microsoft.Web.WebView2.Core.CoreWebView2Environment savedEnv; // 重建复用环境
 	public bool IsDisposed
 	{
 		get
@@ -885,12 +1395,14 @@ public class VideoWindow
 		}
 	}
 
-	public async void Load(string path, double volumePct, bool mutedFlag, IntPtr wall, Action<string> status)
+	public async void Load(string path, double volumePct, bool mutedFlag, IntPtr wall, Action<string> status, double startPos = 0.0)
 	{
 		this.status = status;
 		this.volume = Math.Max(0.0, Math.Min(1.0, volumePct / 100.0));
 		this.muted = mutedFlag;
-		try
+			loadedPath = path;
+			loadedDir = System.IO.Path.GetDirectoryName(path);
+			loadedFile = System.IO.Path.GetFileName(path);		try
 		{
 			// WM_MOUSEACTIVATE 由 WorkerW 逐层转发给被点击的子窗口；返回 MA_NOACTIVATE
 			// 阻止整条链（含 WorkerW）激活——点击视频壁纸不抢焦点、无系统提示音。
@@ -901,14 +1413,29 @@ public class VideoWindow
 					handled = true;
 					return (IntPtr)3;
 				}
+				if (msg == 0x02B1)
+				{
+					int ev = wParam.ToInt32();
+					if (ev == 0x7 || ev == 0x8)
+					{
+						VideoWallpaper.SessionLocked = ev == 0x7;
+						try
+						{
+							System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(new Action(VideoWallpaper.EvaluateCover));
+						}
+						catch
+						{
+						}
+					}
+				}
 				return IntPtr.Zero;
 			}
-
 			// 用 GetSystemMetrics 取虚拟屏物理像素（76/77/78/79），不要用 WPF SystemParameters.VirtualScreen*：
 			// 后者返回 DIP，在 125%/150% 缩放下与 HwndSource/MoveWindow 期望的物理像素不一致，
 			// 窗口会被缩到左上角且盖不满全屏。
 			Rect vs = new Rect(VideoWallpaper.GetSystemMetrics(76), VideoWallpaper.GetSystemMetrics(77), VideoWallpaper.GetSystemMetrics(78), VideoWallpaper.GetSystemMetrics(79));
-			IntPtr parent = wall;
+			winW = (int)vs.Width;
+			winH = (int)vs.Height;			IntPtr parent = wall;
 			if (parent == IntPtr.Zero)
 			{
 				// Win10 精简/自定义 shell 无 WorkerW：直接挂 Progman（AttachToWorkerW 会排到图标层之下）。
@@ -935,7 +1462,13 @@ public class VideoWindow
 			};
 			source = new HwndSource(p);
 			source.AddHook(MouseActivateHook);
-
+			try
+			{
+				VideoWallpaper.WTSRegisterSessionNotification(source.Handle, 0);
+			}
+			catch
+			{
+			}
 			// WebView2 控件不经过 WPF 视觉树（airspace 合成在 WS_CHILD WorkerW 链下会黑屏），
 			// 直接 CreateControl 后把控件句柄挂到裸窗口句柄下，纯 Win32 父子链。
 			web = new Microsoft.Web.WebView2.WinForms.WebView2
@@ -982,7 +1515,7 @@ public class VideoWindow
 				return;
 			}
 			var env = await envTask;
-			if (stopped)
+			savedEnv = env;			if (stopped)
 			{
 				return;
 			}
@@ -1005,57 +1538,9 @@ public class VideoWindow
 			web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
 			web.CoreWebView2.Settings.IsStatusBarEnabled = false;
 			web.CoreWebView2.Settings.IsZoomControlEnabled = false;
-			web.CoreWebView2.WebMessageReceived += delegate (object s, Microsoft.Web.WebView2.Core.CoreWebView2WebMessageReceivedEventArgs e)
-			{
-				if (stopped)
-				{
-					return;
-				}
-				string msg = null;
-				try
-				{
-					msg = e.TryGetWebMessageAsString();
-				}
-				catch
-				{
-					msg = e.WebMessageAsJson;
-				}
-				if (string.IsNullOrEmpty(msg))
-				{
-					return;
-				}
-				if (msg.StartsWith("error", StringComparison.Ordinal))
-				{
-					Store.Trace("VIDEOWALL decode error: " + msg);
-					if (status != null)
-					{
-						Action<string> cb = status;
-						DispatcherSafe(cb, "视频无法解码：请换一个 MP4/H.264 编码的视频文件。");
-					}
-					VideoWallpaper.Stop();
-				}
-				else if (msg == "ready")
-				{
-					Store.Trace("VIDEOWALL opened ok(webview2): " + path);
-					if (status != null)
-					{
-						Action<string> cb = status;
-						DispatcherSafe(cb, "动态壁纸已启用。");
-					}
-					ApplyVolume();
-				}
-				else if (msg == "playing" || msg.StartsWith("playfail", StringComparison.Ordinal))
-				{
-					Store.Trace("VIDEOWALL playback state: " + msg);
-				}
-			};
-			string dir = System.IO.Path.GetDirectoryName(path);
-			string file = System.IO.Path.GetFileName(path);
-			web.CoreWebView2.SetVirtualHostNameToFolderMapping("vw.local", dir, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
-			string videoUrl = "https://vw.local/" + Uri.EscapeDataString(file);
-			string html = "<html style='margin:0;background:#000'><body style='margin:0;overflow:hidden'>" +
-				"<video id='v' src='" + videoUrl + "' playsinline preload='auto' style='width:100vw;height:100vh;object-fit:cover'></video>" +
-				"<script>var v=document.getElementById('v');v.muted=true;v.onerror=function(){window.chrome.webview.postMessage('error:'+(v.error?(v.error.code||0):0));};v.onloadeddata=function(){window.chrome.webview.postMessage('ready');};var reported=false;v.onplaying=function(){if(!reported){reported=true;window.chrome.webview.postMessage('playing');}};v.addEventListener('timeupdate',function(){try{if(v.duration-v.currentTime<=0.25){v.currentTime=0;}}catch(e){}});v.addEventListener('ended',function(){try{v.currentTime=0;v.play();}catch(e){}});var p=v.play();if(p&&p.catch){p.catch(function(e){window.chrome.webview.postMessage('playfail:'+e.name);});}</script></body></html>";
+			web.CoreWebView2.WebMessageReceived += OnWebMessage;			web.CoreWebView2.SetVirtualHostNameToFolderMapping("vw.local", loadedDir, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
+			string videoUrl = "https://vw.local/" + Uri.EscapeDataString(loadedFile);
+			string html = BuildHtml(videoUrl, startPos);
 			Store.Trace("VIDEOWALL loading(webview2): " + path);
 			web.CoreWebView2.NavigateToString(html);
 			// 预览帧循环（玻璃捕获用）：2 秒后开始，每 400ms 抓一帧合成结果进缓存；
@@ -1086,6 +1571,10 @@ public class VideoWindow
 					{
 						silencer.Dispose();
 						return;
+					}
+					if (GameModeRules.Active)
+					{
+						return; // 游戏模式静默：补扫暂停，退出后继续
 					}
 					silenceRounds++;
 					if (silenceRounds > 15)
@@ -1132,7 +1621,7 @@ public class VideoWindow
 		try
 		{
 			Microsoft.Web.WebView2.Core.CoreWebView2 c = core;
-			if (c == null || stopped || source == null)
+			if (c == null || stopped || source == null || GameModeRules.Active)
 			{
 				return;
 			}
@@ -1204,10 +1693,419 @@ public class VideoWindow
 		}
 	}
 
-	public void Close()
+	// 游戏模式：暂停/恢复 WebView2 播放与预览帧抓取（不重启、不重载文件，从暂停处继续）。
+	public void PausePlayback()
+	{
+		try
+		{
+			if (webReleased || core == null || stopped)
+			{
+				return;
+			}
+			if (previewTimer != null)
+			{
+				previewTimer.Change(System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
+			}
+			core.ExecuteScriptAsync("try{var v=document.getElementById('v');if(v){v.pause();}}catch(e){}");
+		}
+		catch
+		{
+		}
+	}
+public void ResumePlayback()
+	{
+		try
+		{
+			if (webReleased)
+			{
+				RebuildFromCover();
+				return;
+			}
+			if (core == null || stopped)
+			{
+				return;
+			}
+			if (VideoWallpaper.CoveredNow)
+			{
+				return; // 仍被遮挡：等待 EvaluateCover 在真正可见时恢复
+			}
+			if (previewTimer != null)
+			{
+				previewTimer.Change(TimeSpan.FromMilliseconds(400.0), TimeSpan.FromMilliseconds(400.0));
+			}
+			core.ExecuteScriptAsync("try{var v=document.getElementById('v');if(v){v.play();}}catch(e){}");
+		}
+		catch
+		{
+		}
+	}
+	internal bool WebReleased
+	{
+		get
+		{
+			return webReleased;
+		}
+	}
+
+	internal bool WebReady
+	{
+		get
+		{
+			return core != null && !stopped;
+		}
+	}
+
+	private static string BuildHtml(string videoUrl, double startPos)
+	{
+		// 原生 loop 循环（Chromium 内部优化，接缝无 seek 停顿）；ended 仅作兜底。
+		// startPos：遮挡重建/代理切换时的续播位置（onloadeddata 里 seek）。
+		string pos = startPos.ToString(System.Globalization.CultureInfo.InvariantCulture);
+		return "<html style='margin:0;background:#000'><body style='margin:0;overflow:hidden'>" +
+			"<video id='v' src='" + videoUrl + "' loop playsinline preload='auto' style='width:100vw;height:100vh;object-fit:cover'></video>" +
+			"<script>var v=document.getElementById('v');v.muted=true;var startPos=" + pos + ";" +
+			"v.onerror=function(){window.chrome.webview.postMessage('error:'+(v.error?(v.error.code||0):0));};" +
+			"v.onloadeddata=function(){if(startPos>1){try{v.currentTime=startPos;}catch(e){}}window.chrome.webview.postMessage('ready');};" +
+			"var reported=false;v.onplaying=function(){if(!reported){reported=true;window.chrome.webview.postMessage('playing');}};" +
+			"v.addEventListener('ended',function(){try{v.currentTime=0;v.play();}catch(e){}});" +
+			"var p=v.play();if(p&&p.catch){p.catch(function(e){window.chrome.webview.postMessage('playfail:'+e.name);});}</script></body></html>";
+	}
+
+	private void OnWebMessage(object s, Microsoft.Web.WebView2.Core.CoreWebView2WebMessageReceivedEventArgs e)
+	{
+		if (stopped)
+		{
+			return;
+		}
+		string msg = null;
+		try
+		{
+			msg = e.TryGetWebMessageAsString();
+		}
+		catch
+		{
+			msg = e.WebMessageAsJson;
+		}
+		if (string.IsNullOrEmpty(msg))
+		{
+			return;
+		}
+		if (msg.StartsWith("error", StringComparison.Ordinal))
+		{
+			Store.Trace("VIDEOWALL decode error: " + msg);
+			if (status != null)
+			{
+				Action<string> cb = status;
+				DispatcherSafe(cb, "视频无法解码：请换一个 MP4/H.264 编码的视频文件。");
+			}
+			VideoWallpaper.Stop();
+		}
+		else if (msg == "ready")
+		{
+			Store.Trace("VIDEOWALL opened ok(webview2): " + loadedPath);
+			if (status != null)
+			{
+				Action<string> cb = status;
+				DispatcherSafe(cb, "动态壁纸已启用。");
+			}
+			if (webReleased)
+			{
+				// 遮挡重建完成：撤静态帧、恢复可见、复位标志
+				webReleased = false;
+				try
+				{
+					if (coverBox != null)
+					{
+						coverBox.Visible = false;
+						coverBox.Dispose();
+					}
+				}
+				catch
+				{
+				}
+				coverBox = null;
+				try
+				{
+					coverFrame?.Dispose();
+				}
+				catch
+				{
+				}
+				coverFrame = null;
+				try
+				{
+					web.Visible = true;
+				}
+				catch
+				{
+				}
+				Store.Trace("VIDEOWALL cover rebuild ready pos=" + coverPosition);
+			}
+			ApplyVolume();
+			VideoWallpaper.FlushPendingProxy();
+			if (VideoWallpaper.CoveredNow)
+			{
+				PausePlayback(); // 加载完成时已被遮挡（游戏模式/全屏/锁屏/电池）：压住自动播放
+			}
+		}
+		else if (msg == "playing" || msg.StartsWith("playfail", StringComparison.Ordinal))
+		{
+			Store.Trace("VIDEOWALL playback state: " + msg);
+		}
+	}
+
+	// 长时间遮挡：释放 WebView2（内存+显存），窗口保留并以最后一帧静态显示
+	public async void ReleaseForCover()
+	{
+		try
+		{
+			if (webReleased || core == null || stopped)
+			{
+				return;
+			}
+			double pos = 0.0;
+			try
+			{
+				string j = await core.ExecuteScriptAsync("try{var v=document.getElementById('v');v?v.currentTime:0;}catch(e){0;}");
+				if (!string.IsNullOrEmpty(j))
+				{
+					double.TryParse(j.Trim().Trim('"'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pos);
+				}
+			}
+			catch
+			{
+			}
+			coverPosition = pos;
+			if (cachedPreview == null)
+			{
+				try
+				{
+					using (System.IO.MemoryStream ms = new System.IO.MemoryStream())
+					{
+						await core.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Jpeg, ms);
+						ms.Position = 0;
+						using (System.Drawing.Bitmap img = (System.Drawing.Bitmap)System.Drawing.Image.FromStream(ms))
+						{
+							lock (previewLock)
+							{
+								cachedPreview = new Bitmap(img);
+								cachedPreviewTick = Environment.TickCount;
+							}
+						}
+					}
+				}
+				catch
+				{
+				}
+			}
+			lock (previewLock)
+			{
+				try
+				{
+					coverFrame?.Dispose();
+				}
+				catch
+				{
+				}
+				coverFrame = cachedPreview == null ? null : new Bitmap(cachedPreview);
+			}
+						if (previewTimer != null)
+			{
+				previewTimer.Change(System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
+			}
+			try
+			{
+				web.Visible = false;
+			}
+			catch
+			{
+			}
+			try
+			{
+				web.Dispose();
+			}
+			catch
+			{
+			}
+			web = null;
+			core = null;
+			webReleased = true;
+			try
+			{
+				if (source != null && !source.IsDisposed && coverFrame != null)
+				{
+					coverBox = new System.Windows.Forms.PictureBox
+					{
+						Image = (Bitmap)coverFrame.Clone(),
+						SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage,
+						Dock = System.Windows.Forms.DockStyle.Fill,
+						BackColor = System.Drawing.Color.Black,
+					};
+					coverBox.CreateControl();
+					VideoWallpaper.SetParent(coverBox.Handle, source.Handle);
+					VideoWallpaper.MoveWindow(coverBox.Handle, 0, 0, winW, winH, true);
+					coverBox.Visible = true;
+				}
+			}
+			catch
+			{
+			}
+			Store.Trace("VIDEOWALL cover release ok pos=" + coverPosition + " frame=" + (coverFrame != null));
+		}
+		catch (Exception ex)
+		{
+			Store.Trace("VIDEOWALL cover release error: " + ex.GetType().Name + " " + ex.Message);
+		}
+	}
+
+	// 遮挡结束：重建 WebView2，从释放位置续播；失败保留静态帧，10 秒后限频重试
+	public async void RebuildFromCover()
+	{
+		if (!webReleased || rebuildBusy)
+		{
+			return;
+		}
+		if (lastRebuildTry != DateTime.MinValue && DateTime.UtcNow - lastRebuildTry < TimeSpan.FromSeconds(10.0))
+		{
+			return;
+		}
+		lastRebuildTry = DateTime.UtcNow;
+		rebuildBusy = true;
+		try
+		{
+			Store.Trace("VIDEOWALL cover rebuild begin pos=" + coverPosition);
+			try
+			{
+				web?.Dispose();
+			}
+			catch
+			{
+			}
+			web = null;
+			Microsoft.Web.WebView2.Core.CoreWebView2Environment env = savedEnv;
+			if (env == null)
+			{
+				Store.Trace("VIDEOWALL cover rebuild no env");
+				return;
+			}
+			web = new Microsoft.Web.WebView2.WinForms.WebView2
+			{
+				DefaultBackgroundColor = System.Drawing.Color.Black
+			};
+			web.CreateControl();
+			VideoWallpaper.SetParent(web.Handle, source.Handle);
+			VideoWallpaper.MoveWindow(web.Handle, 0, 0, winW, winH, true);
+			web.Visible = true; // visible init: hidden WebView2 never fires page events; coverBox stays on top // 重建期间静态帧在台前，ready 后再显示
+			System.Threading.Tasks.Task ensureTask = web.EnsureCoreWebView2Async(env);
+			if (await System.Threading.Tasks.Task.WhenAny(ensureTask, System.Threading.Tasks.Task.Delay(20000)) != ensureTask)
+			{
+				Store.Trace("VIDEOWALL cover rebuild ensure timeout");
+				return;
+			}
+			await ensureTask;
+			if (stopped)
+			{
+				return;
+			}
+			core = web.CoreWebView2;
+			web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+			web.CoreWebView2.Settings.IsStatusBarEnabled = false;
+			web.CoreWebView2.Settings.IsZoomControlEnabled = false;
+			web.CoreWebView2.WebMessageReceived += OnWebMessage;
+			web.CoreWebView2.SetVirtualHostNameToFolderMapping("vw.local", loadedDir, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
+			string videoUrl = "https://vw.local/" + Uri.EscapeDataString(loadedFile);
+			Store.Trace("VIDEOWALL cover rebuild loading: " + loadedFile);
+			web.CoreWebView2.NavigateToString(BuildHtml(videoUrl, coverPosition));
+			previewTimer = new Timer(delegate
+			{
+				TryCapturePreview();
+			}, null, TimeSpan.FromSeconds(2.0), TimeSpan.FromMilliseconds(400.0));
+			System.Threading.ThreadPool.QueueUserWorkItem(delegate
+			{
+				try
+				{
+					VideoWallpaper.SilenceChromiumChain(source.Handle);
+				}
+				catch
+				{
+				}
+			});
+		}
+		catch (Exception ex)
+		{
+			Store.Trace("VIDEOWALL cover rebuild failed: " + ex.GetType().Name + " " + ex.Message);
+		}
+		finally
+		{
+			rebuildBusy = false;
+		}
+	}
+
+	// 代理就绪：记录位置 → 切源到代理 → 从原处继续（全 NavigateToString，避免 src 热切换兼容问题）
+	public async void SwitchToProxy(string newPath)
+	{
+		try
+		{
+			if (core == null || stopped || webReleased)
+			{
+				return;
+			}
+			if (string.Equals(loadedPath, newPath, StringComparison.OrdinalIgnoreCase))
+			{
+				return;
+			}
+			double pos = 0.0;
+			try
+			{
+				string j = await core.ExecuteScriptAsync("try{var v=document.getElementById('v');v?v.currentTime:0;}catch(e){0;}");
+				if (!string.IsNullOrEmpty(j))
+				{
+					double.TryParse(j.Trim().Trim('"'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pos);
+				}
+			}
+			catch
+			{
+			}
+			loadedPath = newPath;
+			loadedDir = System.IO.Path.GetDirectoryName(newPath);
+			loadedFile = System.IO.Path.GetFileName(newPath);
+			core.SetVirtualHostNameToFolderMapping("vw.local", loadedDir, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
+			core.NavigateToString(BuildHtml("https://vw.local/" + Uri.EscapeDataString(loadedFile), pos));
+			Store.Trace("VIDEOWALL switched to proxy: " + newPath + " pos=" + pos);
+		}
+		catch (Exception ex)
+		{
+			Store.Trace("VIDEOWALL proxy switch error: " + ex.GetType().Name + " " + ex.Message);
+		}
+	}
+public void Close()
 	{
 		stopped = true;
 		try
+		{
+			if (source != null && !source.IsDisposed && source.Handle != IntPtr.Zero)
+			{
+				VideoWallpaper.WTSUnRegisterSessionNotification(source.Handle);
+			}
+		}
+		catch
+		{
+		}
+		try
+		{
+			coverBox?.Dispose();
+		}
+		catch
+		{
+		}
+		coverBox = null;
+		try
+		{
+			coverFrame?.Dispose();
+		}
+		catch
+		{
+		}
+		coverFrame = null;		try
 		{
 			if (previewTimer != null)
 			{
@@ -1264,7 +2162,8 @@ public class VideoWindow
 				return;
 			}
 			string vol = volume.ToString(System.Globalization.CultureInfo.InvariantCulture);
-			web.CoreWebView2.ExecuteScriptAsync("try{var v=document.getElementById('v');if(v){v.volume=" + vol + ";v.muted=" + (muted ? "true" : "false") + ";v.play();}}catch(e){}");
+			string playSuffix = GameModeRules.Active ? ";" : ";v.play();"; // 游戏模式：只设音量不恢复播放
+			web.CoreWebView2.ExecuteScriptAsync("try{var v=document.getElementById('v');if(v){v.volume=" + vol + ";v.muted=" + (muted ? "true" : "false") + playSuffix + "}}catch(e){}");
 		}
 		catch
 		{

@@ -438,11 +438,11 @@ Root.Children.Add(ContentGrid);
 
 		if (WallpaperSource.DynamicWallpaperActive())
 		{
-			// 直接给 Surface 填纯色半透明，不删层、不淡入、不重建，杜绝竞争
+			// 直接�?Surface 填纯色半透明，不删层、不淡入、不重建，杜绝竞�?
 			Surface.Background = new SolidColorBrush(
 				LightTheme ? System.Windows.Media.Color.FromArgb(112, 255, 255, 255)
 						   : System.Windows.Media.Color.FromArgb(193, 20, 22, 26));
-			ReleaseBackdrop();   // 只清掉旧的截图背景层，保留 Surface 纯色
+			ReleaseBackdrop();   // 只清掉旧的截图背景层，保�?Surface 纯色
 			return;
 		}
 		if (IsVisible)
@@ -857,7 +857,7 @@ Root.Children.Add(ContentGrid);
 				};
 				liveBlurTimer.Tick += delegate
 				{
-					if (!IsVisible || GlassPercent == 0.0 || Width < 40.0 || Height < 40.0 || PauseLiveBlur || GlobalDragPaused)
+					if (!IsVisible || GlassPercent == 0.0 || Width < 40.0 || Height < 40.0 || PauseLiveBlur || GlobalDragPaused || GameModeRules.Active)
 					{
 						return;
 					}

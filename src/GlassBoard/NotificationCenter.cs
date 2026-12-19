@@ -207,14 +207,28 @@ public static class NotificationCenter
 			}
 			RefreshEntrySnapshot();
 			snapshotTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
-			snapshotTimer.Tick += (s, e) => RefreshEntrySnapshot();
+			snapshotTimer.Tick += (s, e) =>
+			{
+				if (GameModeRules.Active)
+				{
+					return; // 游戏模式全静默：不扫通知快照
+				}
+				RefreshEntrySnapshot();
+			};
 			snapshotTimer.Start();
 			// 初始对账：只同步徽标状态与灵动岛基线，不播弹跳动画
 			Task.Run(() => SyncSnapshot(false));
 			// 周期对账：有事件时 60 秒兜底；无事件（轮询模式）时 10 秒一拍保持响应速度。
 			// 查询在线程池线程执行（SyncSnapshot 内不再 Dispatcher.Invoke），慢查询不拖 UI。
 			int pollMs = eventAvailable ? 60000 : 10000;
-			resyncTimer = new System.Threading.Timer(_ => SyncSnapshot(true), null, TimeSpan.FromMilliseconds(pollMs), TimeSpan.FromMilliseconds(pollMs));
+			resyncTimer = new System.Threading.Timer(_ =>
+			{
+				if (GameModeRules.Active)
+				{
+					return; // 游戏模式全静默：不对账
+				}
+				SyncSnapshot(true);
+			}, null, TimeSpan.FromMilliseconds(pollMs), TimeSpan.FromMilliseconds(pollMs));
 			Store.Trace("NOTIFY started event=" + eventAvailable + " pollMs=" + pollMs);
 		}
 		catch (Exception ex)

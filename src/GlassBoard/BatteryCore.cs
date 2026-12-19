@@ -123,21 +123,25 @@ public static class BatteryCore
 		{
 			try
 			{
-				BatteryState next = ReadAll();
-				BatteryState prev = Current;
-				if (!next.EqualsState(prev))
+				if (!GameModeRules.Active)
 				{
-					Current = next;
-					try
+					// 游戏模式全静默：只空转不读硬件
+					BatteryState next = ReadAll();
+					BatteryState prev = Current;
+					if (!next.EqualsState(prev))
 					{
-						dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
+						Current = next;
+						try
 						{
-							Changed?.Invoke();
-						}));
-					}
-					catch
-					{
-						// 窗口已关闭时静默。
+							dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate
+							{
+								Changed?.Invoke();
+							}));
+						}
+						catch
+						{
+							// 窗口已关闭时静默。
+						}
 					}
 				}
 			}

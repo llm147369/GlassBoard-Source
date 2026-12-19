@@ -98,6 +98,18 @@ public sealed class DeviceBattery : IDisposable
 		{
 			return;
 		}
+		if (GameModeRules.Active)
+		{
+			// 游戏模式全静默：跳过采集；保持 60s 节拍（timer 一次性自续），退出后自动恢复
+			try
+			{
+				timer.Change(60000, -1);
+			}
+			catch
+			{
+			}
+			return;
+		}
 		try
 		{
 			RebuildNative();

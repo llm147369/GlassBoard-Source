@@ -41,6 +41,8 @@ public static class PanelDismissGuard
 
 	// 泵线程的 OS 线程 id（GetCurrentThreadId 在泵线程内采集），Shutdown 用 PostThreadMessage 唤醒。
 	private static volatile int hookOsThreadId;
+	// 游戏模式全静默：为消除外挂误判，钩子整体卸载（泵线程保活，等待 Resume 重装）。
+	private static volatile bool hookSuppressed;
 
 	// 会话结束（关机/注销）停机：唤醒阻塞在 GetMessage 的泵线程，让其摘钩退出。
 	// 关机时系统拆全局钩子链，钩子若仍常驻回调会被系统强行切断（LowLevelHooksTimeout），
@@ -69,6 +71,34 @@ public static class PanelDismissGuard
 
 	[DllImport("user32.dll", SetLastError = true)]
 	private static extern bool PostThreadMessage(uint threadId, uint msg, UIntPtr wParam, IntPtr lParam);
+	// 游戏模式静默：Suppress 摘钩（泵线程保活、心跳照走），Resume 重装。幂等。
+	public static void Suppress()
+	{
+		if (hookSuppressed)
+		{
+			return;
+		}
+		hookSuppressed = true;
+		int osId = hookOsThreadId;
+		if (osId != 0)
+		{
+			PostThreadMessage((uint)osId, 0x8001u, UIntPtr.Zero, IntPtr.Zero);
+		}
+	}
+
+	public static void Resume()
+	{
+		if (!hookSuppressed)
+		{
+			return;
+		}
+		hookSuppressed = false;
+		int osId = hookOsThreadId;
+		if (osId != 0)
+		{
+			PostThreadMessage((uint)osId, 0x8001u, UIntPtr.Zero, IntPtr.Zero);
+		}
+	}
 
 	[DllImport("kernel32.dll")]
 	private static extern uint GetCurrentThreadId();
@@ -104,11 +134,18 @@ public static class PanelDismissGuard
 		try
 		{
 			hookOsThreadId = (int)GetCurrentThreadId();
-			hook = SetWindowsHookEx(14, Callback, GetModuleHandle(null), 0u);
-			if (hook == IntPtr.Zero)
+			if (hookSuppressed)
 			{
-				Store.Trace("PDG hook install failed");
-				return;
+				Store.Trace("PDG hook thread started (suppressed)");
+			}
+			else
+			{
+				hook = SetWindowsHookEx(14, Callback, GetModuleHandle(null), 0u);
+				if (hook == IntPtr.Zero)
+				{
+					Store.Trace("PDG hook install failed");
+					return;
+				}
 			}
 			lastMouseTick = Environment.TickCount;
 			Store.Trace("PDG hook thread started");
@@ -116,6 +153,26 @@ public static class PanelDismissGuard
 			MSG msg;
 			while (!hookThreadQuit && !Program.Exiting && GetMessage(out msg, IntPtr.Zero, 0, 0) > 0)
 			{
+				if (msg.message == 0x8001)
+				{
+					// 游戏模式静默开关：Suppress 摘钩、Resume 重装（心跳保活不受影响）。
+					if (hookSuppressed)
+					{
+						if (hook != IntPtr.Zero)
+						{
+							UnhookWindowsHookEx(hook);
+							hook = IntPtr.Zero;
+							Store.Trace("PDG hook suppressed");
+						}
+					}
+					else if (hook == IntPtr.Zero)
+					{
+						hook = SetWindowsHookEx(14, Callback, GetModuleHandle(null), 0u);
+						lastMouseTick = Environment.TickCount;
+						Store.Trace("PDG hook resumed");
+					}
+					continue;
+				}
 				if (msg.message == 0x0113 && msg.wParam == (IntPtr)1)
 				{
 					// 心跳自愈：全局低级钩子回调若超时，系统会静默摘除钩子且无通知
@@ -125,6 +182,10 @@ public static class PanelDismissGuard
 					if (Windows.Count == 0 && Popups.Count == 0)
 					{
 						continue;
+					}
+					if (hookSuppressed)
+					{
+						continue; // 静默中：绝不重装（否则“卸了又被装回来”）
 					}
 					if (Environment.TickCount - lastMouseTick < 10000)
 					{

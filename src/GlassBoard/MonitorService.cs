@@ -135,9 +135,9 @@ namespace GlassBoard
 
 		private static void OnTimer()
 		{
-			if (!active || System.Threading.Interlocked.Exchange(ref sampling, 1) == 1)
+			if (!active || System.Threading.Interlocked.Exchange(ref sampling, 1) == 1 || GameModeRules.Active)
 			{
-				return;
+				return; // 游戏模式全静默：监控采样暂停
 			}
 			string error = null;
 			try

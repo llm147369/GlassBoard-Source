@@ -85,6 +85,7 @@ public static class IslandAudio
 	private static bool stallBusy;
 	private static bool starting;
 	private static int startGen;
+	private static volatile bool gameModePaused;
 
 	// 采集静默看门狗：WASAPI 共享流偶发静默停发（无 RecordingStopped 事件），
 	// 每 2s 检查一次，数据断流 >2.5s 且仍有使用者时强制重建采集。
@@ -93,6 +94,10 @@ public static class IslandAudio
 		if (Program.Exiting)
 		{
 			return; // 关机/注销：不再重启 WASAPI（COM 已被拆）
+		}
+		if (gameModePaused)
+		{
+			return; // 游戏模式全静默：不重建采集
 		}
 		bool needRestart = false;
 		lock (gate)
@@ -163,7 +168,53 @@ public static class IslandAudio
 		});
 	}
 
-	public static void Acquire()
+	// 游戏模式全静默：停 WASAPI 采集（含看门狗重建路径），退出后按使用者引用恢复。
+	public static void GameModePause()
+	{
+		if (gameModePaused)
+		{
+			return;
+		}
+		gameModePaused = true;
+		Stop();
+	}
+
+		public static void GameModeResume()
+	{
+		if (!gameModePaused)
+		{
+			return;
+		}
+		gameModePaused = false;
+		lock (gate)
+		{
+			if (users > 0)
+			{
+				Store.Trace("AUDIO game mode resume restart");
+				Start();
+				// 静默失败兜底：3 秒后若采集仍未建立（running=false），强制重试一次，
+				// 防止恢复路径悄悄失败导致律动/灵动岛永久无数据。
+				System.Threading.ThreadPool.QueueUserWorkItem(delegate
+				{
+					System.Threading.Thread.Sleep(3000);
+					if (gameModePaused)
+					{
+						return;
+					}
+					lock (gate)
+					{
+						if (users > 0 && !running && !starting)
+						{
+							Store.Trace("AUDIO resume verify failed, force restart");
+							ScheduleRestart();
+						}
+					}
+				});
+			}
+		}
+	}
+
+public static void Acquire()
 	{
 		lock (gate)
 		{
@@ -194,7 +245,7 @@ public static class IslandAudio
 		int myGen;
 		lock (gate)
 		{
-			if (running || starting)
+			if (running || starting || gameModePaused)
 			{
 				return;
 			}
@@ -224,6 +275,8 @@ public static class IslandAudio
 					{
 						capture = cap;
 						running = true;
+						starting = false;
+						Store.Trace("AUDIO loopback started");
 						lastDataUtc = DateTime.UtcNow;
 					}
 					else
@@ -373,6 +426,10 @@ public static class IslandAudio
 	{
 		try
 		{
+			if (gameModePaused)
+			{
+				return;
+			}
 			WasapiLoopbackCapture cap = capture;
 			if (cap == null)
 			{

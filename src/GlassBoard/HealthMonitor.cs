@@ -116,6 +116,10 @@ public static class HealthMonitor
 			{
 				return; // 关机/注销：健康探针已无意义，且 IsHungAppWindow 等系统调用会失败
 			}
+			if (GameModeRules.Active)
+			{
+				return; // 游戏模式全静默：停健康扫描（beatInput 的 ui.beat 心跳保留，双开接管判定靠它）
+			}
 			tickCounter++;
 			CheckUiJitter();
 			if (tickCounter % 5 == 0)

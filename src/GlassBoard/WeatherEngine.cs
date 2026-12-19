@@ -57,10 +57,11 @@ public sealed class WeatherEngine
 
 	private async void Fetch()
 	{
-		if (busy || closed || Program.Exiting)
+		if (busy || closed || Program.Exiting || GameModeRules.Active)
 		{
-			return;
+			return; // 游戏模式全静默：零网络请求
 		}
+
 		if (!autoCityMode && string.IsNullOrWhiteSpace(city))
 		{
 			Message = "在组件设置中填写天气城市";

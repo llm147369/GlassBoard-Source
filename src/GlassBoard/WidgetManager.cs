@@ -80,6 +80,10 @@ public sealed class WidgetManager : IDisposable
 			{
 				return;
 			}
+			if (GameModeRules.Active)
+			{
+				return; // 游戏模式全静默：天气/闹钟/组件 tick 全停，退出后自动补拉
+			}
 			// 诊断：DispatcherTimer 1s 若被 UI 线程阻塞，实际间隔会拉长到 2-3s（时钟秒数跳格）。
 			double gapMs = (DateTime.UtcNow - lastTickUtc).TotalMilliseconds;
 			if (lastTickUtc != DateTime.MinValue && gapMs > 1150.0)
@@ -675,9 +679,9 @@ public sealed class WidgetManager : IDisposable
 				break;
 			}
 			bool shrunk = false;
-			if (w > 240.0 && ox > left)
+			if (w > (kind == "calendar" ? 140.0 : 240.0) && ox > left)
 			{
-				double nw = Math.Max(240.0, ox - left);
+				double nw = Math.Max((kind == "calendar" ? 140.0 : 240.0), ox - left);
 				if (nw < w)
 				{
 					w = nw;
@@ -819,7 +823,7 @@ public sealed class WidgetManager : IDisposable
 			{
 				continue;
 			}
-			double wd = (double.IsNaN(w.Width) ? WidgetSizing.SuggestedWidth(kind, 420.0) : w.Width);
+			double wd = (double.IsNaN(w.Width) ? WidgetSizing.SuggestedWidth(kind, area.Width) : w.Width);
 			double ht = (double.IsNaN(w.Height) ? 240.0 : w.Height);
 			if (y + ht > area.Bottom - 18.0)
 			{

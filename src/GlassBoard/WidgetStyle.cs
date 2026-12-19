@@ -40,6 +40,9 @@ public class WidgetStyle
 	[DataMember]
 	public int MusicButtons;
 
+	[DataMember]
+	public int MusicLayout;
+
 	[OnDeserializing]
 	private void Defaults(StreamingContext c)
 	{
@@ -61,6 +64,7 @@ public class WidgetStyle
 		ClockSize = LayoutRules.Clamp(ClockSize, 28.0, 100.0, 48.0);
 		ClockStyle = Math.Max(0, Math.Min(ClockCatalog.Names.Length - 1, ClockStyle));
 		MusicButtons = Math.Max(0, Math.Min(4, MusicButtons));
+		MusicLayout = Math.Max(0, Math.Min(2, MusicLayout));
 	}
 
 	public static string Color(string value)
@@ -84,6 +88,6 @@ public class WidgetStyle
 
 	public string Signature()
 	{
-		return Kind + "/" + TextColor + "/" + Font + "/" + TextOpacity + "/" + ClockSize + "/" + Frameless + "/" + TextShadow + "/" + ShowDate + "/" + Hour24 + "/" + ClockStyle + "/" + MusicButtons;
+		return Kind + "/" + TextColor + "/" + Font + "/" + TextOpacity + "/" + ClockSize + "/" + Frameless + "/" + TextShadow + "/" + ShowDate + "/" + Hour24 + "/" + ClockStyle + "/" + MusicButtons + "/" + MusicLayout;
 	}
 }

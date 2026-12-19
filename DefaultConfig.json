@@ -92,7 +92,7 @@
             "Shadow": true,
             "Tint": "#FFFFFF"
         },
-        "OpacityPercent": 10,
+        "OpacityPercent": 0,
         "Radius": 20,
         "Unify": true
     },

@@ -591,7 +591,7 @@ namespace GlassBoard
 		}
 
 		// 二十四节气（1900-2100 通用公式，误差 <1 天，仅用于格内小字）。
-		private static string TermOf(DateTime day)
+		public static string TermOf(DateTime day)
 		{
 			try
 			{

@@ -105,6 +105,11 @@ public class Preferences
 	[DataMember]
 	public bool AutoGameMode;
 
+	// 首次进入设置自动展示使用指南，展示过一次后不再自动跳转
+	[DataMember]
+	public bool SettingsGuideShown;
+
+
 	[DataMember]
 	public MaterialOptions BoardMaterial = new MaterialOptions();
 	[DataMember(EmitDefaultValue = false)]

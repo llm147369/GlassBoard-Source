@@ -43,3 +43,10 @@ _review/
 _release-check/
 .codex/
 *.local
+
+# session diagnostics / test residue (never committed)
+_diag/
+_memtest/
+/fix-r18*.ps1
+/verify-r18*.ps1
+/*.mp4

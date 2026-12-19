@@ -50,6 +50,20 @@ public static class DesktopCoverGuard
 			};
 			timer.Tick += delegate
 			{
+				if (GameModeRules.Active)
+				{
+					// 游戏模式全静默：停 150ms 轮询；先复位 raise 状态，避免退出后窗口滞留置顶
+					if (raised)
+					{
+						raised = false;
+						relaxTicks = 0;
+						for (int i = 0; i < Windows.Count; i++)
+						{
+							Windows[i].apply(false);
+						}
+					}
+					return;
+				}
 				bool wasRaised = raised;
 				if (!raised)
 				{

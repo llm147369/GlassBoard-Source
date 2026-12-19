@@ -229,6 +229,10 @@ public static class DesktopVisibility
 		};
 		maintenance.Tick += (object s, EventArgs e) =>
 		{
+			if (GameModeRules.Active)
+			{
+				return; // 游戏模式全静默：不再与 explorer 通信
+			}
 			Maintain();
 		};
 	}
