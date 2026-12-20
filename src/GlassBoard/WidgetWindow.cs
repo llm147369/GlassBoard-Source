@@ -1047,6 +1047,12 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			desktopRaised = r;
 			ApplyTopmost();
+			if (Kind == "visualizer")
+			{
+				// 置顶位翻转后 WPF 会把窗口放到所在 Z 层顶部：抬起时排到 Dock 之后，
+				// 收回时压回最底，避免律动停在别的窗口上层。
+				M.C.Dock.RaiseAboveWidgets();
+			}
 		});
 		moveGrip = new Border
 		{
@@ -1213,7 +1219,17 @@ public sealed class WidgetWindow : GlassWindow
 			IntPtr hwnd = new WindowInteropHelper(this).Handle;
 			if (hwnd != IntPtr.Zero)
 			{
-				Native.SetWindowPos(hwnd, dockHwnd, 0, 0, 0, 0, 0x0013u);
+				if (desktopRaised)
+				{
+					// 桌面抬起（Win+D）时与 Dock 同处 Z 层：排在 Dock 之后（其下方）
+					Native.SetWindowPos(hwnd, dockHwnd, 0, 0, 0, 0, 0x0013u);
+				}
+				else
+				{
+					// 平时压到普通层最底。不能用 after=Dock —— Dock 置顶时跨层排序会把
+					// 律动弹到普通窗口最上层（站在别的窗口上）。
+					Native.SetWindowPos(hwnd, new IntPtr(1), 0, 0, 0, 0, 0x0013u);
+				}
 			}
 		}
 		catch (Exception ex)
@@ -1342,13 +1358,9 @@ public sealed class WidgetWindow : GlassWindow
 
 	// 组件首次显示后沉到普通窗口层底部：开启组件时不盖住用户的应用窗口。
 	// 点击组件仍可正常激活交互；Win+D 显示桌面时由 DesktopCoverGuard 临时置顶。
-	// 律动除外：它的 Z 序由 SinkBelow(Dock) 链管理。
+	// 律动组件与其他组件一致：普通状态压到窗口最底层，桌面抬起时由 SinkBelow 抬到 Dock 之后
 	internal void SinkToBottom()
 	{
-		if (Kind == "visualizer")
-		{
-			return;
-		}
 		try
 		{
 			if (Topmost)
@@ -4852,7 +4864,6 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 		}
 	}
 }
-
 
 
 

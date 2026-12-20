@@ -31,6 +31,14 @@ public static class VideoWallpaper
 	private static bool currentMuted;
 
 	private static System.Windows.Threading.DispatcherTimer watchdog;
+
+	private static IntPtr fgHook;
+
+	// 前台切换钩子回调需保持强引用，防止委托被 GC 回收后回调崩溃
+	private static readonly Native.WinEventDelegate CoverFgProc = OnCoverForeground;
+
+	// 前台变化去抖：关闭窗口的过渡态会连续触发前台变化，延迟 400ms 等前台稳定后再评估
+	private static System.Windows.Threading.DispatcherTimer coverDebounce;
 	private static int kickedCount;
 	private static int wallScanCounter;
 	private static Action<string> lastStatus;
@@ -329,7 +337,10 @@ window = new VideoWindow();
 	}
 
 		// —— 遮挡感知：全屏/最大化/锁屏/电池时暂停解码，持续遮挡 30 秒释放 WebView2 ——
-	private static DateTime coveredSince = DateTime.MinValue;
+	internal static DateTime coveredSince = DateTime.MinValue;
+	private static IntPtr lastCovFg;
+	private static bool lastCovResult;
+	private static bool covLogInit;
 
 	internal static bool SessionLocked;
 
@@ -346,6 +357,9 @@ window = new VideoWindow();
 
 	[DllImport("user32.dll")]
 	private static extern IntPtr GetForegroundWindow();
+
+	[DllImport("user32.dll")]
+	private static extern bool IsZoomed(IntPtr window);
 
 	[DllImport("user32.dll")]
 	private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
@@ -403,6 +417,24 @@ window = new VideoWindow();
 			{
 				return false;
 			}
+			// 有效性豁免：关闭过渡中的窗口（正在销毁或已不可见）判断 IsWindow/IsWindowVisible，
+			// 任一为 false 就不算覆盖，杜绝对关闭过渡态/幽灵窗口的假阳性暂停
+			if (!IsWindow(fg) || !IsWindowVisible(fg))
+			{
+				return false;
+			}
+			// 透明穿透窗口不算覆盖：如歌词悬浮层（WS_EX_TRANSPARENT），用户看不到它，
+			// 前台落在它身上不代表有东西遮住壁纸，不应暂停
+			if ((GetWindowLong(fg, -20) & 0x20) != 0)
+			{
+				return false;
+			}
+			// 最大化窗口不算覆盖：任务栏自动隐藏时最大化会盖满整个显示器，
+			// 用 WS_MAXIMIZE 与真正全屏（独占/无边框）区分，符合「最大化不暂停」预期
+			if (IsZoomed(fg))
+			{
+				return false;
+			}
 			RECT r;
 			if (!GetWindowRect(fg, out r))
 			{
@@ -417,7 +449,18 @@ window = new VideoWindow();
 			{
 				return false;
 			}
-			return r.Left <= mi.Work.Left && r.Top <= mi.Work.Top && r.Right >= mi.Work.Right && r.Bottom >= mi.Work.Bottom;
+			// 覆盖判定以整个显示器为准：最大化窗口只盖住工作区（不含任务栏），
+			// 只有真正全屏（独占/无边框，盖满整个显示器）才暂停壁纸。
+		bool result = r.Left <= mi.Monitor.Left && r.Top <= mi.Monitor.Top && r.Right >= mi.Monitor.Right && r.Bottom >= mi.Monitor.Bottom;
+		// 定位日志：仅当前台句柄或判定结果变化时输出一次（否则 2 秒轮询会刷屏）
+		if (!covLogInit || fg != lastCovFg || result != lastCovResult)
+		{
+			covLogInit = true;
+			lastCovFg = fg;
+			lastCovResult = result;
+			Store.Trace("VIDEOWALL coverdec fg=0x" + fg.ToInt64().ToString("X") + " cls=" + cls + " rect=(" + r.Left + "," + r.Top + ")-(" + r.Right + "," + r.Bottom + ") mon=(" + mi.Monitor.Left + "," + mi.Monitor.Top + ")-(" + mi.Monitor.Right + "," + mi.Monitor.Bottom + ") -> " + result);
+		}
+		return result;
 		}
 		catch
 		{
@@ -440,7 +483,19 @@ window = new VideoWindow();
 				if (coveredSince == DateTime.MinValue)
 				{
 					coveredSince = DateTime.UtcNow;
-					Store.Trace("VIDEOWALL covered: pause playback");
+					bool whyGame = false;
+					bool whyLock = false;
+					bool whyBattery = false;
+					try
+					{
+						whyGame = GameModeRules.Active;
+						whyLock = SessionLocked;
+						whyBattery = System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Offline;
+					}
+					catch
+					{
+					}
+					Store.Trace("VIDEOWALL covered: pause playback why: game=" + whyGame + " lock=" + whyLock + " battery=" + whyBattery + " fgcover=" + CoveredByForeground() + " fg=0x" + GetForegroundWindow().ToInt64().ToString("X"));
 				}
 				if (!window.WebReleased)
 				{
@@ -459,12 +514,12 @@ window = new VideoWindow();
 					coveredSince = DateTime.MinValue;
 					if (window.WebReleased)
 					{
-						Store.Trace("VIDEOWALL uncovered: rebuild webview2");
+						Store.Trace("VIDEOWALL uncovered: rebuild webview2 fg=0x" + GetForegroundWindow().ToInt64().ToString("X"));
 						window.RebuildFromCover();
 					}
 					else
 					{
-						Store.Trace("VIDEOWALL uncovered: resume playback");
+						Store.Trace("VIDEOWALL uncovered: resume playback fg=0x" + GetForegroundWindow().ToInt64().ToString("X"));
 						window.ResumePlayback();
 					}
 				}
@@ -473,6 +528,41 @@ window = new VideoWindow();
 		catch (Exception ex)
 		{
 			Store.Trace("VIDEOWALL cover eval error: " + ex.GetType().Name + " " + ex.Message);
+		}
+	}
+
+	// 前台窗口变化即时触发覆盖评估：关闭/最小化全屏应用后不用等 2 秒轮询
+	private static void OnCoverForeground(IntPtr hook, uint evt, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
+	{
+		try
+		{
+			if (evt == 3u && idObject == 0)
+			{
+				// 去抖：停止后重启，400ms 内没有新的前台变化才真正评估一次
+				if (coverDebounce == null)
+				{
+					coverDebounce = new System.Windows.Threading.DispatcherTimer
+					{
+						Interval = TimeSpan.FromMilliseconds(400.0)
+					};
+					coverDebounce.Tick += delegate
+					{
+						try
+						{
+							coverDebounce.Stop();
+							EvaluateCover();
+						}
+						catch
+						{
+						}
+					};
+				}
+				coverDebounce.Stop();
+				coverDebounce.Start();
+			}
+		}
+		catch
+		{
 		}
 	}
 
@@ -776,6 +866,17 @@ private static bool IsWallpaperEngineRunning()
 		{
 			Interval = TimeSpan.FromSeconds(2.0)
 		};
+		if (fgHook == IntPtr.Zero)
+		{
+			try
+			{
+				// EVENT_SYSTEM_FOREGROUND=3，WINEVENT_OUTOFCONTEXT=0：回调投递到本 UI 线程
+				fgHook = Native.SetWinEventHook(3u, 3u, IntPtr.Zero, CoverFgProc, 0u, 0u, 0u);
+			}
+			catch
+			{
+			}
+		}
 		watchdog.Tick += delegate
 		{
 			try
@@ -1844,6 +1945,7 @@ public void ResumePlayback()
 			VideoWallpaper.FlushPendingProxy();
 			if (VideoWallpaper.CoveredNow)
 			{
+				VideoWallpaper.coveredSince = DateTime.UtcNow; // 标记暂停态，供 EvaluateCover 恢复分支自动续播
 				PausePlayback(); // 加载完成时已被遮挡（游戏模式/全屏/锁屏/电池）：压住自动播放
 			}
 		}
