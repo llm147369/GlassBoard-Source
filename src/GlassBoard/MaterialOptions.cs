@@ -52,6 +52,10 @@ public class MaterialOptions
 	[DataMember]
 	public bool LiveBlur;
 
+	// tint 层不透明度：1.0 = 随 GlassPercent 统一控制；Mica 档 0.15 = 约 10% 白色很淡一层
+	[DataMember]
+	public double TintOpacity = 1.0;
+
 	[OnDeserializing]
 	private void Defaults(StreamingContext context)
 	{
@@ -60,6 +64,7 @@ public class MaterialOptions
 		Tint = "";
 		Saturation = 1.0;
 		TintAlpha = 0.10;
+		TintOpacity = 1.0;
 	}
 
 	public void Normalize()
@@ -69,6 +74,7 @@ public class MaterialOptions
 		Grain = LayoutRules.Clamp(Grain, 0.0, 1.0, 0.0);
 		Saturation = LayoutRules.Clamp(Saturation, 1.0, 2.0, 1.0);
 		TintAlpha = LayoutRules.Clamp(TintAlpha, 0.0, 0.5, 0.10);
+		TintOpacity = LayoutRules.Clamp(TintOpacity, 0.0, 1.0, 1.0);
 		BlurOverride = LayoutRules.Clamp(BlurOverride, 0.0, 96.0, 0.0);
 		if (!Regex.IsMatch(Tint ?? "", "^#[a-fA-F0-9]{6}$"))
 		{

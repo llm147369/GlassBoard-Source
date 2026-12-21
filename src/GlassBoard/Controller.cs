@@ -932,6 +932,8 @@ public class Controller
 		Prefs.BoardMaterial = g.Material.Copy();
 		Prefs.Widgets.Material = g.Material.Copy();
 		Prefs.Dock.OpacityPercent = g.OpacityPercent;
+		// 统一模式：组件玻璃跟随全局透明度，唯一来源 GlobalStyle.OpacityPercent
+		Prefs.Widgets.OpacityPercent = g.OpacityPercent;
 		// 统一透明度拉到 100%：Dock 全透且无边框；大面板保留 10% 底与边框（留一点边）。
 		// 组件背景跟随全局材质与透明度（Widgets.Material 与 GlobalStyle 由 ApplyGlobalStyle 统一同步）。
 		Prefs.OpacityPercent = Math.Max(10.0, g.OpacityPercent);
@@ -2297,6 +2299,7 @@ public class Controller
 		};
 		bool flag = false;
 		bool cleaned = false;
+		bool glassDirty = false;
 		// 设置打开前大面板是否开着：关窗后据此决定是否立即重开大面板（及时渲染新样式）
 		bool boardWasOpen = false;
 		Action cleanup = () =>
@@ -2325,12 +2328,24 @@ public class Controller
 			preview.Stop();
 			stateTimer.Stop();
 			Save();
+				Store.Trace("GLASS cleanup dirty=" + glassDirty + " unify=" + Prefs.GlobalStyle.Unify + " light=" + Prefs.Light + " op=" + Prefs.OpacityPercent + " dockOp=" + Prefs.Dock.OpacityPercent + " wOp=" + Prefs.Widgets.OpacityPercent + " wMatTint=" + (Prefs.Widgets.Material.Tint ?? ""));
+			if (glassDirty)
+			{
+				ApplyGlobalStyle();
+				Dock.SetMaterial(Prefs.Dock.Material);
+				Board.SetMaterial(Prefs.BoardMaterial);
+				Board.SetGlassOpacity(Prefs.OpacityPercent ?? 72.0);
+				Dock.SetGlassOpacity(Prefs.Dock.OpacityPercent);
+				Board.SetSurfaceRadius(Prefs.Dock.Radius);
+				Board.Render();
+			}
 			try
 			{
 				if (!ShuttingDown)
 				{
 					Dock.Refresh();
 					RefreshWidgets();
+					widgets?.ApplyGlass();
 					// 大面板及时渲染：设置打开前大面板是开着的 → 关窗后立即重开，样式改动当场可见
 					if (boardWasOpen)
 					{
@@ -2693,6 +2708,14 @@ public class Controller
 			}
 			Action liveGlobal = delegate
 			{
+				glassDirty = true;
+			try
+			{
+				Store.Trace("GLASS liveGlobal unify=" + g.Unify + " light=" + Prefs.Light + " op=" + g.OpacityPercent + " dockOp=" + draft.OpacityPercent + " wOp=" + Prefs.Widgets.OpacityPercent + " matTint=" + (g.Material.Tint ?? ""));
+			}
+			catch
+			{
+			}
 				live();
 				ApplyGlobalStyle();
 				// 玻璃模糊/材质变化需要重捕重烘焙背景，否则拖完滑杆窗口毫无反应
@@ -2708,6 +2731,18 @@ public class Controller
 				Board.SetSurfaceRadius(Prefs.Dock.Radius);
 				Board.Render();
 				RefreshWidgets();
+				widgets?.ApplyGlass();
+			};
+			// 统一模式拖动透明度滑条时的轻量下发：只改浓度，不重烘焙材质、不写盘，避免闪烁
+			Action ApplyUnifiedOpacity = delegate
+			{
+				Prefs.Dock.OpacityPercent = g.OpacityPercent;
+				Prefs.Widgets.OpacityPercent = g.OpacityPercent;
+				Prefs.OpacityPercent = Math.Max(10.0, g.OpacityPercent);
+				Dock.SetGlassOpacity(Prefs.Dock.OpacityPercent);
+				Board.SetGlassOpacity(Prefs.OpacityPercent ?? 72.0);
+				widgets?.ApplyGlass();
+				glassDirty = true;
 			};
 			Slider uOpacity = null;
 			Slider uBoard = null;
@@ -2852,10 +2887,11 @@ public class Controller
 			});
 			uOpacity = func2(stackPanel2, "统一透明度", 0.0, 100.0, 100.0 - g.OpacityPercent, 5.0, "%", (double opacity) =>
 			{
-				// 与 Dock/大面板/组件透明度滑杆一致：拉高 = 更透明（100% 全透明）
 				g.OpacityPercent = 100.0 - opacity;
-				liveGlobal();
+				ApplyUnifiedOpacity();
 			});
+			uOpacity.PreviewMouseLeftButtonUp += (object a, System.Windows.Input.MouseButtonEventArgs e) => liveGlobal();
+			uOpacity.KeyUp += (object a, System.Windows.Input.KeyEventArgs e) => liveGlobal();
 			func3(stackPanel2, "使用浅色玻璃", Prefs.Light, (bool light) =>
 			{
 				Prefs.Light = light;
@@ -2874,7 +2910,7 @@ public class Controller
 				if (g.Unify)
 				{
 					g.OpacityPercent = 100.0 - num3;
-					liveGlobal();
+					ApplyUnifiedOpacity();
 					return;
 				}
 				Opacity(100.0 - num3);
@@ -2884,6 +2920,8 @@ public class Controller
 				Dock.SetGlassOpacity(draft.OpacityPercent);
 				Save();
 			});
+			uBoard.PreviewMouseLeftButtonUp += (object a, System.Windows.Input.MouseButtonEventArgs e) => liveGlobal();
+			uBoard.KeyUp += (object a, System.Windows.Input.KeyEventArgs e) => liveGlobal();
 			func3(stackPanel2, "启用界面动效", draft.MotionEnabled, (bool motionEnabled) =>
 			{
 				draft.MotionEnabled = motionEnabled;
@@ -5303,12 +5341,13 @@ public class Controller
 		"标准毛玻璃", "磨砂霜感", "浓郁深色", "Apple 玻璃"
 	};
 
-	private static readonly (int kind, double gloss, double grain, string tint, double saturation, double tintAlpha, bool tintBlend, bool specular, bool hairline, double blurOverride, bool liveBlur)[] MaterialPresetValues = new (int, double, double, string, double, double, bool, bool, bool, double, bool)[]
+	private static readonly (int kind, double gloss, double grain, string tint, double saturation, double tintAlpha, bool tintBlend, bool specular, bool hairline, double blurOverride, bool liveBlur, double tintOpacity)[] MaterialPresetValues = new (int, double, double, string, double, double, bool, bool, bool, double, bool, double)[]
 	{
-		(0, 0.15, 0.0, "",       1.0, 0.10, false, false, false, 0.0,  false),
-		(0, 0.0,  0.60, "#E4E9F2", 1.0, 0.10, false, false, false, 0.0,  false),
-		(2, 0.10, 0.0, "#16213A", 1.0, 0.10, false, false, false, 0.0,  false),
-		(2, 0.35, 0.06, "",       1.15, 0.10, true,  true,  true,  40.0, true)
+		// preset 0 = Mica (blur 28 + saturate 1.6 + rgba(255,255,255,0.10))
+		(0, 0.15, 0.0, "#FFFFFF", 1.6, 0.10, false, false, false, 0.0,  false, 0.15),
+		(0, 0.0,  0.60, "#E4E9F2", 1.0, 0.10, false, false, false, 0.0,  false, 1.0),
+		(2, 0.10, 0.0, "#16213A", 1.0, 0.10, false, false, false, 0.0,  false, 1.0),
+		(2, 0.35, 0.06, "",       1.15, 0.10, true,  true,  true,  40.0, true,  1.0)
 	};
 
 	private static int MaterialPresetIndex(MaterialOptions m)
@@ -5344,6 +5383,7 @@ public class Controller
 		m.Hairline = MaterialPresetValues[i].hairline;
 		m.BlurOverride = MaterialPresetValues[i].blurOverride;
 		m.LiveBlur = MaterialPresetValues[i].liveBlur;
+		m.TintOpacity = MaterialPresetValues[i].tintOpacity;
 	}
 
 	// 旧版 Apple 玻璃（TintBlend=true 但无 LiveBlur 字段，反序列化后为 false）升级为

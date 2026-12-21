@@ -1308,7 +1308,7 @@ private static bool IsWallpaperEngineRunning()
 	internal static extern bool MoveWindow(IntPtr hWnd, int x, int y, int cx, int cy, bool repaint);
 
 	[DllImport("user32.dll")]
-	private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+	internal static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
 
 	[DllImport("user32.dll")]
 	private static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr wParam, IntPtr lParam, uint flags, uint timeout, out IntPtr result);
@@ -2077,6 +2077,16 @@ public void ResumePlayback()
 			Store.Trace("VIDEOWALL cover rebuild begin pos=" + coverPosition);
 			try
 			{
+				if (coverBox != null && !coverBox.IsDisposed && coverBox.Visible)
+				{
+					VideoWallpaper.SetWindowPos(coverBox.Handle, new IntPtr(1), 0, 0, 0, 0, 0x0013);
+				}
+			}
+			catch
+			{
+			}
+			try
+			{
 				web?.Dispose();
 			}
 			catch
@@ -2096,7 +2106,7 @@ public void ResumePlayback()
 			web.CreateControl();
 			VideoWallpaper.SetParent(web.Handle, source.Handle);
 			VideoWallpaper.MoveWindow(web.Handle, 0, 0, winW, winH, true);
-			web.Visible = true; // visible init: hidden WebView2 never fires page events; coverBox stays on top // 重建期间静态帧在台前，ready 后再显示
+			web.Visible = true; // visible init: hidden WebView2 never fires page events; coverBox pinned under web (no Chromium occlusion)
 			System.Threading.Tasks.Task ensureTask = web.EnsureCoreWebView2Async(env);
 			if (await System.Threading.Tasks.Task.WhenAny(ensureTask, System.Threading.Tasks.Task.Delay(20000)) != ensureTask)
 			{
@@ -2109,6 +2119,11 @@ public void ResumePlayback()
 				return;
 			}
 			core = web.CoreWebView2;
+			if (coverBox != null)
+			{
+				coverBox.Visible = false;
+			}
+			Store.Trace("VIDEOWALL cover rebuild core ready");
 			web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
 			web.CoreWebView2.Settings.IsStatusBarEnabled = false;
 			web.CoreWebView2.Settings.IsZoomControlEnabled = false;

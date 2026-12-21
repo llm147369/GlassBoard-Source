@@ -72,6 +72,8 @@ namespace GlassBoard
 		private static PerformanceCounter[] gpuCounters;
 		private static readonly Dictionary<string, bool> demand = new Dictionary<string, bool>();
 		private static volatile bool active;
+	public static bool Active { get { return active; } }
+	private static DateTime monGameLogAt;
 
 		private static long ToLong(FILETIME ft)
 		{
@@ -84,12 +86,17 @@ namespace GlassBoard
 		{
 			bool start;
 			bool stop;
+			bool prevActive = active;
 			lock (demand)
 			{
 				demand[key] = on;
 				active = demand.Values.Any((bool v) => v);
 				start = (active && timer == null);
 				stop = (!active && timer != null);
+			}
+			if (active != prevActive)
+			{
+				Store.Trace("MON active=" + active + " key=" + key + " on=" + on);
 			}
 			if (start)
 			{
@@ -135,9 +142,18 @@ namespace GlassBoard
 
 		private static void OnTimer()
 		{
-			if (!active || System.Threading.Interlocked.Exchange(ref sampling, 1) == 1 || GameModeRules.Active)
+			if (!active || System.Threading.Interlocked.Exchange(ref sampling, 1) == 1)
 			{
-				return; // 游戏模式全静默：监控采样暂停
+				return;
+			}
+			if (GameModeRules.Active)
+			{
+				if ((DateTime.UtcNow - monGameLogAt).TotalSeconds >= 30.0)
+				{
+					monGameLogAt = DateTime.UtcNow;
+					Store.Trace("MON blocked by game mode");
+				}
+				return;
 			}
 			string error = null;
 			try
@@ -146,7 +162,12 @@ namespace GlassBoard
 				SampleMemory();
 				SampleNetwork();
 				SampleGpu();
+				bool monFirst = !Latest;
 				Latest = true;
+				if (monFirst)
+				{
+					Store.Trace("MON first sample ok cpu=" + CpuPercent.ToString("0") + " mem=" + MemPercent.ToString("0") + " gpu=" + GpuPercent.ToString("0"));
+				}
 			}
 			catch (Exception ex)
 			{

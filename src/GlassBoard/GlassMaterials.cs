@@ -40,7 +40,7 @@ public static class GlassMaterials
 			double a = Math.Min(options.TintAlpha, 0.30);
 			color = Color.FromRgb((byte)((double)(int)color.R + ((double)(int)overlay.R - (double)(int)color.R) * a), (byte)((double)(int)color.G + ((double)(int)overlay.G - (double)(int)color.G) * a), (byte)((double)(int)color.B + ((double)(int)overlay.B - (double)(int)color.B) * a));
 		}
-		color.A = (byte)Math.Round(percent * 255.0 / 100.0);
+		color.A = (byte)Math.Round(percent * Math.Max(0.0, Math.Min(1.0, options.TintOpacity)) * 255.0 / 100.0);
 		// 实时背景模糊（Apple 玻璃）微透：底色平铺低浓度（不再叠加顶部深/底部浅的渐变），
 		// 底图保持通透——玻璃只做模糊 + 微透，色调 100% 跟壁纸走。
 		if (options.LiveBlur)
@@ -91,6 +91,12 @@ public static class GlassMaterials
 
 	public static bool DarkSurface(MaterialOptions options, bool light)
 	{
+		// Mica 类浅色玻璃：tint 为浅色且 TintOpacity 被压低到 0.5 以下时，改用深色前景文字；
+		// 其余保持原语义：深色 tint 用浅色文字，浅色主题 / 深色主题默认用浅色文字。
+		if (options != null && options.TintOpacity < 0.5 && !string.IsNullOrWhiteSpace(options.Tint) && !IsDarkTint(options.Tint))
+		{
+			return false;
+		}
 		return IsDarkTint(options?.Tint) || !light;
 	}
 

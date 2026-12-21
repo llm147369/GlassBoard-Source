@@ -77,13 +77,11 @@ public sealed class WidgetWindow : GlassWindow
 	private readonly List<Grid> monRows = new List<Grid>();
 	private readonly List<Grid> batteryRows = new List<Grid>();
 	private bool dragMoved;
+	private DateTime monLogAt;
 	private bool capturedForDrag;
 	private int dragFrameNo;
 	private Rect dragWa;
 	private System.Windows.Media.Effects.Effect dragSavedShadow;
-	private bool dragFrameHooked;
-	private double prevDragLeft;
-	private double prevDragTop;
 
 	private ScrollViewer viewport;
 
@@ -303,16 +301,8 @@ public sealed class WidgetWindow : GlassWindow
 				}
 				dragMoved = true;
 				DragShadowOff();
-				try
-				{
-					DragMove();
-				}
-				catch
-				{
-				}
+				DragMove();
 				FinishDrag();
-				dragActive = false;
-				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
 				return;
 			}
 		};
@@ -325,6 +315,8 @@ public sealed class WidgetWindow : GlassWindow
 				FinishDrag();
 			}
 			dragActive = false;
+			gripDragging = false;
+			GlassWindow.GlobalDragPaused = gripDragging || dragActive;
 		};
 		Root.PreviewMouseLeftButtonUp += (object a, MouseButtonEventArgs e) =>
 		{
@@ -334,6 +326,8 @@ public sealed class WidgetWindow : GlassWindow
 				return;
 			}
 			FinishDrag();
+			gripDragging = false;
+			GlassWindow.GlobalDragPaused = gripDragging || dragActive;
 		};
 		Root.PreviewMouseLeftButtonDown += (object a, MouseButtonEventArgs e) =>
 		{
@@ -381,7 +375,6 @@ public sealed class WidgetWindow : GlassWindow
 		dragMoved = false;
 		dragActive = false;
 				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
-		UnhookDragFrame();
 		DragShadowOn();
 		try
 		{
@@ -434,24 +427,20 @@ public sealed class WidgetWindow : GlassWindow
 		{
 			return;
 		}
-		double beforeL = Left;
-		double beforeT = Top;
+		Point p = Mouse.GetPosition(null);
+		dragActive = true;
+		GlassWindow.GlobalDragPaused = true;
+		dragMoved = true;
+		capturedForDrag = false;
+		dragFrameNo = 0;
+		dragDownPoint = p;
+		dragWa = DesktopWindowPolicy.WorkArea(this);
+		dragOffsetX = p.X - Left;
+		dragOffsetY = p.Y - Top;
 		DragShadowOff();
-		try
-		{
-			DragMove();
-		}
-		catch
-		{
-		}
-		if (Math.Abs(Left - beforeL) > 0.5 || Math.Abs(Top - beforeT) > 0.5)
-		{
-			dragMoved = true;
-		}
+		DragMove();
 		FinishDrag();
-		DragShadowOn();
-		dragActive = false;
-		GlassWindow.GlobalDragPaused = gripDragging || dragActive;
+		Store.Trace("WIDGET DRAG manual down kind=" + Kind + " off=" + Math.Round(dragOffsetX) + "," + Math.Round(dragOffsetY) + " at=" + Math.Round(Left) + "," + Math.Round(Top));
 	}
 
 	// 拖动管线统一入口：候选位置 → WidgetManager.SolvePlacement（工作区钳制 → 屏幕边吸附 →
@@ -484,60 +473,48 @@ public sealed class WidgetWindow : GlassWindow
 			dragSavedShadow = null;
 		}
 	}
-
-	// 渲染帧驱动主循环：每渲染帧恰移动一次，窗口位置与合成帧率严格同步。
-	// MouseMove 事件与渲染线程不同步时，事件采样会呈阶梯式落位（一抽一抽），
-	// 由渲染帧统一取最新鼠标位置可完全消除；MouseMove 路径保留作兜底。
-	private void HookDragFrame()
+	private void OnWidgetSourceInitialized(object sender, EventArgs e)
 	{
-		if (dragFrameHooked)
+		System.Windows.Interop.HwndSource hwndSource = (System.Windows.Interop.HwndSource)System.Windows.PresentationSource.FromVisual(this);
+		if (hwndSource != null)
 		{
-			return;
+			hwndSource.AddHook(WidgetWndProc);
 		}
-		dragFrameHooked = true;
-		CompositionTarget.Rendering += DragFrameTick;
 	}
 
-	private void UnhookDragFrame()
+	private const int WM_MOVING = 0x0216;
+
+	[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+	private struct WIDGETRECT
 	{
-		if (!dragFrameHooked)
-		{
-			return;
-		}
-		dragFrameHooked = false;
-		CompositionTarget.Rendering -= DragFrameTick;
+		public int Left;
+		public int Top;
+		public int Right;
+		public int Bottom;
 	}
 
-	private void DragFrameTick(object sender, EventArgs e)
+	private IntPtr WidgetWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
 	{
-		if (!dragActive)
+		if (msg == WM_MOVING && lParam != IntPtr.Zero)
 		{
-			UnhookDragFrame();
-			return;
+			WIDGETRECT wrect = (WIDGETRECT)System.Runtime.InteropServices.Marshal.PtrToStructure(lParam, typeof(WIDGETRECT));
+			Rect wa = DesktopWindowPolicy.WorkArea(this);
+			int ww = wrect.Right - wrect.Left;
+			int wh = wrect.Bottom - wrect.Top;
+			int nleft = (int)Math.Round(FeatureRules.Position(wrect.Left, wa.Left, wa.Width, ww));
+			int ntop = (int)Math.Round(FeatureRules.Position(wrect.Top, wa.Top, wa.Height, wh));
+			if (nleft != wrect.Left || ntop != wrect.Top)
+			{
+				wrect.Left = nleft;
+				wrect.Top = ntop;
+				wrect.Right = nleft + ww;
+				wrect.Bottom = ntop + wh;
+				System.Runtime.InteropServices.Marshal.StructureToPtr(wrect, lParam, false);
+				handled = true;
+				Store.Trace("WIDGET DRAG moving clamp kind=" + Kind + " -> " + nleft + "," + ntop + " " + ww + "x" + wh);
+			}
 		}
-		if ((Native.GetAsyncKeyState(1) & 0x8000) == 0)
-		{
-			FinishDrag();
-			dragActive = false;
-				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
-			return;
-		}
-		if (!dragMoved)
-		{
-			return;
-		}
-		Point p = Mouse.GetPosition(null);
-		Rect wa = dragWa;
-		double prevDragLeft = Left;
-		double prevDragTop = Top;
-		Left = FeatureRules.Position(p.X - dragOffsetX, wa.Left, wa.Width, Width);
-		Top = FeatureRules.Position(p.Y - dragOffsetY, wa.Top, wa.Height, Height);
-		if (Math.Abs(prevDragTop - Top) > 60.0 || Math.Abs(prevDragLeft - Left) > 60.0)
-		{
-			Store.Trace("WIDGET DRAG fjump kind=" + Kind + " before=" + Math.Round(prevDragLeft) + "," + Math.Round(prevDragTop) + " set=" + Math.Round(Left) + "," + Math.Round(Top) + " size=" + Math.Round(Width) + "x" + Math.Round(Height) + " mouse=" + Math.Round(p.X) + "," + Math.Round(p.Y));
-		}
-		// 整窗标脏重合成：透明窗口快速移动时 DWM 会在旧位置留残影（闪出另一个组件）。
-		Root.InvalidateVisual();
+		return IntPtr.Zero;
 	}
 
 
@@ -1090,6 +1067,7 @@ public sealed class WidgetWindow : GlassWindow
 			}
 		};
 		Root.Children.Add(moveGrip);
+		SourceInitialized += OnWidgetSourceInitialized;
 		moveGrip.PreviewMouseLeftButtonDown += (object s, MouseButtonEventArgs e) =>
 		{
 			if (M.C.Prefs.Widgets.Locked)
@@ -1130,16 +1108,9 @@ public sealed class WidgetWindow : GlassWindow
 				}
 				dragMoved = true;
 				DragShadowOff();
-				try
-				{
-					DragMove();
-				}
-				catch
-				{
-				}
-				FinishDrag();
+				DragMove();
 				gripDragging = false;
-				GlassWindow.GlobalDragPaused = gripDragging || dragActive;
+				FinishDrag();
 				return;
 			}
 		};
@@ -1272,6 +1243,7 @@ public sealed class WidgetWindow : GlassWindow
 			{
 				vizScaleHost.LayoutTransform = new System.Windows.Media.ScaleTransform((Width - 28.0) / 380.0, (Height - 28.0) / 190.0);
 			}
+			Store.Trace("WIDGET viz size kind=" + Kind + " posW=" + vizSize.Width + " posH=" + vizSize.Height + " W=" + Math.Round(Width) + " H=" + Math.Round(Height));
 		}
 		else
 		{
@@ -2123,6 +2095,11 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 		ContentGrid.Children.Add(viewport);
 		BuildVizScene();
 		StartVizLoop();
+		if (vizScaleHost != null)
+		{
+			vizScaleHost.LayoutTransform = new System.Windows.Media.ScaleTransform((Width - 28.0) / 380.0, (Height - 28.0) / 190.0);
+			Store.Trace("WIDGET viz panel built kind=" + Kind + " W=" + Math.Round(Width) + " H=" + Math.Round(Height) + " scale=" + Math.Round((Width - 28.0) / 380.0, 3) + "x" + Math.Round((Height - 28.0) / 190.0, 3));
+		}
 	}
 
 	private ContextMenu WidgetMenu(string kind)
@@ -2867,6 +2844,11 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 		}
 		// 需求上报永远执行（采样表启停由引用计数决定）；UI 刷新在任一组件拖动期间让路。
 		MonitorService.SetActive("widget:" + Kind, Kind == "monitor" && IsVisible);
+		if ((DateTime.UtcNow - monLogAt).TotalSeconds >= 15.0)
+		{
+			monLogAt = DateTime.UtcNow;
+			Store.Trace("WIDGET MON kind=" + Kind + " vis=" + IsVisible + " drag=" + dragging + " active=" + MonitorService.Active + " latest=" + MonitorService.Latest + " cpu=" + MonitorService.CpuPercent.ToString("0") + " mem=" + MonitorService.MemPercent.ToString("0"));
+		}
 		if (dragging || !MonitorService.Latest)
 		{
 			return;

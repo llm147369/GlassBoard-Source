@@ -307,6 +307,26 @@ public sealed class WidgetManager : IDisposable
 		}
 	}
 
+	// 统一外观/透明度改动后显式下发到每个组件窗口（不依赖签名重建）
+	public void ApplyGlass()
+	{
+		foreach (WidgetWindow value in windows.Values.ToList())
+		{
+			if (value.Kind == "visualizer")
+			{
+				continue;
+			}
+			try
+			{
+				value.ApplyWidgetGlass();
+			}
+			catch (Exception ex)
+			{
+				Store.Log(ex);
+			}
+		}
+	}
+
 	// 全分离改造后窗口高度一律由内容自适应（FitContent），DIY 高度滑杆之外不应有固定高度。
 	// 老版本迁移时曾把旧面板高度平摊进 Height——这里一次性释放（律动除外，其尺寸完全由 DIY 决定），
 	// 之后新建/恢复的组件都按内容自然高度落位。
@@ -556,6 +576,108 @@ public sealed class WidgetManager : IDisposable
 	// 冲突解算：先平移自己让位（取位移最小的方向，锚住远离障碍物的一边）；仍放不下再钳制自身
 	// 尺寸到刚好不重叠（不低于最小 240×140）。**永不修改其他组件的 Left/Top**。
 	// 拖动路径传 snapEdges/snapNeighbors=true（贴边滑动、邻居吸附体验），其余路径 false。
+	// Snap tolerance shared by drop-time SolvePlacement and live drag magnet (px)
+	internal static double SnapThreshold = 14.0;
+
+	// Live drag magnet: pull toward screen edges / neighbor edges while within SnapThreshold.
+	// Smooth per-frame approach; final alignment still done by SolvePlacement on drop.
+	internal Rect SnapMagnet(WidgetWindow self, Rect want)
+	{
+		Rect work = (self != null ? DesktopWindowPolicy.WorkArea(self) : SystemParameters.WorkArea);
+		double w = want.Width;
+		double h = want.Height;
+		double left = want.Left;
+		double top = want.Top;
+		left = MagnetAxis(left, work.Left);
+		left = MagnetAxis(left, work.Right - w);
+		top = MagnetAxis(top, work.Top);
+		top = MagnetAxis(top, work.Bottom - h);
+		foreach (WidgetWindow p in Obstacles(self))
+		{
+			double ox = p.Left;
+			double oy = p.Top;
+			double ow = p.Width;
+			double oh = p.Height;
+			if (top < oy + oh + SnapThreshold && top + h > oy - SnapThreshold)
+			{
+				left = MagnetAxis(left, ox);
+				left = MagnetAxis(left, ox + ow - w);
+				left = MagnetAxis(left, ox + ow);
+				left = MagnetAxis(left, ox - w);
+			}
+			if (oh - h > SnapThreshold)
+			{
+				double ct = oy + (oh - h) / 2.0;
+				if (Math.Abs(top - ct) <= SnapThreshold && !Intersects(left, ct, w, h, p))
+				{
+					top = MagnetAxis(top, ct);
+				}
+			}
+			if (left < ox + ow + SnapThreshold && left + w > ox - SnapThreshold)
+			{
+				top = MagnetAxis(top, oy);
+				top = MagnetAxis(top, oy + oh - h);
+				top = MagnetAxis(top, oy + oh);
+				top = MagnetAxis(top, oy - h);
+			}
+			if (ow - w > SnapThreshold)
+			{
+				double cl = ox + (ow - w) / 2.0;
+				if (Math.Abs(left - cl) <= SnapThreshold && !Intersects(left, top, w, h, p))
+				{
+					left = MagnetAxis(left, cl);
+				}
+			}
+		}
+		List<WidgetWindow> obs = Obstacles(self);
+		for (int guard = 0; guard < 16; guard++)
+		{
+			WidgetWindow hit = null;
+			foreach (WidgetWindow p in obs)
+			{
+				if (Intersects(left, top, w, h, p))
+				{
+					hit = p;
+					break;
+				}
+			}
+			if (hit == null)
+			{
+				break;
+			}
+			double ox = hit.Left;
+			double oy = hit.Top;
+			double ow = hit.Width;
+			double oh = hit.Height;
+			double best = double.MaxValue;
+			double bestL = left;
+			double bestT = top;
+			TryShift(ox - w, top, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			TryShift(ox + ow, top, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			TryShift(left, oy - h, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			TryShift(left, oy + oh, ref left, ref top, ref best, ref bestL, ref bestT, w, h, obs, work);
+			if (best < double.MaxValue)
+			{
+				left = bestL;
+				top = bestT;
+				continue;
+			}
+			break;
+		}
+		return new Rect(left, top, w, h);
+	}
+
+	private static double MagnetAxis(double current, double line)
+	{
+		double d = line - current;
+		double ad = Math.Abs(d);
+		if (ad <= SnapThreshold)
+		{
+			return (ad <= 2.0) ? line : current + d * 0.45;
+		}
+		return current;
+	}
+
 	internal Rect SolvePlacement(string kind, Rect want, bool snapEdges, bool snapNeighbors, bool allowShrink)
 	{
 		windows.TryGetValue(kind, out WidgetWindow self);
@@ -579,19 +701,19 @@ public sealed class WidgetManager : IDisposable
 		}
 		if (snapEdges)
 		{
-			if (Math.Abs(left - work.Left) <= 14.0)
+			if (Math.Abs(left - work.Left) <= SnapThreshold)
 			{
 				left = work.Left;
 			}
-			else if (Math.Abs(left + w - work.Right) <= 14.0)
+			else if (Math.Abs(left + w - work.Right) <= SnapThreshold)
 			{
 				left = work.Right - w;
 			}
-			if (Math.Abs(top - work.Top) <= 14.0)
+			if (Math.Abs(top - work.Top) <= SnapThreshold)
 			{
 				top = work.Top;
 			}
-			else if (Math.Abs(top + h - work.Bottom) <= 14.0)
+			else if (Math.Abs(top + h - work.Bottom) <= SnapThreshold)
 			{
 				top = work.Bottom - h;
 			}
@@ -604,44 +726,60 @@ public sealed class WidgetManager : IDisposable
 				double oy = p.Top;
 				double ow = p.Width;
 				double oh = p.Height;
-				bool vRange = top < oy + oh + 14.0 && top + h > oy - 14.0;
+				bool vRange = top < oy + oh + SnapThreshold && top + h > oy - SnapThreshold;
 				if (vRange)
 				{
-					if (Math.Abs(left - ox) <= 14.0)
+					if (Math.Abs(left - ox) <= SnapThreshold)
 					{
 						left = ox;
 					}
-					else if (Math.Abs(left + w - (ox + ow)) <= 14.0)
+					else if (Math.Abs(left + w - (ox + ow)) <= SnapThreshold)
 					{
 						left = ox + ow - w;
 					}
-					else if (Math.Abs(left - (ox + ow)) <= 14.0)
+					else if (Math.Abs(left - (ox + ow)) <= SnapThreshold)
 					{
 						left = ox + ow;
 					}
-					else if (Math.Abs(left + w - ox) <= 14.0)
+					else if (Math.Abs(left + w - ox) <= SnapThreshold)
 					{
 						left = ox - w;
 					}
+					if (oh - h > SnapThreshold)
+					{
+						double ct = oy + (oh - h) / 2.0;
+						if (Math.Abs(top - ct) <= SnapThreshold)
+						{
+							top = ct;
+						}
+					}
 				}
-				bool hRange = left < ox + ow + 14.0 && left + w > ox - 14.0;
+				bool hRange = left < ox + ow + SnapThreshold && left + w > ox - SnapThreshold;
 				if (hRange)
 				{
-					if (Math.Abs(top - oy) <= 14.0)
+					if (Math.Abs(top - oy) <= SnapThreshold)
 					{
 						top = oy;
 					}
-					else if (Math.Abs(top + h - (oy + oh)) <= 14.0)
+					else if (Math.Abs(top + h - (oy + oh)) <= SnapThreshold)
 					{
 						top = oy + oh - h;
 					}
-					else if (Math.Abs(top - (oy + oh)) <= 14.0)
+					else if (Math.Abs(top - (oy + oh)) <= SnapThreshold)
 					{
 						top = oy + oh;
 					}
-					else if (Math.Abs(top + h - oy) <= 14.0)
+					else if (Math.Abs(top + h - oy) <= SnapThreshold)
 					{
 						top = oy - h;
+					}
+					if (ow - w > SnapThreshold)
+					{
+						double cl = ox + (ow - w) / 2.0;
+						if (Math.Abs(left - cl) <= SnapThreshold)
+						{
+							left = cl;
+						}
 					}
 				}
 			}
@@ -834,7 +972,7 @@ public sealed class WidgetManager : IDisposable
 			WidgetKindPosition pos = o.KindPos(kind);
 			pos.Left = x - wd;
 			pos.Top = y;
-			w.Relocate(pos.Left.Value, pos.Top.Value);
+			w.Relocate(FeatureRules.Position(pos.Left.Value, area.Left, area.Width, wd), FeatureRules.Position(pos.Top.Value, area.Top, area.Height, ht));
 			colW = Math.Max(colW, wd);
 			y += ht + 16.0;
 		}
@@ -846,6 +984,11 @@ public sealed class WidgetManager : IDisposable
 	// 一次到位——解算结果保证不与任何障碍物相交，因此不会像旧实现那样级联推挤邻居。
 	private void ResolveKindOverlaps()
 	{
+		if (C.Prefs.Widgets.Locked)
+		{
+			Store.Trace("WIDGET OVERLAP skip locked");
+			return;
+		}
 		try
 		{
 			foreach (WidgetWindow w in windows.Values.ToList())

@@ -198,7 +198,26 @@ public class GlassWindow : Window
 
 	public void SetMaterial(MaterialOptions material)
 	{
+		if (glassApplied && MaterialSig(material) == materialSig)
+		{
+			try
+			{
+				Store.Trace("GLASS sm skip cls=" + GetType().Name + " pct=" + GlassPercent);
+			}
+			catch
+			{
+			}
+			SetGlassOpacity(GlassPercent);
+			return;
+		}
 		CurrentMaterial = material.Copy();
+		try
+		{
+			Store.Trace("GLASS sm cls=" + GetType().Name + " light=" + LightTheme + " pct=" + GlassPercent + " tint=" + (material.Tint ?? "") + " sat=" + material.Saturation + " to=" + material.TintOpacity + " live=" + material.LiveBlur + " lastCap=" + (_lastCapture != null));
+		}
+		catch
+		{
+		}
 		SetGlassOpacity(GlassPercent);
 		RefreshBackdropStyle();
 		// 模糊程度变化 → 已烘焙的底图需要按新半径重烘。有干净源图时走防抖重烘焙
@@ -217,6 +236,11 @@ public class GlassWindow : Window
 		EnsureLiveBlur();
 	}
 
+	// MaterialSig 与 SetGlassOpacity 的 materialSig 同源唯一：SetMaterial 用它跳过材质未变的重复重建/重烘焙。
+	private string MaterialSig(MaterialOptions m)
+	{
+		return (LightTheme ? 1 : 0) + "|" + m.Kind + "|" + m.Gloss + "|" + m.Grain + "|" + m.Tint + "|" + AccentIndex + "|" + m.Shadow + "|" + GlassMaterials.ClampSaturation(m.Saturation) + "|" + m.TintAlpha + "|" + m.TintBlend + "|" + m.Specular + "|" + m.Hairline + "|" + m.BlurOverride + "|" + m.LiveBlur + "|" + m.TintOpacity;
+	}
 	protected override void OnClosed(EventArgs e)
 	{
 		// 窗口销毁即释放实时模糊循环（材质切换时 SetMaterial 也会停）
@@ -438,11 +462,18 @@ Root.Children.Add(ContentGrid);
 
 		if (WallpaperSource.DynamicWallpaperActive())
 		{
-			// 鐩存帴缁?Surface 濉函鑹插崐閫忔槑锛屼笉鍒犲眰銆佷笉娣″叆銆佷笉閲嶅缓锛屾潨缁濈珵浜?
-			Surface.Background = new SolidColorBrush(
-				LightTheme ? System.Windows.Media.Color.FromArgb(112, 255, 255, 255)
-						   : System.Windows.Media.Color.FromArgb(193, 20, 22, 26));
-			ReleaseBackdrop();   // 鍙竻鎺夋棫鐨勬埅鍥捐儗鏅眰锛屼繚鐣?Surface 绾壊
+			// Dynamic wallpaper active: skip re-capture/rebake (video layer races),
+			// but restore material-aware fill and keep the existing baked backdrop
+			// layer. Do not override Surface with a hardcoded color and do not
+			// release the layer (that made glass go black after save / rebuild).
+			Surface.Background = GlassMaterials.Fill(CurrentMaterial, LightTheme, GlassPercent, AccentForFill);
+			try
+			{
+				Store.Trace("GLASS bd dyn cls=" + GetType().Name + " light=" + LightTheme + " pct=" + GlassPercent);
+			}
+			catch
+			{
+			}
 			return;
 		}
 		if (IsVisible)
@@ -1286,7 +1317,7 @@ Root.Children.Add(ContentGrid);
 	public void SetGlassOpacity(double percent)
 	{
 		GlassPercent = LayoutRules.GlassOpacity(percent);
-		string sig = (LightTheme ? 1 : 0) + "|" + CurrentMaterial.Kind + "|" + CurrentMaterial.Gloss + "|" + CurrentMaterial.Grain + "|" + CurrentMaterial.Tint + "|" + AccentIndex + "|" + CurrentMaterial.Shadow + "|" + GlassMaterials.ClampSaturation(CurrentMaterial.Saturation) + "|" + CurrentMaterial.TintAlpha + "|" + CurrentMaterial.TintBlend + "|" + CurrentMaterial.Specular + "|" + CurrentMaterial.Hairline + "|" + CurrentMaterial.BlurOverride + "|" + CurrentMaterial.LiveBlur;
+		string sig = MaterialSig(CurrentMaterial);
 		bool materialChanged = !glassApplied || sig != materialSig;
 		// 零玻璃层：Surface/backdrop/material 三层全隐（无框组件如律动的最终防线——
 		// 任何刷新路径都不能让它们复活）。放在短路判断之前，每次调用都强制同步。
