@@ -77,6 +77,7 @@ public sealed class WidgetWindow : GlassWindow
 	private readonly List<Grid> monRows = new List<Grid>();
 	private readonly List<Grid> batteryRows = new List<Grid>();
 	private bool dragMoved;
+	private bool monNullLogged;
 	private DateTime monLogAt;
 	private bool capturedForDrag;
 	private int dragFrameNo;
@@ -193,6 +194,19 @@ public sealed class WidgetWindow : GlassWindow
 	private StackPanel todoTodayList;
 
 	private StackPanel todoHistoryList;
+	private TextBox todoWInput;
+
+	private StackPanel todoWToday;
+
+	private StackPanel todoWHistory;
+
+	private TextBlock todoWCount;
+
+	private Button todoWHistBtn;
+
+	private bool todoWHistOpen;
+
+	private bool todoWRefreshing;
 
 	private bool todoOpen;
 
@@ -1939,6 +1953,13 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 			todoInput = null;
 			todoTodayList = null;
 			todoHistoryList = null;
+			todoWInput = null;
+			todoWToday = null;
+			todoWHistory = null;
+			todoWCount = null;
+			todoWHistBtn = null;
+			todoWHistOpen = false;
+			todoWRefreshing = false;
 			todoOpen = false;
 			refreshingTodos = false;
 			contentFontScale = 1.0;
@@ -2009,7 +2030,7 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 					Child = stackPanel
 				};
 				stack.Children.Add(border);
-				if (!StyleFor(kind).Frameless)
+				if (kind != "todo" && !StyleFor(kind).Frameless)
 				{
 					Header(stackPanel, kind);
 				}
@@ -2036,6 +2057,9 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 					break;
 				case "monitor":
 					Monitor(stackPanel);
+					break;
+				case "todo":
+					Todo(stackPanel);
 					break;
 				default:
 					Notes(stackPanel);
@@ -2840,6 +2864,11 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 	{
 		if (monCpuText == null)
 		{
+			if (!monNullLogged)
+			{
+				monNullLogged = true;
+				Store.Trace("WIDGET MON null kind=" + Kind + " vis=" + IsVisible + " active=" + MonitorService.Active + " latest=" + MonitorService.Latest);
+			}
 			return;
 		}
 		// 需求上报永远执行（采样表启停由引用计数决定）；UI 刷新在任一组件拖动期间让路。
@@ -3903,20 +3932,31 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 		{
 			Width = new GridLength(1.0, GridUnitType.Star)
 		});
-		todoRow.ColumnDefinitions.Add(new ColumnDefinition
-		{
-			Width = GridLength.Auto
-		});
 		todoInput = new TextBox
 		{
 			FontSize = 13.0,
 			MinHeight = 36.0,
 			Padding = new Thickness(10.0, 6.0, 10.0, 6.0),
-			VerticalContentAlignment = VerticalAlignment.Center,
-			ToolTip = "输入待办，回车添加"
+			VerticalContentAlignment = VerticalAlignment.Center
 		};
-		Grid.SetColumn(todoInput, 0);
-		todoRow.Children.Add(todoInput);
+		Grid todoInputWrap = new Grid();
+		TextBlock todoHint = new TextBlock
+		{
+			Text = "输入待办，回车添加",
+			FontSize = 13.0,
+			Foreground = new SolidColorBrush(System.Windows.Media.Color.FromArgb(110, 150, 150, 150)),
+			Margin = new Thickness(14.0, 0.0, 0.0, 0.0),
+			VerticalAlignment = VerticalAlignment.Center,
+			IsHitTestVisible = false
+		};
+		todoInput.TextChanged += (object s2, TextChangedEventArgs e2) =>
+		{
+			todoHint.Opacity = (string.IsNullOrEmpty(todoInput.Text) ? 1.0 : 0.0);
+		};
+		todoInputWrap.Children.Add(todoInput);
+		todoInputWrap.Children.Add(todoHint);
+		Grid.SetColumn(todoInputWrap, 0);
+		todoRow.Children.Add(todoInputWrap);
 		todoInput.KeyDown += (object s, KeyEventArgs e) =>
 		{
 			if (e.Key == Key.Enter)
@@ -3924,12 +3964,6 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 				AddTodo();
 			}
 		};
-		Button todoOk = Small("添加", () =>
-		{
-			AddTodo();
-		}, 51.0);
-		Grid.SetColumn(todoOk, 1);
-		todoRow.Children.Add(todoOk);
 		todoZone.Children.Add(todoRow);
 		TextBlock todayHeader = new TextBlock
 		{
@@ -3973,6 +4007,169 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 		ReloadNotes();
 	}
 
+	private void Todo(StackPanel parent)
+	{
+		WidgetStyle s = StyleFor(Kind);
+		int layout = Math.Max(0, Math.Min(1, s.TodoLayout));
+		todoWRefreshing = false;
+		todoWHistOpen = false;
+		todoWInput = new TextBox
+		{
+			FontSize = 13.0 * contentFontScale,
+			Height = 36.0,
+			VerticalAlignment = VerticalAlignment.Stretch,
+			Margin = new Thickness(0.0, 6.0, 0.0, 0.0)
+		};
+		todoWInput.KeyDown += (object a, KeyEventArgs e) =>
+		{
+			if (e.Key == Key.Enter)
+			{
+				AddTodoWidget();
+			}
+		};
+		Grid inputRow = new Grid();
+		inputRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
+		Grid inputWrap2 = new Grid();
+		TextBlock todoWHint = new TextBlock
+		{
+			Text = "输入待办，回车添加",
+			FontSize = 13.0 * contentFontScale,
+			Foreground = new SolidColorBrush(System.Windows.Media.Color.FromArgb(110, 150, 150, 150)),
+			Margin = new Thickness(14.0, 3.0, 0.0, 0.0),
+			VerticalAlignment = VerticalAlignment.Center,
+			IsHitTestVisible = false
+		};
+		todoWInput.TextChanged += (object a2, TextChangedEventArgs e2) =>
+		{
+			todoWHint.Opacity = (string.IsNullOrEmpty(todoWInput.Text) ? 1.0 : 0.0);
+		};
+		inputWrap2.Children.Add(todoWInput);
+		inputWrap2.Children.Add(todoWHint);
+		Grid.SetColumn(inputWrap2, 0);
+		inputRow.Children.Add(inputWrap2);
+		todoWToday = new StackPanel();
+		todoWHistory = new StackPanel();
+		todoWHistBtn = Small("已完成 · 0", ToggleTodoWidgetHist, 84.0);
+		if (layout == 0)
+		{
+			parent.Children.Add(inputRow);
+			parent.Children.Add(todoWToday);
+			parent.Children.Add(todoWHistBtn);
+			parent.Children.Add(todoWHistory);
+			todoWHistory.Visibility = Visibility.Collapsed;
+		}
+		else
+		{
+			Grid cols = new Grid();
+			cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
+			cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12.0) });
+			cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
+			TextBlock todayHeader = new TextBlock
+			{
+				Text = "今日",
+				FontSize = 12.0 * contentFontScale,
+				Foreground = Polish.Muted(LightTheme),
+				Margin = new Thickness(0.0, 8.0, 0.0, 2.0)
+			};
+			StackPanel left = new StackPanel();
+			left.Children.Add(todayHeader);
+			left.Children.Add(todoWToday);
+			TextBlock histHeader = new TextBlock
+			{
+				Text = "已完成",
+				FontSize = 12.0 * contentFontScale,
+				Foreground = Polish.Muted(LightTheme),
+				Margin = new Thickness(0.0, 8.0, 0.0, 2.0)
+			};
+			StackPanel right = new StackPanel();
+			right.Children.Add(histHeader);
+			right.Children.Add(todoWHistory);
+			Grid.SetColumn(left, 0);
+			Grid.SetColumn(right, 2);
+			cols.Children.Add(left);
+			cols.Children.Add(right);
+			parent.Children.Add(inputRow);
+			parent.Children.Add(cols);
+		}
+		UpdateTodoWidget();
+	}
+
+	private void ToggleTodoWidgetHist()
+	{
+		todoWHistOpen = !todoWHistOpen;
+		if (todoWHistory != null)
+		{
+			todoWHistory.Visibility = (todoWHistOpen ? Visibility.Visible : Visibility.Collapsed);
+		}
+		FitContent();
+	}
+
+	private void AddTodoWidget()
+	{
+		string text = ((todoWInput != null) ? todoWInput.Text : "").Trim();
+		if (text.Length == 0)
+		{
+			if (todoWInput != null)
+			{
+				todoWInput.Focus();
+			}
+			return;
+		}
+		if (text.Length > 200)
+		{
+			text = text.Substring(0, 200);
+		}
+		M.Todos.Add(text);
+		todoWInput.Text = "";
+		UpdateTodoWidget();
+		FitContent();
+	}
+
+	private void UpdateTodoWidget()
+	{
+		if (todoWToday == null || todoWHistory == null)
+		{
+			return;
+		}
+		todoWRefreshing = true;
+		try
+		{
+			todoWToday.Children.Clear();
+			todoWHistory.Children.Clear();
+			foreach (TodoItem item in M.Todos.Today())
+			{
+				todoWToday.Children.Add(TodoRow(item, UpdateTodoWidget));
+			}
+			foreach (TodoItem item in M.Todos.History())
+			{
+				todoWHistory.Children.Add(TodoRow(item, UpdateTodoWidget));
+			}
+			if (todoWToday.Children.Count == 0)
+			{
+				TextBlock empty = new TextBlock
+				{
+					Text = "☆ 今天没有待办",
+					FontSize = 12.0 * contentFontScale,
+					Foreground = Polish.Muted(LightTheme),
+					Margin = new Thickness(0.0, 6.0, 0.0, 2.0)
+				};
+				todoWToday.Children.Add(empty);
+			}
+			if (todoWCount != null)
+			{
+				todoWCount.Text = M.Todos.Today().Count.ToString("0");
+			}
+			if (todoWHistBtn != null)
+			{
+				todoWHistBtn.Content = "已完成 · " + M.Todos.History().Count.ToString("0");
+			}
+			UpdateTodos();
+		}
+		finally
+		{
+			todoWRefreshing = false;
+		}
+	}
 	private void ToggleTodos()
 	{
 		if (todoZone == null)
@@ -4020,11 +4217,11 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 			todoHistoryList.Children.Clear();
 			foreach (TodoItem item in M.Todos.Today())
 			{
-				todoTodayList.Children.Add(TodoRow(item));
+				todoTodayList.Children.Add(TodoRow(item, UpdateTodos));
 			}
 			foreach (TodoItem item in M.Todos.History())
 			{
-				todoHistoryList.Children.Add(TodoRow(item));
+				todoHistoryList.Children.Add(TodoRow(item, UpdateTodos));
 			}
 		}
 		finally
@@ -4033,27 +4230,147 @@ num2 = Math.Ceiling(stack.DesiredSize.Height);
 		}
 	}
 
-	private FrameworkElement TodoRow(TodoItem item)
+	private static Button todoActiveDel = null;
+
+	private FrameworkElement TodoRow(TodoItem item, Action refresh)
 	{
-		CheckBox check = new CheckBox
+		bool done = item.Done > 0L;
+		Brush accent = new SolidColorBrush(IconPacks.AccentColor(M.C.Prefs.Dock.Accent));
+		Brush hitBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(1, 0, 0, 0));
+		Border box = new Border
 		{
-			Content = item.Text,
-			IsChecked = (item.Done > 0),
-			Margin = new Thickness(0.0, 2.0, 0.0, 2.0),
-			FontSize = 13.0 * contentFontScale
+			Width = 18.0,
+			Height = 18.0,
+			CornerRadius = new CornerRadius(4.0),
+			BorderThickness = new Thickness(1.0),
+			IsHitTestVisible = false,
+			VerticalAlignment = VerticalAlignment.Center,
+			Background = (done ? accent : hitBrush),
+			BorderBrush = (done ? accent : Polish.Muted(LightTheme))
 		};
-		check.Click += (object s, RoutedEventArgs e) =>
+		TextBlock boxText = new TextBlock
 		{
-			if (refreshingTodos || check.IsChecked == null)
+			Text = (done ? "\u2713" : ""),
+			FontSize = 12.0,
+			FontWeight = FontWeights.Bold,
+			Foreground = Brushes.White,
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center,
+			IsHitTestVisible = false
+		};
+		box.Child = boxText;
+		TextBlock rowText = new TextBlock
+		{
+			Text = item.Text,
+			FontSize = 13.0 * contentFontScale,
+			VerticalAlignment = VerticalAlignment.Center,
+			TextWrapping = TextWrapping.Wrap,
+			Foreground = (done ? Polish.Muted(LightTheme) : Polish.Ink(LightTheme)),
+			TextDecorations = (done ? TextDecorations.Strikethrough : null),
+			IsHitTestVisible = false
+		};
+		Button rowDel = Small("\u00D7", () =>
+		{
+			M.Todos.Remove(item.Id);
+			refresh();
+			FitContent();
+		}, 28.0);
+		rowDel.Width = 28.0;
+		rowDel.Height = 28.0;
+		rowDel.Margin = new Thickness(6.0, 0.0, 2.0, 0.0);
+		rowDel.FontSize = 14.0;
+		rowDel.FontWeight = FontWeights.SemiBold;
+		rowDel.Visibility = Visibility.Collapsed;
+		rowDel.IsHitTestVisible = false;
+		rowDel.VerticalAlignment = VerticalAlignment.Center;
+		rowDel.HorizontalAlignment = HorizontalAlignment.Right;
+		Grid left = new Grid
+		{
+			MinHeight = 28.0,
+			Margin = new Thickness(0.0, 2.0, 0.0, 2.0),
+			IsHitTestVisible = false
+		};
+		left.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(26.0) });
+		left.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
+		Grid.SetColumn(box, 0);
+		Grid.SetColumn(rowText, 1);
+		left.Children.Add(box);
+		left.Children.Add(rowText);
+		Grid grid = new Grid
+		{
+			Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(1, 0, 0, 0)),
+			Cursor = Cursors.Hand
+		};
+		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
+		grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36.0) });
+		Grid.SetColumn(left, 0);
+		Grid.SetColumn(rowDel, 1);
+		grid.Children.Add(left);
+		grid.Children.Add(rowDel);
+		grid.MouseEnter += (object s, MouseEventArgs e) =>
+		{
+			if (todoActiveDel != null && todoActiveDel != rowDel)
+			{
+				todoActiveDel.Visibility = Visibility.Collapsed;
+				todoActiveDel.IsHitTestVisible = false;
+			}
+			todoActiveDel = rowDel;
+			rowDel.Visibility = Visibility.Visible;
+			rowDel.IsHitTestVisible = true;
+		};
+		grid.MouseMove += (object s, MouseEventArgs e) =>
+		{
+			if (todoActiveDel != rowDel)
+			{
+				if (todoActiveDel != null)
+				{
+					todoActiveDel.Visibility = Visibility.Collapsed;
+					todoActiveDel.IsHitTestVisible = false;
+				}
+				todoActiveDel = rowDel;
+				rowDel.Visibility = Visibility.Visible;
+				rowDel.IsHitTestVisible = true;
+			}
+		};
+		grid.MouseLeave += (object s, MouseEventArgs e) =>
+		{
+			if (todoActiveDel == rowDel)
+			{
+				rowDel.Visibility = Visibility.Collapsed;
+				rowDel.IsHitTestVisible = false;
+				todoActiveDel = null;
+			}
+		};
+		grid.MouseLeftButtonUp += (object s, MouseButtonEventArgs e) =>
+		{
+			if (IsInside(e.OriginalSource as DependencyObject, rowDel))
 			{
 				return;
 			}
-			bool done = (check.IsChecked == true);
+			done = !done;
 			M.Todos.SetDone(item.Id, done);
-			UpdateTodos();
-			FitContent();
+			System.Windows.Media.Animation.DoubleAnimation fade = new System.Windows.Media.Animation.DoubleAnimation(1.0, 0.0, new System.Windows.Duration(TimeSpan.FromMilliseconds(180)));
+			fade.Completed += (object s2, EventArgs e2) =>
+			{
+				refresh();
+				FitContent();
+			};
+			grid.BeginAnimation(UIElement.OpacityProperty, fade);
 		};
-		return check;
+		return grid;
+	}
+
+	private static bool IsInside(DependencyObject node, DependencyObject ancestor)
+	{
+		while (node != null)
+		{
+			if (node == ancestor)
+			{
+				return true;
+			}
+			node = VisualTreeHelper.GetParent(node);
+		}
+		return false;
 	}
 
 	private void NoteEdited()

@@ -31,6 +31,11 @@ public class WidgetOptions
 
 	[DataMember]
 	public bool Monitor;
+	[DataMember]
+	public bool Todo;
+
+	[DataMember]
+	public int TodoPanel;
 
 	[DataMember]
 	public int ClockPanel;

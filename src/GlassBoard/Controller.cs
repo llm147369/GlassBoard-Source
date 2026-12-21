@@ -4880,6 +4880,13 @@ public class Controller
 						s.MusicLayout = v;
 					});
 				}
+				if (k == "todo")
+				{
+					action2("布局样式", new string[2] { "紧凑列表", "分栏" }, s.TodoLayout, (int v) =>
+					{
+						s.TodoLayout = v;
+					});
+				}
 				WrapPanel wrapPanel3 = new WrapPanel
 				{
 					Margin = new Thickness(0.0, 16.0, 0.0, 0.0)

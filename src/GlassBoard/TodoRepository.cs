@@ -88,6 +88,12 @@ public sealed class TodoRepository : IDisposable
 		}
 	}
 
+	public void Remove(string id)
+	{
+		Items.RemoveAll((TodoItem t) => t.Id == id);
+		Save();
+	}
+
 	public void ClearHistory()
 	{
 		Items.RemoveAll((TodoItem t) => t.Done > 0);
