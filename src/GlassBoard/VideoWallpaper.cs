@@ -1046,47 +1046,64 @@ private static bool IsWallpaperEngineRunning()
 			Store.Trace("VIDEOWALL wallscan " + sb);
 		}
 		IntPtr progman = FindWindow("Progman", null);
-		// ① 首选：Progman 的 TOPMOST WorkerW 子窗口（EnumChildWindows 自顶向下枚举，
-		//    命中的第一个就是 z 序最高者=图标层之下、壁纸绘制之上的标准挂载层；
-		//    0x052C 造出的空层只会在没有任何 WorkerW 时才被创建并使用）。
-		IntPtr topmost = IntPtr.Zero;
+		// FIX: prefer a WorkerW WITHOUT DefView (the 0x052C-generated layer sits below the icon
+		// layer and above the wallpaper paint): video is visible through the icon layer while
+		// desktop right-click still lands on SHELLDLL_DefView. A WorkerW WITH DefView is only a
+		// fallback (video goes under DefView -> hidden, but right-click keeps working).
 		if (progman != IntPtr.Zero)
 		{
+			IntPtr clean = IntPtr.Zero;
+			IntPtr dirty = IntPtr.Zero;
 			EnumChildWindows(progman, delegate (IntPtr h, IntPtr lp)
 			{
 				var cn = new System.Text.StringBuilder(64);
 				GetClassName(h, cn, 64);
-				if (cn.ToString() == "WorkerW")
+				if (cn.ToString() != "WorkerW")
 				{
-					topmost = h;
-					return false;
+					return true;
+				}
+				if (HasDefViewDeep(h))
+				{
+					if (dirty == IntPtr.Zero)
+					{
+						dirty = h;
+					}
+				}
+				else if (clean == IntPtr.Zero)
+				{
+					clean = h;
 				}
 				return true;
 			}, IntPtr.Zero);
-			if (topmost == IntPtr.Zero)
+			if (clean == IntPtr.Zero)
 			{
-				// 无 WorkerW：0x052C 让 explorer 创建（幂等安全）后再取第一个
+				// no clean layer yet: ask explorer to create the standard wallpaper worker
 				SendMessageTimeout(progman, 0x052C, IntPtr.Zero, IntPtr.Zero, 0, 1000, out IntPtr _);
 				EnumChildWindows(progman, delegate (IntPtr h, IntPtr lp)
 				{
 					var cn = new System.Text.StringBuilder(64);
 					GetClassName(h, cn, 64);
-					if (cn.ToString() == "WorkerW")
+					if (cn.ToString() == "WorkerW" && !HasDefViewDeep(h))
 					{
-						topmost = h;
+						clean = h;
 						return false;
 					}
 					return true;
 				}, IntPtr.Zero);
 			}
-			if (topmost != IntPtr.Zero)
+			if (clean != IntPtr.Zero)
 			{
-				return topmost;
+				return clean;
+			}
+			if (dirty != IntPtr.Zero)
+			{
+				return dirty;
 			}
 		}
-		// ② 兜底：顶层 WorkerW——优先含 DefView（图标层宿主）的，其次 z 序最低的可见 WorkerW
+		// fallback for shells without Progman: prefer a visible WorkerW without DefView
 		IntPtr withDef = IntPtr.Zero;
 		IntPtr lastVis = IntPtr.Zero;
+		IntPtr cleanTop = IntPtr.Zero;
 		EnumWindows(delegate (IntPtr h, IntPtr lp)
 		{
 			var cn = new System.Text.StringBuilder(64);
@@ -1098,6 +1115,10 @@ private static bool IsWallpaperEngineRunning()
 			if (IsWindowVisible(h))
 			{
 				lastVis = h;
+				if (!HasDefViewDeep(h) && cleanTop == IntPtr.Zero)
+				{
+					cleanTop = h;
+				}
 			}
 			if (withDef == IntPtr.Zero && HasDefViewDeep(h))
 			{
@@ -1105,7 +1126,7 @@ private static bool IsWallpaperEngineRunning()
 			}
 			return true;
 		}, IntPtr.Zero);
-		return withDef != IntPtr.Zero ? withDef : lastVis;
+		return cleanTop != IntPtr.Zero ? cleanTop : (withDef != IntPtr.Zero ? withDef : lastVis);
 	}
 
 	// 命中探针（诊断用）：对屏幕若干点做 WindowFromPoint，看最上面的窗口是谁。

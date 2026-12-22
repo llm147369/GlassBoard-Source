@@ -1,4 +1,4 @@
-# GlassBoard-Source v0.9.27.0
+# GlassBoard-Source v0.9.27.1
 
 一个运行在 Windows 10/11 上的免费桌面启动台——毛玻璃 Dock 栏、应用面板、控制中心、桌面组件、灵动岛、壁纸引擎，一次装齐。
 
@@ -45,6 +45,11 @@ dotnet build src\GlassBoard.csproj -c Release
 
 ### v0.9.26.0 更新内容
 ### v0.9.27.0 更新内容
+### v0.9.27.1 更新内容
+
+- 修复：视频动态壁纸不再与桌面图标层抢 z 序——挂载到独立的壁纸 WorkerW 层（无 DefView），视频可见与桌面右键同时正常，两者不再互斥。
+- 修复：壁纸挂载层选择逻辑——优先使用不含图标层的 WorkerW（缺失时自动通过 0x052C 消息向系统申请生成），含图标层的 WorkerW 仅作回退。
+
 
 1. 待办升级为独立桌面组件：控制中心开启，支持卡片列表/极简两种样式，与面板待办数据互通
 2. 待办交互重做：整行任意位置点击勾选，完成条目淡出动画移入历史
@@ -310,3 +315,4 @@ dotnet build src\GlassBoard.csproj -c Release
 ## 许可
 
 详见 `THIRD_PARTY_NOTICES.md` 与 `licenses\` 目录。
+

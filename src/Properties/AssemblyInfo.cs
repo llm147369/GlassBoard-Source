@@ -1,8 +1,8 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
 [assembly: AssemblyTitle("GlassBoard-Source")]
-[assembly: AssemblyFileVersion("0.9.27.0")]
-[assembly: AssemblyVersion("0.9.27.0")]
+[assembly: AssemblyFileVersion("0.9.27.1")]
+[assembly: AssemblyVersion("0.9.27.1")]
 
