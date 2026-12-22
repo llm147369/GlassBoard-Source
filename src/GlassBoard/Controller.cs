@@ -2473,7 +2473,7 @@ public class Controller
 			{
 				try
 				{
-					Process.Start("https://glassboard-feedback.3234243905.workers.dev");
+					Process.Start("https://feedback.usbi.cn/");
 				}
 				catch
 				{
@@ -2490,7 +2490,7 @@ public class Controller
 			{
 				try
 				{
-					System.Windows.Clipboard.SetText("https://glassboard-feedback.3234243905.workers.dev");
+					System.Windows.Clipboard.SetText("https://feedback.usbi.cn/");
 					feedbackCopy.Content = "ÒÑ¸´ÖÆ";
 				}
 				catch
